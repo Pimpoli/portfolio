@@ -1,4 +1,8 @@
 {
-  "userPresenceType": 0,
-  "updatedAt": "2026-11-28T18:34:14.000Z"
+  "userPresenceType": 2,
+  "updatedAt": "2026-11-28T23:58:35.000Z",
+  "lastLocation": "[ACTUALIZACIÓN] 100 millas río abajo",
+  "placeId": 124873042389337,
+  "rootPlaceId": 95105291546154,
+  "universeId": 10770526777
 }
