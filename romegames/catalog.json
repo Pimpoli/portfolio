@@ -3,84 +3,198 @@
     "id": "roma-rush",
     "title": "Roma Rush",
     "genre": "Arcade",
-    "description": "Salta entre los tejados de Roma, esquiva las barreras y recoge todas las monedas que puedas.",
-    "controls": "Pulsa espacio, ↑ o toca para saltar. Vuelve a pulsar en el aire para dar un salto doble.",
+    "subgenre": "Carrera infinita",
+    "summary": "Salta las barreras de Roma y atrapa las cinco monedas de cada arco.",
+    "description": "El robot corre solo por los techos de Roma y cada vez va más rápido. Tú decides cuándo saltar las barreras. Sumas un punto por cada metro y 10 por cada moneda. Un solo choque termina la carrera.",
+    "controls": "Salta con la barra espaciadora, ↑ o un toque. Repite en el aire para dar un segundo salto.",
+    "keyboard": "Usa la barra espaciadora o ↑. Pulsa otra vez en el aire para el salto doble.",
+    "touch": "Toca la pantalla para saltar. Tócala de nuevo en el aire para el segundo salto.",
+    "tip": "Si saltaste antes de tiempo, espera a que el robot empiece a bajar para usar el segundo salto.",
     "tile": 0,
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-16",
     "version": 1,
-    "bytes": 137024
+    "bytes": 137503,
+    "badges": [
+      {
+        "score": 50,
+        "title": "Tras los arcos"
+      },
+      {
+        "score": 250,
+        "title": "Por los tejados"
+      },
+      {
+        "score": 600,
+        "title": "Leyenda de Roma"
+      }
+    ]
   },
   {
     "id": "nebula",
     "title": "Nebula Drift",
     "genre": "Arcade",
-    "description": "Pilota un cohete entre meteoritos y atrapa estrellas para aumentar tu puntuación.",
-    "controls": "Arrastra el cohete o usa ↑ y ↓. Tienes tres vidas.",
+    "subgenre": "Supervivencia espacial",
+    "summary": "Esquiva meteoritos y atrapa estrellas antes de perder tus tres vidas.",
+    "description": "Sube y baja el cohete para pasar entre los meteoritos. Cada segundo de vuelo te da 7 puntos y cada estrella vale 40. Tienes tres vidas para superar tu récord.",
+    "controls": "Mantén ↑ o ↓ para cambiar de altura, o desliza el dedo por la pantalla.",
+    "keyboard": "Mantén ↑ o ↓ para subir o bajar el cohete.",
+    "touch": "Desliza el dedo hacia arriba o abajo para guiar el cohete.",
+    "tip": "Después de un choque, el cohete parpadea y puedes atravesar las rocas sin perder otra vida. Aprovecha para volver al centro.",
     "tile": 1,
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-16",
     "version": 1,
-    "bytes": 13230
+    "bytes": 13646,
+    "badges": [
+      {
+        "score": 100,
+        "title": "Despegue"
+      },
+      {
+        "score": 300,
+        "title": "En órbita"
+      },
+      {
+        "score": 650,
+        "title": "Años luz"
+      }
+    ]
   },
   {
     "id": "gemas",
     "title": "Gemas del templo",
     "genre": "Puzles",
-    "description": "Extrae gemas en grupos del mismo color. Cuanto más grande sea el grupo, más puntos ganarás.",
-    "controls": "Toca dos o más gemas conectadas. Tienes 20 movimientos. También puedes usar las flechas y espacio.",
+    "subgenre": "Combinación de colores",
+    "summary": "¿Cuántas gemas del mismo color puedes quitar de un solo golpe?",
+    "description": "Tienes 20 movimientos para sumar puntos. Quita grupos de dos o más gemas del mismo color que se toquen por un lado. Las de arriba caen en los huecos y pueden formar un grupo todavía más grande.",
+    "controls": "Toca una gema del grupo o selecciónala con las flechas y pulsa la barra espaciadora.",
+    "keyboard": "Mueve el cursor con las flechas y pulsa la barra espaciadora para quitar el grupo.",
+    "touch": "Toca una sola gema para quitar todo su grupo.",
+    "tip": "Cuatro gemas juntas valen 80 puntos. Si las quitas en dos parejas, sumas solo 40 y gastas un movimiento más.",
     "tile": 2,
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-16",
     "version": 1,
-    "bytes": 13658
+    "bytes": 14074,
+    "badges": [
+      {
+        "score": 600,
+        "title": "Veta de cuarzo"
+      },
+      {
+        "score": 1200,
+        "title": "Fiebre del oro"
+      },
+      {
+        "score": 2500,
+        "title": "Tesoro del templo"
+      }
+    ]
   },
   {
     "id": "sunset",
     "title": "Sunset Drive",
     "genre": "Carreras",
-    "description": "Recorre la costa al atardecer. Cambia de carril para esquivar el tráfico y recoger fichas doradas.",
-    "controls": "Usa ← y → o toca a cada lado de la carretera para cambiar de carril.",
+    "subgenre": "Conducción arcade",
+    "summary": "Busca un hueco entre los autos y cambia de carril para recoger monedas.",
+    "description": "Tu auto acelera solo y tienes tres carriles para esquivar el tráfico. Sumas puntos por la distancia recorrida y 35 más por cada moneda. Si chocas, termina el viaje.",
+    "controls": "Cambia de carril con las flechas ← y → o toca un lado de la pantalla.",
+    "keyboard": "Usa las flechas ← y → para moverte un carril a la vez.",
+    "touch": "Toca la mitad izquierda o derecha de la pantalla para cambiar de carril.",
+    "tip": "Cuando tengas espacio, vuelve al carril central. Desde ahí puedes llegar a cualquiera de los otros dos con un solo toque.",
     "tile": 3,
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-16",
     "version": 1,
-    "bytes": 13423
+    "bytes": 13839,
+    "badges": [
+      {
+        "score": 70,
+        "title": "Primer adelantamiento"
+      },
+      {
+        "score": 220,
+        "title": "En la autopista"
+      },
+      {
+        "score": 550,
+        "title": "Sin frenos"
+      }
+    ]
   },
   {
     "id": "slime",
     "title": "Slime Summit",
     "genre": "Habilidad",
-    "description": "Llega tan alto como puedas rebotando de isla en isla. ¡Cuidado con las plataformas que se mueven!",
-    "controls": "Desplázate con ← y → o mantén pulsado un lado de la pantalla. El salto es automático.",
+    "subgenre": "Plataformas verticales",
+    "summary": "Rebota sobre islas cada vez más angostas sin caer al vacío.",
+    "description": "El slime rebota en cuanto aterriza. Guíalo de lado a lado para subir entre las nubes. A medida que ganas altura, las islas se vuelven más angostas. Si caes por debajo de la pantalla, se acaba la partida.",
+    "controls": "Usa las flechas ← y → o mantén el dedo en un lado de la pantalla. El slime salta solo.",
+    "keyboard": "Mantén presionada la flecha izquierda o derecha para moverte en el aire.",
+    "touch": "Mantén el dedo en el lado de la pantalla hacia el que quieras moverte.",
+    "tip": "Las islas turquesa se mueven. Apunta un poco por delante de ellas para que pasen justo debajo del slime cuando baje.",
     "tile": 4,
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-16",
     "version": 1,
-    "bytes": 12363
+    "bytes": 12779,
+    "badges": [
+      {
+        "score": 20,
+        "title": "Primer rebote"
+      },
+      {
+        "score": 100,
+        "title": "Sobre las nubes"
+      },
+      {
+        "score": 240,
+        "title": "En la cima"
+      }
+    ]
   },
   {
     "id": "faroles",
     "title": "Bosque de faroles",
     "genre": "Puzles",
-    "description": "Ayuda al zorro a encender todos los faroles del bosque. Resuelve diez niveles en el menor número de toques.",
-    "controls": "Al tocar un farol cambias su luz y la de sus vecinos en cruz. También puedes usar las flechas y espacio.",
+    "subgenre": "Lógica",
+    "summary": "Diez niveles para iluminar el bosque. Cada toque cambia varias luces.",
+    "description": "Enciende todos los faroles a la vez para pasar de nivel. Cada toque cambia la luz del farol que eliges y la de sus vecinos en cruz. El tablero crece de 3 × 3 a 5 × 5 a lo largo de diez niveles.",
+    "controls": "Toca un farol o elígelo con las flechas y pulsa la barra espaciadora para cambiar las luces en cruz.",
+    "keyboard": "Selecciona un farol con las flechas y pulsa la barra espaciadora.",
+    "touch": "Toca el farol que quieras encender o apagar.",
+    "tip": "Si solo te falta encender un farol de la fila de arriba, toca el que está justo debajo para no apagar los otros de esa fila.",
     "tile": 5,
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-16",
     "version": 1,
-    "bytes": 13783
+    "bytes": 14199,
+    "badges": [
+      {
+        "score": 500,
+        "title": "Primera luz"
+      },
+      {
+        "score": 2200,
+        "title": "Camino iluminado"
+      },
+      {
+        "score": 4500,
+        "title": "Guardián del bosque"
+      }
+    ]
   }
 ]

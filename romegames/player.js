@@ -1,3 +1,4 @@
+import { drawing } from './drawing.js';
 import { icon } from './icons.js';
 
 const mappings = {
@@ -40,6 +41,7 @@ export async function mount(main, g, current) {
     raf,
     previous = performance.now(),
     endTime,
+    earned,
     win;
   try {
     best = Number(localStorage.getItem(memory)) || 0;
@@ -66,43 +68,14 @@ export async function mount(main, g, current) {
     note.start();
     note.stop(t + span);
   }
-  const rect = (x, y, w, h, r, fill) => {
-    c.fillStyle = fill;
-    c.beginPath();
-    c.roundRect(x, y, w, h, r);
-    c.fill();
-  };
-  const circle = (x, y, r, color) => {
-    c.fillStyle = color;
-    c.beginPath();
-    c.arc(x, y, r, 0, Math.PI * 2);
-    c.fill();
-  };
-  const text = (s, x, y, px = 24, color = '#fff', align = 'center') => {
-    c.fillStyle = color;
-    c.font = `700 ${px}px Outfit, sans-serif`;
-    c.textAlign = align;
-    c.textBaseline = 'middle';
-    c.fillText(s, x, y);
-  };
-  function sky(...colors) {
-    const fill = c.createLinearGradient(0, 0, 0, 540);
-    colors.forEach((color, i) => fill.addColorStop(i / (colors.length - 1), color));
-    c.fillStyle = fill;
-    c.fillRect(0, 0, 960, 540);
-  }
-  function coin(x, y, r = 15) {
-    circle(x, y, r + 2, '#bc630f');
-    circle(x, y - 2, r, '#ffe66c');
-    circle(x, y - 2, r * 0.78, '#ff9f13');
-    rect(x - r * 0.17, y - r * 0.56 - 2, r * 0.34, r * 1.12, 3, '#fff7ad');
-  }
+  const { rect, circle, sky, text, coin } = drawing(c);
   function end(won = false) {
     if (mode === 'over') return;
     mode = 'over';
     win = won;
     endTime = performance.now();
     beep(won ? 390 : 320, 0.36, won ? 2 : 0.25);
+    earned = (g.badges || []).filter((b) => best < b.score && game.score >= b.score).at(-1);
     best = Math.max(best, Math.floor(game.score));
     try {
       localStorage.setItem(memory, best);
@@ -113,6 +86,7 @@ export async function mount(main, g, current) {
     keys.clear();
     pointer.held = false;
     mode = 'idle';
+    earned = null;
     game = create(tools);
     syncButtons();
     canvas.focus({ preventScroll: true });
@@ -267,7 +241,8 @@ export async function mount(main, g, current) {
     }
     if (mode === 'paused' || mode === 'over') {
       rect(0, 0, 960, 540, 0, '#020912a8');
-      rect(224, 137, 512, 264, 28, '#111b2df5');
+      rect(224, earned ? 101 : 137, 512, earned ? 300 : 264, 28, '#111b2df5');
+      if (earned) text('★  Nueva insignia · ' + earned.title, 480, 140, 20, '#ffca58');
       text(mode === 'paused' ? 'Pausa' : win ? '¡Lo lograste!' : 'Fin de partida', 480, 202, 46);
       text('Puntos  ' + score + '    ·    Récord  ' + best, 480, 265, 24, '#d3e0f2');
       rect(328, 310, 304, 58, 15, '#ffb438');

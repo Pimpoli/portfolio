@@ -1,5 +1,6 @@
 const landscape = new Image();
 landscape.src = new URL('../../img/ROME-Arte.webp', import.meta.url).href;
+export const ready = () => landscape.decode().catch(() => {});
 export function create({ c, beep, end, rect, sky, circle, coin }) {
   let height = 0,
     speedY = 0,

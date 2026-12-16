@@ -23,61 +23,135 @@
     <meta property="og:image" content="https://pimpolidev.com/romegames/roma.webp" />
     <link rel="icon" href="../img/ROME.png" />
     <link rel="preload" as="font" type="font/woff2" href="outfit.woff2" crossorigin />
-    <link rel="preload" as="image" href="roma.webp" />
-    <link rel="stylesheet" href="./site.css" />
-    <script type="module" src="./app.js"></script>
+    <link rel="preload" as="image" href="landscapes.webp" />
+    <link rel="stylesheet" href="./site.css?v=2" />
+    <script type="module" src="./app.js?v=2"></script>
   </head>
   <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
     <header>
-      <div class="wrap bar">
-        <a class="logo" href="#inicio">
-          <img src="../img/ROME.webp" alt="" width="39" height="39" />
-          <span>
-            ROME
-            <b>Games</b>
-          </span>
+      <button
+        class="square menu-toggle"
+        data-act="menu"
+        aria-controls="sidebar"
+        aria-expanded="true"
+        aria-label="Menú"
+      >
+        <i data-icon="menu"></i>
+      </button>
+      <a class="logo" href="#inicio" aria-label="ROME Games">
+        <img src="../img/ROME.webp" alt="" width="33" height="33" />
+        <span>
+          ROME
+          <b>Games</b>
+        </span>
+      </a>
+      <nav class="top-links" aria-label="Portal">
+        <a href="#descubrir">Descubrir</a>
+        <a href="../ROME-Studio/" title="Descargar ROME Studio">Crear</a>
+      </nav>
+      <div class="searchbox" role="search">
+        <i data-icon="search"></i>
+        <input
+          type="search"
+          placeholder="Buscar juegos"
+          aria-label="Buscar juegos"
+          maxlength="55"
+          autocomplete="off"
+        />
+        <button data-act="clear" aria-label="Borrar búsqueda"><i data-icon="close"></i></button>
+        <kbd>/</kbd>
+      </div>
+      <div class="right">
+        <a class="square" href="#biblioteca/avisos" title="Mis avisos" aria-label="Mis avisos">
+          <i data-icon="bell"></i>
         </a>
-        <nav aria-label="Principal">
-          <a href="#inicio">
-            <i data-icon="home"></i>
-            Inicio
-          </a>
-          <a href="#biblioteca">
-            <i data-icon="library"></i>
-            Mis juegos
-          </a>
-          <a href="../ROME-Studio/" title="Descargar ROME Studio">
-            <i data-icon="build"></i>
-            Crear
-          </a>
-        </nav>
-        <label class="search">
-          <i data-icon="search"></i>
-          <input
-            type="search"
-            placeholder="Buscar juegos"
-            aria-label="Buscar juegos"
-            maxlength="55"
-            autocomplete="off"
-          />
-          <kbd>/</kbd>
-        </label>
         <button class="discord" id="account" data-act="account">
           <img src="../img/discord.webp" alt="" />
-          Entrar con Discord
+          <span>
+            Entrar
+            <em>con Discord</em>
+          </span>
         </button>
       </div>
     </header>
-    <main class="wrap" id="main" tabindex="-1"><div class="loading">Cargando juegos…</div></main>
+    <div class="scrim" hidden></div>
+    <aside id="sidebar" aria-label="Menú">
+      <button class="identity" data-act="account">
+        <span class="avatar"><i data-icon="user"></i></span>
+        <strong>Invitado</strong>
+      </button>
+      <nav aria-label="Principal">
+        <a href="#inicio">
+          <i data-icon="home"></i>
+          Inicio
+        </a>
+        <a href="#descubrir" class="compact">
+          <i data-icon="compass"></i>
+          Descubrir
+        </a>
+        <a href="#biblioteca">
+          <i data-icon="recent"></i>
+          Recientes
+        </a>
+        <a href="#biblioteca/favoritos">
+          <i data-icon="favorite"></i>
+          Favoritos
+        </a>
+        <a href="#biblioteca/insignias">
+          <i data-icon="medal"></i>
+          Insignias
+        </a>
+        <a href="#biblioteca/siguiendo">
+          <i data-icon="group"></i>
+          Siguiendo
+        </a>
+        <a class="compact" href="#biblioteca/avisos">
+          <i data-icon="bell"></i>
+          Avisos
+        </a>
+      </nav>
+      <nav class="community" aria-label="Comunidad">
+        <a href="#creador/rocket-meteor">
+          <img src="../img/RocketMeteor.webp" alt="" width="22" height="22" />
+          Rocket Meteor
+        </a>
+        <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">
+          <img class="glyph" src="../img/discord.webp" alt="" width="22" height="22" />
+          Discord
+          <i data-icon="external"></i>
+        </a>
+        <a href="../ROME-Studio/">
+          <i data-icon="build"></i>
+          ROME Studio
+          <i data-icon="external"></i>
+        </a>
+      </nav>
+      <div class="sidefoot">
+        <button data-act="privacy">Privacidad</button>
+        <a href="../">PimpoliDev</a>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1"><div class="loading">Cargando juegos…</div></main>
     <noscript>Activa JavaScript en tu navegador para jugar.</noscript>
-    <footer class="wrap">
-      <a href="../RocketMeteor/">
-        <img width="24" height="24" alt="" src="../img/RocketMeteor.webp" />
-        Rocket Meteor
+    <nav class="mobile-links" aria-label="Accesos rápidos">
+      <a href="#inicio">
+        <i data-icon="home"></i>
+        Inicio
       </a>
-      <a href="../ROME-Studio/">Descargar ROME Studio</a>
-      <button data-act="privacy">Privacidad</button>
-    </footer>
+      <a href="#descubrir">
+        <i data-icon="compass"></i>
+        Descubrir
+      </a>
+      <a href="#biblioteca/favoritos">
+        <i data-icon="favorite"></i>
+        Favoritos
+      </a>
+      <a href="#biblioteca">
+        <i data-icon="recent"></i>
+        Recientes
+      </a>
+    </nav>
     <dialog aria-labelledby="modal-title"></dialog>
     <div id="toast" role="status"></div>
   </body>

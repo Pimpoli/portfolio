@@ -11,7 +11,7 @@ const resources = {
 };
 
 for (const game of games) {
-  const paths = ['player.js', 'games/' + game.id + '.js', ...(resources[game.id] || [])];
+  const paths = ['player.js', 'drawing.js', 'games/' + game.id + '.js', ...(resources[game.id] || [])];
   game.bytes = 0;
   for (const path of paths) {
     const url = new URL(path, root);
