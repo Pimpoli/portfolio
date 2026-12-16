@@ -69,6 +69,11 @@ export async function mount(main, g, current) {
     note.stop(t + span);
   }
   const { rect, circle, sky, text, coin } = drawing(c);
+  // Read the portal palette once, outside the draw loop.
+  const theme = getComputedStyle(stage);
+  const accent = theme.getPropertyValue('--accent').trim();
+  const highlight = theme.getPropertyValue('--accent-text').trim();
+  const onAccent = theme.getPropertyValue('--on-accent').trim();
   function end(won = false) {
     if (mode === 'over') return;
     mode = 'over';
@@ -230,23 +235,23 @@ export async function mount(main, g, current) {
     game.draw(t / 1000);
     c.restore();
     const score = Math.floor(game.score);
-    rect(17, 16, game.info ? 390 : 283, 42, 15, '#081629dc');
-    text('★  ' + score, 34, 38, 23, '#ffca58', 'left');
-    text('Récord  ' + Math.max(best, score), 161, 38, 18, '#f2f4ff', 'left');
-    if (game.info) text(game.info, 302, 38, 17, '#e8efff', 'left');
+    rect(17, 16, game.info ? 390 : 283, 42, 15, '#100d20eb');
+    text('★  ' + score, 34, 38, 23, highlight, 'left');
+    text('Récord  ' + Math.max(best, score), 161, 38, 18, '#f3f1fa', 'left');
+    if (game.info) text(game.info, 302, 38, 17, '#ede8ff', 'left');
     if (mode === 'idle' && game.tip) {
       const w = Math.max(254, Math.min(620, game.tip.length * 11 + 42));
-      rect(480 - w / 2, 467, w, 48, 20, '#091527ea');
+      rect(480 - w / 2, 467, w, 48, 20, '#100d20ed');
       text(game.tip, 480, 492, 22);
     }
     if (mode === 'paused' || mode === 'over') {
-      rect(0, 0, 960, 540, 0, '#020912a8');
-      rect(224, earned ? 101 : 137, 512, earned ? 300 : 264, 28, '#111b2df5');
-      if (earned) text('★  Nueva insignia · ' + earned.title, 480, 140, 20, '#ffca58');
+      rect(0, 0, 960, 540, 0, '#080513ac');
+      rect(224, earned ? 101 : 137, 512, earned ? 300 : 264, 28, '#171421f7');
+      if (earned) text('★  Nueva insignia · ' + earned.title, 480, 140, 20, highlight);
       text(mode === 'paused' ? 'Pausa' : win ? '¡Lo lograste!' : 'Fin de partida', 480, 202, 46);
-      text('Puntos  ' + score + '    ·    Récord  ' + best, 480, 265, 24, '#d3e0f2');
-      rect(328, 310, 304, 58, 15, '#ffb438');
-      text(mode === 'paused' ? 'Continuar' : 'Volver a jugar', 480, 339, 24, '#201707');
+      text('Puntos  ' + score + '    ·    Récord  ' + best, 480, 265, 24, '#e0daf1');
+      rect(328, 310, 304, 58, 15, accent);
+      text(mode === 'paused' ? 'Continuar' : 'Volver a jugar', 480, 339, 24, onAccent);
     }
     raf = requestAnimationFrame(render);
   }

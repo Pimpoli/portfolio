@@ -904,7 +904,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./player.js?v=2');
+    const { mount } = await import('./player.js?v=4');
     if (id !== routeId) return;
     const dispose = await mount(main, current, () => id === routeId);
     if (id !== routeId) {
@@ -939,7 +939,7 @@ try {
 } catch {}
 loadState();
 try {
-  const response = await fetch('./catalog.json?v=3');
+  const response = await fetch('./catalog.json?v=4');
   games = await response.json();
   route();
 } catch {
