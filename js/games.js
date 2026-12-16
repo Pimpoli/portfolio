@@ -12,10 +12,7 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FALLBACK_IMG = asset('img/RocketMeteor.webp');
 
-  // Primero se pintan con los nombres de config.js y después con los datos reales
-  let games = window.SITE.games.map((g) => ({
-    placeId: g.placeId, name: g.name, description: '', icon: null, thumbnails: [], live: false,
-  }));
+  let games = [];
 
   const lang = () => document.documentElement.lang || undefined;
   const num = (n) => n.toLocaleString(lang());
@@ -23,7 +20,7 @@
   function card(g, i) {
     const cover = g.thumbnails[0];
     const meta = [];
-    if (g.visits !== null && g.visits !== undefined) meta.push(tf('games.visits', '{n} visits', { n: window.U.compact(g.visits) }));
+    if (g.visits !== null && g.visits !== undefined) meta.push(tf('games.visits', '{n} visits', { n: num(g.visits) }));
     if (g.likes !== null && g.likes !== undefined) meta.push(tf('games.likes', '{n}% likes', { n: g.likes }));
     const node = el('button', { class: 'game-card reveal' + (i >= VISIBLE ? ' is-extra' : ''), type: 'button', 'data-tilt': '' }, [
       el('span', { class: 'game-card__thumb' + (cover ? '' : ' is-placeholder') }, [
@@ -170,8 +167,8 @@
 
     const stats = [];
     if (g.playing !== null && g.playing !== undefined) stats.push({ label: t('games.modal.playingNow', 'Playing now'), value: num(g.playing), tone: 'live' });
-    if (g.visits !== null && g.visits !== undefined) stats.push({ label: t('games.modal.visits', 'Visits'), value: window.U.compact(g.visits) });
-    if (g.favorites !== null && g.favorites !== undefined) stats.push({ label: t('games.modal.favorites', 'Favorites'), value: window.U.compact(g.favorites) });
+    if (g.visits !== null && g.visits !== undefined) stats.push({ label: t('games.modal.visits', 'Visits'), value: num(g.visits) });
+    if (g.favorites !== null && g.favorites !== undefined) stats.push({ label: t('games.modal.favorites', 'Favorites'), value: num(g.favorites) });
     if (g.likes !== null && g.likes !== undefined) stats.push({ label: t('games.modal.likes', 'Likes'), value: `${g.likes}%` });
 
     const chips = [
@@ -200,12 +197,17 @@
   // ─── Carga ────────────────────────────────────────────────────────────────
   // 1) La copia de data/roblox.json (rápida y fiable) y 2) datos en vivo encima. Si en vivo
   // falla, se reintenta con espera creciente (o cuando termina el rate-limit), hasta 3 veces.
+  function showGames(list) {
+    games = list;
+    render();
+    document.dispatchEvent(new CustomEvent('gamesLoaded', { detail: games }));
+  }
+
   let attempts = 0;
   function refreshLive() {
     window.Roblox.refreshGames(games).then((fresh) => {
-      if (fresh && fresh.some((g) => g.live)) {
-        games = fresh;
-        render();
+      if (fresh) {
+        showGames(fresh);
         return;
       }
       attempts += 1;
@@ -215,13 +217,11 @@
 
   function load() {
     window.Roblox.getGames().then((list) => {
-      games = list;
-      render();
+      if (list.length) showGames(list);
       refreshLive();
     });
   }
 
-  render();
   load();
   // Las tarjetas llevan textos traducidos ("3 jugando", "visitas"…): se repintan al cambiar de idioma
   document.addEventListener('languageLoaded', render);

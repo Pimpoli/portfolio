@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T03:39:20.540Z",
+  "updatedAt": "2026-12-16T09:07:46.795Z",
   "user": {
     "displayName": "PimpoliDev",
     "created": "2022-03-19T18:18:29.937Z",
@@ -13,8 +13,35 @@
   },
   "games": [
     {
+      "placeId": 93910034510713,
+      "universeId": 10776168852,
+      "groupId": 17387910,
+      "name": "[⚔️] Anime Plot Defense",
+      "description": "A dark portal has opened... and an army of Shades is marching straight to your home! 🌀\n\nHOW TO PLAY:\n🦸 Buy anime heroes & place them on your plot!\n🛡️ Stop the Shades before they reach your house!\n⚔️ Grab a sword and fight by their side!\n📜 Upgrade & enchant your heroes to beat every boss!\n🗺️ Level up, unlock new plots & climb the leaderboards!\n\nThumbs up and favorite for updates! 👍",
+      "creator": "Rocket Meteor",
+      "visits": 1449,
+      "playing": 0,
+      "favorites": 60,
+      "maxPlayers": 6,
+      "genre": "",
+      "created": "2026-11-12T15:54:24.243Z",
+      "updated": "2026-12-10T21:28:58.869Z",
+      "upVotes": 5,
+      "downVotes": 2,
+      "likes": 71,
+      "icon": "https://tr.rbxcdn.com/180DAY-f0d559c2d4419f3ce1c79ffb00e92027/150/150/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-922502fad095d745e55d049d91b560ac/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-1ce98793ef78d2d5b56208c9bbbb576b/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-2756bfaab8ff88af64fe734f1ae407a2/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-20032cc1b805ad69702ab624fdad971b/768/432/Image/Png/noFilter"
+      ],
+      "videos": []
+    },
+    {
       "placeId": 96742508095887,
       "universeId": 10768918584,
+      "groupId": 17387910,
       "name": "Build A Mountain",
       "description": "⛰️ Carry blocks and build the world's most famous mountains together with your whole server! Start with Mount Everest, then Machu Picchu, Mount Fuji and more.\n\nHow to play:\n🧱 Collect blocks at the quarry and stack them on your head.\n🏔️ Place them layer by layer and build the mountain with everyone.\n💪 Train Strength and Speed at the gym to carry more and move faster.\n🗺️ Build 7 wonders: Mount Everest, Machu Picchu, Pixel Peak, Mount Fuji, the Matterhorn, Kilimanjaro and the Pyramids of Giza.\n🔍 Find 34 hidden secrets inside the mountains.\n🎁 Daily rewards, quests, gifts, events and Ascend to grow even stronger!\n\n🎮 Play on PC, mobile, tablet and console.",
       "creator": "Rocket Meteor",
@@ -25,6 +52,8 @@
       "genre": "",
       "created": "2026-10-01T22:53:17.426Z",
       "updated": "2026-10-30T09:14:23.898Z",
+      "upVotes": 6,
+      "downVotes": 1,
       "likes": 86,
       "icon": "https://tr.rbxcdn.com/180DAY-43573c61e933be7111cf06a572d9fdcb/150/150/Image/Png/noFilter",
       "thumbnails": [
@@ -38,6 +67,7 @@
     {
       "placeId": 78574260921198,
       "universeId": 10767660355,
+      "groupId": 17387910,
       "name": "Press The Button",
       "description": "🔴 PRESS THE BUTTON! 🔴\nIt's a big red button. What happens if you press it? There's only one way to find out...\n\nPress the button to fill the bar and make chests drop onto the board. Open them to find items, earn gold and unlock new things as you go!\n\n✨ FEATURES\n• Thousands of clicks, lots of chests and a whole collection of items to discover\n• Upgrades to earn more gold, faster\n• A gacha machine, lucky dice, a prize wheel and golden items\n• Surprises like black holes and a mysterious cat\n• Rebirth to earn Rewind Coins and grow your skill tree\n• An encyclopedia with every item and all your stats\n• Achievements and badges to collect\n• PimpoliDev, your friendly guide, teaches you step by step\n• Customize your button and your floor with the Supporter Pack\n\n📱💻🎮 Play on phone, tablet, PC and console\n\nHow far can you get... just by pressing a button?\n\nMade by Rocket Meteor",
       "creator": "Rocket Meteor",
@@ -48,6 +78,8 @@
       "genre": "",
       "created": "2026-09-22T22:23:32.015Z",
       "updated": "2026-11-22T03:55:51.089Z",
+      "upVotes": 8,
+      "downVotes": 3,
       "likes": 73,
       "icon": "https://tr.rbxcdn.com/180DAY-16fb9609bd3bef5493f4692e70887aa8/150/150/Image/Png/noFilter",
       "thumbnails": [
@@ -56,8 +88,37 @@
       "videos": []
     },
     {
+      "placeId": 107848717127408,
+      "universeId": 9990704332,
+      "groupId": 17387910,
+      "name": "Don't Let Celebrities Crush You",
+      "description": "🌟 Welcome to Don't Let Celebrities Crush You! 😨\n\n🏃‍♂️ DASH fast and grab all the Brainrots!\n🧌 DODGE the giants and don't get squashed!\n💸 UPGRADE your Brainrots to multiply your cash!\n🏗️ EXPAND your base to unlock more space!\n\n💎 PREMIUM BENEFITS: Premium members automatically get a +20% Cash Boost! 💰\n\n👍 Don't forget to Like and ⭐ Favorite the game if you enjoy it!\n\nTags:\nSurvival, Giants, Stomp, Run, Simulator, Tycoon, Base Building, Meme, Funny, Dodge, Escape",
+      "creator": "Rocket Meteor",
+      "visits": 9745,
+      "playing": 0,
+      "favorites": 36,
+      "maxPlayers": 7,
+      "genre": "",
+      "created": "2026-04-04T20:20:48.396Z",
+      "updated": "2026-10-31T07:22:54.3Z",
+      "upVotes": 23,
+      "downVotes": 11,
+      "likes": 68,
+      "icon": "https://tr.rbxcdn.com/180DAY-dc0853290632476d7a83a10d42da3813/150/150/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-6cd7b0a6436b4a90c8af59a25b1f632f/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-34453f235c9ed04059c61f6d3acad23e/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-a75a73d1dacf630a3f5869c02606a97b/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-0d7131e7f9c5225f7372cce90f487fe1/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-cb6421fcc278bb30c95076f15333f02b/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-3cc1e5cea1ec7738ec0a703adde32bef/768/432/Image/Png/noFilter"
+      ],
+      "videos": []
+    },
+    {
       "placeId": 108138370693321,
       "universeId": 8092295758,
+      "groupId": 17387910,
       "name": "[🎃] Troll Avalanche 😈",
       "description": "🎃 HALLOWEEN EVENT! Grab candy on the stairs to unlock the PUMPKIN GLOVE and throw pumpkins from the top!\n\n🚗💥 Cars, toilets, barrels, beds and even HOUSES crash down a 1,000 m staircase. Can you reach the top?\n\n👍 LIKE + JOIN THE GROUP FOR FREE CASH! 👍\n\n🏃 Run, dodge and hide behind the blocks. Don't get flattened!\n🏆 Reach the top to win Cash, then grab FREE boxes, cars, BOMBS and mystery boxes to throw at everyone below!\n😈 Troll your friends: freeze, blind, blow up or push them!\n🧤 Unlock gloves, coils, jetpacks and magic carpets. Rebirth to get even stronger!\n🎁 Play 5, 10, 20 and 30 minutes for FREE shields, the Gold Glove, the God Coil and the Jet Pack!\n🔁 New round every 10 minutes.\n\n😎 Survive. Troll. Repeat.",
       "creator": "Rocket Meteor",
@@ -68,6 +129,8 @@
       "genre": "",
       "created": "2025-07-06T23:50:29.257Z",
       "updated": "2026-12-07T04:06:15.977Z",
+      "upVotes": 17,
+      "downVotes": 9,
       "likes": 65,
       "icon": "https://tr.rbxcdn.com/180DAY-be9484c4a600398bcd9c2a6cf3339dd8/150/150/Image/Png/noFilter",
       "thumbnails": [
@@ -85,33 +148,58 @@
       "videos": []
     },
     {
-      "placeId": 107848717127408,
-      "universeId": 9990704332,
-      "name": "Don't Let Celebrities Crush You",
-      "description": "🌟 Welcome to Don't Let Celebrities Crush You! 😨\n\n🏃‍♂️ DASH fast and grab all the Brainrots!\n🧌 DODGE the giants and don't get squashed!\n💸 UPGRADE your Brainrots to multiply your cash!\n🏗️ EXPAND your base to unlock more space!\n\n💎 PREMIUM BENEFITS: Premium members automatically get a +20% Cash Boost! 💰\n\n👍 Don't forget to Like and ⭐ Favorite the game if you enjoy it!\n\nTags:\nSurvival, Giants, Stomp, Run, Simulator, Tycoon, Base Building, Meme, Funny, Dodge, Escape",
+      "placeId": 71541333892738,
+      "universeId": 7584476918,
+      "groupId": 17387910,
+      "name": "Bloxidextro",
+      "description": "🎮 Bloxidextro – ¿Tienes el control absoluto?\n\n¿Crees que puedes dominar dos personajes a la vez? 🧠💥 En Bloxidextro, deberás usar ambas manos para guiar a dos Jugadores a través de mazmorras llenas de trampas, acertijos y desafíos extremos. Solo los más rápidos, astutos y coordinados llegarán al final.\n\n👣 Maneja a dos jugadores al mismo tiempo.\n⏳ Reúne tus mitades antes de que el tiempo se agote... o repite el nivel.\n🏆 Desbloquea 40/100 niveles llenos de secretos, obstáculos mortales y giros inesperados.\n\n¿Tienes lo que se necesita para convertirte en el Rey de la Mazmorra? ⚔️\nDemuestra tu destreza. Sorprende a todos.\n🔥 La leyenda empieza cuando presionas \"Jugar\".\n\n👍Nuevos mapas con 100 Me gusta\n\n🎮¡Hecho con por Rocket Meteor!",
       "creator": "Rocket Meteor",
-      "visits": 9745,
+      "visits": 4641,
       "playing": 0,
-      "favorites": 36,
-      "maxPlayers": 7,
+      "favorites": 34,
+      "maxPlayers": 12,
       "genre": "",
-      "created": "2026-04-04T20:20:48.396Z",
-      "updated": "2026-10-31T07:22:54.3Z",
-      "likes": 68,
-      "icon": "https://tr.rbxcdn.com/180DAY-dc0853290632476d7a83a10d42da3813/150/150/Image/Png/noFilter",
+      "created": "2025-04-22T20:56:50.617Z",
+      "updated": "2026-10-31T19:58:47.606Z",
+      "upVotes": 72,
+      "downVotes": 32,
+      "likes": 69,
+      "icon": "https://tr.rbxcdn.com/180DAY-61149ff19f0fcaa45fc41c9a7d38b4c5/150/150/Image/Png/noFilter",
       "thumbnails": [
-        "https://tr.rbxcdn.com/180DAY-6cd7b0a6436b4a90c8af59a25b1f632f/768/432/Image/Png/noFilter",
-        "https://tr.rbxcdn.com/180DAY-34453f235c9ed04059c61f6d3acad23e/768/432/Image/Png/noFilter",
-        "https://tr.rbxcdn.com/180DAY-a75a73d1dacf630a3f5869c02606a97b/768/432/Image/Png/noFilter",
-        "https://tr.rbxcdn.com/180DAY-0d7131e7f9c5225f7372cce90f487fe1/768/432/Image/Png/noFilter",
-        "https://tr.rbxcdn.com/180DAY-cb6421fcc278bb30c95076f15333f02b/768/432/Image/Png/noFilter",
-        "https://tr.rbxcdn.com/180DAY-3cc1e5cea1ec7738ec0a703adde32bef/768/432/Image/Png/noFilter"
+        "https://tr.rbxcdn.com/180DAY-de9d27f8d3e28966ea3db2ab8a4003e6/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-08497a37c49336b067bca7635fd650d4/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-03f5fb80bed388a383e97eea5f591f77/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-8db1ab0e0eec4d0038a7c1e277ee61a5/768/432/Image/Png/noFilter"
+      ],
+      "videos": []
+    },
+    {
+      "placeId": 17166282321,
+      "universeId": 5878464969,
+      "groupId": 17387910,
+      "name": "Next Game Soon",
+      "description": "",
+      "creator": "Rocket Meteor",
+      "visits": 0,
+      "playing": 0,
+      "favorites": 1,
+      "maxPlayers": 50,
+      "genre": "",
+      "created": "2024-04-16T03:47:54.687Z",
+      "updated": "2025-09-16T13:55:31.343Z",
+      "upVotes": 0,
+      "downVotes": 0,
+      "likes": null,
+      "icon": "https://tr.rbxcdn.com/180DAY-32c9258ef16ed5629d2ec83453cd6e17/150/150/Image/Png/noFilter",
+      "thumbnails": [
+        "https://tr.rbxcdn.com/180DAY-ea883403c53f6e5d626930f4c86b1559/768/432/Image/Png/noFilter"
       ],
       "videos": []
     },
     {
       "placeId": 16125269940,
       "universeId": 5572003072,
+      "groupId": null,
       "name": "(UPD 2.1) Anime Color Block Run (Beta)",
       "description": "I hope you enjoy it (Weekly Update) 🌟\n(1) Updates 🎮\n(2) Credits 📜\n(3) Additional (Recommended) 📰\n\n(1) Update 2.0--> (Weekly Updates) 🌟\n(1)-> More bug fixes 🚀\n(2)->AFK mode added\n(3)-> Optimization improvement 💻\n(4)->Push other players\n(5)->Support for (mobile and console) ->Progress 100%/100%\n(6)-> Progress of (Beta) 38%/100% 📈\n(7)->New update store 💪\n(8) More ->Added some things that you will see inside the game 🎁\n\n(2) Credits 📜\nDeveloper: @Elpepe09081766555👨‍💻\nScreenwriter: @Elpepe09081766555 💻\nBuilder: @Elpepe09081766555 and @TheCapo013 👷‍♂️👷‍♂️\nUI Designer: @TheCapo013 🎨\nGroup: Code Master Studios (Roblox) 🏢\n\n(3)additional\nCodes: (5 Likes), (10 Likes), Next 25 Likes\n\nIf you liked the game don't forget to leave your Like. I would appreciate it and it motivates me to Upload more Updates and Join My Roblox Group: Code Master Studios (Roblox) (Thanks for Reading :D) 🌟👍",
       "creator": "PimpoliDev Fans",
@@ -122,6 +210,8 @@
       "genre": "",
       "created": "2024-01-26T21:21:05.09Z",
       "updated": "2026-12-08T19:27:03.277Z",
+      "upVotes": 46,
+      "downVotes": 6,
       "likes": 88,
       "icon": "https://tr.rbxcdn.com/180DAY-c0789441007b4e2d4eae6ae405dd3ba3/150/150/Image/Png/noFilter",
       "thumbnails": [
@@ -136,6 +226,7 @@
     {
       "placeId": 107726833867004,
       "universeId": 9404016952,
+      "groupId": null,
       "name": "67 Red Light Green Light",
       "description": "Welcome to 67 Red Light Green Light!\n\nMove and reach the end, but make sure 67 doesn't see you! 🤚\nDON'T MOVE when the light turns RED 🔴\nPlay Obbys and mazes and earn CASH! 💸\nBuy Slap and coils to TROLL other players! 😂\n\nMade with love by Sofun Games! ❤️\n\nLike the game and join the group to get a FREE CHEST! 👍💰\n\n200 Likes 👍 to Release Update! ⭐🔥",
       "creator": "SoFun Games.",
@@ -146,35 +237,14 @@
       "genre": "",
       "created": "2025-12-22T16:00:31.647Z",
       "updated": "2026-10-24T18:11:55.765Z",
+      "upVotes": 23,
+      "downVotes": 10,
       "likes": 70,
       "icon": "https://tr.rbxcdn.com/180DAY-97ef9208277dc5011f1fee7fe2f8a77d/150/150/Image/Png/noFilter",
       "thumbnails": [
         "https://tr.rbxcdn.com/180DAY-2976bb7a6b7f08a5864dd4d6528d4501/768/432/Image/Png/noFilter",
         "https://tr.rbxcdn.com/180DAY-774c650881b414916539c60124edcd2d/768/432/Image/Png/noFilter",
         "https://tr.rbxcdn.com/180DAY-79140f79d975625b987096c58d895d78/768/432/Image/Png/noFilter"
-      ],
-      "videos": []
-    },
-    {
-      "placeId": 71541333892738,
-      "universeId": 7584476918,
-      "name": "Bloxidextro",
-      "description": "🎮 Bloxidextro – ¿Tienes el control absoluto?\n\n¿Crees que puedes dominar dos personajes a la vez? 🧠💥 En Bloxidextro, deberás usar ambas manos para guiar a dos Jugadores a través de mazmorras llenas de trampas, acertijos y desafíos extremos. Solo los más rápidos, astutos y coordinados llegarán al final.\n\n👣 Maneja a dos jugadores al mismo tiempo.\n⏳ Reúne tus mitades antes de que el tiempo se agote... o repite el nivel.\n🏆 Desbloquea 40/100 niveles llenos de secretos, obstáculos mortales y giros inesperados.\n\n¿Tienes lo que se necesita para convertirte en el Rey de la Mazmorra? ⚔️\nDemuestra tu destreza. Sorprende a todos.\n🔥 La leyenda empieza cuando presionas \"Jugar\".\n\n👍Nuevos mapas con 100 Me gusta\n\n🎮¡Hecho con por Rocket Meteor!",
-      "creator": "Rocket Meteor",
-      "visits": 4641,
-      "playing": 0,
-      "favorites": 34,
-      "maxPlayers": 12,
-      "genre": "",
-      "created": "2025-04-22T20:56:50.617Z",
-      "updated": "2026-10-31T19:58:47.606Z",
-      "likes": 69,
-      "icon": "https://tr.rbxcdn.com/180DAY-61149ff19f0fcaa45fc41c9a7d38b4c5/150/150/Image/Png/noFilter",
-      "thumbnails": [
-        "https://tr.rbxcdn.com/180DAY-de9d27f8d3e28966ea3db2ab8a4003e6/768/432/Image/Png/noFilter",
-        "https://tr.rbxcdn.com/180DAY-08497a37c49336b067bca7635fd650d4/768/432/Image/Png/noFilter",
-        "https://tr.rbxcdn.com/180DAY-03f5fb80bed388a383e97eea5f591f77/768/432/Image/Png/noFilter",
-        "https://tr.rbxcdn.com/180DAY-8db1ab0e0eec4d0038a7c1e277ee61a5/768/432/Image/Png/noFilter"
       ],
       "videos": []
     }

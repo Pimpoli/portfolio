@@ -39,128 +39,51 @@
   }
 
   // ─── Juegos ────────────────────────────────────────────────────────────────
-  function blank(g) {
-    return {
-      placeId: g.placeId, universeId: null, name: g.name, description: '', creator: '',
-      visits: null, playing: null, favorites: null, maxPlayers: null, genre: '', created: null, updated: null,
-      likes: null, icon: null, thumbnails: [], videos: null, live: false,
-    };
-  }
+  // Las tarjetas y los contadores de una página comparten el mismo catálogo.
+  const groupOnly = Boolean(document.querySelector('#games-container[data-group-only]'));
+  const site = groupOnly ? { ...window.SITE, extraGames: [] } : window.SITE;
 
-  // Normaliza una entrada de data/roblox.json al formato que usan las tarjetas
-  function fromSnapshot(g, s) {
-    if (!s) return blank(g);
+  function normalizeGame(s) {
     return {
-      ...blank(g),
-      universeId: num(s.universeId),
-      name: typeof s.name === 'string' && s.name ? s.name : g.name,
-      description: typeof s.description === 'string' ? s.description : '',
-      creator: typeof s.creator === 'string' ? s.creator : '',
+      placeId: s.placeId, universeId: num(s.universeId), groupId: num(s.groupId),
+      name: String(s.name || ''), description: String(s.description || ''), creator: String(s.creator || ''),
       visits: num(s.visits), playing: num(s.playing), favorites: num(s.favorites),
+      upVotes: num(s.upVotes), downVotes: num(s.downVotes), likes: num(s.likes),
       maxPlayers: num(s.maxPlayers), genre: typeof s.genre === 'string' ? s.genre : '',
       created: typeof s.created === 'string' ? s.created : null,
-      updated: typeof s.updated === 'string' ? s.updated : null, likes: num(s.likes),
+      updated: typeof s.updated === 'string' ? s.updated : null,
       icon: httpsUrl(s.icon),
       thumbnails: Array.isArray(s.thumbnails) ? s.thumbnails.map(httpsUrl).filter(Boolean) : [],
       videos: Array.isArray(s.videos)
-        ? s.videos.filter((v) => v && YT.test(v.id || '')).map((v) => ({ id: v.id, title: String(v.title || '') }))
+        ? s.videos.filter(v => v && YT.test(v.id || '')).map(v => ({ id: v.id, title: String(v.title || '') }))
         : null,
-      // Solo cuenta como dato real si trae algo más que el nombre
-      live: Boolean(s.name && (num(s.visits) !== null || (Array.isArray(s.thumbnails) && s.thumbnails.length))),
     };
   }
 
-  // Une datos en vivo sobre la copia: lo que no haya llegado en vivo se queda como estaba
-  function merge(base, live) {
-    if (!live || !live.live) return base;
-    const out = { ...base };
-    for (const [k, v] of Object.entries(live)) {
-      if (k === 'thumbnails') { if (v.length) out.thumbnails = v; continue; }
-      if (k === 'videos') continue;
-      if (v !== null && v !== '' && v !== undefined) out[k] = v;
-    }
-    out.live = true;
-    return out;
-  }
-
-  async function universeId(placeId) {
-    const d = await cachedJSON(
-      `rbx_uid_${placeId}`,
-      `https://apis.roproxy.com/universes/v1/places/${placeId}/universe`,
-      {}, 24 * 60 * 60_000
-    );
-    return num(d?.universeId);
-  }
-
-  async function loadLive(known = {}) {
-    const list = window.SITE.games;
-    // Si la copia ya trae el universeId, no hace falta preguntarlo
-    const ids = await Promise.all(list.map((g) => known[g.placeId] || universeId(g.placeId)));
-    const uids = ids.filter(Boolean);
-    if (!uids.length) return null;
-
-    const q = uids.join(',');
-    const [i, ic, th, v] = await Promise.all([
-      cachedJSON(`rbx_games_${q}`, `https://games.roproxy.com/v1/games?universeIds=${q}`),
-      cachedJSON(`rbx_icons_${q}`, `https://thumbnails.roproxy.com/v1/games/icons?universeIds=${q}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`),
-      cachedJSON(`rbx_thumbs_${q}`, `https://thumbnails.roproxy.com/v1/games/multiget/thumbnails?universeIds=${q}&countPerUniverse=10&defaults=true&size=768x432&format=Png&isCircular=false`),
-      cachedJSON(`rbx_votes_${q}`, `https://games.roproxy.com/v1/games/votes?universeIds=${q}`),
-    ]);
-    const info = {}, icons = {}, thumbs = {}, votes = {};
-    (i?.data || []).forEach((g) => { info[g.id] = g; });
-    (ic?.data || []).forEach((x) => { if (httpsUrl(x.imageUrl)) icons[x.targetId] = x.imageUrl; });
-    (th?.data || []).forEach((x) => { thumbs[x.universeId] = (x.thumbnails || []).map((t) => httpsUrl(t.imageUrl)).filter(Boolean); });
-    (v?.data || []).forEach((x) => { votes[x.id] = x; });
-
-    return list.map((g, idx) => {
-      const uid = ids[idx];
-      const d = uid ? info[uid] : null;
-      const vt = uid ? votes[uid] : null;
-      const totalVotes = vt ? (vt.upVotes || 0) + (vt.downVotes || 0) : 0;
-      return {
-        ...blank(g),
-        universeId: uid,
-        name: d?.name || g.name,
-        description: d?.description || '',
-        creator: d?.creator?.name || '',
-        visits: num(d?.visits),
-        playing: num(d?.playing),
-        favorites: num(d?.favoritedCount),
-        maxPlayers: num(d?.maxPlayers),
-        genre: d?.genre && d.genre !== 'All' ? d.genre : '',
-        created: d?.created || null,
-        updated: d?.updated || null,
-        likes: totalVotes ? Math.round((vt.upVotes / totalVotes) * 100) : null,
-        icon: (uid && icons[uid]) || null,
-        thumbnails: (uid && thumbs[uid]) || [],
-        live: Boolean(d),
-      };
-    });
-  }
-
-  // Lo más rápido disponible: la copia local; si no existe, en vivo
-  let gamesPromise = null;
+  let gamesPromise;
   function getGames() {
     if (!gamesPromise) {
-      gamesPromise = snapshot().then(async (snap) => {
-        const byPlace = {};
-        (snap?.games || []).forEach((s) => { if (s && s.placeId) byPlace[s.placeId] = s; });
-        const base = window.SITE.games.map((g) => fromSnapshot(g, byPlace[g.placeId]));
-        if (base.some((g) => g.live)) return base;
-        const live = await loadLive();
-        return live ? base.map((b, i) => merge(b, live[i])) : base;
+      gamesPromise = snapshot().then(snap => {
+        const list = Array.isArray(snap?.games) ? snap.games : [];
+        return list.filter(g => g?.placeId && (!groupOnly || g.groupId === site.robloxGroupId)).map(normalizeGame);
       });
     }
     return gamesPromise;
   }
 
-  // Datos en vivo encima de lo que ya se mostró (jugadores conectados al momento, etc.)
   async function refreshGames(current) {
-    const known = {};
-    (current || []).forEach((g) => { if (g.universeId) known[g.placeId] = g.universeId; });
-    const live = await loadLive(known);
-    if (!live) return null;
-    return (current || live.map(blank)).map((b, i) => merge(b, live[i]));
+    try {
+      const { collectGames } = await import('./roblox-games.mjs');
+      const get = url => cachedJSON('rbx_games_' + url, url.replace('.roblox.com/', '.roproxy.com/'));
+      const { games, fresh } = await collectGames(site, current, get);
+      if (!fresh) return null;
+      const list = games.map(normalizeGame);
+      gamesPromise = Promise.resolve(list);
+      return list;
+    } catch (err) {
+      console.warn('Roblox: using the saved games list.', err);
+      return null;
+    }
   }
 
   // Vídeos de YouTube de la galería del juego en Roblox (de la copia, o en vivo al abrir el juego)

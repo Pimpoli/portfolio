@@ -44,7 +44,7 @@
     }
     .studio-hero .hero-lead { max-width: 600px; }
     .studio-hero .hero-cta { justify-content: center; }
-    .studio-stats { width: 100%; max-width: 720px; margin: 48px auto 0; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: left; }
+    .studio-stats { width: 100%; max-width: 1000px; margin: 48px auto 0; text-align: left; }
     .brand-back { color: var(--muted); font-weight: 600; margin-right: 2px; }
     .info-card dd a { color: var(--accent-text); }
     .info-card dd a:hover { text-decoration: underline; }
@@ -56,12 +56,11 @@
     @media (max-width: 600px) { .founder-card--banner .founder-card__cta { padding: 0 14px; min-height: 40px; } }
     @media (max-width: 900px) {
       .studio-hero { padding-bottom: 64px; }
-      .studio-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 32px; }
+      .studio-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 32px; }
       .studio-stats .stat-card { padding: 16px; }
       .studio-stats .stat-number { font-size: 28px; }
     }
     @media (max-width: 480px) {
-      .studio-stats { grid-template-columns: 1fr; }
       .contact-grid--4 { grid-template-columns: 1fr; }
     }
     @media (min-width: 1101px) { .contact-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -135,8 +134,12 @@
             <span class="stat-label" data-i18n="studio.membersLabel">Group members</span>
           </div>
           <div class="stat-card reveal">
-            <span class="stat-number" data-stat="games">7</span>
+            <span class="stat-number" data-stat="games">—</span>
             <span class="stat-label" data-i18n="studio.gamesPublished">Published games</span>
+          </div>
+          <div class="stat-card reveal">
+            <span class="stat-number" data-stat="visits">—</span>
+            <span class="stat-label" data-i18n="stats.visits">Total visits</span>
           </div>
         </div>
       </div>
@@ -178,10 +181,15 @@
           <p class="eyebrow" data-i18n="studio.navGames">Games</p>
           <h2 class="section-title" data-i18n="studio.gamesTitle">Studio games</h2>
           <p class="section-lead" data-i18n="studio.gamesSubtitle">All games published under Rocket Meteor on Roblox.</p>
+          <dl class="game-totals">
+            <div><dt data-i18n="games.modal.favorites">Favorites</dt><dd data-stat="favorites">—</dd></div>
+            <div><dt data-i18n="games.modal.likes">Likes</dt><dd data-stat="upVotes">—</dd></div>
+            <div><dt data-i18n="games.modal.playingNow">Playing now</dt><dd data-stat="playing">—</dd></div>
+          </dl>
         </div>
-        <div class="card-grid" id="games-container" data-expanded="false"></div>
+        <div class="card-grid" id="games-container" data-group-only data-expanded="true"></div>
         <div class="more-row">
-          <button class="btn btn--outline" id="load-more-games" type="button" aria-controls="games-container" aria-expanded="false" hidden>View all games</button>
+          <button class="btn btn--outline" id="load-more-games" type="button" aria-controls="games-container" aria-expanded="true" hidden>View all games</button>
         </div>
 
         <a class="founder-card founder-card--banner reveal" href="https://www.roblox.com/communities/17387910/Rocket-Meteor" target="_blank" rel="noopener">

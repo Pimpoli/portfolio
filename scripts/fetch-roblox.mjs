@@ -11,10 +11,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { collectGames } from '../js/roblox-games.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'data', 'roblox.json');
-const YT = /^[\w-]{11}$/;
 
 // ─── Configuración: se lee de js/config.js para no repetir los IDs ──────────
 async function loadConfig() {
@@ -58,69 +58,8 @@ const https = (u) => (typeof u === 'string' && u.startsWith('https://') ? u : nu
 // ─── Recogida de datos ───────────────────────────────────────────────────────
 export async function collect(site, previous = {}, fetchImpl = globalThis.fetch) {
   const get = (url) => getJSON(url, { fetchImpl });
-  const prevGames = {};
-  (previous.games || []).forEach((g) => { if (g?.placeId) prevGames[g.placeId] = g; });
-
-  // placeId → universeId (si falla, el de la copia anterior)
-  const uids = await Promise.all(site.games.map(async (g) => {
-    const d = await get(`https://apis.roblox.com/universes/v1/places/${g.placeId}/universe`);
-    return num(d?.universeId) ?? num(prevGames[g.placeId]?.universeId);
-  }));
-  const valid = uids.filter(Boolean);
-  const q = valid.join(',');
-
-  const info = {}, icons = {}, thumbs = {}, votes = {}, media = {};
-  if (valid.length) {
-    const [i, ic, th, v] = await Promise.all([
-      get(`https://games.roblox.com/v1/games?universeIds=${q}`),
-      get(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${q}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`),
-      get(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${q}&countPerUniverse=10&defaults=true&size=768x432&format=Png&isCircular=false`),
-      get(`https://games.roblox.com/v1/games/votes?universeIds=${q}`),
-    ]);
-    (i?.data || []).forEach((g) => { info[g.id] = g; });
-    (ic?.data || []).forEach((x) => { if (x.state === 'Completed' && https(x.imageUrl)) icons[x.targetId] = x.imageUrl; });
-    (th?.data || []).forEach((x) => {
-      const list = (x.thumbnails || []).filter((t) => t.state === 'Completed').map((t) => https(t.imageUrl)).filter(Boolean);
-      if (list.length) thumbs[x.universeId] = list;
-    });
-    (v?.data || []).forEach((x) => { votes[x.id] = x; });
-
-    // Vídeos de YouTube de la galería de cada juego
-    await Promise.all(valid.map(async (uid) => {
-      const m = await get(`https://games.roblox.com/v2/games/${uid}/media`);
-      if (m?.data) {
-        media[uid] = m.data
-          .filter((x) => x.assetType === 'YouTubeVideo' && YT.test(x.videoHash || '') && x.approved !== false)
-          .map((x) => ({ id: x.videoHash, title: String(x.videoTitle || '') }));
-      }
-    }));
-  }
-
-  const games = site.games.map((g, idx) => {
-    const uid = uids[idx];
-    const prev = prevGames[g.placeId] || {};
-    const d = uid ? info[uid] : null;
-    const vt = uid ? votes[uid] : null;
-    const total = vt ? (vt.upVotes || 0) + (vt.downVotes || 0) : 0;
-    return {
-      placeId: g.placeId,
-      universeId: uid ?? null,
-      name: d?.name || prev.name || g.name,
-      description: d ? (d.description || '') : (prev.description || ''),
-      creator: d?.creator?.name || prev.creator || '',
-      visits: num(d?.visits) ?? num(prev.visits),
-      playing: num(d?.playing) ?? num(prev.playing),
-      favorites: num(d?.favoritedCount) ?? num(prev.favorites),
-      maxPlayers: num(d?.maxPlayers) ?? num(prev.maxPlayers),
-      genre: d ? (d.genre && d.genre !== 'All' ? d.genre : '') : (prev.genre || ''),
-      created: d?.created || prev.created || null,
-      updated: d?.updated || prev.updated || null,
-      likes: total ? Math.round((vt.upVotes / total) * 100) : num(prev.likes),
-      icon: (uid && icons[uid]) || https(prev.icon),
-      thumbnails: (uid && thumbs[uid]) || (Array.isArray(prev.thumbnails) ? prev.thumbnails : []),
-      videos: (uid && media[uid]) || (Array.isArray(prev.videos) ? prev.videos : []),
-    };
-  });
+  const { games, fresh, groupFetched } = await collectGames(site, previous.games || [], get, { withVideos: true });
+  if (!groupFetched) console.warn('::warning::Listado del grupo incompleto. Se conserva la lista anterior.');
 
   // Perfil, avatar y grupo
   const uidUser = site.robloxUserId;
@@ -147,7 +86,7 @@ export async function collect(site, previous = {}, fetchImpl = globalThis.fetch)
     },
     group: { members: num(group?.memberCount) ?? num(previous.group?.members) },
     games,
-    _fresh: Boolean(valid.length && Object.keys(info).length) || Boolean(user),
+    _fresh: fresh || Boolean(user),
   };
 }
 
