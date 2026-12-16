@@ -1,5 +1,27 @@
 [
   {
+    "id": "press-the-button",
+    "title": "Press the Button",
+    "genre": "Idle",
+    "subgenre": "Aventura de botones",
+    "summary": "Pulsa el botón, junta oro, mejora tu equipo y renace para llegar más lejos.",
+    "description": "Un juego hecho con ROME Studio a partir de la versión de Roblox. Pulsa el botón para ganar oro, compra mejoras y objetos, y cuando quieras empezar de nuevo con ventaja, renace. Tu partida se guarda en este navegador.",
+    "controls": "Usa el ratón o toca la pantalla.",
+    "keyboard": "Mueve el ratón y haz clic en los botones y en el botón rojo.",
+    "touch": "Toca el botón rojo y los menús.",
+    "tip": "La primera carga descarga el juego completo (unos 40 MB). Las siguientes visitas son más rápidas.",
+    "tile": 0,
+    "author": "Rocket Meteor",
+    "creator": "rocket-meteor",
+    "created": "2026-12-16",
+    "updated": "2026-12-16",
+    "version": 1,
+    "bytes": 82685734,
+    "badges": [],
+    "web": "games-web/press-the-button/index.html",
+    "cover": "games-web/press-the-button/cover.webp"
+  },
+  {
     "id": "roma-rush",
     "title": "Roma Rush",
     "genre": "Arcade",
