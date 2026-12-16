@@ -1,7 +1,7 @@
 {
   "rome": {
     "meta": {
-      "title": "ROME Engine — Descargar | PimpoliDev"
+      "title": "ROME Studio — Descargar | PimpoliDev"
     },
     "nav": {
       "about": "Resumen",
@@ -12,13 +12,13 @@
     },
     "hero": {
       "badge": "Alpha · Prelanzamiento",
-      "lead": "Rocket Meteor Engine: un motor de juegos de código abierto basado en Godot, con un editor inspirado en Roblox Studio y scripting en Luau gracias a GodotLuau.",
+      "lead": "ROME Studio es un motor de juegos de código abierto basado en Godot. Su editor se inspira en Roblox Studio y permite programar en Luau gracias a GodotLuau.",
       "download": "Descargar para Windows",
       "github": "Ver en GitHub",
       "version": "Versión",
       "base": "Basado en",
       "osNote": "Por ahora ROME solo funciona en Windows. Las versiones para Linux, macOS y Android están en camino.",
-      "tag": "Un motor de Rocket Meteor"
+      "tag": "De Rocket Meteor"
     },
     "stats": {
       "version": "Versión actual",
@@ -27,7 +27,7 @@
       "license": "Licencia de código abierto"
     },
     "about": {
-      "eyebrow": "¿Qué es ROME?",
+      "eyebrow": "¿Qué es ROME Studio?",
       "title": "El motor de Godot, el flujo de trabajo de Roblox Studio",
       "lead1": "ROME conserva el núcleo de Godot y sus escenas reutilizables, y construye encima su propia interfaz, su organización de recursos y sus herramientas de creación. Si has usado Roblox Studio te sentirás como en casa: Explorador, Propiedades, la barra de herramientas, Insertar objeto y los mismos atajos.",
       "lead2": "Programas en Luau gracias a GodotLuau, que viene dentro de ROME y se actualiza con él: game, los servicios, LocalScript, ServerScript y ModuleScript funcionan como ya conoces.",
@@ -77,7 +77,7 @@
       "glCta": "Mira lo que puede hacer →"
     },
     "dl": {
-      "title": "Consigue ROME Engine",
+      "title": "Consigue ROME Studio",
       "lead": "Un solo .exe que abres con doble clic. Ya incluye el runtime de ROME y GodotLuau: no necesitas instalar Godot ni poner ninguna carpeta a su lado.",
       "ready": "Disponible",
       "winText": "Ejecutable independiente de 64 bits, sin instalador. Es la versión que compilamos y probamos en cada lanzamiento.",
@@ -172,7 +172,7 @@
       "r2": "No hay garantía de que una experiencia, plugin o API de Roblox funcione sin cambios.",
       "r3": "La plantilla Classic Obby se ha probado ejecutándola en local; ejecutarla con cliente y servidor en procesos separados todavía necesita más pruebas.",
       "issues": "¿Encontraste un error? Repórtalo en Issues →",
-      "disclaimer": "ROME Engine es un proyecto de Rocket Meteor / PimpoliDev. No está afiliado, respaldado ni patrocinado por Roblox Corporation ni por la Godot Foundation. La licencia MIT de Godot, sus autores y los avisos de sus dependencias se conservan en el repositorio."
+      "disclaimer": "ROME Studio es un proyecto de Rocket Meteor / PimpoliDev. No está afiliado, respaldado ni patrocinado por Roblox Corporation ni por la Godot Foundation. La licencia MIT de Godot, sus autores y los avisos de sus dependencias se conservan en el repositorio."
     },
     "cta": {
       "title": "¿Listo para probarlo?",

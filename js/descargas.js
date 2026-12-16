@@ -1,4 +1,4 @@
-// js/descargas.js — Páginas de ROME Engine y GodotLuau.
+// js/descargas.js — Páginas de ROME Studio y GodotLuau.
 // La versión escrita en el HTML se compara con la última de GitHub: si sale una nueva,
 // los botones, el tamaño, la huella y el historial se ponen al día sin tocar la página.
 

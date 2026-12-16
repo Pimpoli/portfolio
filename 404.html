@@ -18,8 +18,8 @@
     redirect = '/#destroygame';
   else if (/\/catcular$/i.test(path))
     redirect = '/catcular/';
-  else if (/\/rome([-_]?engine|%20engine)?$/i.test(path))
-    redirect = '/ROME-Engine/';
+  else if (/\/rome(?:(?:[-_]|%20)?(?:engine|studio))?$/i.test(path))
+    redirect = '/ROME-Studio/';
   else if (/\/godot([-_]|%20)?luau$/i.test(path))
     redirect = '/GodotLuau/';
 

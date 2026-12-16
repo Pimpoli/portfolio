@@ -254,8 +254,8 @@
     },
     "cta": {
       "title": "Quer tudo pronto para usar?",
-      "text": "O GodotLuau já vem embutido no ROME Engine, o editor da Rocket Meteor inspirado no Roblox Studio.",
-      "rome": "Ver o ROME Engine"
+      "text": "O GodotLuau já vem embutido no ROME Studio, o editor da Rocket Meteor inspirado no Roblox Studio.",
+      "rome": "Ver o ROME Studio"
     }
   }
 }

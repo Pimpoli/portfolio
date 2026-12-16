@@ -21,7 +21,7 @@
   let current = detectLanguage();
   window.translations = window.translations || {};
 
-  // Páginas con textos propios (ROME-Engine/, GodotLuau/): <meta name="page-locale" content="rome">
+  // Páginas con textos propios (ROME-Studio/, GodotLuau/): <meta name="page-locale" content="rome">
   // Su HTML ya está en inglés, así que solo tienen locales/<pagina>/es.json y pt.json
   const page = document.querySelector('meta[name="page-locale"]')?.content;
 
