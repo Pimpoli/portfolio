@@ -16,6 +16,8 @@
     redirect = '/RocketMeteor/';
   else if (/\/destroy[-_]?game$/i.test(path))
     redirect = '/#destroygame';
+  else if (/\/rome(?:[-_]|%20)?games$/i.test(path))
+    redirect = '/romegames/';
   else if (/\/catcular$/i.test(path))
     redirect = '/catcular/';
   else if (/\/rome(?:(?:[-_]|%20)?(?:engine|studio))?$/i.test(path))

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0c1018" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' https://140-82-29-142.sslip.io/romegames-api/; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <title>ROME Games · Juega desde el navegador</title>
+    <meta
+      name="description"
+      content="Seis juegos de Rocket Meteor para un jugador. Entra y juega gratis en tu navegador, sin cuenta ni descargas."
+    />
+    <link rel="canonical" href="https://pimpolidev.com/romegames/" />
+    <meta property="og:title" content="ROME Games" />
+    <meta
+      property="og:description"
+      content="Una partida a un clic. Arcade, carreras y puzles en tu navegador."
+    />
+    <meta property="og:image" content="https://pimpolidev.com/romegames/roma.webp" />
+    <link rel="icon" href="../img/ROME.png" />
+    <link rel="preload" as="font" type="font/woff2" href="outfit.woff2" crossorigin />
+    <link rel="preload" as="image" href="roma.webp" />
+    <link rel="stylesheet" href="./site.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="#inicio">
+          <img src="../img/ROME.webp" alt="" width="39" height="39" />
+          <span>
+            ROME
+            <b>Games</b>
+          </span>
+        </a>
+        <nav aria-label="Principal">
+          <a href="#inicio">
+            <i data-icon="home"></i>
+            Inicio
+          </a>
+          <a href="#biblioteca">
+            <i data-icon="library"></i>
+            Mis juegos
+          </a>
+          <a href="../ROME-Studio/" title="Descargar ROME Studio">
+            <i data-icon="build"></i>
+            Crear
+          </a>
+        </nav>
+        <label class="search">
+          <i data-icon="search"></i>
+          <input
+            type="search"
+            placeholder="Buscar juegos"
+            aria-label="Buscar juegos"
+            maxlength="55"
+            autocomplete="off"
+          />
+          <kbd>/</kbd>
+        </label>
+        <button class="discord" id="account" data-act="account">
+          <img src="../img/discord.webp" alt="" />
+          Entrar con Discord
+        </button>
+      </div>
+    </header>
+    <main class="wrap" id="main" tabindex="-1"><div class="loading">Cargando juegos…</div></main>
+    <noscript>Activa JavaScript en tu navegador para jugar.</noscript>
+    <footer class="wrap">
+      <a href="../RocketMeteor/">
+        <img width="24" height="24" alt="" src="../img/RocketMeteor.webp" />
+        Rocket Meteor
+      </a>
+      <a href="../ROME-Studio/">Descargar ROME Studio</a>
+      <button data-act="privacy">Privacidad</button>
+    </footer>
+    <dialog aria-labelledby="modal-title"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
