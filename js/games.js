@@ -6,7 +6,7 @@
   const grid = document.getElementById('games-container');
   if (!grid) return;
 
-  const { t, tf, el, icon, ICONS, asset, isRateLimited, showMediaDialog, confirmAction } = window.U;
+  const { t, tf, el, icon, ICONS, asset, compact, isRateLimited, showMediaDialog, confirmAction } = window.U;
   const moreBtn = document.getElementById('load-more-games');
   const VISIBLE = 3;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,14 +20,14 @@
   function card(g, i) {
     const cover = g.thumbnails[0];
     const meta = [];
-    if (g.visits !== null && g.visits !== undefined) meta.push(tf('games.visits', '{n} visits', { n: num(g.visits) }));
+    if (g.visits !== null && g.visits !== undefined) meta.push(tf('games.visits', '{n} visits', { n: compact(g.visits) }));
     if (g.likes !== null && g.likes !== undefined) meta.push(tf('games.likes', '{n}% likes', { n: g.likes }));
     const node = el('button', { class: 'game-card reveal' + (i >= VISIBLE ? ' is-extra' : ''), type: 'button', 'data-tilt': '' }, [
       el('span', { class: 'game-card__thumb' + (cover ? '' : ' is-placeholder') }, [
         cover ? el('img', { src: cover, alt: '', loading: 'lazy', width: 768, height: 432 }) : null,
         g.playing ? el('span', { class: 'live-badge' }, [
           el('span', { class: 'live-badge__dot', 'aria-hidden': 'true' }),
-          tf('games.playing', '{n} playing', { n: num(g.playing) }),
+          tf('games.playing', '{n} playing', { n: compact(g.playing) }),
         ]) : null,
       ]),
       el('span', { class: 'game-card__body' }, [
@@ -36,7 +36,10 @@
           : el('span', { class: 'game-card__icon is-placeholder' }),
         el('span', { class: 'game-card__text' }, [
           el('span', { class: 'game-card__title', text: g.name }),
-          meta.length ? el('span', { class: 'game-card__meta', text: meta.join(' · ') }) : null,
+          meta.length ? el('span', {
+            class: 'game-card__meta', text: meta.join(' · '),
+            title: g.visits >= 1000 ? tf('games.visits', '{n} visits', { n: num(g.visits) }) : null,
+          }) : null,
         ]),
       ]),
     ]);

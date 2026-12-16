@@ -241,14 +241,18 @@
     });
   }
 
-  // Formato compacto: 1.4M+, 12K+
+  // «51 mil+» / «51K+». El + indica un mínimo, así que no redondeamos hacia arriba.
+  const compactFormats = new Map();
   function compact(n) {
-    if (n >= 1_000_000) {
-      const m = n / 1_000_000;
-      return (Number.isInteger(m) ? m : m.toFixed(1)) + 'M+';
+    if (n < 1000) return String(n);
+    const lang = document.documentElement.lang || 'en';
+    if (!compactFormats.has(lang)) {
+      compactFormats.set(lang, new Intl.NumberFormat(lang, {
+        notation: 'compact', maximumFractionDigits: 1, roundingMode: 'trunc',
+      }));
     }
-    if (n >= 1_000) return Math.floor(n / 1000) + 'K+';
-    return String(n);
+    const value = n < 1_000_000 ? Math.floor(n / 1000) * 1000 : n;
+    return compactFormats.get(lang).format(value) + '+';
   }
 
   window.U = {

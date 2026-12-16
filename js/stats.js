@@ -11,7 +11,7 @@
     cancelAnimationFrame(frames.get(el));
     const target = Number(el.dataset.target);
     const fmt = new Intl.NumberFormat(document.documentElement.lang || 'en');
-    const format = n => (target >= 100000 ? window.U.compact(n) : fmt.format(n)) + (el.dataset.suffix || '');
+    const format = n => window.U.compact(n) + (el.dataset.suffix || '');
     if (el.dataset.stat) el.title = fmt.format(target);
     if (!animate || reduceMotion || !target) {
       el.textContent = format(target);

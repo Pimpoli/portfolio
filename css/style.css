@@ -664,10 +664,16 @@ ul { padding: 0; list-style: none; }
 
 /* Tech stack en dos grupos */
 .stack { display: flex; flex-direction: column; gap: 10px; }
+.chip--engine { gap: 6px; padding-inline: 12px; }
+a.chip--engine:hover, a.chip--engine:focus-visible { border-color: var(--accent-text); }
 .chip-tag {
+  --tag-color: var(--ingame);
   margin-left: 2px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
-  background: color-mix(in srgb, var(--ingame) 20%, transparent); color: color-mix(in srgb, var(--ingame) 70%, var(--text));
+  background: color-mix(in srgb, var(--tag-color) 18%, transparent); color: color-mix(in srgb, var(--tag-color) 70%, var(--text));
 }
+.chip-tag--public { --tag-color: var(--online); }
+.chip-tag--private { --tag-color: var(--studio); }
+:root[data-theme="light"] .chip-tag { color: color-mix(in srgb, var(--tag-color) 30%, var(--text)); }
 
 /* Sin desenfoque disponible, o con "reducir transparencia": superficies opacas */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
