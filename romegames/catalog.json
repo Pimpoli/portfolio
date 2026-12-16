@@ -4,8 +4,8 @@
     "title": "Roma Rush",
     "genre": "Arcade",
     "subgenre": "Carrera infinita",
-    "summary": "Salta las barreras de Roma y atrapa las cinco monedas de cada arco.",
-    "description": "El robot corre solo por los techos de Roma y cada vez va más rápido. Tú decides cuándo saltar las barreras. Sumas un punto por cada metro y 10 por cada moneda. Un solo choque termina la carrera.",
+    "summary": "Salta las barreras y recoge las cinco monedas de cada arco.",
+    "description": "El robot acelera a medida que avanza por los tejados de Roma. Cada metro vale un punto y cada moneda suma 10. Si rozas una barrera, se acaba la carrera.",
     "controls": "Salta con la barra espaciadora, ↑ o un toque. Repite en el aire para dar un segundo salto.",
     "keyboard": "Usa la barra espaciadora o ↑. Pulsa otra vez en el aire para el salto doble.",
     "touch": "Toca la pantalla para saltar. Tócala de nuevo en el aire para el segundo salto.",
@@ -30,15 +30,20 @@
         "score": 600,
         "title": "Leyenda de Roma"
       }
-    ]
+    ],
+    "shortcut": {
+      "keys": "Espacio",
+      "action": "Saltar",
+      "tap": "Toca para saltar"
+    }
   },
   {
     "id": "nebula",
     "title": "Nebula Drift",
     "genre": "Arcade",
     "subgenre": "Supervivencia espacial",
-    "summary": "Esquiva meteoritos y atrapa estrellas antes de perder tus tres vidas.",
-    "description": "Sube y baja el cohete para pasar entre los meteoritos. Cada segundo de vuelo te da 7 puntos y cada estrella vale 40. Tienes tres vidas para superar tu récord.",
+    "summary": "Guía el cohete entre meteoritos y atrapa las estrellas.",
+    "description": "Cada segundo de vuelo suma 7 puntos y cada estrella vale 40. Puedes chocar dos veces. Al tercer impacto pierdes la última vida.",
     "controls": "Mantén ↑ o ↓ para cambiar de altura, o desliza el dedo por la pantalla.",
     "keyboard": "Mantén ↑ o ↓ para subir o bajar el cohete.",
     "touch": "Desliza el dedo hacia arriba o abajo para guiar el cohete.",
@@ -63,19 +68,24 @@
         "score": 650,
         "title": "Años luz"
       }
-    ]
+    ],
+    "shortcut": {
+      "keys": "↑ ↓",
+      "action": "Mover el cohete",
+      "tap": "Desliza hacia arriba o abajo"
+    }
   },
   {
     "id": "gemas",
     "title": "Gemas del templo",
     "genre": "Puzles",
     "subgenre": "Combinación de colores",
-    "summary": "¿Cuántas gemas del mismo color puedes quitar de un solo golpe?",
-    "description": "Tienes 20 movimientos para sumar puntos. Quita grupos de dos o más gemas del mismo color que se toquen por un lado. Las de arriba caen en los huecos y pueden formar un grupo todavía más grande.",
+    "summary": "Junta tantas gemas del mismo color como puedas en 20 movimientos.",
+    "description": "Elige dos o más gemas del mismo color que se toquen por un lado. Al quitarlas, las de arriba caen en los huecos. Una pareja vale 20 puntos y un grupo de cuatro vale 80.",
     "controls": "Toca una gema del grupo o selecciónala con las flechas y pulsa la barra espaciadora.",
     "keyboard": "Mueve el cursor con las flechas y pulsa la barra espaciadora para quitar el grupo.",
     "touch": "Toca una sola gema para quitar todo su grupo.",
-    "tip": "Cuatro gemas juntas valen 80 puntos. Si las quitas en dos parejas, sumas solo 40 y gastas un movimiento más.",
+    "tip": "Busca una pareja entre dos grupos grandes de otro color. Al quitarla, los grupos pueden juntarse en una sola jugada.",
     "tile": 2,
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
@@ -96,15 +106,20 @@
         "score": 2500,
         "title": "Tesoro del templo"
       }
-    ]
+    ],
+    "shortcut": {
+      "keys": "↑ ← ↓ → Espacio",
+      "action": "Elegir y quitar",
+      "tap": "Toca un grupo de gemas"
+    }
   },
   {
     "id": "sunset",
     "title": "Sunset Drive",
     "genre": "Carreras",
     "subgenre": "Conducción arcade",
-    "summary": "Busca un hueco entre los autos y cambia de carril para recoger monedas.",
-    "description": "Tu auto acelera solo y tienes tres carriles para esquivar el tráfico. Sumas puntos por la distancia recorrida y 35 más por cada moneda. Si chocas, termina el viaje.",
+    "summary": "Esquiva el tráfico y recoge monedas en una autopista de tres carriles.",
+    "description": "El auto acelera solo. Ganas puntos por la distancia recorrida y 35 extra por cada moneda. Un choque pone fin a la carrera.",
     "controls": "Cambia de carril con las flechas ← y → o toca un lado de la pantalla.",
     "keyboard": "Usa las flechas ← y → para moverte un carril a la vez.",
     "touch": "Toca la mitad izquierda o derecha de la pantalla para cambiar de carril.",
@@ -129,15 +144,20 @@
         "score": 550,
         "title": "Sin frenos"
       }
-    ]
+    ],
+    "shortcut": {
+      "keys": "← →",
+      "action": "Cambiar de carril",
+      "tap": "Toca un lado para cambiar de carril"
+    }
   },
   {
     "id": "slime",
     "title": "Slime Summit",
     "genre": "Habilidad",
     "subgenre": "Plataformas verticales",
-    "summary": "Rebota sobre islas cada vez más angostas sin caer al vacío.",
-    "description": "El slime rebota en cuanto aterriza. Guíalo de lado a lado para subir entre las nubes. A medida que ganas altura, las islas se vuelven más angostas. Si caes por debajo de la pantalla, se acaba la partida.",
+    "summary": "Salta de isla en isla y lleva al slime tan alto como puedas.",
+    "description": "El slime rebota al aterrizar. Con cada salto ganas altura y las plataformas se hacen más estrechas. Si caes por debajo de la pantalla, se acaba la partida.",
     "controls": "Usa las flechas ← y → o mantén el dedo en un lado de la pantalla. El slime salta solo.",
     "keyboard": "Mantén presionada la flecha izquierda o derecha para moverte en el aire.",
     "touch": "Mantén el dedo en el lado de la pantalla hacia el que quieras moverte.",
@@ -162,15 +182,20 @@
         "score": 240,
         "title": "En la cima"
       }
-    ]
+    ],
+    "shortcut": {
+      "keys": "← →",
+      "action": "Mover el slime",
+      "tap": "Mantén pulsado un lado para moverte"
+    }
   },
   {
     "id": "faroles",
     "title": "Bosque de faroles",
     "genre": "Puzles",
     "subgenre": "Lógica",
-    "summary": "Diez niveles para iluminar el bosque. Cada toque cambia varias luces.",
-    "description": "Enciende todos los faroles a la vez para pasar de nivel. Cada toque cambia la luz del farol que eliges y la de sus vecinos en cruz. El tablero crece de 3 × 3 a 5 × 5 a lo largo de diez niveles.",
+    "summary": "Enciende todos los faroles del bosque a lo largo de diez niveles.",
+    "description": "Cada farol que toques cambia de estado junto con los que tiene arriba, abajo y a los lados. El tablero empieza con tres filas y termina con cinco. Puedes ganar hasta 500 puntos por nivel.",
     "controls": "Toca un farol o elígelo con las flechas y pulsa la barra espaciadora para cambiar las luces en cruz.",
     "keyboard": "Selecciona un farol con las flechas y pulsa la barra espaciadora.",
     "touch": "Toca el farol que quieras encender o apagar.",
@@ -195,6 +220,11 @@
         "score": 4500,
         "title": "Guardián del bosque"
       }
-    ]
+    ],
+    "shortcut": {
+      "keys": "↑ ← ↓ → Espacio",
+      "action": "Elegir y activar",
+      "tap": "Toca un farol para cambiar las luces"
+    }
   }
 ]

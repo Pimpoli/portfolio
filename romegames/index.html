@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#0c1018" />
+    <meta name="theme-color" content="#171819" />
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -20,12 +20,13 @@
       property="og:description"
       content="Una partida a un clic. Arcade, carreras y puzles en tu navegador."
     />
-    <meta property="og:image" content="https://pimpolidev.com/romegames/roma.webp" />
+    <meta property="og:image" content="https://pimpolidev.com/romegames/roma.webp?v=3" />
+    <meta property="og:image:alt" content="El robot de Roma Rush salta sobre una barrera para recoger monedas." />
     <link rel="icon" href="../img/ROME.png" />
     <link rel="preload" as="font" type="font/woff2" href="outfit.woff2" crossorigin />
-    <link rel="preload" as="image" href="landscapes.webp" />
-    <link rel="stylesheet" href="./site.css?v=2" />
-    <script type="module" src="./app.js?v=2"></script>
+    <link rel="preload" as="image" href="landscapes.webp?v=3" />
+    <link rel="stylesheet" href="./site.css?v=3" />
+    <script type="module" src="./app.js?v=3"></script>
   </head>
   <body>
     <a class="skip" href="#main">Saltar al contenido</a>
@@ -40,7 +41,7 @@
         <i data-icon="menu"></i>
       </button>
       <a class="logo" href="#inicio" aria-label="ROME Games">
-        <img src="../img/ROME.webp" alt="" width="33" height="33" />
+        <img src="../img/ROME.webp" alt="" width="30" height="30" />
         <span>
           ROME
           <b>Games</b>
@@ -90,6 +91,9 @@
           <i data-icon="compass"></i>
           Descubrir
         </a>
+      </nav>
+      <nav aria-label="Biblioteca">
+        <h2>Biblioteca</h2>
         <a href="#biblioteca">
           <i data-icon="recent"></i>
           Recientes
@@ -106,12 +110,13 @@
           <i data-icon="group"></i>
           Siguiendo
         </a>
-        <a class="compact" href="#biblioteca/avisos">
+        <a href="#biblioteca/avisos">
           <i data-icon="bell"></i>
           Avisos
         </a>
       </nav>
       <nav class="community" aria-label="Comunidad">
+        <h2>Comunidad</h2>
         <a href="#creador/rocket-meteor">
           <img src="../img/RocketMeteor.webp" alt="" width="22" height="22" />
           Rocket Meteor
@@ -121,7 +126,7 @@
           Discord
           <i data-icon="external"></i>
         </a>
-        <a href="../ROME-Studio/">
+        <a class="compact" href="../ROME-Studio/">
           <i data-icon="build"></i>
           ROME Studio
           <i data-icon="external"></i>

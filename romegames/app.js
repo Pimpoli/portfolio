@@ -1,5 +1,5 @@
 import { request, authorize, application } from './api.js';
-import { icon } from './icons.js?v=2';
+import { icon } from './icons.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main'),
@@ -80,7 +80,8 @@ const best = (g) => {
 const num = (n) => n.toLocaleString('es-MX');
 const origin = (g) => '#creador/' + g.creator;
 const authorImg = '<img width="26" height="26" src="../img/RocketMeteor.webp" alt="">';
-const genreNames = () => [...new Set(games.map((g) => g.genre))];
+const genreNames = () => Object.keys(categories).filter((name) => games.some((g) => g.genre === name));
+const genreIcons = { Arcade: 'game', Carreras: 'racing', Puzles: 'puzzle', Habilidad: 'aim' };
 const sectionLink = (href, text) => `<a class="more" href="${href}">${text} ${icon('arrow')}</a>`;
 const loginButton = `<button class="btn discord" data-act="account">${discord}Entrar con Discord</button>`;
 const categories = { Arcade: 'arcade', Carreras: 'carreras', Puzles: 'puzles', Habilidad: 'habilidad' };
@@ -92,11 +93,13 @@ function cardStats(g) {
   const s = likes(g);
   const score = best(g);
   const rating =
-    s.up + s.down ? `<span title="${s.up} a favor, ${s.down} en contra">${icon('up')}${rate(g)}</span>` : '';
+    s.up + s.down
+      ? `<span title="${s.up} a favor, ${s.down} en contra">${icon('up')}${rate(g)}</span>`
+      : '';
   const record = score
-    ? `<span title="Récord en este dispositivo">${icon('trophy')}${num(score)}</span>`
+    ? `<span class="high-score" title="Tu récord en este dispositivo">${icon('trophy')}${num(score)} pts</span>`
     : '';
-  return `${rating}${record}<span>${g.genre}</span>`;
+  return `${record}${rating}<span class="genre">${g.genre}</span><span class="subgenre">${g.subgenre}</span>`;
 }
 function grid(list, layout = 'square-grid') {
   const wide = layout === 'wide-grid';
@@ -106,28 +109,47 @@ function grid(list, layout = 'square-grid') {
     <article class="card" data-id="${g.id}">
       <a class="card-link" href="${link(g)}">
         <div class="cover">${art(g, wide)}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
-        <div class="caption">${wide ? `<div class="mini-cover">${art(g)}</div>` : ''}
-          <div><h3>${g.title}</h3><div class="meta" data-stats="${g.id}">${cardStats(g)}</div></div>
+        <div class="caption">
+          <h3>${g.title}</h3>
+          <div class="meta" data-stats="${g.id}">${cardStats(g)}</div>
         </div>
       </a>
-      <a href="#jugar/${g.id}" class="quick" aria-label="Jugar a ${g.title}">${icon('play')}</a>
+      <a href="#jugar/${g.id}" class="quick" aria-label="Jugar a ${g.title}" title="Jugar a ${g.title}">${icon('play')}</a>
     </article>`
     )
     .join('')}</div>`;
 }
-function collection(title, list, href, layout) {
-  return `<section><div class="listing"><h2>${title}</h2>${href ? sectionLink(href, 'Ver todo') : ''}</div>${grid(list, layout)}</section>`;
+function collection(title, list, href, layout, heading = 'h2') {
+  return `<section><div class="listing"><${heading}>${title}</${heading}>${href ? sectionLink(href, 'Ver todo') : ''}</div>${grid(list, layout)}</section>`;
 }
 
 function home() {
-  const history = recent(),
-    last = history[0];
-  // Prioritize other games of a genre the player has tried. Keep the full catalogue available.
-  const priority = (g) => (g === last ? 2 : g.genre === last.genre ? 0 : 1);
-  const ordered = last ? [...games].sort((a, b) => priority(a) - priority(b)) : games;
-  main.innerHTML = `<h1>Inicio</h1>
-    ${last ? collection('Continuar', history, history.length > 1 ? '#biblioteca' : null, history.length === 1 ? 'rail single' : 'rail') : ''}
-    ${collection('Recomendados', ordered, '#descubrir', 'wide-grid')}`;
+  const history = [...new Set(recent())];
+  const other = games.filter((g) => !history.includes(g));
+  if (history.length) {
+    const genre = history[0].genre;
+    other.sort((a, b) => Number(b.genre === genre) - Number(a.genre === genre));
+  }
+  const categoriesNav = `<nav class="genres" aria-label="Géneros">${genreNames()
+    .map((name) => `<a href="#descubrir/${categories[name]}">${icon(genreIcons[name])}${name}</a>`)
+    .join('')}</nav>`;
+  // When every game has been played, the history itself is the full catalogue.
+  const allPlayed = history.length > 0 && !other.length;
+  const rail = history.length <= 3 ? 'rail compact-list' : 'rail';
+  const previous =
+    history.length > 0 && !allPlayed
+      ? collection('Volver a jugar', history, history.length > 1 ? '#biblioteca' : null, rail, 'h1')
+      : '';
+  const heading = previous ? 'h2' : 'h1';
+  main.innerHTML = `${previous}
+    <section>
+      <div class="listing browse">
+        <${heading}>${allPlayed ? 'Volver a jugar' : 'Recomendados'}</${heading}>
+        ${categoriesNav}
+        ${sectionLink('#descubrir', 'Ver todo')}
+      </div>
+      ${grid(allPlayed ? history : other, 'wide-grid')}
+    </section>`;
 }
 function discover(category = '') {
   const tags = genreNames(),
@@ -146,7 +168,7 @@ function discover(category = '') {
       ${
         query
           ? `<button class="btn" data-act="clear">${icon('back')}Cerrar búsqueda</button>`
-          : `<div class="filters">${['Todos', ...tags].map((f) => `<a href="#descubrir${categories[f] ? '/' + categories[f] : ''}" aria-current="${(currentGenre || 'Todos') === f ? 'page' : 'false'}">${f}</a>`).join('')}</div>`
+          : `<div class="filters">${['Todos', ...tags].map((f) => `<a href="#descubrir${categories[f] ? '/' + categories[f] : ''}" aria-current="${(currentGenre || 'Todos') === f ? 'page' : 'false'}">${genreIcons[f] ? icon(genreIcons[f]) : ''}${f}</a>`).join('')}</div>`
       }
       <label class="sort">${icon('filter')}<select aria-label="Ordenar juegos">
         ${Object.entries({
@@ -174,7 +196,7 @@ function creator(g) {
   const list = games.filter((x) => x.creator === g.creator);
   main.innerHTML = `<div class="creator-line">${authorImg}<h1>${g.author}</h1>
     <span data-follow>${followButton(g)}</span></div>
-    ${collection('Juegos de ' + g.author, list, null, 'wide-grid')}`;
+    ${collection('Juegos publicados', list, null, 'wide-grid')}`;
 }
 const libraryTabs = {
   recientes: 'Recientes',
@@ -282,7 +304,13 @@ function badges(list) {
     <p>Alcanza los objetivos en una sola partida. Los récords y las insignias se guardan en este dispositivo.</p>
     <div class="badges">${entries
       .map(
-        ({ g, score, title, i, best }) => `<${list.length > 1 ? `a href="${link(g)}/insignias"` : 'div'} class="award ${best >= score ? 'won' : ''}">
+        ({
+          g,
+          score,
+          title,
+          i,
+          best,
+        }) => `<${list.length > 1 ? `a href="${link(g)}/insignias"` : 'div'} class="award ${best >= score ? 'won' : ''}">
       <div class="badge tier-${i}">${art(g)}<span>${icon(best >= score ? 'check' : 'lock')}</span></div>
       <div><h3>${title}</h3><small>${list.length > 1 ? g.title + ' · ' : ''}${num(score)} puntos</small>
       <progress max="${score}" value="${Math.min(best, score)}" aria-label="${title}"></progress>
@@ -298,7 +326,7 @@ function actions(g) {
     s = pref(g);
   return `<div class="social-row">
     <button class="social-action" data-act="favorite" aria-pressed="${!!s.favorite}">${icon('favorite')}${s.favorite ? 'En favoritos' : 'Favorito'}</button>
-    <button class="social-action" data-act="alerts" aria-pressed="${!!s.alerts}">${icon('bell')}${s.alerts ? 'Avisos activos' : 'Notificarme'}</button>
+    <button class="social-action" data-act="alerts" aria-pressed="${!!s.alerts}">${icon('bell')}${s.alerts ? 'Avisos activos' : 'Avisarme'}</button>
     <div class="vote">
       <button data-act="up" aria-label="Me gusta" aria-pressed="${s.vote === 1}">${icon('up')}<span>${num(up)}</span></button>
       <div class="ratio" title="${total ? num(total) + ' votos' : 'Todavía no hay votos'}"><strong>${rate(g)}</strong>
@@ -312,7 +340,7 @@ function facts(g) {
     ['Favoritos', social.offline ? '—' : num(likes(g).favorites)],
     ['Creado', date(g.created)],
     ['Actualizado', date(g.updated)],
-    ['Jugadores', '1'],
+    ['Modo', 'Individual'],
     ['Género', `<a href="#descubrir/${categories[g.genre]}">${g.genre}</a>`],
     ['Tamaño', Math.ceil(g.bytes / 1024) + ' KB'],
   ];
@@ -322,7 +350,7 @@ const panels = { info: 'Información', controles: 'Controles', insignias: 'Insig
 function detailPanel(g, key) {
   if (!Object.hasOwn(panels, key)) key = 'info';
   const content = {
-    info: () => `<h2>Descripción</h2><p>${g.description}</p><p><strong>Cómo jugar</strong> ${g.controls}</p>`,
+    info: () => `<h2>Descripción</h2><p>${g.description}</p>`,
     controles: () => `<h2>Cómo jugar</h2>
       <div class="instructions"><div>${icon('keyboard')}<div><h3>Teclado</h3><p>${g.keyboard}</p></div></div>
       <div>${icon('mobile')}<div><h3>Pantalla táctil</h3><p>${g.touch}</p></div></div></div>
@@ -331,6 +359,17 @@ function detailPanel(g, key) {
   };
   $('#panel').innerHTML = `${tabs(panels, key, (id) => link(g) + (id === 'info' ? '' : '/' + id))}
     <div class="about">${content[key]()}</div>`;
+}
+function shortcut(g) {
+  if (!g.shortcut) return '';
+  const { keys, action, tap } = g.shortcut;
+  return `<a class="shortcut" href="${link(g)}/controles" title="Ver controles">
+    <span class="keys">${keys
+      .split(' ')
+      .map((key) => `<kbd>${key}</kbd>`)
+      .join('')}${action}</span>
+    <span class="tap">${icon('mobile')}${tap}</span>
+  </a>`;
 }
 function details(g, key) {
   const score = best(g);
@@ -351,10 +390,12 @@ function details(g, key) {
       </div>
       <div class="info">
         <div class="titlebar"><h1>${g.title}</h1>${control('share', 'share', 'Compartir juego')}</div>
-        <div class="byline">De <a href="${origin(g)}">${authorImg} ${g.author}</a><span data-follow>${followButton(g)}</span></div>
-        <p class="type">${g.subgenre} · 1 jugador</p>
+        <div class="byline"><a href="${origin(g)}">${authorImg} ${g.author}</a><span data-follow>${followButton(g)}</span></div>
         <p class="summary">${g.summary}</p>
-        ${score ? `<div class="record">${icon('trophy')}Tu récord <b>${num(score)} pts</b></div>` : ''}
+        <div class="game-notes">
+          ${shortcut(g)}
+          ${score ? `<div class="record" title="Tu récord en este dispositivo">${icon('trophy')}${num(score)} pts</div>` : ''}
+        </div>
         <a class="primary btn wide" href="#jugar/${g.id}">${icon('play')}Jugar</a>
         <div id="social">${actions(g)}</div>
       </div>
@@ -466,6 +507,7 @@ function refresh() {
     ? icon('user') + `<span>${display}</span>`
     : discord + '<span>Entrar<em> con Discord</em></span>';
   account.setAttribute('aria-label', logged() ? social.name : 'Entrar con Discord');
+  account.classList.toggle('signed-in', logged());
   $('.identity strong').innerHTML = display;
   $('.identity .avatar').innerHTML = logged()
     ? escape(Array.from(social.name)[0] || '?').toUpperCase()
@@ -627,7 +669,8 @@ function handle(button) {
       break;
     case 'history':
       try {
-        for (const key of Object.keys(localStorage)) if (key.startsWith('rg.')) localStorage.removeItem(key);
+        for (const key of Object.keys(localStorage))
+          if (key.startsWith('rg.')) localStorage.removeItem(key);
         modal.close();
         toast('Historial y récords borrados');
         if (!stop) route();
@@ -721,6 +764,7 @@ modal.addEventListener('click', (e) => {
 document.addEventListener('click', (event) => {
   const el = event.target.closest('button,a');
   if (!el) return;
+  if (el.classList.contains('shortcut')) el.focus({ preventScroll: true });
   if (el.dataset.act === 'menu') {
     setMenu(sidebar.inert);
     if (!sidebar.inert && small.matches) sidebar.querySelector('a').focus();
@@ -807,7 +851,9 @@ async function route(typing = false) {
   const [page = 'inicio', slug, key] = (location.hash.slice(1) || 'inicio').split('/');
   if (small.matches) setMenu(false);
   if (page === 'juego' && current && current.id === slug && $('#panel')) {
+    const fromShortcut = key === 'controles' && document.activeElement?.classList.contains('shortcut');
     detailPanel(current, key);
+    if (fromShortcut) $('#panel').scrollIntoView({ block: 'nearest' });
     return;
   }
   stop?.();
@@ -835,7 +881,7 @@ async function route(typing = false) {
   const marker =
     page === 'biblioteca'
       ? libLink(slug || 'recientes')
-      : page === 'buscar'
+      : page === 'buscar' || page === 'descubrir'
         ? '#descubrir'
         : page === 'creador'
           ? '#creador/' + slug
@@ -893,7 +939,7 @@ try {
 } catch {}
 loadState();
 try {
-  const response = await fetch('./catalog.json?v=2');
+  const response = await fetch('./catalog.json?v=3');
   games = await response.json();
   route();
 } catch {
