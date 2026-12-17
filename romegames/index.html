@@ -24,9 +24,9 @@
     <meta property="og:image:alt" content="Captura de Meteor Miner: un asteroide con vetas brillantes junto a la tienda de mejoras." />
     <link rel="icon" href="./rome.svg" />
     <link rel="preload" as="font" type="font/woff2" href="outfit.woff2" crossorigin />
-    <link rel="stylesheet" href="./site.css?v=10" />
-    <link rel="stylesheet" href="./pages.css?v=2" />
-    <script type="module" src="./app.js?v=12"></script>
+    <link rel="stylesheet" href="./site.css?v=11" />
+    <link rel="stylesheet" href="./pages.css?v=3" />
+    <script type="module" src="./app.js?v=13"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -103,6 +103,15 @@
             <em>con Discord</em>
           </span>
         </button>
+        <button class="square" data-act="settings" aria-label="Ajustes" aria-expanded="false" aria-controls="settings">
+          <i data-icon="settings"></i>
+        </button>
+        <div id="settings" class="popmenu" hidden>
+          <button data-act="account">Mi cuenta</button>
+          <button data-act="privacy">Privacidad</button>
+          <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
+          <button data-act="logout" class="only-logged">Cerrar sesión</button>
+        </div>
       </div>
       <button class="square head-share" data-act="share" aria-label="Compartir juego"><i data-icon="share"></i></button>
     </header>

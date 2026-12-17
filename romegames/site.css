@@ -20,8 +20,8 @@
   --on-accent: #ffffff;
   --accent-glow: rgba(124, 77, 255, 0.28);
   --green: #62d6a3;
-  --side: 220px;
-  --head: 56px;
+  --side: 200px;
+  --head: 48px;
   --page: 36px;
 }
 * {
@@ -1261,4 +1261,72 @@ form input {
   * {
     transition: none !important;
   }
+}
+
+/* Estilo Roblox: fondo liso, barra y menu mas compactos */
+.scenery {
+  display: none;
+}
+.logo {
+  font-size: 18px;
+}
+.logo img {
+  width: 28px;
+  height: 28px;
+}
+.top-links {
+  font-weight: 500;
+  font-size: 15px;
+}
+.right {
+  position: relative;
+  gap: 6px;
+}
+.right .square {
+  width: 36px;
+  height: 36px;
+}
+#sidebar {
+  background: var(--chrome);
+  padding: 10px 8px 0;
+}
+#sidebar nav a {
+  height: 36px;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 10px;
+}
+.identity {
+  height: 56px;
+  padding: 0 8px;
+}
+.identity .avatar {
+  width: 44px;
+}
+/* Menu del engranaje, como el de Roblox */
+.popmenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 220px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px #00000080;
+  z-index: 20;
+}
+.popmenu :is(a, button) {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  text-align: left;
+}
+.popmenu :is(a, button):hover {
+  background: var(--hover);
 }

@@ -1,5 +1,5 @@
 import { request, authorize, application } from './api.js';
-import { icon } from './icons.js?v=5';
+import { icon } from './icons.js?v=6';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main'),
@@ -166,12 +166,41 @@ function home() {
   const picks = [...games].sort(
     (a, b) => history.includes(a) - history.includes(b) || (b.genre === genre) - (a.genre === genre)
   );
+  const nuevo = sorted(games, 'nuevos')[0];
+  // La fila de amigos de Roblox: los creadores que sigues, o todos si no sigues a nadie
+  const sigues = logged() ? games.filter((g, i) => follows(g) && games.findIndex((x) => x.creator === g.creator) === i) : [];
+  const gente = sigues.length ? sigues : games.filter((g, i) => games.findIndex((x) => x.creator === g.creator) === i);
   main.innerHTML = `<div class="inicio">
-    <div class="hello"><span class="avatar" data-face>${face()}</span><h1>Inicio</h1></div>
-    ${shelf('Continuar', history, more('#biblioteca'))}
-    ${shelf('Recomendado para ti', picks, more('#descubrir'))}
-    ${shelf('Nuevos en ROME Games', sorted(games, 'nuevos'), more('#descubrir', ' data-act="grid" data-sort="nuevos"'))}
-    ${shelf('Más ligeros', sorted(games, 'peso'), more('#descubrir', ' data-act="grid" data-sort="peso"'), { cls: 'phone-only' })}
+    <h1>Inicio</h1>
+    <section class="people">
+      <h2><a href="#biblioteca/siguiendo">${sigues.length ? `Siguiendo (${sigues.length})` : 'Creadores'} <span aria-hidden="true">›</span></a></h2>
+      <div class="people-row">
+        <a class="person" href="#descubrir"><span class="circle">${icon('follow')}</span>Seguir creadores</a>
+        ${gente.map((g) => `<a class="person" href="${origin(g)}"><span class="circle">${authorImg}</span>${g.author}</a>`).join('')}
+      </div>
+    </section>
+    ${
+      nuevo
+        ? `<section class="hero">
+      ${art(nuevo)}
+      <div class="hero-text">
+        <span class="pill">Nuevo</span>
+        <h2>${nuevo.title} llega a ROME Games</h2>
+        <p>${nuevo.summary}</p>
+        <a class="btn primary" href="#jugar/${nuevo.id}">Jugar</a>
+      </div>
+      <a class="hero-link" href="${link(nuevo)}" aria-label="Ficha de ${nuevo.title}"></a>
+      <small>Para todos · ${nuevo.author}</small>
+    </section>`
+        : ''
+    }
+    ${shelf('Continuar', history, more('#biblioteca'), { kind: 'simple', cls: 'squares' })}
+    <section class="recs">
+      <div class="shelf-head"><h2>Recomendados para ti</h2>${more('#descubrir')}</div>
+      <div class="grid wide-grid">${picks.map((g) => tile(g, 'wide')).join('')}
+        <a class="tile studio-tile" href="../ROME-Studio/"><span class="thumb">${icon('build')}</span><h3>Crea tu juego con ROME Studio</h3><span class="meta">Gratis · Windows</span></a>
+      </div>
+    </section>
   </div>`;
   arrows();
 }
@@ -718,6 +747,11 @@ function handle(button) {
     case 'privacy':
       privacy();
       break;
+    case 'settings':
+      $('#settings').hidden = !$('#settings').hidden;
+      button.setAttribute('aria-expanded', String(!$('#settings').hidden));
+      $('#settings .only-logged').hidden = !logged();
+      break;
     case 'history':
       try {
         for (const key of Object.keys(localStorage))
@@ -814,6 +848,9 @@ modal.addEventListener('click', (e) => {
 });
 document.addEventListener('click', (event) => {
   const el = event.target.closest('button,a');
+  // El menu del engranaje se cierra con cualquier otro click
+  if (el?.dataset.act !== 'settings') $('#settings').hidden = true;
+  $('[data-act=settings]').setAttribute('aria-expanded', String(!$('#settings').hidden));
   if (!el) return;
   if (el.dataset.act === 'menu') {
     setMenu(sidebar.inert);
@@ -839,6 +876,7 @@ document.addEventListener('click', (event) => {
   if (el.dataset.act) handle(el);
 });
 document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') $('#settings').hidden = true;
   if (modal.open || document.body.classList.contains('playing')) return;
   if (sheet && event.key === 'Escape') return openSheet(false);
   if (small.matches && !sidebar.inert) {
