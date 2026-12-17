@@ -41,7 +41,9 @@ export async function mount(main, g) {
     }
   }
   async function bloquear() {
+    // Girar ya con CSS por si el navegador tarda o no deja la pantalla completa
     Bloqueado = false;
+    update();
     try {
       if (Modo === 'auto') screen.orientation.unlock();
       else {
