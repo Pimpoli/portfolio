@@ -42,10 +42,10 @@
     "created": "2026-12-16",
     "updated": "2026-12-16",
     "version": 1,
-    "bytes": 84534910,
+    "bytes": 84425806,
     "badges": [],
     "orientation": "landscape",
     "web": "games-web/press-the-button/index.html",
-    "cover": "games-web/press-the-button/cover.webp"
+    "cover": "games-web/press-the-button/cover.webp?v=2"
   }
 ]

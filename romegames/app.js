@@ -841,7 +841,7 @@ try {
 } catch {}
 loadState();
 try {
-  const response = await fetch('./catalog.json?v=8');
+  const response = await fetch('./catalog.json?v=9');
   games = await response.json();
   route();
 } catch {
