@@ -676,12 +676,41 @@ dl + section {
   background: center / cover no-repeat;
 }
 
-/* Los juegos que se ponen en vertical llenan el alto del movil */
-@media (max-width: 800px) and (orientation: portrait) {
-  .stage.tall {
-    aspect-ratio: auto;
-    height: calc(100dvh - 140px);
-  }
+/* En el movil la partida llena la pantalla, como la app de Roblox */
+.stage.phone {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+  aspect-ratio: auto;
+  z-index: 30;
+}
+.stage.phone .actions {
+  display: flex;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+.stage.phone .square {
+  width: 34px;
+  height: 34px;
+  opacity: 0.85;
+}
+.stage .square.on {
+  background: #7c4dff;
+}
+/* El juego pide la otra orientacion y no se puede bloquear: se gira la partida */
+.stage.phone.sideways {
+  inset: auto;
+  top: 0;
+  left: 100vw;
+  width: 100dvh;
+  height: 100vw;
+  transform-origin: top left;
+  transform: rotate(90deg);
 }
 .stage iframe {
   width: 100%;

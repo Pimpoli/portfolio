@@ -46,6 +46,7 @@ const paths = {
   mute: 'M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m0-5-5 5',
   clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
   bolt: 'M14 2 4 14h7l-1 8L20 9h-7Z',
+  rotate: 'M9 3h6q1.5 0 1.5 1.5v15q0 1.5-1.5 1.5H9q-1.5 0-1.5-1.5v-15Q7.5 3 9 3ZM3 9a6 6 0 0 1 2-4.5M21 15a6 6 0 0 1-2 4.5M3 5h2.5V2.5m13 19V19H21',
 };
 export function icon(k) {
   const filled = ['play', 'pause', 'star', 'bolt'].includes(k);

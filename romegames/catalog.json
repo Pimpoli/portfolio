@@ -22,7 +22,7 @@
       "action": "Picar y comprar",
       "tap": "Toca el asteroide"
     },
-    "portrait": true,
+    "orientation": "any",
     "web": "games-web/meteor-miner/index.html",
     "cover": "games-web/meteor-miner/cover.webp"
   },
@@ -44,6 +44,7 @@
     "version": 1,
     "bytes": 84534910,
     "badges": [],
+    "orientation": "landscape",
     "web": "games-web/press-the-button/index.html",
     "cover": "games-web/press-the-button/cover.webp"
   }
