@@ -101,8 +101,34 @@ const screens = { landscape: 'Horizontal', portrait: 'Vertical', any: 'Vertical 
 // La inicial de Discord si hay sesion, si no el icono
 const face = () => (logged() ? escape(Array.from(social.name)[0] || '?').toUpperCase() : icon('user'));
 
-function art(g) {
-  return '<div aria-hidden="true" class="art" style="background-image:url(' + g.cover + ')"></div>';
+// En los cuadrados va el icono como en Roblox; si el juego no trae, la portada recortada al centro
+function art(g, square = false) {
+  const src = square && g.icon ? g.icon : g.cover;
+  return '<div aria-hidden="true" class="art" style="background-image:url(' + src + ')"></div>';
+}
+const covers = (g) => (g.covers?.length ? g.covers : [g.cover]);
+// Portadas y video de la ficha. El video va segundo y no baja nada hasta que se ve su hoja
+function gallery(g) {
+  const list = covers(g).map((c, i) => `<div class="slide"><img src="${c}" alt="${g.title}, imagen ${i + 1}"${i ? ' loading="lazy"' : ''}></div>`);
+  if (g.video)
+    list.splice(1, 0, `<div class="slide"><video src="${g.video}" poster="${covers(g)[1] || g.cover}" muted loop playsinline preload="none" aria-label="Video de ${g.title}"></video></div>`);
+  if (list.length < 2) return `<a class="shot" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">${art(g)}</a>`;
+  return `<div class="shot gallery">
+      <div class="slides">${list.join('')}</div>
+      <button class="slide-arrow" data-act="slide-prev" aria-label="Imagen anterior">‹</button>
+      <button class="slide-arrow next" data-act="slide-next" aria-label="Imagen siguiente">›</button>
+      <div class="dots">${list.map((_, i) => `<span${i ? '' : ' class="on"'}></span>`).join('')}</div>
+    </div>`;
+}
+// Marca el punto de la hoja que se ve y solo reproduce el video si esta a la vista
+function slideShown(slides) {
+  const i = Math.round(slides.scrollLeft / slides.clientWidth);
+  if (String(i) === slides.dataset.to && Math.abs(slides.scrollLeft - i * slides.clientWidth) < 2) delete slides.dataset.to;
+  slides.parentElement.querySelectorAll('.dots span').forEach((d, n) => d.classList.toggle('on', n === i));
+  slides.querySelectorAll('video').forEach((v) => {
+    if (v.closest('.slide') === slides.children[i]) v.play().catch(() => {});
+    else v.pause();
+  });
 }
 function cardStats(g) {
   const s = likes(g);
@@ -120,7 +146,7 @@ function cardStats(g) {
 function tile(g, kind = '') {
   return `<article class="tile ${kind}">
       <a class="tile-link" href="${link(g)}">
-        <div class="thumb">${art(g)}${kind === 'size' ? `<span class="mb">${size(g)}</span>` : ''}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
+        <div class="thumb">${art(g, kind !== 'wide')}${kind === 'size' ? `<span class="mb">${size(g)}</span>` : ''}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
         <h3>${g.title}</h3>
         ${kind === 'simple' ? '' : `<div class="meta" data-stats="${g.id}">${cardStats(g)}</div>`}
       </a>
@@ -391,7 +417,7 @@ function library(key) {
         ? `<p>Rocket Meteor te avisará por Discord de las actualizaciones y eventos de estos juegos.</p>${list
             .map(
               (g) => `<div class="author">
-       <a href="${link(g)}"><div class="mini-cover">${art(g)}</div>${g.title}</a>
+       <a href="${link(g)}"><div class="mini-cover">${art(g, true)}</div>${g.title}</a>
        <button class="btn" data-act="alerts" data-game="${g.id}">Silenciar</button></div>`
             )
             .join('')}`
@@ -504,7 +530,7 @@ function details(g, key) {
     .sort((a, b) => (b.genre === g.genre) - (a.genre === g.genre));
   main.innerHTML = `<div class="game">
     <section class="game-top">
-      <a class="shot" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">${art(g)}</a>
+      ${gallery(g)}
       <div class="game-side">
         <h1>${g.title}</h1>
         <div class="by">De <a href="${origin(g)}">${authorImg}${g.author}</a><span data-follow>${followButton(g)}</span></div>
@@ -679,6 +705,17 @@ function handle(button) {
       if (location.hash.startsWith('#descubrir') || location.hash.startsWith('#buscar')) search.focus();
       else wantSearch = true;
       break;
+    case 'slide-prev':
+    case 'slide-next': {
+      const slides = button.parentElement.querySelector('.slides');
+      const n = slides.children.length;
+      // Por numero de hoja y no por posicion, que a mitad de animacion se atascaba; al final vuelve al principio
+      const cur = slides.dataset.to ? Number(slides.dataset.to) : Math.round(slides.scrollLeft / slides.clientWidth);
+      const i = (cur + (act === 'slide-next' ? 1 : n - 1)) % n;
+      slides.dataset.to = i;
+      slides.scrollTo({ left: i * slides.clientWidth, behavior: 'smooth' });
+      break;
+    }
     case 'prev':
     case 'next': {
       const track = button.closest('.shelf').querySelector('.track');
@@ -939,6 +976,7 @@ main.addEventListener('change', (event) => {
   $(key ? `select[data-filter="${key}"]` : '.sort select')?.focus({ preventScroll: true });
 });
 main.addEventListener('scroll', (event) => event.target.classList?.contains('track') && arrows(), true);
+main.addEventListener('scroll', (event) => event.target.classList?.contains('slides') && slideShown(event.target), true);
 window.addEventListener('resize', arrows);
 let routeId = 0,
   searchOrigin = '#descubrir';
@@ -1048,7 +1086,7 @@ try {
 } catch {}
 loadState();
 try {
-  const response = await fetch('./catalog.json?v=10');
+  const response = await fetch('./catalog.json?v=11');
   games = await response.json();
   route();
 } catch {

@@ -24,7 +24,10 @@
     },
     "orientation": "any",
     "web": "games-web/meteor-miner/index.html?v=2",
-    "cover": "games-web/meteor-miner/cover.webp"
+    "cover": "games-web/meteor-miner/cover.webp",
+    "covers": ["games-web/meteor-miner/cover.webp", "games-web/meteor-miner/covers/2.webp", "games-web/meteor-miner/covers/3.webp"],
+    "icon": "games-web/meteor-miner/icon.webp",
+    "video": "games-web/meteor-miner/video.mp4"
   },
   {
     "id": "press-the-button",
@@ -46,6 +49,9 @@
     "badges": [],
     "orientation": "landscape",
     "web": "games-web/press-the-button/index.html?v=2",
-    "cover": "games-web/press-the-button/cover.webp?v=2"
+    "cover": "games-web/press-the-button/cover.webp?v=2",
+    "covers": ["games-web/press-the-button/cover.webp?v=2", "games-web/press-the-button/covers/2.webp", "games-web/press-the-button/covers/3.webp"],
+    "icon": "games-web/press-the-button/icon.webp",
+    "video": "games-web/press-the-button/video.mp4"
   }
 ]
