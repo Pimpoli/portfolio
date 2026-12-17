@@ -723,7 +723,7 @@ dl + section {
   transition: transform 0.18s;
 }
 .card:hover .cover .art {
-  transform: translate(-50%, -50%) scale(1.03);
+  transform: scale(1.03);
 }
 [data-saved],
 .quick {
