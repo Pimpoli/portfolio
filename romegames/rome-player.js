@@ -1,4 +1,5 @@
 import { icon } from './icons.js?v=4';
+import { vigilar } from './informe.js?v=1';
 
 const Modos = {
   auto: 'Giro automático',
@@ -19,16 +20,52 @@ export async function mount(main, g) {
   } catch {}
 
   main.innerHTML = `<div class="hud"><a href="#juego/${g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a><h1>${g.title}</h1>
-  <div class="actions"><button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
+  <div class="actions"><button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
+  <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
   <div class="stage rome${movil ? ' phone' : ''}"><iframe src="${g.web}" title="${g.title}" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
-  <div class="actions"><a href="#juego/${g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a>
+  <div class="actions"><button data-player="more" class="square handle" aria-label="Opciones del reproductor" aria-expanded="false" title="Opciones">${icon('menu')}</button>
+  <a href="#juego/${g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a>
   ${movil && libre ? `<button data-player="orient" class="square" aria-label="${Modos[Modo]}" title="${Modos[Modo]}">${icon('rotate')}</button>` : ''}
+  <button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
   <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
   <p class="hint">${g.controls}</p>`;
   const stage = main.querySelector('.stage'),
     frame = main.querySelector('iframe'),
     girar = main.querySelector('[data-player=orient]'),
-    life = new AbortController();
+    barra = stage.querySelector('.actions'),
+    mas = stage.querySelector('[data-player=more]'),
+    life = new AbortController(),
+    informe = vigilar(frame, g);
+  let Cerrar;
+  main.querySelectorAll('[data-player=report]').forEach((boton) =>
+    boton.addEventListener(
+      'click',
+      () => {
+        plegar(false);
+        informe.abrir();
+      },
+      { signal: life.signal }
+    )
+  );
+
+  // Los estilos del reproductor van aparte para no tocar los de la pagina
+  if (!document.querySelector('link[data-player]')) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = './player.css?v=2';
+    css.dataset.player = '';
+    document.head.append(css);
+  }
+
+  // Los botones van plegados en una esquina para no tapar el juego y se pliegan solos
+  function plegar(abrir) {
+    clearTimeout(Cerrar);
+    barra.classList.toggle('open', abrir);
+    mas.setAttribute('aria-expanded', abrir);
+    if (abrir) Cerrar = setTimeout(() => plegar(false), 4000);
+  }
+  mas.addEventListener('click', () => plegar(!barra.classList.contains('open')), { signal: life.signal });
+  barra.addEventListener('click', (e) => e.target.closest('[data-player=orient]') && plegar(true), { signal: life.signal });
 
   // Revisar si hay que girar la partida con CSS porque el navegador no deja bloquear el giro (iPhone)
   function update() {
@@ -102,6 +139,8 @@ export async function mount(main, g) {
 
   return () => {
     life.abort();
+    clearTimeout(Cerrar);
+    informe.parar();
     try {
       screen.orientation.unlock();
     } catch {}

@@ -1,0 +1,78 @@
+/* Botones del reproductor en el movil y en pantalla completa: plegados en la esquina de arriba a la derecha */
+.stage.phone .actions,
+.stage:fullscreen .actions,
+.stage.full .actions {
+  top: calc(6px + env(safe-area-inset-top));
+  right: calc(6px + env(safe-area-inset-right));
+  left: auto;
+  transform: none;
+  gap: 6px;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+.stage .actions:not(.open) > :not(.handle) {
+  display: none;
+}
+.stage .square.handle {
+  width: 30px;
+  height: 30px;
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}
+.stage .square.handle:hover,
+.stage .actions.open .handle {
+  opacity: 1;
+}
+
+/* Ventana del informe de errores */
+dialog.informe {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 18px;
+  border: 1px solid #332f46;
+  border-radius: 12px;
+  background: #17161f;
+  color: #f3f1fa;
+  font: inherit;
+}
+dialog.informe::backdrop {
+  background: #0b0a12b3;
+}
+.informe-top,
+.informe-botones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.informe-top h2 {
+  margin: 0;
+  font-size: 20px;
+}
+dialog.informe p {
+  color: #b6b1cd;
+  font-size: 14px;
+  line-height: 1.45;
+}
+dialog.informe a {
+  color: #a98bff;
+}
+dialog.informe textarea {
+  width: 100%;
+  height: min(320px, 45dvh);
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #332f46;
+  border-radius: 8px;
+  background: #0b0a12;
+  color: #d9d5ea;
+  font: 12px/1.45 ui-monospace, Consolas, monospace;
+  resize: vertical;
+}
+.informe-botones {
+  margin-top: 12px;
+}
+.informe-ok {
+  color: #62d6a3;
+  font-size: 14px;
+}

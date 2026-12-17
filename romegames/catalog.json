@@ -14,8 +14,8 @@
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-16",
-    "version": 1,
-    "bytes": 77899656,
+    "version": 2,
+    "bytes": 77845774,
     "badges": [],
     "shortcut": {
       "keys": "Espacio 1-5",
@@ -23,7 +23,7 @@
       "tap": "Toca el asteroide"
     },
     "orientation": "any",
-    "web": "games-web/meteor-miner/index.html",
+    "web": "games-web/meteor-miner/index.html?v=2",
     "cover": "games-web/meteor-miner/cover.webp"
   },
   {
@@ -41,11 +41,11 @@
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-16",
-    "version": 1,
-    "bytes": 84425806,
+    "version": 2,
+    "bytes": 85290438,
     "badges": [],
     "orientation": "landscape",
-    "web": "games-web/press-the-button/index.html",
+    "web": "games-web/press-the-button/index.html?v=2",
     "cover": "games-web/press-the-button/cover.webp?v=2"
   }
 ]

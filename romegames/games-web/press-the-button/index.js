@@ -971,7 +971,7 @@ if (typeof window !== 'undefined') {
 // Emscripten still instantiates its dynamic libraries in dependency order.
 const GLWebBoot = (() => {
 	'use strict';
-	const sizes = [1348312,35146491,18739984,26568760];
+	const sizes = [1348312,35146491,18739984,27513104];
 	const owned = new WeakSet();
 	const modules = new Map();
 	const es = /^es\b/i.test(navigator.language);

@@ -1,5 +1,5 @@
 import { request, authorize, application } from './api.js';
-import { icon } from './icons.js?v=4';
+import { icon } from './icons.js?v=5';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main'),
@@ -20,7 +20,7 @@ const plain = (s) =>
   s
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+    .replace(/[̀-ͯ]/g, '');
 const recent = () => {
   try {
     return JSON.parse(localStorage.getItem('rg.recent') || '[]')
@@ -38,7 +38,12 @@ let games = [],
   current,
   sortBy = 'orden',
   stop,
-  revision = 0;
+  revision = 0,
+  view = 'filas',
+  sheet = false,
+  lastPage = '#inicio',
+  wantSearch = false;
+const filters = { device: 'todos', weight: 0, save: 'todos' };
 const find = (id) => games.find((g) => g.id === id);
 const logged = () => Boolean(token && social.name);
 const likes = (g) => social.stats?.[g.id] || { up: 0, down: 0, favorites: 0 };
@@ -48,7 +53,7 @@ const link = (g) => '#juego/' + g.id;
 const rate = (g) => {
   if (social.offline) return 'Sin conexión';
   const { up, down } = likes(g);
-  return up + down ? Math.round((100 * up) / (up + down)) + '%' : 'Sin votos';
+  return up + down ? Math.round((100 * up) / (up + down)) + ' %' : 'Sin votos';
 };
 const control = (action, key, label) =>
   `<button class="square" data-act="${action}" aria-label="${label}" title="${label}">${icon(key)}</button>`;
@@ -81,10 +86,20 @@ const num = (n) => n.toLocaleString('es-MX');
 const origin = (g) => '#creador/' + g.creator;
 const authorImg = '<img width="26" height="26" src="../img/RocketMeteor.webp" alt="">';
 const genreNames = () => Object.keys(categories).filter((name) => games.some((g) => g.genre === name));
-const genreIcons = { Arcade: 'game', Carreras: 'racing', Puzles: 'puzzle', Habilidad: 'aim', Idle: 'game' };
-const sectionLink = (href, text) => `<a class="more" href="${href}">${text} ${icon('arrow')}</a>`;
+const more = (href, extra = '') => `<a class="more" href="${href}"${extra}>Ver todo</a>`;
 const loginButton = `<button class="btn discord" data-act="account">${discord}Entrar con Discord</button>`;
 const categories = { Arcade: 'arcade', Carreras: 'carreras', Puzles: 'puzles', Habilidad: 'habilidad', Idle: 'idle' };
+const MB = 1048576;
+const size = (g) =>
+  g.bytes >= 10 * MB
+    ? Math.round(g.bytes / MB) + ' MB'
+    : g.bytes >= MB
+      ? (g.bytes / MB).toFixed(1) + ' MB'
+      : Math.ceil(g.bytes / 1024) + ' KB';
+const devices = (g) => (g.keyboard && g.touch ? 'PC y móvil' : g.touch ? 'Móvil' : 'PC');
+const screens = { landscape: 'Horizontal', portrait: 'Vertical', any: 'Vertical u horizontal' };
+// La inicial de Discord si hay sesion, si no el icono
+const face = () => (logged() ? escape(Array.from(social.name)[0] || '?').toUpperCase() : icon('user'));
 
 function art(g) {
   return '<div aria-hidden="true" class="art" style="background-image:url(' + g.cover + ')"></div>';
@@ -92,95 +107,174 @@ function art(g) {
 function cardStats(g) {
   const s = likes(g);
   const score = best(g);
-  const rating =
-    s.up + s.down
-      ? `<span title="${s.up} a favor, ${s.down} en contra">${icon('up')}${rate(g)}</span>`
-      : '';
   const record = score
     ? `<span class="high-score" title="Tu récord en este dispositivo">${icon('trophy')}${num(score)} pts</span>`
     : '';
-  return `${record}${rating}<span class="genre">${g.genre}</span><span class="subgenre">${g.subgenre}</span>`;
+  const rating =
+    !social.offline && s.up + s.down
+      ? `<span title="${s.up} a favor, ${s.down} en contra">${icon('up')}${rate(g)}</span>`
+      : '';
+  return `${record}${rating}<span class="weight" title="Descarga">${icon('download')}${size(g)}</span>`;
 }
-function grid(list, layout = 'square-grid') {
-  return `<div class="grid ${layout}">${list
-    .map(
-      (g) => `
-    <article class="card" data-id="${g.id}">
-      <a class="card-link" href="${link(g)}">
-        <div class="cover">${art(g)}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
-        <div class="caption">
-          <h3>${g.title}</h3>
-          <div class="meta" data-stats="${g.id}">${cardStats(g)}</div>
-        </div>
+// kind: '' normal, 'size' con el peso encima de la portada, 'simple' solo portada y nombre
+function tile(g, kind = '') {
+  return `<article class="tile ${kind}">
+      <a class="tile-link" href="${link(g)}">
+        <div class="thumb">${art(g)}${kind === 'size' ? `<span class="mb">${size(g)}</span>` : ''}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
+        <h3>${g.title}</h3>
+        ${kind === 'simple' ? '' : `<div class="meta" data-stats="${g.id}">${cardStats(g)}</div>`}
       </a>
       <a href="#jugar/${g.id}" class="quick" aria-label="Jugar a ${g.title}" title="Jugar a ${g.title}">${icon('play')}</a>
-    </article>`
-    )
-    .join('')}</div>`;
+    </article>`;
 }
-function collection(title, list, href, layout, heading = 'h2') {
-  return `<section><div class="listing"><${heading}>${title}</${heading}>${href ? sectionLink(href, 'Ver todo') : ''}</div>${grid(list, layout)}</section>`;
+function grid(list, kind = '') {
+  return `<div class="grid">${list.map((g) => tile(g, kind)).join('')}</div>`;
+}
+// Fila con flechas que la desplazan; si no hay juegos no sale
+function shelf(title, list, see, { hint = '', kind = '', cls = '' } = {}) {
+  if (!list.length) return '';
+  return `<section class="shelf ${cls}">
+    <div class="shelf-head"><h2>${title}</h2>${hint ? `<span class="info-dot" title="${hint}" aria-label="${hint}">i</span>` : ''}${see}
+      <button class="arrow" data-act="prev" aria-label="Anteriores" hidden>‹</button>
+      <button class="arrow" data-act="next" aria-label="Siguientes" hidden>›</button></div>
+    <div class="track">${list.map((g) => tile(g, kind)).join('')}</div>
+  </section>`;
+}
+function arrows() {
+  main.querySelectorAll('.shelf').forEach((s) => {
+    const track = s.querySelector('.track'),
+      [prev, next] = s.querySelectorAll('.arrow');
+    const sobra = track.scrollWidth > track.clientWidth + 2;
+    prev.hidden = next.hidden = !sobra;
+    prev.disabled = track.scrollLeft < 2;
+    next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 2;
+  });
+}
+function sorted(list, by) {
+  list = [...list];
+  if (by === 'nombre') list.sort((a, b) => a.title.localeCompare(b.title, 'es'));
+  if (by === 'votos') list.sort((a, b) => likes(b).up - likes(a).up);
+  if (by === 'peso') list.sort((a, b) => a.bytes - b.bytes);
+  if (by === 'nuevos') list.sort((a, b) => b.created.localeCompare(a.created));
+  return list;
 }
 
 function home() {
   const history = [...new Set(recent())];
-  const other = games.filter((g) => !history.includes(g));
-  if (history.length) {
-    const genre = history[0].genre;
-    other.sort((a, b) => Number(b.genre === genre) - Number(a.genre === genre));
-  }
-  const categoriesNav = `<nav class="genres" aria-label="Géneros">${genreNames()
-    .map((name) => `<a href="#descubrir/${categories[name]}">${icon(genreIcons[name])}${name}</a>`)
-    .join('')}</nav>`;
-  // When every game has been played, the history itself is the full catalogue.
-  const allPlayed = history.length > 0 && !other.length;
-  const rail = history.length <= 3 ? 'rail compact-list' : 'rail';
-  const previous =
-    history.length > 0 && !allPlayed
-      ? collection('Volver a jugar', history, history.length > 1 ? '#biblioteca' : null, rail, 'h1')
-      : '';
-  const heading = previous ? 'h2' : 'h1';
-  main.innerHTML = `${previous}
-    <section>
-      <div class="listing browse">
-        <${heading}>${allPlayed ? 'Volver a jugar' : 'Recomendados'}</${heading}>
-        ${categoriesNav}
-        ${sectionLink('#descubrir', 'Ver todo')}
-      </div>
-      ${grid(allPlayed ? history : other, 'wide-grid')}
-    </section>`;
+  const genre = history[0]?.genre;
+  // Todos los juegos: primero los que no has jugado y luego los del genero que jugaste
+  const picks = [...games].sort(
+    (a, b) => history.includes(a) - history.includes(b) || (b.genre === genre) - (a.genre === genre)
+  );
+  main.innerHTML = `<div class="inicio">
+    <div class="hello"><span class="avatar" data-face>${face()}</span><h1>Inicio</h1></div>
+    ${shelf('Continuar', history, more('#biblioteca'))}
+    ${shelf('Recomendado para ti', picks, more('#descubrir'))}
+    ${shelf('Nuevos en ROME Games', sorted(games, 'nuevos'), more('#descubrir', ' data-act="grid" data-sort="nuevos"'))}
+    ${shelf('Más ligeros', sorted(games, 'peso'), more('#descubrir', ' data-act="grid" data-sort="peso"'), { cls: 'phone-only' })}
+  </div>`;
+  arrows();
+}
+
+const deviceNames = { todos: 'Todos', pc: 'PC', movil: 'Móvil' };
+const saveNames = { todos: 'Cualquiera', guarda: 'Se guarda sola' };
+const sorts = { orden: 'Sugeridos', nombre: 'Nombre', votos: 'Más me gusta', peso: 'Menor tamaño', nuevos: 'Más nuevos' };
+// Solo los pesos que dejan algun juego
+const weights = () => [10, 30, 50, 100].filter((n) => games.some((g) => g.bytes <= n * MB));
+function fits(g) {
+  if (filters.device === 'pc' && !g.keyboard) return false;
+  if (filters.device === 'movil' && !g.touch) return false;
+  if (filters.weight && g.bytes > filters.weight * MB) return false;
+  // Los juegos web guardan la partida en el navegador
+  if (filters.save === 'guarda' && !g.web) return false;
+  return true;
+}
+function pill(name, key, options, value) {
+  return `<label class="pill">${name}: <select data-filter="${key}" aria-label="${name}">${Object.entries(options)
+    .map(([v, t]) => `<option value="${v}" ${String(value) === v ? 'selected' : ''}>${t}</option>`)
+    .join('')}</select><span aria-hidden="true">▾</span></label>`;
+}
+function sortPill() {
+  return `<label class="pill sort">Orden: <select aria-label="Ordenar juegos">${Object.entries(sorts)
+    .map(([v, t]) => `<option value="${v}" ${sortBy === v ? 'selected' : ''}>${t}</option>`)
+    .join('')}</select><span aria-hidden="true">▾</span></label>`;
+}
+function choices(title, key, options, value) {
+  return `<div class="choice"><span>${title}</span><div>${Object.entries(options)
+    .map(
+      ([v, t]) =>
+        `<button class="pill" data-act="pick" data-filter="${key}" data-value="${v}" aria-pressed="${String(value) === v}">${t}</button>`
+    )
+    .join('')}</div></div>`;
 }
 function discover(category = '') {
   const tags = genreNames(),
-    currentGenre = tags.find((g) => categories[g] === category);
+    genre = tags.find((g) => categories[g] === category),
+    slug = genre ? categories[genre] : '';
   const query = search.value.trim();
-  const list = games.filter((g) =>
-    query
-      ? plain([g.title, g.genre, g.subgenre, g.author].join(' ')).includes(plain(query))
-      : !currentGenre || currentGenre === g.genre
-  );
-  if (sortBy === 'nombre') list.sort((a, b) => a.title.localeCompare(b.title, 'es'));
-  if (sortBy === 'votos') list.sort((a, b) => likes(b).up - likes(a).up);
-  if (sortBy === 'peso') list.sort((a, b) => a.bytes - b.bytes);
-  main.innerHTML = `<h1>${query ? 'Resultados para “' + escape(query) + '”' : 'Descubrir'}</h1>
-    <div class="tools">
-      ${
-        query
-          ? `<button class="btn" data-act="clear">${icon('back')}Cerrar búsqueda</button>`
-          : `<div class="filters">${['Todos', ...tags].map((f) => `<a href="#descubrir${categories[f] ? '/' + categories[f] : ''}" aria-current="${(currentGenre || 'Todos') === f ? 'page' : 'false'}">${genreIcons[f] ? icon(genreIcons[f]) : ''}${f}</a>`).join('')}</div>`
-      }
-      <label class="sort">${icon('filter')}<select aria-label="Ordenar juegos">
-        ${Object.entries({
-          orden: 'Sugeridos',
-          nombre: 'Nombre',
-          votos: 'Más me gusta',
-          peso: 'Menor tamaño',
-        })
-          .map(([v, t]) => `<option value="${v}" ${sortBy === v ? 'selected' : ''}>${t}</option>`)
-          .join('')}
-      </select>${icon('downchev')}</label>
+  if (query) {
+    const list = games.filter((g) =>
+      plain([g.title, g.genre, g.subgenre, g.author].join(' ')).includes(plain(query))
+    );
+    main.innerHTML = `<div class="discover">
+      <div class="discover-top"><h1>Resultados para “${escape(query)}”</h1>
+      <div class="pills"><button class="pill" data-act="clear">${icon('back')}Cerrar búsqueda</button>${sortPill()}</div></div>
+      ${list.length ? grid(sorted(list, sortBy), 'size') : empty('search', 'Sin coincidencias', 'Prueba el nombre del juego, su género o su creador.', '<button class="btn" data-act="clear">Ver los juegos</button>')}
+    </div>`;
+    return;
+  }
+  const list = games.filter((g) => (!genre || genre === g.genre) && fits(g));
+  const genreOptions = { '': 'Todos', ...Object.fromEntries(tags.map((t) => [categories[t], t])) };
+  const weightOptions = { 0: 'cualquiera', ...Object.fromEntries(weights().map((n) => [n, 'hasta ' + n + ' MB'])) };
+  const active = [filters.device !== 'todos', !!filters.weight, filters.save !== 'todos', !!genre].filter(Boolean).length;
+  const viewButton = `<button class="pill view" data-act="view">${view === 'filas' ? 'Ver en rejilla' : 'Ver en filas'}</button>`;
+  const seeAll = (by) => `<button class="more" data-act="grid" data-sort="${by}">Ver todo</button>`;
+  let body = '';
+  if (!list.length)
+    body = empty('search', 'Sin juegos con estos filtros', 'Prueba con otro dispositivo, género o peso.', '<button class="btn" data-act="reset">Quitar filtros</button>');
+  else if (view === 'rejilla') body = grid(sorted(list, sortBy), 'size');
+  else {
+    // Solo las listas que salen de los datos que hay: votos, fecha, peso y genero
+    const voted = list.filter((g) => likes(g).up);
+    if (!social.offline && voted.length)
+      body += shelf('Más me gusta', sorted(voted, 'votos'), seeAll('votos'), { hint: 'Los que tienen más votos a favor', kind: 'size' });
+    body += shelf('Nuevos en ROME Games', sorted(list, 'nuevos'), seeAll('nuevos'), { hint: 'Los últimos juegos en llegar', kind: 'size' });
+    body += shelf('Más ligeros', sorted(list, 'peso'), seeAll('peso'), { hint: 'Los de menor descarga, para jugar con datos', kind: 'size' });
+    if (!genre)
+      for (const name of tags)
+        body += shelf(name, list.filter((g) => g.genre === name), more('#descubrir/' + categories[name], ' data-act="grid"'), { hint: 'Juegos de ' + name, kind: 'size' });
+  }
+  main.innerHTML = `<div class="discover">
+    <div class="discover-top"><h1>Descubrir</h1>
+      <div class="pills desk">
+        ${pill('Dispositivo', 'device', deviceNames, filters.device)}
+        ${pill('Género', 'genre', genreOptions, slug)}
+        ${pill('Peso', 'weight', weightOptions, filters.weight)}
+        ${pill('Partida', 'save', { todos: 'cualquiera', guarda: 'se guarda sola' }, filters.save)}
+        ${view === 'rejilla' ? sortPill() : ''}${viewButton}
+      </div>
+      <div class="pills phone">
+        <button class="pill on" data-act="sheet">Filtros${active ? ' (' + active + ')' : ''}</button>
+        <button class="pill" data-act="sheet">${filters.device === 'todos' ? 'Dispositivo' : deviceNames[filters.device]} ▾</button>
+        <button class="pill" data-act="sheet">${genre || 'Género'} ▾</button>
+        <button class="pill" data-act="sheet">${filters.weight ? 'Hasta ' + filters.weight + ' MB' : 'Peso'} ▾</button>
+        ${view === 'rejilla' ? sortPill() : ''}${viewButton}
+      </div>
     </div>
-    ${list.length ? grid(list) : empty('search', 'Sin coincidencias', 'Prueba el nombre del juego, su género o su creador.', '<button class="btn" data-act="clear">Ver los juegos</button>')}`;
+    ${body}
+    <button class="sheet-scrim" data-act="sheet" aria-label="Cerrar filtros" ${sheet ? '' : 'hidden'}></button>
+    <div class="sheet" role="dialog" aria-label="Filtros" ${sheet ? '' : 'hidden'}>
+      <span class="grip"></span>
+      <strong>Filtros</strong>
+      ${choices('Dispositivo', 'device', deviceNames, filters.device)}
+      ${choices('Género', 'genre', genreOptions, slug)}
+      ${choices('Peso máximo', 'weight', { 0: 'Cualquiera', ...Object.fromEntries(weights().map((n) => [n, n + ' MB'])) }, filters.weight)}
+      ${choices('Partida', 'save', saveNames, filters.save)}
+      <button class="go" data-act="sheet">Ver juegos</button>
+    </div>
+  </div>`;
+  document.body.classList.toggle('sheet-open', sheet);
+  arrows();
 }
 function empty(ic, title, body, button = '') {
   return `<div class="empty">${icon(ic)}<h2>${title}</h2><p>${body}</p>${button}</div>`;
@@ -195,7 +289,7 @@ function creator(g) {
   const list = games.filter((x) => x.creator === g.creator);
   main.innerHTML = `<div class="creator-line">${authorImg}<h1>${g.author}</h1>
     <span data-follow>${followButton(g)}</span></div>
-    ${collection('Juegos publicados', list, null, 'wide-grid')}`;
+    <section class="plain"><h2>Juegos publicados</h2>${grid(list)}</section>`;
 }
 const libraryTabs = {
   recientes: 'Recientes',
@@ -205,8 +299,8 @@ const libraryTabs = {
   insignias: 'Insignias',
 };
 const libLink = (k) => '#biblioteca' + (k === 'recientes' ? '' : '/' + k);
-function tabs(items, key, url) {
-  return `<nav class="tabs" aria-label="Secciones">${Object.entries(items)
+function tabs(items, key, url, cls = '') {
+  return `<nav class="tabs ${cls}" aria-label="Secciones" style="--tabs:${Object.keys(items).length}">${Object.entries(items)
     .map(([id, title]) => `<a href="${url(id)}" ${id === key ? 'aria-current="page"' : ''}>${title}</a>`)
     .join('')}</nav>`;
 }
@@ -234,7 +328,7 @@ function library(key) {
     if (key === 'insignias') return badges(games);
     if (key === 'recientes')
       return recent().length
-        ? grid(recent())
+        ? grid([...new Set(recent())])
         : empty(
             'recent',
             'Aún no has jugado',
@@ -320,102 +414,103 @@ function badges(list) {
       .join('')}</div>`;
 }
 function actions(g) {
+  const share = `<button class="ghost share-btn" data-act="share" aria-label="Compartir juego" title="Compartir">${icon('share')}</button>`;
   if (social.offline)
-    return '<div class="unavailable">Sin conexión con la comunidad. <button data-act="reload">Reintentar</button></div>';
-  const { up, down } = likes(g),
+    return `<div class="ghosts">${share}</div><div class="unavailable">Sin conexión con la comunidad. <button data-act="reload">Reintentar</button></div>`;
+  const { up, down, favorites } = likes(g),
     total = up + down,
     s = pref(g);
-  return `<div class="social-row">
-    <button class="social-action" data-act="favorite" aria-pressed="${!!s.favorite}">${icon('favorite')}${s.favorite ? 'En favoritos' : 'Favorito'}</button>
-    <button class="social-action" data-act="alerts" aria-pressed="${!!s.alerts}">${icon('bell')}${s.alerts ? 'Avisos activos' : 'Avisarme'}</button>
-    <div class="vote">
-      <button data-act="up" aria-label="Me gusta" aria-pressed="${s.vote === 1}">${icon('up')}<span>${num(up)}</span></button>
-      <div class="ratio" title="${total ? num(total) + ' votos' : 'Todavía no hay votos'}"><strong>${rate(g)}</strong>
-        <div class="track ${total ? 'voted' : ''}"><i style="width:${total ? (100 * up) / total : 0}%"></i></div>
-      </div>
-      <button data-act="down" aria-label="No me gusta" aria-pressed="${s.vote === -1}">${icon('down')}<span>${num(down)}</span></button>
-    </div></div>`;
+  return `<div class="ghosts">
+    <button class="ghost" data-act="favorite" aria-pressed="${!!s.favorite}" title="${s.favorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}">${icon('favorite')}<span class="count" title="${num(favorites)} favoritos">${num(favorites)}</span><span class="label">${s.favorite ? 'En favoritos' : 'Favorito'}</span></button>
+    <button class="ghost" data-act="alerts" aria-pressed="${!!s.alerts}">${icon('bell')}${s.alerts ? 'Avisos activos' : 'Avisarme'}</button>
+    ${share}
+  </div>
+  <div class="votes">
+    <button class="ghost" data-act="up" aria-label="Me gusta" aria-pressed="${s.vote === 1}">${icon('up')}${num(up)}</button>
+    <div class="ratio" title="${total ? num(total) + ' votos' : 'Todavía no hay votos'}">
+      <div class="bar"><i style="width:${total ? (100 * up) / total : 0}%"></i></div>
+      <span>${total ? rate(g) + ' me gusta' : 'Sin votos'}</span>
+    </div>
+    <button class="ghost" data-act="down" aria-label="No me gusta" aria-pressed="${s.vote === -1}">${icon('down')}${num(down)}</button>
+  </div>`;
 }
 function facts(g) {
   const rows = [
-    ['Favoritos', social.offline ? '—' : num(likes(g).favorites)],
+    ['Favoritos', social.offline ? '' : num(likes(g).favorites)],
     ['Creado', date(g.created)],
     ['Actualizado', date(g.updated)],
-    ['Modo', 'Individual'],
     ['Género', `<a href="#descubrir/${categories[g.genre]}">${g.genre}</a>`],
-    ['Tamaño', g.bytes >= 1048576 ? (g.bytes / 1048576).toFixed(1) + ' MB' : Math.ceil(g.bytes / 1024) + ' KB'],
+    ['Descarga', size(g)],
+    ['Dispositivos', devices(g)],
+    ['Pantalla', screens[g.orientation] || ''],
+    ['Partida guardada', 'En este navegador'],
   ];
-  return rows.map(([title, value]) => `<div><dt>${title}</dt><dd>${value}</dd></div>`).join('');
+  return rows
+    .filter(([, value]) => value)
+    .map(([title, value]) => `<div><dt>${title}</dt><dd>${value}</dd></div>`)
+    .join('');
 }
-const panels = { info: 'Información', controles: 'Controles', insignias: 'Insignias' };
+const panels = { info: 'Información', insignias: 'Insignias', controles: 'Controles' };
 function detailPanel(g, key) {
   // La pestaña de Insignias solo sale si el juego tiene alguna
   const list = { ...panels };
   if (!g.badges?.length) delete list.insignias;
   if (!Object.hasOwn(list, key)) key = 'info';
   const content = {
-    info: () => `<h2>Descripción</h2><p>${g.description}</p>`,
+    info: () => `<h2 class="desc-title">Descripción</h2><p>${g.description}</p>`,
     controles: () => `<h2>Cómo jugar</h2>
       <div class="instructions"><div>${icon('keyboard')}<div><h3>Teclado</h3><p>${g.keyboard}</p></div></div>
       <div>${icon('mobile')}<div><h3>Pantalla táctil</h3><p>${g.touch}</p></div></div></div>
       <p><strong>Consejo</strong> ${g.tip}</p>`,
     insignias: () => badges([g]),
   };
-  $('#panel').innerHTML = `${tabs(list, key, (id) => link(g) + (id === 'info' ? '' : '/' + id))}
+  $('#panel').innerHTML = `${tabs(list, key, (id) => link(g) + (id === 'info' ? '' : '/' + id), 'panel-tabs')}
     <div class="about">${content[key]()}</div>`;
-}
-function shortcut(g) {
-  if (!g.shortcut) return '';
-  const { keys, action, tap } = g.shortcut;
-  return `<a class="shortcut" href="${link(g)}/controles" title="Ver controles">
-    <span class="keys">${keys
-      .split(' ')
-      .map((key) => `<kbd>${key}</kbd>`)
-      .join('')}${action}</span>
-    <span class="tap">${icon('mobile')}${tap}</span>
-  </a>`;
 }
 function details(g, key) {
   const score = best(g);
-  main.innerHTML = `<div class="detail-page">
-    <div class="detail">
-      <a class="preview" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">
-        <div class="poster">${art(g)}</div>
-      </a>
-      <div class="info">
-        <div class="titlebar"><h1>${g.title}</h1>${control('share', 'share', 'Compartir juego')}</div>
-        <div class="byline"><a href="${origin(g)}">${authorImg} ${g.author}</a><span data-follow>${followButton(g)}</span></div>
-        <p class="summary">${g.summary}</p>
-        <div class="game-notes">
-          ${shortcut(g)}
-          ${score ? `<div class="record" title="Tu récord en este dispositivo">${icon('trophy')}${num(score)} pts</div>` : ''}
+  const turn = g.orientation === 'any' ? 'Gira solo' : screens[g.orientation];
+  const others = games
+    .filter((o) => o !== g)
+    .sort((a, b) => (b.genre === g.genre) - (a.genre === g.genre));
+  main.innerHTML = `<div class="game">
+    <section class="game-top">
+      <a class="shot" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">${art(g)}</a>
+      <div class="game-side">
+        <h1>${g.title}</h1>
+        <div class="by">De <a href="${origin(g)}">${authorImg}${g.author}</a><span data-follow>${followButton(g)}</span></div>
+        <div class="tags">
+          <span>${g.subgenre}</span>
+          <span class="phone-only">${size(g)}</span>
+          <span>${devices(g)}</span>
+          ${turn ? `<span title="Se juega en ${screens[g.orientation].toLowerCase()}">${turn}</span>` : ''}
         </div>
-        <a class="primary btn wide" href="#jugar/${g.id}">${icon('play')}Jugar</a>
+        <a class="play-btn" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">${icon('play')}</a>
+        <span class="note">Descarga de ${size(g)} la primera vez · sin cuenta</span>
+        ${score ? `<div class="record" title="Tu récord en este dispositivo">${icon('trophy')}Tu récord: ${num(score)} pts</div>` : ''}
         <div id="social">${actions(g)}</div>
       </div>
-    </div>
+    </section>
     <div id="panel"></div>
-    <dl id="facts">${facts(g)}</dl>
-    ${collection(
-      'Más de ' + g.author,
-      games.filter((o) => o !== g && o.creator === g.creator),
-      origin(g),
-      'related'
-    )}
+    <dl id="facts" class="facts">${facts(g)}</dl>
+    ${others.length ? `<section class="more-games"><h2>Te puede gustar</h2>${grid(others, 'simple')}</section>` : ''}
+  </div>
+  <div class="playbar">
+    <div><strong>${g.title}</strong><span>${size(g)} · se guarda solo</span></div>
+    <a class="play-btn" href="#jugar/${g.id}">${icon('play')}Jugar</a>
   </div>`;
   detailPanel(g, key);
 }
 function refresh() {
   const display = logged() ? escape(social.name) : 'Invitado';
   account.innerHTML = logged()
-    ? icon('user') + `<span>${display}</span>`
+    ? `<span class="avatar">${face()}</span>`
     : discord + '<span>Entrar<em> con Discord</em></span>';
   account.setAttribute('aria-label', logged() ? social.name : 'Entrar con Discord');
+  account.title = logged() ? social.name : '';
   account.classList.toggle('signed-in', logged());
   $('.identity strong').innerHTML = display;
-  $('.identity .avatar').innerHTML = logged()
-    ? escape(Array.from(social.name)[0] || '?').toUpperCase()
-    : icon('user');
+  document.querySelectorAll('[data-face]').forEach((el) => (el.innerHTML = face()));
   document
     .querySelectorAll('[data-stats]')
     .forEach((el) => (el.innerHTML = cardStats(find(el.dataset.stats))));
@@ -429,6 +524,9 @@ function refresh() {
   if ($('[data-follow]') && current) $('[data-follow]').innerHTML = followButton(current);
   if (location.hash.startsWith('#biblioteca') && !search.value && games.length)
     library(location.hash.split('/')[1]);
+  // La fila de Más me gusta depende de los votos que llegan de la comunidad
+  if (location.hash.startsWith('#descubrir') && !search.value && games.length && !sheet)
+    discover(location.hash.split('/')[1]);
 }
 async function loadState() {
   const v = ++revision;
@@ -476,6 +574,7 @@ function privacy() {
     'Tus datos',
     `<p>Los récords, las insignias y los juegos recientes se guardan en este dispositivo. Jugar no requiere cuenta.</p>
     <p>Al entrar guardamos tu ID y nombre de usuario de Discord, tus votos, favoritos, avisos y creadores seguidos. La sesión dura hasta 7 días o hasta cerrar la pestaña.</p>
+    <p>Al jugar un rato se envía una sola vez, sin cuenta ni IP: el juego, los FPS medios y los más bajos, la resolución de la pantalla y si es un móvil. Sirve para saber en qué aparatos va lento. No se envía nada si tu navegador pide no ser rastreado. El botón Informe del reproductor solo copia el texto: tú decides si lo mandas.</p>
     <p>Solo se publican los totales. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
     <button class="btn" data-act="history">Borrar historial y récords locales</button>`
   );
@@ -528,15 +627,63 @@ function action(g, field, value, confirmed = false) {
     if (field === 'favorite') toast(value ? 'Guardado en favoritos' : 'Eliminado de favoritos');
   });
 }
+function openSheet(show) {
+  sheet = show;
+  main.querySelectorAll('.sheet, .sheet-scrim').forEach((el) => (el.hidden = !show));
+  document.body.classList.toggle('sheet-open', show);
+}
 function handle(button) {
   const { act, game, field } = button.dataset,
     g = find(game) || current;
+  const slug = location.hash.split('/')[1];
   switch (act) {
     case 'clear':
       clearSearch();
       break;
     case 'close':
       modal.close();
+      break;
+    case 'back':
+      location.hash = lastPage;
+      break;
+    case 'find':
+      if (location.hash.startsWith('#descubrir') || location.hash.startsWith('#buscar')) search.focus();
+      else wantSearch = true;
+      break;
+    case 'prev':
+    case 'next': {
+      const track = button.closest('.shelf').querySelector('.track');
+      track.scrollBy({ left: (act === 'next' ? 1 : -1) * track.clientWidth, behavior: 'smooth' });
+      break;
+    }
+    case 'view':
+      view = view === 'filas' ? 'rejilla' : 'filas';
+      discover(slug);
+      break;
+    // Ver todo de una fila: la rejilla con el orden de esa fila
+    case 'grid':
+      view = 'rejilla';
+      sortBy = button.dataset.sort || 'orden';
+      if (location.hash.startsWith('#descubrir')) discover(slug);
+      break;
+    case 'sheet':
+      openSheet(!sheet);
+      break;
+    case 'pick': {
+      const { filter, value } = button.dataset;
+      if (filter === 'genre') {
+        location.hash = '#descubrir' + (value ? '/' + value : '');
+        break;
+      }
+      filters[filter] = filter === 'weight' ? Number(value) : value;
+      discover(slug);
+      break;
+    }
+    case 'reset':
+      filters.device = filters.save = 'todos';
+      filters.weight = 0;
+      if (slug) location.hash = '#descubrir';
+      else discover();
       break;
     case 'share': {
       const url = new URL(link(g), location.href).href;
@@ -668,7 +815,6 @@ modal.addEventListener('click', (e) => {
 document.addEventListener('click', (event) => {
   const el = event.target.closest('button,a');
   if (!el) return;
-  if (el.classList.contains('shortcut')) el.focus({ preventScroll: true });
   if (el.dataset.act === 'menu') {
     setMenu(sidebar.inert);
     if (!sidebar.inert && small.matches) sidebar.querySelector('a').focus();
@@ -694,6 +840,7 @@ document.addEventListener('click', (event) => {
 });
 document.addEventListener('keydown', (event) => {
   if (modal.open || document.body.classList.contains('playing')) return;
+  if (sheet && event.key === 'Escape') return openSheet(false);
   if (small.matches && !sidebar.inert) {
     if (event.key === 'Escape') {
       setMenu(false);
@@ -717,7 +864,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.key === 'Escape' && document.activeElement === search) clearSearch();
   if (event.key === 'Enter' && document.activeElement === search && search.value.trim()) {
-    const first = $('.card-link');
+    const first = $('.tile-link');
     if (first) first.focus();
     else search.blur();
   }
@@ -741,12 +888,20 @@ function searchChanged() {
   route(true);
 }
 main.addEventListener('change', (event) => {
-  if (event.target.matches('select')) {
-    sortBy = event.target.value;
-    discover(location.hash.split('/')[1]);
-    $('.sort select').focus({ preventScroll: true });
+  const el = event.target;
+  if (!el.matches('select')) return;
+  const key = el.dataset.filter;
+  if (key === 'genre') {
+    location.hash = '#descubrir' + (el.value ? '/' + el.value : '');
+    return;
   }
+  if (key) filters[key] = key === 'weight' ? Number(el.value) : el.value;
+  else sortBy = el.value;
+  discover(location.hash.split('/')[1]);
+  $(key ? `select[data-filter="${key}"]` : '.sort select')?.focus({ preventScroll: true });
 });
+main.addEventListener('scroll', (event) => event.target.classList?.contains('track') && arrows(), true);
+window.addEventListener('resize', arrows);
 let routeId = 0,
   searchOrigin = '#descubrir';
 async function route(typing = false) {
@@ -755,9 +910,7 @@ async function route(typing = false) {
   const [page = 'inicio', slug, key] = (location.hash.slice(1) || 'inicio').split('/');
   if (small.matches) setMenu(false);
   if (page === 'juego' && current && current.id === slug && $('#panel')) {
-    const fromShortcut = key === 'controles' && document.activeElement?.classList.contains('shortcut');
     detailPanel(current, key);
-    if (fromShortcut) $('#panel').scrollIntoView({ block: 'nearest' });
     return;
   }
   stop?.();
@@ -780,6 +933,15 @@ async function route(typing = false) {
         : undefined;
   const playing = page === 'jugar' && !!current;
   document.body.classList.toggle('playing', playing);
+  // La barra de arriba del movil cambia segun la pagina
+  document.body.dataset.page = page === 'buscar' ? 'descubrir' : page;
+  $('.head-title').textContent = page === 'juego' && current ? current.title : '';
+  if (page !== 'descubrir' && page !== 'buscar') {
+    view = 'filas';
+    sheet = false;
+    document.body.classList.remove('sheet-open');
+  }
+  if (page !== 'juego' && page !== 'jugar') lastPage = location.hash || '#inicio';
   const marker =
     page === 'biblioteca'
       ? libLink(slug || 'recientes')
@@ -794,19 +956,26 @@ async function route(typing = false) {
     if (a.hash && a.hash === marker) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  if (page === 'biblioteca') $('.mobile-links a[href="#biblioteca"]').setAttribute('aria-current', 'page');
   const name =
     page === 'creador'
       ? current?.author
       : current?.title || { biblioteca: 'Mis juegos', descubrir: 'Descubrir', buscar: 'Buscar' }[page];
   document.title = (name ? name + ' · ' : '') + 'ROME Games';
-  if (page === 'descubrir' || page === 'buscar') return discover(slug);
+  if (page === 'descubrir' || page === 'buscar') {
+    discover(slug);
+    if (wantSearch) search.focus();
+    wantSearch = false;
+    return;
+  }
+  wantSearch = false;
   if (page === 'biblioteca') return library(slug);
   if (page === 'creador' && current) return creator(current);
   if (page === 'juego' && current) return details(current, key);
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=4');
+    const { mount } = await import('./rome-player.js?v=5');
     if (id !== routeId) return;
     const dispose = await mount(main, current, () => id === routeId);
     if (id !== routeId) {
@@ -841,7 +1010,7 @@ try {
 } catch {}
 loadState();
 try {
-  const response = await fetch('./catalog.json?v=9');
+  const response = await fetch('./catalog.json?v=10');
   games = await response.json();
   route();
 } catch {

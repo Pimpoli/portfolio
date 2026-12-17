@@ -24,8 +24,9 @@
     <meta property="og:image:alt" content="Captura de Meteor Miner: un asteroide con vetas brillantes junto a la tienda de mejoras." />
     <link rel="icon" href="./rome.svg" />
     <link rel="preload" as="font" type="font/woff2" href="outfit.woff2" crossorigin />
-    <link rel="stylesheet" href="./site.css?v=8" />
-    <script type="module" src="./app.js?v=10"></script>
+    <link rel="stylesheet" href="./site.css?v=10" />
+    <link rel="stylesheet" href="./pages.css?v=2" />
+    <script type="module" src="./app.js?v=12"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -64,16 +65,19 @@
       >
         <i data-icon="menu"></i>
       </button>
+      <button class="square head-back" data-act="back" aria-label="Volver"><i data-icon="back"></i></button>
       <a class="logo" href="#inicio" aria-label="ROME Games">
-        <img src="./rome.svg" alt="" width="30" height="30" />
+        <img src="./rome.svg" alt="" width="32" height="32" />
         <span>
           ROME
           <b>Games</b>
         </span>
       </a>
+      <strong class="head-title"></strong>
       <nav class="top-links" aria-label="Portal">
         <a href="#descubrir">Descubrir</a>
         <a href="../ROME-Studio/" title="Descargar ROME Studio">Crear</a>
+        <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Comunidad</a>
       </nav>
       <div class="searchbox" role="search">
         <i data-icon="search"></i>
@@ -87,6 +91,7 @@
         <button data-act="clear" aria-label="Borrar búsqueda"><i data-icon="close"></i></button>
         <kbd>/</kbd>
       </div>
+      <a class="square find" href="#descubrir" data-act="find" aria-label="Buscar juegos"><i data-icon="search"></i></a>
       <div class="right">
         <a class="square" href="#biblioteca/avisos" title="Mis avisos" aria-label="Mis avisos">
           <i data-icon="bell"></i>
@@ -99,11 +104,12 @@
           </span>
         </button>
       </div>
+      <button class="square head-share" data-act="share" aria-label="Compartir juego"><i data-icon="share"></i></button>
     </header>
     <div class="scrim" hidden></div>
     <aside id="sidebar" aria-label="Menú">
       <button class="identity" data-act="account">
-        <span class="avatar"><i data-icon="user"></i></span>
+        <span class="avatar" data-face><i data-icon="user"></i></span>
         <strong>Invitado</strong>
       </button>
       <nav aria-label="Principal">
@@ -115,12 +121,9 @@
           <i data-icon="compass"></i>
           Descubrir
         </a>
-      </nav>
-      <nav aria-label="Biblioteca">
-        <h2>Biblioteca</h2>
-        <a href="#biblioteca">
-          <i data-icon="recent"></i>
-          Recientes
+        <a href="#biblioteca/avisos">
+          <i data-icon="bell"></i>
+          Avisos
         </a>
         <a href="#biblioteca/favoritos">
           <i data-icon="favorite"></i>
@@ -130,30 +133,27 @@
           <i data-icon="medal"></i>
           Insignias
         </a>
+        <a href="#biblioteca">
+          <i data-icon="recent"></i>
+          Recientes
+        </a>
         <a href="#biblioteca/siguiendo">
           <i data-icon="group"></i>
           Siguiendo
         </a>
-        <a href="#biblioteca/avisos">
-          <i data-icon="bell"></i>
-          Avisos
-        </a>
       </nav>
       <nav class="community" aria-label="Comunidad">
-        <h2>Comunidad</h2>
         <a href="#creador/rocket-meteor">
-          <img src="../img/RocketMeteor.webp" alt="" width="22" height="22" />
+          <img src="../img/RocketMeteor.webp" alt="" width="20" height="20" />
           Rocket Meteor
         </a>
-        <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">
-          <img class="glyph" src="../img/discord.webp" alt="" width="22" height="22" />
-          Discord
-          <i data-icon="external"></i>
-        </a>
-        <a class="compact" href="../ROME-Studio/">
+        <a href="../ROME-Studio/">
           <i data-icon="build"></i>
           ROME Studio
-          <i data-icon="external"></i>
+        </a>
+        <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">
+          <img class="glyph" src="../img/discord.webp" alt="" width="20" height="20" />
+          Discord
         </a>
       </nav>
       <div class="sidefoot">
@@ -172,14 +172,14 @@
         <i data-icon="compass"></i>
         Descubrir
       </a>
-      <a href="#biblioteca/favoritos">
-        <i data-icon="favorite"></i>
-        Favoritos
-      </a>
       <a href="#biblioteca">
-        <i data-icon="recent"></i>
-        Recientes
+        <i data-icon="favorite"></i>
+        Mis juegos
       </a>
+      <button data-act="menu" aria-controls="sidebar">
+        <i data-icon="menu"></i>
+        Más
+      </button>
     </nav>
     <dialog aria-labelledby="modal-title"></dialog>
     <div id="toast" role="status"></div>
