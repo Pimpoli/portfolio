@@ -81,13 +81,13 @@ const num = (n) => n.toLocaleString('es-MX');
 const origin = (g) => '#creador/' + g.creator;
 const authorImg = '<img width="26" height="26" src="../img/RocketMeteor.webp" alt="">';
 const genreNames = () => Object.keys(categories).filter((name) => games.some((g) => g.genre === name));
-const genreIcons = { Arcade: 'game', Carreras: 'racing', Puzles: 'puzzle', Habilidad: 'aim' };
+const genreIcons = { Arcade: 'game', Carreras: 'racing', Puzles: 'puzzle', Habilidad: 'aim', Idle: 'game' };
 const sectionLink = (href, text) => `<a class="more" href="${href}">${text} ${icon('arrow')}</a>`;
 const loginButton = `<button class="btn discord" data-act="account">${discord}Entrar con Discord</button>`;
-const categories = { Arcade: 'arcade', Carreras: 'carreras', Puzles: 'puzles', Habilidad: 'habilidad' };
+const categories = { Arcade: 'arcade', Carreras: 'carreras', Puzles: 'puzles', Habilidad: 'habilidad', Idle: 'idle' };
 
-function art(g, wide = false) {
-  return '<div aria-hidden="true" class="art tile' + g.tile + (wide ? ' landscape' : '') + '"></div>';
+function art(g) {
+  return '<div aria-hidden="true" class="art" style="background-image:url(' + g.cover + ')"></div>';
 }
 function cardStats(g) {
   const s = likes(g);
@@ -102,13 +102,12 @@ function cardStats(g) {
   return `${record}${rating}<span class="genre">${g.genre}</span><span class="subgenre">${g.subgenre}</span>`;
 }
 function grid(list, layout = 'square-grid') {
-  const wide = layout === 'wide-grid';
   return `<div class="grid ${layout}">${list
     .map(
       (g) => `
     <article class="card" data-id="${g.id}">
       <a class="card-link" href="${link(g)}">
-        <div class="cover">${art(g, wide)}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
+        <div class="cover">${art(g)}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
         <div class="caption">
           <h3>${g.title}</h3>
           <div class="meta" data-stats="${g.id}">${cardStats(g)}</div>
@@ -299,6 +298,8 @@ function badges(list) {
   const entries = list.flatMap((g) =>
     (g.badges || []).map(({ score, title }, i) => ({ g, score, title, i, best: best(g) }))
   );
+  if (!entries.length)
+    return empty('medal', 'Todavía no hay insignias', 'Los juegos que den insignias aparecerán aquí.', '<a class="btn" href="#descubrir">Descubrir juegos</a>');
   const won = entries.filter((x) => x.best >= x.score).length;
   return `<div class="badge-title"><h2>Insignias</h2><strong>${won} de ${entries.length}</strong></div>
     <p>Alcanza los objetivos en una sola partida. Los récords y las insignias se guardan en este dispositivo.</p>
@@ -342,13 +343,16 @@ function facts(g) {
     ['Actualizado', date(g.updated)],
     ['Modo', 'Individual'],
     ['Género', `<a href="#descubrir/${categories[g.genre]}">${g.genre}</a>`],
-    ['Tamaño', Math.ceil(g.bytes / 1024) + ' KB'],
+    ['Tamaño', g.bytes >= 1048576 ? (g.bytes / 1048576).toFixed(1) + ' MB' : Math.ceil(g.bytes / 1024) + ' KB'],
   ];
   return rows.map(([title, value]) => `<div><dt>${title}</dt><dd>${value}</dd></div>`).join('');
 }
 const panels = { info: 'Información', controles: 'Controles', insignias: 'Insignias' };
 function detailPanel(g, key) {
-  if (!Object.hasOwn(panels, key)) key = 'info';
+  // La pestaña de Insignias solo sale si el juego tiene alguna
+  const list = { ...panels };
+  if (!g.badges?.length) delete list.insignias;
+  if (!Object.hasOwn(list, key)) key = 'info';
   const content = {
     info: () => `<h2>Descripción</h2><p>${g.description}</p>`,
     controles: () => `<h2>Cómo jugar</h2>
@@ -357,7 +361,7 @@ function detailPanel(g, key) {
       <p><strong>Consejo</strong> ${g.tip}</p>`,
     insignias: () => badges([g]),
   };
-  $('#panel').innerHTML = `${tabs(panels, key, (id) => link(g) + (id === 'info' ? '' : '/' + id))}
+  $('#panel').innerHTML = `${tabs(list, key, (id) => link(g) + (id === 'info' ? '' : '/' + id))}
     <div class="about">${content[key]()}</div>`;
 }
 function shortcut(g) {
@@ -375,19 +379,9 @@ function details(g, key) {
   const score = best(g);
   main.innerHTML = `<div class="detail-page">
     <div class="detail">
-      <div class="preview" aria-label="Vista previa de ${g.title}">
-        <div class="poster">${art(g, true)}</div>
-        <canvas width="960" height="540" hidden aria-label="Demostración de ${g.title}"></canvas>
-        <div class="media-controls" hidden>
-          ${control('switch', 'prev', 'Imagen anterior')}
-          ${control('switch', 'next', 'Imagen siguiente')}
-          <div class="media-foot">
-            ${control('preview', 'pause', 'Pausar vista previa')}
-            <div class="dots"><button data-act="demo" aria-label="Ver partida"></button><button data-act="poster" aria-label="Ver portada"></button></div>
-            ${control('expand', 'expand', 'Ampliar vista previa')}
-          </div>
-        </div>
-      </div>
+      <a class="preview" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">
+        <div class="poster">${art(g)}</div>
+      </a>
       <div class="info">
         <div class="titlebar"><h1>${g.title}</h1>${control('share', 'share', 'Compartir juego')}</div>
         <div class="byline"><a href="${origin(g)}">${authorImg} ${g.author}</a><span data-follow>${followButton(g)}</span></div>
@@ -410,96 +404,6 @@ function details(g, key) {
     )}
   </div>`;
   detailPanel(g, key);
-  openPreview(g);
-}
-
-let closePreview;
-async function openPreview(g) {
-  const box = $('.preview'),
-    canvas = $('.preview canvas'),
-    poster = $('.poster'),
-    controls = $('.media-controls');
-  const toggle = $('[data-act=preview]');
-  let demo;
-  try {
-    const module = await import('./preview.js');
-    if (!box.isConnected) return;
-    demo = await module.preview(canvas, g);
-  } catch {
-    return;
-  } // The cover and Play button remain usable if the demo fails.
-  if (!box.isConnected) {
-    demo.destroy();
-    return;
-  }
-  let paused = false,
-    showDemo = !matchMedia('(prefers-reduced-motion: reduce)').matches,
-    inView = true;
-  const update = () => {
-    if (showDemo && !paused && !document.hidden && inView && !modal.open) demo.resume();
-    else demo.pause();
-    canvas.hidden = !showDemo;
-    poster.hidden = showDemo;
-    toggle.innerHTML = icon(paused || !showDemo ? 'play' : 'pause');
-    toggle.title = !showDemo ? 'Ver partida' : paused ? 'Continuar vista previa' : 'Pausar vista previa';
-    toggle.setAttribute('aria-label', toggle.title);
-    box.querySelector('[data-act=demo]').setAttribute('aria-pressed', String(showDemo));
-    box.querySelector('[data-act=poster]').setAttribute('aria-pressed', String(!showDemo));
-    box.classList.toggle('paused', paused || !showDemo);
-  };
-  const visibility = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    update();
-  });
-  visibility.observe(box);
-  const dialogs = new MutationObserver(update);
-  dialogs.observe(modal, { attributes: true, attributeFilter: ['open'] });
-  document.addEventListener('visibilitychange', update);
-  const expand = () => {
-    const active = Boolean(document.fullscreenElement || box.classList.contains('maximized'));
-    const btn = box.querySelector('[data-act=expand]');
-    btn.title = active ? 'Reducir vista previa' : 'Ampliar vista previa';
-    btn.setAttribute('aria-label', btn.title);
-  };
-  document.addEventListener('fullscreenchange', expand);
-  const esc = (e) => {
-    if (e.key === 'Escape') {
-      box.classList.remove('maximized');
-      expand();
-    }
-  };
-  document.addEventListener('keydown', esc);
-  controls.hidden = false;
-  update();
-  box.addEventListener('click', async (e) => {
-    const act = e.target.closest('button')?.dataset.act;
-    if (act === 'expand') {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (box.classList.contains('maximized')) box.classList.remove('maximized');
-      else
-        try {
-          await box.requestFullscreen();
-        } catch {
-          box.classList.add('maximized');
-        }
-      expand();
-      return;
-    }
-    if (act === 'switch') showDemo = !showDemo;
-    else if (act === 'demo' || act === 'poster') showDemo = act === 'demo';
-    else if (showDemo) paused = !paused;
-    else showDemo = true;
-    if (act !== 'preview' && act) paused = false;
-    update();
-  });
-  closePreview = () => {
-    visibility.disconnect();
-    dialogs.disconnect();
-    document.removeEventListener('visibilitychange', update);
-    document.removeEventListener('fullscreenchange', expand);
-    document.removeEventListener('keydown', esc);
-    demo.destroy();
-  };
 }
 function refresh() {
   const display = logged() ? escape(social.name) : 'Invitado';
@@ -858,8 +762,6 @@ async function route(typing = false) {
   }
   stop?.();
   stop = null;
-  closePreview?.();
-  closePreview = null;
   modal.close();
   if (!typing) {
     search.value = '';
@@ -904,7 +806,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./player.js?v=4');
+    const { mount } = await import('./rome-player.js?v=2');
     if (id !== routeId) return;
     const dispose = await mount(main, current, () => id === routeId);
     if (id !== routeId) {
@@ -939,7 +841,7 @@ try {
 } catch {}
 loadState();
 try {
-  const response = await fetch('./catalog.json?v=4');
+  const response = await fetch('./catalog.json?v=6');
   games = await response.json();
   route();
 } catch {

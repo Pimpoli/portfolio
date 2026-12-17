@@ -114,13 +114,12 @@ body {
 .playing .scenery {
   display: none;
 }
-body:has(dialog[open], .preview.maximized, .preview:fullscreen) .pattern,
-body:has(dialog[open], .preview.maximized, .preview:fullscreen) .scenery::before {
+body:has(dialog[open]) .pattern,
+body:has(dialog[open]) .scenery::before {
   animation-play-state: paused;
 }
 body:has(dialog[open]),
-body.drawer,
-body:has(.maximized) {
+body.drawer {
   overflow: hidden;
 }
 button,
@@ -251,8 +250,6 @@ header,
 .creator-line,
 .social-row,
 .vote,
-.media-foot,
-.dots,
 .instructions,
 .instructions > div,
 .award,
@@ -674,37 +671,24 @@ dl + section {
   border-radius: inherit;
 }
 .art {
-  background: url(icons.webp?v=3) no-repeat;
-  background-size: 300% 200%;
   position: absolute;
-  width: 100%;
-  aspect-ratio: 1;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-.tile0 {
-  background-position: 0 0;
-}
-.tile1 {
-  background-position: 50% 0;
-}
-.tile2 {
-  background-position: 100% 0;
-}
-.tile3 {
-  background-position: 0 100%;
-}
-.tile4 {
-  background-position: 50% 100%;
-}
-.tile5 {
-  background-position: 100% 100%;
+  inset: 0;
+  background: center / cover no-repeat;
 }
 
-.landscape {
-  background-image: url(landscapes.webp?v=3);
-  aspect-ratio: 16/9;
+/* Los juegos que se ponen en vertical llenan el alto del movil */
+@media (max-width: 800px) and (orientation: portrait) {
+  .stage.tall {
+    aspect-ratio: auto;
+    height: calc(100dvh - 140px);
+  }
+}
+.stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
 }
 .cover .art {
   transition: transform 0.18s;
@@ -865,6 +849,7 @@ dl + section {
   gap: 24px;
 }
 .preview {
+  display: block;
   position: relative;
   aspect-ratio: 16/9;
   align-self: start;
@@ -873,7 +858,6 @@ dl + section {
   background: #070a0e;
   cursor: pointer;
 }
-.preview canvas,
 .poster {
   display: block;
   position: absolute;
@@ -881,73 +865,6 @@ dl + section {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-.preview:fullscreen,
-.preview.maximized {
-  border-radius: 0;
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  z-index: 40;
-}
-.preview:is(:fullscreen, .maximized) .poster {
-  inset: auto;
-  top: 50%;
-  left: 50%;
-  width: min(100vw, 177.78dvh);
-  height: auto;
-  aspect-ratio: 16/9;
-  transform: translate(-50%, -50%);
-}
-.media-controls > .square {
-  position: absolute;
-  top: calc(50% - 18px);
-  background: #080c1580;
-  color: white;
-  left: 10px;
-  height: 36px;
-  width: 36px;
-  border-radius: 50%;
-  opacity: 0;
-}
-.media-controls > .square + .square {
-  left: auto;
-  right: 10px;
-}
-.preview:hover .square,
-.preview:focus-within .square,
-.preview.paused .square {
-  opacity: 1;
-}
-.media-foot {
-  position: absolute;
-  bottom: 0;
-  inset-inline: 0;
-  justify-content: space-between;
-  padding: 14px 8px 5px;
-  color: #fff;
-  background: linear-gradient(transparent, #050912a8);
-}
-.media-foot .square:hover,
-.media-controls > .square:hover {
-  background: #0006;
-}
-.dots button {
-  height: 38px;
-  padding: 0 4px;
-}
-.dots button:before {
-  content: '';
-  display: block;
-  width: 8px;
-  height: 8px;
-  background: #ffffff86;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px #0003;
-}
-.dots button[aria-pressed='true']:before {
-  background: white;
 }
 .info {
   display: flex;
@@ -1558,18 +1475,6 @@ form input {
   width: min(100%, calc((100dvh - 150px) * 16 / 9));
   aspect-ratio: 16/9;
 }
-canvas {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  touch-action: none;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  outline: none !important;
-}
 .stage:fullscreen,
 .stage.full {
   width: 100vw;
@@ -2023,14 +1928,7 @@ canvas {
     display: grid;
     gap: 17px;
   }
-  .media-controls > .square {
-    opacity: 1;
-    background: #0005;
-  }
-  .media-foot {
-    padding: 6px 4px 2px;
-  }
-  .creator-line {
+      .creator-line {
     margin-bottom: 22px;
     gap: 11px;
   }
@@ -2199,10 +2097,7 @@ canvas {
   }
 }
 @media (hover: none) {
-  .media-controls > .square {
-    opacity: 1;
-  }
-  .quick {
+    .quick {
     display: none;
   }
 }
