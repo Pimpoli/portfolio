@@ -11,8 +11,6 @@ const resources = {
 };
 
 for (const game of games) {
-  // Los juegos de ROME pesan lo que pese su exportacion web: se anota a mano
-  if (game.web) continue;
   const paths = ['player.js', 'drawing.js', 'games/' + game.id + '.js', ...(resources[game.id] || [])];
   game.bytes = 0;
   for (const path of paths) {

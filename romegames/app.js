@@ -81,14 +81,12 @@ const num = (n) => n.toLocaleString('es-MX');
 const origin = (g) => '#creador/' + g.creator;
 const authorImg = '<img width="26" height="26" src="../img/RocketMeteor.webp" alt="">';
 const genreNames = () => Object.keys(categories).filter((name) => games.some((g) => g.genre === name));
-const genreIcons = { Arcade: 'game', Carreras: 'racing', Puzles: 'puzzle', Habilidad: 'aim', Idle: 'game' };
+const genreIcons = { Arcade: 'game', Carreras: 'racing', Puzles: 'puzzle', Habilidad: 'aim' };
 const sectionLink = (href, text) => `<a class="more" href="${href}">${text} ${icon('arrow')}</a>`;
 const loginButton = `<button class="btn discord" data-act="account">${discord}Entrar con Discord</button>`;
-const categories = { Arcade: 'arcade', Carreras: 'carreras', Puzles: 'puzles', Habilidad: 'habilidad', Idle: 'idle' };
+const categories = { Arcade: 'arcade', Carreras: 'carreras', Puzles: 'puzles', Habilidad: 'habilidad' };
 
 function art(g, wide = false) {
-  // Los juegos de ROME traen su propia portada en vez de una casilla de la hoja de iconos
-  if (g.cover) return '<div aria-hidden="true" class="art cover-img" style="background-image:url(' + g.cover + ')"></div>';
   return '<div aria-hidden="true" class="art tile' + g.tile + (wide ? ' landscape' : '') + '"></div>';
 }
 function cardStats(g) {
@@ -344,7 +342,7 @@ function facts(g) {
     ['Actualizado', date(g.updated)],
     ['Modo', 'Individual'],
     ['Género', `<a href="#descubrir/${categories[g.genre]}">${g.genre}</a>`],
-    ['Tamaño', g.bytes >= 1048576 ? (g.bytes / 1048576).toFixed(1) + ' MB' : Math.ceil(g.bytes / 1024) + ' KB'],
+    ['Tamaño', Math.ceil(g.bytes / 1024) + ' KB'],
   ];
   return rows.map(([title, value]) => `<div><dt>${title}</dt><dd>${value}</dd></div>`).join('');
 }
@@ -412,8 +410,7 @@ function details(g, key) {
     )}
   </div>`;
   detailPanel(g, key);
-  // Los juegos de ROME no tienen demo en canvas: se queda la portada
-  if (!g.web) openPreview(g);
+  openPreview(g);
 }
 
 let closePreview;
@@ -907,7 +904,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import(current.web ? './rome-player.js?v=1' : './player.js?v=4');
+    const { mount } = await import('./player.js?v=4');
     if (id !== routeId) return;
     const dispose = await mount(main, current, () => id === routeId);
     if (id !== routeId) {
@@ -942,7 +939,7 @@ try {
 } catch {}
 loadState();
 try {
-  const response = await fetch('./catalog.json?v=5');
+  const response = await fetch('./catalog.json?v=4');
   games = await response.json();
   route();
 } catch {
