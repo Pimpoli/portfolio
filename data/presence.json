@@ -1,4 +1,8 @@
 {
-  "userPresenceType": 3,
-  "updatedAt": "2026-12-19T18:40:10.000Z"
+  "userPresenceType": 2,
+  "updatedAt": "2026-12-19T21:41:45.000Z",
+  "lastLocation": "[Arco de Guerra por el Paraíso] Ataque a Titán: Guerra por la Libertad",
+  "placeId": 11564374799,
+  "rootPlaceId": 11534222714,
+  "universeId": 4096039463
 }
