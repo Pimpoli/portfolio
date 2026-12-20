@@ -1,6 +1,6 @@
 import { icon } from './icons.js?v=7';
-import { markedName } from './accounts.js?v=2';
-import { chat, face } from './friends.js?v=4';
+import { markedName } from './accounts.js?v=3';
+import { chat, face } from './friends.js?v=5';
 
 const folders = { inbox: 'Buzón', sent: 'Enviados', news: 'Noticias', archive: 'Archivo' };
 const stamp = (t) =>
@@ -88,7 +88,7 @@ export async function mailbox(root, { api, me, slug, key, esc, toast, get, refre
       <button data-mail-action="unread" disabled>Marcar como no leído</button>`
       : '';
     const empty = news
-      ? 'No hay noticias de juegos disponibles.'
+      ? 'No tienes noticias.'
       : !me.chat
         ? 'Activa el chat para hablar con los amigos que también lo permitan.'
         : archive
@@ -100,8 +100,7 @@ export async function mailbox(root, { api, me, slug, key, esc, toast, get, refre
       <div class="mail-controls">${actions}${pager(tab, page, result.pages)}</div>
       <section class="mail-list">${
         rows ||
-        `<div class="blank-state">${icon(news ? 'bell' : 'message')}<p>${empty}</p>
-      <a class="btn" href="${news ? '#descubrir' : '#mensajes/chats'}">${news ? 'Ver juegos' : me.chat ? 'Abrir chats' : 'Configurar chat'}</a></div>`
+        `<div class="mail-empty">${empty}${!news && !me.chat ? ' <a href="#mensajes/chats">Activar chat</a>' : ''}</div>`
       }</section>
       ${!news && me.chat ? '<small class="mail-policy">Los mensajes entre amigos se conservan 30 días, incluidos los archivados.</small>' : ''}`;
     root.removeAttribute('aria-busy');
@@ -145,7 +144,9 @@ export function desktopChat({ get, api, esc, toast, refresh, error }) {
   const desktop = matchMedia('(min-width: 900px)');
   let dock, account, picker;
   const visible = () =>
-    desktop.matches && !document.body.classList.contains('playing') && document.body.dataset.page !== 'mensajes';
+    desktop.matches &&
+    !document.body.classList.contains('playing') &&
+    !document.querySelector('.page-mensajes [data-thread]');
   const handle = async (fn) => {
     try {
       await fn();
@@ -165,7 +166,12 @@ export function desktopChat({ get, api, esc, toast, refresh, error }) {
       refresh,
       handle,
       panel: true,
-      active: () => visible() && el.isConnected && !el.hidden && current === get().social.profile,
+      active: () =>
+        visible() &&
+        el.isConnected &&
+        !el.hidden &&
+        !el.closest('.is-minimized') &&
+        current === get().social.profile,
     });
   }
   function toggle(expanded, focus = false) {
@@ -189,16 +195,26 @@ export function desktopChat({ get, api, esc, toast, refresh, error }) {
       panel.dataset.window = id;
       panel.className = 'dock-window';
       panel.innerHTML = `<div class="dock-controls">
+        <button type="button" data-minimize-chat aria-label="Minimizar chat" aria-expanded="true">−</button>
         <a href="#mensajes/${id}" aria-label="Abrir en Mensajes">${icon('expand')}</a>
         <button type="button" data-close-chat aria-label="Cerrar chat">${icon('close')}</button></div>
         <div data-thread></div>`;
-      panel.querySelector('button').onclick = () => {
+      const minimize = panel.querySelector('[data-minimize-chat]');
+      minimize.onclick = () => {
+        const mini = panel.classList.toggle('is-minimized');
+        minimize.textContent = mini ? '+' : '−';
+        minimize.setAttribute('aria-label', mini ? 'Restaurar chat' : 'Minimizar chat');
+        minimize.setAttribute('aria-expanded', String(!mini));
+        if (!mini) panel.querySelector('.composer input')?.focus({ preventScroll: true });
+      };
+      panel.querySelector('[data-close-chat]').onclick = () => {
         panel.remove();
         dock.querySelector('[data-chat-toggle]')?.focus();
       };
       dock.insertBefore(panel, dock.lastElementChild);
       mount(panel.querySelector('[data-thread]'), id);
     }
+    if (panel.classList.contains('is-minimized')) panel.querySelector('[data-minimize-chat]').click();
     panel.querySelector('.composer input')?.focus({ preventScroll: true });
   }
   document.addEventListener('click', (e) => {

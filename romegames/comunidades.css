@@ -301,18 +301,31 @@ body #main:has(.cg-layout) {
   inset: 0;
   background: linear-gradient(transparent 45%, var(--bg));
 }
-.cg-brand {
-  height: 100%;
+.cg-event-empty {
   display: grid;
-  place-items: center;
-  background: repeating-linear-gradient(115deg, #fff0 0 5%, #fff1 5% 10%);
+  justify-items: center;
+  gap: 14px;
+  padding: 40px 0;
 }
-.cg-brand .ico {
-  width: 32%;
-  height: 58%;
-  color: #fff8;
-  transform: translateY(-10%);
-  filter: drop-shadow(0 12px 18px #0002);
+.cg-event-empty .ico {
+  width: 92px;
+  height: 92px;
+  padding: 25px;
+  transform: rotate(-12deg);
+  border: 1px solid var(--cg-edge);
+  border-radius: 8px;
+  margin: 12px;
+}
+.cg-cover.cg-no-cover {
+  background: none;
+  height: 120px;
+}
+.cg-cover.cg-no-cover::after {
+  display: none;
+}
+#main > .social-page:has(.cg-settings) {
+  max-width: none;
+  margin-inline: auto;
 }
 .cg-inner {
   width: min(765px, 100% - 48px);
@@ -723,6 +736,9 @@ body #main:has(.cg-layout) {
   .cg-inner {
     margin-top: -72px;
   }
+  .cg-cover.cg-no-cover {
+    height: 90px;
+  }
   .cg-tools select {
     width: 100%;
   }
@@ -756,5 +772,673 @@ body #main:has(.cg-layout) {
   }
   #main .cg-user .id-card {
     flex-basis: 45%;
+  }
+}
+/* Contenido de la comunidad y la administración */
+#main :is(.cg-layout, .cg-settings) [hidden] {
+  display: none !important;
+}
+.cg-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 11px;
+}
+.cg-grid > a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cg-grid b {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.cg-grid small {
+  color: var(--muted);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.cg-grid small .ico {
+  width: 12px;
+  height: 12px;
+}
+.cg-grid :is(.cg-badge, img, .cg-piece) {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.cg-piece {
+  background: var(--cg-card);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cg-piece > * {
+  width: 100%;
+  height: 100%;
+}
+.cg-grid a:hover b,
+.cg-more-posts:hover,
+.cg-extra a:hover {
+  text-decoration: underline;
+}
+.cg-pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cg-pager button {
+  font-size: 22px;
+  line-height: 1;
+  padding: 0 5px;
+}
+.cg-pager button:disabled {
+  opacity: 0.4;
+}
+.cg-pager b {
+  font-weight: inherit;
+}
+.cg-more-posts {
+  align-self: end;
+  display: block;
+  text-align: right;
+  margin-top: 6px;
+}
+#main .cg-desc {
+  margin: 0;
+  line-height: 1.5;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#main .cg-desc:has(+ [aria-expanded='false']) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.cg-more {
+  display: block;
+  text-decoration: underline;
+  margin: 2px 0;
+}
+.cg-extra {
+  padding: 8px 0;
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.cg-extra a {
+  color: var(--accent-text);
+}
+.cg-post {
+  gap: 8px;
+  padding: 12px 9px;
+  border-radius: 0;
+  background: none;
+  border-bottom: 1px solid var(--cg-edge);
+}
+.cg-post.cg-pinned {
+  background: var(--cg-fill);
+  padding: 16px;
+  border-radius: 7px;
+  border: none;
+}
+.cg-response {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cg-response button {
+  background: var(--cg-card);
+  border-radius: 24px;
+  font-size: 12px;
+  min-width: 26px;
+  min-height: 24px;
+  padding: 2px 7px;
+}
+.cg-response button[aria-pressed='true'] {
+  outline: 1px solid var(--accent-text);
+  background: var(--hover);
+}
+.cg-response [data-caction='replies'] {
+  margin-left: auto;
+}
+.cg-replies {
+  border-left: 2px solid var(--cg-edge);
+  padding-left: 12px;
+}
+.cg-replies .form-ui {
+  margin-top: 12px;
+}
+.cg-forum [data-topics] {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cg-forum [data-caction='toggleSearch'] {
+  margin-left: auto;
+}
+#main .cg-forum [data-caction='forum'] {
+  border-radius: 30px;
+}
+#main .cg-forum [data-caction='forum'][aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.cg-post .cg-menu summary {
+  background: none;
+}
+.cg-modal {
+  width: min(404px, 94vw);
+  max-height: min(74dvh, 475px);
+  padding: 16px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.cg-modal .cg-member-rows {
+  max-height: min(53dvh, 325px);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-right: 10px;
+}
+.cg-modal .cg-user {
+  border: 0;
+  min-height: 66px;
+}
+.cg-modal .cg-rank {
+  display: none;
+}
+.cg-modal .cg-tools {
+  flex-direction: row-reverse;
+}
+.cg-settings .cg-offer,
+.cg-offer {
+  background: var(--cg-card);
+  padding: 12px;
+  border-radius: 7px;
+}
+.cg-tabs button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 11px 5px;
+  border-bottom: 2px solid transparent;
+}
+.cg-tabs button[aria-current] {
+  border-color: var(--ink);
+}
+.cg-log {
+  grid-template-columns: 1fr 1.4fr 3fr;
+  padding: 10px 6px;
+}
+.cg-log:nth-child(odd):not(:first-child) {
+  background: var(--cg-card);
+}
+.cg-log > *,
+.cg-link-fields > *,
+.cg-post > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cg-link-fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+}
+.cg-level {
+  border-collapse: separate;
+  border-spacing: 5px;
+  font: inherit;
+}
+.cg-level th {
+  text-align: left;
+}
+.cg-level td,
+.cg-level th {
+  padding: 12px 6px;
+}
+.cg-level td {
+  background: var(--cg-fill);
+  text-align: center;
+}
+.cg-level td:last-child {
+  background: var(--cg-card);
+}
+.cg-options {
+  margin: 0;
+  border: 0;
+  background: var(--cg-card);
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+.cg-options legend {
+  float: left;
+  font-weight: 600;
+}
+#main .cg-options label,
+#main .cg-settings .form-ui .check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+#main .cg-options label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-text);
+  margin: 0;
+}
+#main .cg-settings .form-ui .check input {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 30px;
+  width: 32px;
+  height: 17px;
+  background: var(--muted);
+  box-shadow: none;
+  padding: 2px;
+  cursor: pointer;
+  border: none;
+  margin: 0;
+}
+#main .cg-settings .form-ui .check input::after {
+  display: block;
+  content: '';
+  width: 13px;
+  height: 13px;
+  background: var(--bg);
+  border-radius: 50%;
+}
+#main .cg-settings .form-ui .check input:checked {
+  background: var(--accent-text);
+}
+#main .cg-settings .form-ui .check input:checked::after {
+  transform: translateX(15px);
+}
+#main .cg-settings .form-ui .check input:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+#main .cg-settings .form-ui .check input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.cg-cat {
+  padding: 10px;
+  border-bottom: 1px solid var(--cg-edge);
+}
+.cg-cat summary {
+  padding: 4px;
+  cursor: pointer;
+}
+.cg-cat[open] summary {
+  margin-bottom: 10px;
+}
+.cg-stats article {
+  padding: 18px 14px;
+  background: none;
+  border: 1px solid var(--cg-edge);
+  border-radius: 12px;
+}
+.cg-stats strong {
+  margin-top: 12px;
+}
+.cg-roles {
+  grid-template-columns: minmax(132px, 22.5%) minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 1100px) {
+  #main :is(.cg-layout, .cg-settings) {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  #main
+    :is(.cg-layout, .cg-settings)
+    :is(
+      .id-card,
+      .check,
+      label,
+      .btn,
+      button,
+      select,
+      input,
+      textarea,
+      p,
+      small,
+      .cg-tabs a,
+      .cg-user,
+      .cg-log,
+      .form-ui
+    ) {
+    font-size: 11px;
+  }
+  #main :is(.cg-layout, .cg-settings) h1 {
+    font-size: 22px;
+  }
+  #main :is(.cg-layout, .cg-settings) h2 {
+    font-size: 14px;
+  }
+  #main :is(.cg-layout, .cg-settings) h3 {
+    font-size: 13px;
+  }
+  #main :is(.cg-layout, .cg-settings) .btn {
+    min-height: 27px;
+    padding: 5px 9px;
+    border-radius: 5px;
+  }
+  #main :is(.cg-layout, .cg-settings) .btn.primary {
+    min-height: 30px;
+  }
+  #main :is(.cg-layout, .cg-settings) .cg-search {
+    min-height: 25px;
+    padding: 0 8px;
+    gap: 5px;
+  }
+  #main :is(.cg-layout, .cg-settings) .cg-search .ico {
+    width: 14px;
+    height: 14px;
+  }
+  #main :is(.cg-layout, .cg-settings) .cg-search input {
+    font-size: 10.5px;
+    min-height: 0;
+    height: 25px;
+    padding: 0;
+  }
+  .cg-side {
+    padding: 20px 15px;
+    font-size: 11px;
+  }
+  .cg-side-title {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .cg-side-title > a + a {
+    font-size: 10.5px;
+  }
+  .cg-side > strong {
+    font-size: 11px;
+    margin: 12px 0 4px;
+  }
+  .cg-side-item {
+    padding: 8px 6px 9px;
+    gap: 9px;
+  }
+  .cg-side-item .cg-badge {
+    width: 30px;
+  }
+  .cg-side-item > span:last-child {
+    gap: 0;
+  }
+  .cg-side-item b {
+    font-weight: 550;
+  }
+  #main .cg-side-item small {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .cg-side-item[aria-current]:not(:hover) {
+    background: none;
+  }
+  .cg-cover {
+    height: clamp(240px, 18.27vw, 342px);
+  }
+  .cg-cover::after {
+    background: linear-gradient(transparent 50%, var(--bg) 100%);
+  }
+  .cg-inner {
+    width: min(727px, 100% - 36px);
+    margin-top: -96px;
+  }
+  .cg-head .cg-badge {
+    width: 96px;
+    border-radius: 9px;
+  }
+  #main .cg-title h1 {
+    font-size: 20px;
+    margin: 0 0 2px;
+  }
+  .cg-title a {
+    font-size: 11px;
+  }
+  .cg-pills {
+    margin: 17px 0 12px;
+    gap: 6px;
+  }
+  #main .cg-layout .cg-pills > *,
+  .cg-rank {
+    font-size: 10px;
+    padding: 4px 8px;
+    line-height: 13px;
+  }
+  #main .cg-layout .cg-desc {
+    font-size: 10.5px;
+  }
+  .cg-tabs {
+    margin-top: 1px;
+  }
+  .cg-tabs a {
+    padding: 12px 7px;
+    line-height: 15px;
+  }
+  .cg-menu summary {
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: 6px;
+  }
+  .cg-menu > div {
+    top: 100%;
+    width: 152px;
+    padding: 5px;
+    border-radius: 6px;
+  }
+  #main :is(.cg-layout, .cg-settings) .cg-menu > div :is(.btn, a) {
+    padding: 6px;
+    min-height: 28px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: normal;
+  }
+  .cg-block {
+    margin-top: 18px;
+    gap: 10px;
+  }
+  #main .cg-layout .cg-pager button {
+    font-size: 20px;
+  }
+  #main .cg-grid small {
+    font-size: 9px;
+  }
+  .cg-grid b {
+    font-size: 11px;
+    line-height: 14px;
+    margin-top: 4px;
+  }
+  #main .cg-layout .cg-response button {
+    font-size: 10px;
+    min-height: 20px;
+    padding: 2px 6px;
+  }
+  #main .cg-post :is(.id-card, .cg-rank) {
+    font-size: 10.5px;
+  }
+  #main .cg-post .portrait {
+    width: 22px;
+    height: 22px;
+  }
+  .cg-post .cg-line {
+    gap: 6px;
+  }
+  .cg-post .cg-rank {
+    background: none;
+    padding: 0;
+  }
+  #main .cg-post h3 {
+    margin-bottom: -4px;
+  }
+  #main .cg-pinned h3 {
+    font-size: 16px;
+    margin-top: 16px;
+  }
+  #main .cg-post p {
+    margin: 0;
+  }
+  #main .cg-layout .cg-forum [data-caction='forum'] {
+    border-radius: 23px;
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+  .cg-settings {
+    width: min(859px, 100%);
+  }
+  .cg-settings > .cg-line {
+    align-items: flex-end;
+    margin-bottom: 10px;
+  }
+  .cg-settings > .cg-line small {
+    display: block;
+    margin-top: 2px;
+  }
+  .cg-panels > div > .cg-block:has(.cg-drop):first-child {
+    margin-top: 12px;
+  }
+  #main .cg-settings [data-cform='access'] .check,
+  #main .cg-settings [data-cform='hidden'] .check {
+    background: var(--cg-card);
+    padding: 15px 12px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  #main .cg-settings :is([data-cform='access'], [data-cform='hidden']) .check input {
+    order: 2;
+  }
+  .cg-panels {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .cg-panels > aside {
+    padding-block: 0;
+  }
+  .cg-panels > aside a {
+    font-size: 10px;
+    line-height: 13px;
+    padding: 8px 5px 7px;
+    border-left-width: 2px;
+  }
+  .cg-roles > div:first-child {
+    gap: 2px;
+  }
+  .cg-user {
+    padding: 11px 12px;
+  }
+  .cg-user .portrait {
+    width: 37px;
+    height: 37px;
+  }
+  .cg-log .portrait {
+    width: 25px;
+    height: 25px;
+  }
+  .cg-log {
+    min-height: 54px;
+  }
+  .cg-settings .form-ui {
+    gap: 12px;
+  }
+  .cg-settings .cg-tools .cg-search {
+    border: 1px solid var(--cg-edge);
+    background: none;
+    border-radius: 6px;
+    min-height: 30px;
+  }
+  #main .cg-settings .cg-tools select {
+    width: 36%;
+    min-width: 144px;
+    padding: 6px;
+  }
+  .cg-drop {
+    grid-template-columns: 180px minmax(0, 1fr);
+    padding: 9px;
+    min-height: 200px;
+  }
+  .cg-stats strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 980px) {
+  .cg-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cg-roles {
+    grid-template-columns: minmax(110px, 26%) minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .cg-roles,
+  .cg-link-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cg-roles > div:first-child {
+    flex-direction: row;
+    overflow: auto;
+  }
+  .cg-roles > div:first-child button {
+    flex: none;
+  }
+  .cg-log {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cg-level {
+    font-size: 11px;
+    border-spacing: 2px;
+  }
+  .cg-level td,
+  .cg-level th {
+    padding: 6px 2px;
+    overflow-wrap: anywhere;
+  }
+  .cg-pager button {
+    min-width: 32px;
+    min-height: 34px;
+  }
+  .cg-grid {
+    gap: 12px 8px;
+    font-size: 12px;
+  }
+  .cg-response button {
+    min-height: 32px;
+  }
+  .cg-extra {
+    font-size: 13px;
+  }
+  .cg-modal .cg-tools {
+    gap: 6px;
+  }
+  .cg-modal .cg-user {
+    padding: 5px 0;
+  }
+  .cg-modal .cg-tools .cg-search {
+    min-width: 100%;
+  }
+  .cg-tabs button {
+    font-size: 12px;
+  }
+  .cg-modal .cg-user .btn {
+    padding-inline: 7px;
+  }
+  .cg-log .id-card {
+    overflow: hidden;
+  }
+  .cg-settings .cg-tools {
+    width: 100%;
   }
 }

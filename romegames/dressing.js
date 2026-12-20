@@ -19,6 +19,7 @@ import {
 import { pose, mixPose } from './motion.js?v=3';
 import { paintItems } from './items.js?v=2';
 import { icon } from './icons.js?v=7';
+import { localLooks, stages } from './local-looks.js?v=1';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
 const options = {
@@ -348,38 +349,83 @@ const categoryNames = {
   game: 'Premios de juegos',
   ...groupNames,
 };
+Object.assign(categoryNames, {
+  worn: 'Vestido recientemente',
+  accessories: 'Accesorios',
+  clothing: 'Ropa',
+  parts: 'Partes del cuerpo',
+  characters: 'Personajes',
+  saved: 'Creaciones',
+  body: 'Tipos de cuerpo',
+  face: 'Cabezas',
+  size: 'Escalado',
+  torso: 'Torso',
+  arms: 'Brazos',
+  lower: 'Piernas',
+  makeup: 'Estilos',
+  eyes: 'Ojos',
+  expression: 'Cara',
+  mouth: 'Labios',
+  brows: 'Cejas',
+  backgrounds: 'Fondos',
+  shirts: 'Camisas',
+  sweaters: 'Suéteres',
+  coats: 'Abrigos y similares',
+  classicTops: 'Camisetas clásicas',
+  classicLegs: 'Pantalones clásicos',
+  back: 'Traseros',
+  costumes: 'Conjuntos del Sandbox',
+  mygames: 'Creados por mí',
+  history: 'Recientes',
+  emotes: 'Emotes',
+});
+const wardrobe = ['Accesorios', ['cap', 'glasses', 'back', 'hat', 'holiday']];
+const beauty = ['Maquillaje', ['makeup', 'eyes', 'expression', 'mouth', 'brows']];
 const editorMenus = [
-  ['Recientes', [['recent', 'equipped', 'holiday', 'game']]],
-  ['Avatares', [['saved', 'body']]],
-  ['Cuerpo', [['skin', 'face', 'size', 'body']]],
-  ['Pelo', [['hair', 'hairColor']]],
+  ['Recientes', [['recent', 'worn', 'accessories', 'clothing', 'parts', 'moves', 'characters', 'equipped']]],
+  ['Avatares', [['body', 'saved', 'costumes']]],
+  ['Cuerpo', [['face', 'skin', 'hair', 'torso', 'arms', 'lower', 'size']]],
+  [beauty[0], [beauty[1]]],
   [
     'Ropa',
     [
-      ['Camisas y similares', 'jacket', 'suit'],
+      ['Camisas y similares', 'jacket', 'shirts', 'sweaters', 'suit'],
+      ['Abrigos', 'coats', 'layers'],
       ['Pantalones y similares', 'pants', 'legs'],
-      ['Estilos', 'classic', 'layers'],
       ['Personalización', 'mark', 'accent'],
+      ['Clásico', 'classicTops', 'classicLegs'],
     ],
   ],
-  ['Accesorios', [['cap', 'glasses', 'back', 'hat', 'holiday']]],
+  [wardrobe[0], [wardrobe[1]]],
+  ['Fondos', [['backgrounds']]],
+  ['Pelo', [['hair', 'hairColor']]],
   ['Animaciones', [['moves']]],
 ];
 const inventoryMenus = [
-  ['Accesorios', ['cap', 'glasses', 'back', 'hat']],
+  wardrobe,
   ['Animaciones', ['moves']],
-  ['Camisas y similares', ['jacket', 'layers']],
+  ['Avatares', ['body', 'saved', 'costumes']],
+  ['Cabezas', ['face']],
+  ['Camisas y similares', ['jacket', 'shirts', 'sweaters', 'coats']],
+  ['Complementos', ['hat']],
   ['Conjuntos', ['saved']],
   ['Emblemas', ['mark']],
+  ['Emotes', ['emotes']],
   ['Equipados', ['equipped']],
-  ['Expresiones', ['face']],
+  ['Fondos', ['backgrounds']],
+  ['Lugares', ['mygames', 'history']],
+  beauty,
   ['Navidad', ['holiday']],
-  ['Pantalones', ['pants']],
+  ['Pantalones y similares', ['pants', 'classicLegs']],
   ['Pelo', ['hair']],
   ['Premios de juegos', ['game']],
-  ['Ropa clásica', ['classic']],
+  ['Ropa clásica', ['classicTops', 'classicLegs']],
+  ['Ropa 3D', ['layers']],
+  ['Sandbox', ['costumes']],
   ['Todos', ['all']],
 ];
+const stageName = (stage) => 'wd-scene-' + stage;
+const sandboxLink = `<a class="wd-sandbox-link" href="#avatar/sandbox" title="Probar sin comprar">${icon('build')} Sandbox</a>`;
 const clean = (text) => text.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '');
 const plainIcon = (id, label, action) =>
   `<button type="button" aria-label="${label}" title="${label}" data-fit="${action}">${icon(id)}</button>`;
@@ -436,19 +482,27 @@ function crop(i, v) {
   );
   return character(look, i.slot !== 'mark', i.slot);
 }
-function editView() {
-  return `<div class="wd-heading"><h1>Editor de avatares</h1>${marketLink}</div>
+function editView(sandbox) {
+  return `<div class="wd-heading">${sandbox ? `<h1>Sandbox de avatares <small>ROME Pro</small></h1>${avatarButton}` : `<h1>Editor de avatares</h1>${marketLink}`}</div>
+  ${sandbox ? '<p class="wd-intro">Combina prendas de todo el catálogo sin comprarlas. Tus conjuntos de prueba se guardan en este navegador y tu avatar público se mantiene igual.</p>' : ''}
   <div class="wd-studio">
     <aside class="wd-model"><div class="preview-root"></div>
-      <div class="wd-row wd-actions">${button('apply', 'Guardar avatar', 'wd-cta')}${plainIcon('resetView', 'Deshacer cambios', 'undo')}${plainIcon('dice', 'Estilo al azar', 'random')}</div>
+      <div class="wd-total"></div>
+      ${sandbox ? `<form data-local><label>Nombre del conjunto<input required autocomplete="off" name="name" maxlength="32" placeholder="Mi conjunto"></label><button class="wd-cta">Guardar en este navegador</button></form>` : ''}
+      <div class="wd-row wd-actions">${sandbox ? button('tab-costumes', 'Mis conjuntos', 'wd-cta') : button('apply', 'Guardar avatar', 'wd-cta')}${plainIcon('resetView', 'Restaurar mi avatar', 'undo')}${plainIcon('dice', 'Estilo al azar', 'random')}</div>
       <div class="wd-status" role="status"></div>
       <div class="wd-worn"></div>
+      <div class="wd-quickbody"></div>
       <div class="wd-motion"><label>Animación<select aria-label="Animación">${actions.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select></label></div>
+      <div class="wd-prolinks">${button('tab-backgrounds', icon('favorite') + ' Cambiar fondo')}${sandbox ? button('tab-all', icon('store') + ' Catálogo') : sandboxLink}</div>
+      ${button('controls', 'Ocultar controles', 'wd-show-controls', false)}
     </aside>
     <div class="wd-library">
+      ${sandbox ? `<div class="wd-sandboxbar">${button('tab-all', 'Catálogo')}${button('tab-equipped', 'Equipado')}${button('tab-costumes', 'Mis conjuntos')}${searchBox}</div>` : ''}
       <div class="wd-nav">
+        ${plainIcon('prev', 'Categorías anteriores', 'leftTabs')}
         <div class="wd-tabs">${editorMenus.map(([name], i) => `<button type="button" data-expand="${i}" aria-expanded="false" aria-controls="wd-options">${name}${icon('downchev')}</button>`).join('')}</div>
-        <div class="wd-options" id="wd-options" hidden></div>
+        ${plainIcon('next', 'Más categorías', 'rightTabs')}<div class="wd-options" id="wd-options" hidden></div>
       </div>
       <div class="wd-browse"></div>
     </div>
@@ -465,9 +519,12 @@ function marketView() {
   return `<div class="wd-shopbar">
     <div class="wd-heading"><h1>Mercado</h1>
     <div class="wd-row">${searchBox}
-       <select aria-label="Categoría del mercado" data-search-type>${['all', ...Object.keys(groupNames)].map((k) => `<option value="${k}">${categoryNames[k]}</option>`).join('')}</select>
+       <select aria-label="Categoría del mercado" data-search-type>${['all', 'parts', 'clothing', 'accessories', 'backgrounds', 'moves', ...Object.keys(groupNames)].map((k) => `<option value="${k}">${k === 'parts' ? 'Cuerpo' : categoryNames[k]}</option>`).join('')}</select>
        ${button('stars', 'Ganar estrellas', 'wd-cta')}
-       <a class="wd-bag" title="Mi inventario" aria-label="Mi inventario" href="#inventario">${icon('inventory')}</a>
+       <button class="wd-bag" type="button" data-fit="basket" title="Probar mi selección" aria-label="Probar mi selección">
+         <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h3l3 11h11M6 7h16l-3 5H7"/><circle cx="10" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+         <span data-bag>0</span>
+       </button>
     </div></div>
     <div class="wd-filters"><div class="wd-filterrow"></div><div class="wd-pop" hidden></div></div>
     <div class="wd-strip">${plainIcon('prev', 'Ver etiquetas anteriores', 'prev')}
@@ -483,7 +540,16 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const me = get().social.profile,
     market = page === 'mercado',
     inventory = page === 'inventario',
-    editor = !market && !inventory;
+    editor = !market && !inventory,
+    sandbox = editor && slug === 'sandbox';
+  const local = localLooks(me);
+  const incoming = sandbox && local.receive();
+  let stage = incoming?.stage ?? local.stage,
+    localTrial = false,
+    watchTabs;
+  let trialName = 'Conjunto del Sandbox';
+  const basket = [];
+  const noStorage = 'No se pudo guardar en este navegador. Comprueba el espacio y los permisos del sitio.';
   const games = new Map(get().games.map((g) => [g.id, g]));
   const catalog = (get().social.creatorItems || []).filter(
     (i) => creatorSku(i.sku) && i.slot !== 'pants' && Object.hasOwn(slots, i.slot) && typeof i.name === 'string',
@@ -506,8 +572,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
             : 'Gratis';
   const previous = new Map();
   let saved = normalize(currentAvatar(me)),
-    v = { ...saved },
-    cat = inventory ? 'cap' : market ? 'all' : 'recent',
+    v = incoming?.avatar || { ...saved },
+    cat = inventory ? 'cap' : market || sandbox ? 'all' : 'recent',
     q = clean(query),
     selected = null,
     temp = null,
@@ -524,18 +590,83 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const $ = (s) => root.querySelector(s);
   const $$ = (s) => [...root.querySelectorAll(s)];
   const currentTitle = () => categoryNames[cat];
-  root.innerHTML = `<div class="wd wd-${market ? 'market' : inventory ? 'inventory' : 'avatar'}">
-     ${editor ? editView() : inventory ? inventoryView() : marketView()}
-     <section class="wd-rewards"></section>
+  root.innerHTML = `<div class="wd wd-${market ? 'market' : inventory ? 'inventory' : 'avatar'}${sandbox ? ' wd-sandbox' : ''}">
+     ${editor ? editView(sandbox) : inventory ? inventoryView() : marketView()}
+     ${sandbox ? '' : '<section class="wd-rewards"></section>'}
      ${
        editor
          ? ''
          : `<dialog aria-labelledby="wd-product"><div class="wd-row wd-dtop"><h2 id="wd-product">Probador</h2>${plainIcon('close', 'Cerrar probador', 'end')}</div>
        <div class="wd-dialog-content"><div class="preview-root"></div><div class="wd-details"></div></div>
-       <div role="status" class="wd-status"></div></dialog>`
+       <div class="wd-dialog-local"></div><div role="status" class="wd-status"></div></dialog>`
      }
     </div>`;
   const dialog = $('dialog');
+  // Un solo contexto para la tarjeta que está bajo el puntero. El resto conserva SVG y miniaturas.
+  let hoverCard = null,
+    hoverTimer = 0,
+    hoverFrame = 0,
+    hoverRig = null,
+    hoverCanvas = null,
+    hoverFailed = false;
+  function stopHover() {
+    clearTimeout(hoverTimer);
+    cancelAnimationFrame(hoverFrame);
+    hoverCanvas?.remove();
+    hoverCard = null;
+  }
+  if (
+    market &&
+    matchMedia('(hover:hover) and (pointer:fine)').matches &&
+    !matchMedia('(prefers-reduced-motion:reduce)').matches
+  ) {
+    root.addEventListener('pointerover', (e) => {
+      const card = e.target.closest('.wd-cart-tile');
+      if (!card || card === hoverCard || hoverFailed || dialog.open) return;
+      const item = bySku(card.querySelector('.wd-piece').dataset.fit.slice(4));
+      if (!item) return;
+      stopHover();
+      hoverCard = card;
+      hoverTimer = setTimeout(async () => {
+        try {
+          const { figure } = await import('./figure.js?v=4');
+          if (!card.isConnected || hoverCard !== card || dialog.open) return;
+          if (!hoverCanvas) {
+            hoverCanvas = document.createElement('canvas');
+            hoverCanvas.className = 'wd-hover-model';
+          }
+          const surface = card.querySelector('.wd-art');
+          surface.appendChild(hoverCanvas);
+          hoverRig ??= figure(hoverCanvas, () => {}, stopHover);
+          hoverRig.update(resolve({ ...equip(v, item), dim: 3 }));
+          const start = performance.now();
+          let last = 0;
+          const spin = (time) => {
+            if (hoverCard !== card || !card.isConnected || dialog.open || !hoverRig) return;
+            if (!document.hidden && time - last >= 32) {
+              const secs = (time - start) / 1000;
+              last = time;
+              try {
+                hoverRig.render(pose(0, secs), secs * 0.8 + (item.slot === 'back' ? Math.PI : 0) - 0.36, 1.04);
+              } catch {
+                hoverFailed = true;
+                stopHover();
+                return;
+              }
+            }
+            hoverFrame = requestAnimationFrame(spin);
+          };
+          spin(start);
+        } catch {
+          hoverFailed = true;
+          stopHover();
+        }
+      }, 420);
+    });
+    root.addEventListener('pointerout', (e) => {
+      if (hoverCard && !hoverCard.contains(e.relatedTarget)) stopHover();
+    });
+  }
   function openPreview() {
     viewport = preview(
       $('.preview-root'),
@@ -549,6 +680,11 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   }
   function status(message = '') {
     if (!$('.wd-status')) return;
+    if (sandbox || localTrial) {
+      $('.wd-status').textContent = message || (localTrial ? 'Prueba local. El avatar público no cambia.' : '');
+      if (editor) $('.wd-motion select').value = v.motion;
+      return;
+    }
     const trial = locked();
     $('.wd-status').textContent =
       message ||
@@ -559,12 +695,154 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   }
   function wornPanel() {
     const wornItems = worn().filter((i) => i.sku !== 'face0');
+    const outfitCost = wornItems.reduce((sum, i) => sum + (i.price || 0), 0);
+    $('.wd-total').innerHTML =
+      `Valor del conjunto · ${star} ${outfitCost}${wornItems.some((i) => i.game) ? ' + premios' : ''}`;
     $('.wd-worn').innerHTML =
-      `<div class="wd-row"><h2>Equipado</h2><a href="#inventario">Inventario ${icon('next')}</a></div>
+      `<div class="wd-row"><h2>Equipado</h2>${sandbox ? button('tab-all', 'Catálogo ' + icon('next')) : `<a href="#inventario">Inventario ${icon('next')}</a>`}</div>
+      <small>Pulsa una pieza para quitarla.</small>
+      ${button('redraw', 'Redibujar avatar', 'wd-redraw')}
       <div class="wd-equipped">${wornItems.map((i) => `<button type="button" data-fit="off-${i.sku}" aria-label="Quitar ${esc(i.name)}" title="Quitar ${esc(i.name)}">${crop(i, v)}${icon('close')}</button>`).join('')}
-      <a href="#mercado" aria-label="Añadir artículos" title="Añadir artículos">+</a></div>`;
+      ${sandbox ? '<button type="button" data-fit="tab-all" aria-label="Añadir artículos">+</button>' : '<a href="#mercado" aria-label="Añadir artículos" title="Añadir artículos">+</a>'}</div>`;
+    quickBody();
+  }
+  function quickBody() {
+    $('.wd-quickbody').innerHTML =
+      `<div class="wd-row"><h2>Cuerpo</h2><div class="wd-rigs">${[6, 15].map((n) => button('rig-' + n, 'R' + n, '', v.rig === n)).join('')}</div>${button('restoreSize', 'Reiniciar')}</div>
+    <div class="wd-shape">
+       <button type="button" data-fit="tab-size" title="Editar escalado" aria-label="Editar escalado">${bodySample(skins[v.skin])}</button>
+       <button type="button" class="wd-body-pad" aria-label="Ancho y altura. Arrastra o usa las flechas" title="Ajusta ancho y altura"><i></i></button>
+    </div>
+    <label>Anchura <output>${v.width} %</output><input type="range" data-size="width" min="80" max="120" step="1" value="${v.width}" aria-label="Anchura del avatar"></label>`;
+    updateBody();
+  }
+  function updateBody() {
+    const y = (115 - v.height) / 30;
+    const marker = $('.wd-body-pad i');
+    marker.style.top = 10 + 75 * y + '%';
+    marker.style.left = 50 + (v.width - 100) * 2 * (1 - 0.76 * y) + '%';
+    marker.parentElement.setAttribute('title', 'Anchura ' + v.width + ' %, altura ' + v.height + ' %');
+    const shape = $('.wd-shape svg');
+    shape.style.transform = 'scale(' + v.width / 100 + ',' + v.height / 100 + ')';
+    for (const slider of $$('[data-size]')) {
+      const n = v[slider.dataset.size];
+      slider.value = n;
+      slider.previousElementSibling.textContent = n + ' %';
+      slider.setAttribute('aria-valuetext', n + ' %');
+    }
+  }
+  function resizeBody(width, height) {
+    v = {
+      ...v,
+      width: Math.max(80, Math.min(120, Math.round(width))),
+      height: Math.max(85, Math.min(115, Math.round(height))),
+    };
+    updateBody();
+    viewport.set(v);
+    status();
+  }
+  function scene() {
+    const table = $('.turntable');
+    if (table) table.dataset.scene = stage;
+  }
+  function includedGrid(labels, kind, render) {
+    const html = labels
+      .map((name, i) => {
+        if (!clean(kind + ' ' + name).includes(q)) return '';
+        if (market) {
+          const f = filters;
+          if (!['all', 'included'].includes(f.sale) || f.state === 'new') return '';
+          if (f.price === 'custom' ? +fields.low > 0 : !['all', 'free'].includes(f.price)) return '';
+          if (
+            f.creator !== 'all' &&
+            (f.creator === 'custom'
+              ? !clean('ROME').includes(clean(fields.creator))
+              : vendors[Number(f.creator.slice(1))] !== 'ROME')
+          )
+            return '';
+          if (f.state === 'equipped' && i !== (f.category === 'moves' ? v.motion : stage)) return '';
+        }
+        return render(name, i);
+      })
+      .join('');
+    return html ? grid(html) : listing([]);
+  }
+  function backgrounds() {
+    return (
+      includedGrid(
+        stages,
+        'Fondos',
+        (name, i) => `<button type="button" class="wd-piece" data-fit="scene-${i}" aria-pressed="${stage === i}">
+      <span aria-hidden="true" class="wd-art" data-scene="${i}">${stage === i ? tick : ''}</span><strong>${name}</strong></button>`,
+      ) + '<p>El fondo se usa en este navegador, en el editor y el probador.</p>'
+    );
+  }
+  function costumes() {
+    if (!local.saved.length)
+      return `<div class="wd-empty"><p>Aún no has guardado conjuntos de prueba en este navegador.</p>${sandbox ? button('tab-all', 'Explorar catálogo', 'wd-cta') : sandboxLink}</div>`;
+    return (
+      grid(
+        local.saved
+          .map(
+            (
+              look,
+              i,
+            ) => `<div><button type="button" class="wd-piece" data-fit="local-${i}"><span class="wd-art" data-scene="${look.stage}">${character(look.avatar)}</span><strong>${esc(look.name)}</strong></button>
+      ${sandbox ? button('forget-' + i, 'Eliminar') : ''}</div>`,
+          )
+          .join(''),
+      ) + (sandbox ? '' : `<p>Conjuntos guardados en este navegador. ${sandboxLink}</p>`)
+    );
+  }
+  function localPreview(index) {
+    const look = local.saved[index];
+    if (!look) return;
+    if (editor && !sandbox) {
+      if (local.sendToSandbox(look.avatar, look.stage)) location.hash = '#avatar/sandbox';
+      else toast(noStorage);
+      return;
+    }
+    finishTry();
+    previous.clear();
+    localTrial = !sandbox;
+    trialName = look.name;
+    stage = look.stage;
+    change(look.avatar, {});
+    status('Prueba local · ' + look.name);
+  }
+  function places() {
+    let recent = [];
+    try {
+      recent = JSON.parse(localStorage.getItem('rg.recent') || '[]');
+    } catch {}
+    const list = [...games.values()].filter(
+      (g) =>
+        clean(g.title).includes(q) &&
+        (cat === 'mygames'
+          ? get().social.plays?.[g.id]?.canManage === true
+          : Array.isArray(recent) && recent.includes(g.id)),
+    );
+    return list.length
+      ? grid(
+          list
+            .map(
+              (
+                g,
+              ) => `<a class="wd-piece" href="#juego/${esc(g.gameId || g.id)}"><span class="wd-art"><img src="${esc(g.icon)}" alt=""></span>
+       <strong>${esc(g.title)}</strong><small>De ${esc(g.author)}</small></a>`,
+            )
+            .join(''),
+        )
+      : '<p>No hay juegos en esta categoría.</p>';
+  }
+  function setTabEdges() {
+    if (!editor) return;
+    const bar = $('.wd-tabs');
+    $('[data-fit=leftTabs]').hidden = bar.scrollLeft < 2;
+    $('[data-fit=rightTabs]').hidden = bar.scrollWidth - bar.clientWidth - bar.scrollLeft < 2;
   }
   function rewards() {
+    if (sandbox) return;
     const cards = items
       .filter((i) => games.has(i.game))
       .map((i) => {
@@ -597,16 +875,45 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   }
   function tile(i, showPrice = !editor) {
     const active = equipped(i);
-    return `<button type="button" class="wd-piece" data-fit="try-${i.sku}" aria-pressed="${active}" title="${esc(i.name)}">
-      <span class="wd-art" aria-hidden="true">${crop(i, v)}${active ? tick : ''}${market ? '<span class="wd-try">Probar</span>' : ''}</span>
+    const item = `<button type="button" class="wd-piece" data-fit="try-${i.sku}" aria-pressed="${active}" title="${esc(i.name)}">
+      <span class="wd-art" aria-hidden="true">${crop(i, v)}${active ? tick : ''}</span>
       <strong>${esc(i.name)}</strong>
       ${showPrice ? `<small>De ${esc(author(i))}</small><span>${price(i)}</span>` : ''}
       </button>`;
+    if (!market) return item;
+    const added = basket.includes(i);
+    return `<div class="wd-cart-tile">${item}<div class="wd-cart-anchor"><button type="button" data-fit="bag-${i.sku}" aria-pressed="${added}" aria-label="${added ? 'Quitar' : 'Añadir'} ${esc(i.name)} ${added ? 'de' : 'a'} la selección">${added ? 'Quitar' : 'Añadir'}</button></div></div>`;
   }
-  function choices(key) {
+  function inBasket(i) {
+    const index = basket.indexOf(i);
+    if (index !== -1) basket.splice(index, 1);
+    else {
+      const next = basket.concat(i).reduce(equip, { ...saved });
+      for (let j = basket.length - 1; j >= 0; j--)
+        if (basket[j].slot === i.slot || !equippedItem(next, basket[j])) basket.splice(j, 1);
+      basket.push(i);
+    }
+    $('[data-bag]').textContent = basket.length;
+    $('[data-fit=basket]').setAttribute('aria-label', 'Probar mi selección, ' + basket.length + ' artículos');
+    if (dialog.open) showBasket();
+    else draw();
+  }
+  function showBasket() {
+    finishTry();
+    trialName = '';
+    localTrial = true;
+    change(basket.reduce(equip, { ...saved }), {});
+  }
+  function basketDetails() {
+    return `<h2>Mi selección</h2><div class="wd-chosen">${basket.map((i) => `<div>${esc(i.name)}${plainIcon('close', 'Quitar ' + esc(i.name), 'bag-' + i.sku)}</div>`).join('') || '<p>Pulsa Añadir en las prendas que quieras combinar.</p>'}</div>
+      ${basket.length ? button('send', 'Probar en el Sandbox', 'wd-cta') : button('end', 'Ver catálogo', 'wd-cta')}
+      <a href="#inventario">Mi inventario ${icon('next')}</a>`;
+  }
+  function choices(key, only = null) {
     return grid(
       options[key]
         .map((name, index) => {
+          if (only && !only.includes(index)) return '';
           const i = { slot: key, index, basic: true };
           const active =
             index === v[key] && !(key === 'hat' && (v.cap || v.custom?.cap)) && !(key === 'hair' && v.hat === 2);
@@ -644,16 +951,15 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     );
   }
   function motions() {
-    return grid(
-      actions
-        .map(
-          (name, i) => `<button class="wd-piece" data-fit="pose-${i}" aria-pressed="${i === v.motion}">
+    return includedGrid(
+      actions,
+      'Animaciones Emotes',
+      (name, i) => `<button class="wd-piece" data-fit="pose-${i}" aria-pressed="${i === v.motion}">
     <span class="wd-art wd-action-${i}" aria-hidden="true">${character(v)}${v.motion === i ? tick : ''}</span><strong>${name}</strong></button>`,
-        )
-        .join(''),
     );
   }
   function outfits() {
+    if (sandbox) return costumes();
     if (!me) return button('login', 'Inicia sesión para guardar conjuntos', 'wd-cta');
     return (
       (editor
@@ -666,18 +972,38 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
             (
               l,
             ) => `<div><button type="button" class="wd-piece" data-fit="outfit-${esc(l.id)}"><span class="wd-art">${character(l.avatar)}</span>
-      <strong>${esc(l.name)}</strong></button>${button('remove-' + esc(l.id), 'Eliminar')}</div>`,
+      <strong>${esc(l.name)}</strong></button><details class="wd-edit-look"><summary aria-label="Opciones de ${esc(l.name)}">${icon('settings')}</summary>${button('remove-' + esc(l.id), 'Eliminar')}</details></div>`,
           )
           .join(''),
       ) +
       '<p>Guarda hasta 16 conjuntos en el editor de avatares.</p>'
     );
   }
-  const filters = { category: 'all', creator: 'all', price: 'all', sort: 'relevance', sale: 'all', state: 'all' };
+  const filters = {
+    category: 'all',
+    creator: 'all',
+    price: 'all',
+    sort: 'relevance',
+    sale: 'all',
+    state: 'all',
+    availability: 'hide',
+  };
+  const fields = { creator: '', low: '', high: '' };
   const defaults = { ...filters };
   const vendors = [...new Set(items.map(author))];
   const filterOptions = {
-    category: ['Categoría', { all: 'Todos', ...groupNames }],
+    category: [
+      'Categoría',
+      {
+        all: 'Todos',
+        parts: 'Cuerpo',
+        clothing: 'Ropa',
+        accessories: 'Accesorios',
+        backgrounds: 'Fondos',
+        moves: 'Animaciones',
+        ...groupNames,
+      },
+    ],
     creator: ['Creador', { all: 'Todos los creadores', ...Object.fromEntries(vendors.map((n, i) => ['v' + i, n])) }],
     price: [
       'Precio',
@@ -708,17 +1034,63 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         creator: 'De creadores',
       },
     ],
+    availability: ['Objetos no disponibles', { hide: 'Ocultar', show: 'Mostrar' }],
     state: [
       'Inventario',
       { all: 'Todos los objetos', new: 'Sin obtener', owned: 'En inventario', equipped: 'Equipados' },
     ],
   };
+  function filterLabel(k, list) {
+    if (k === 'availability') return 'Objetos no disponibles' + (filters[k] === 'show' ? ' · Mostrar' : '');
+    if (filters[k] === 'custom') {
+      if (k === 'creator') return fields.creator;
+      return fields.high ? (fields.low || '0') + ' – ' + fields.high + ' ★' : 'Desde ' + fields.low + ' ★';
+    }
+    return list[filters[k]];
+  }
+  function extraFields(k) {
+    let html = '';
+    if (k === 'creator')
+      html = `<input type="search" aria-label="Nombre del creador" data-criterion="creator" value="${esc(fields.creator)}" placeholder="Nombre del creador" maxlength="60">`;
+    if (k === 'price')
+      html = `<input type="number" aria-label="Mínimo de estrellas" data-criterion="low" value="${fields.low}" placeholder="Mín." min="0" step="1" inputmode="numeric"><input type="number" aria-label="Máximo de estrellas" data-criterion="high" value="${fields.high}" placeholder="Máx." min="0" step="1" inputmode="numeric">`;
+    return html
+      ? `<div class="wd-bounds">${html}<input type="radio" name="wd-option" value="custom" aria-label="Personalizar filtro" ${pendingFilter === 'custom' ? 'checked' : ''}></div>`
+      : '';
+  }
+  function proposed() {
+    const value = (name) => $('[data-criterion="' + name + '"]')?.value.trim() || '';
+    if (activeFilter === 'creator') return { creator: value('creator') };
+    if (activeFilter === 'price') return { low: value('low'), high: value('high') };
+    return {};
+  }
+  function validateFilter() {
+    const d = proposed();
+    let valid = true;
+    if (pendingFilter === 'custom') {
+      if (activeFilter === 'creator') valid = !!d.creator;
+      if (activeFilter === 'price')
+        valid =
+          !!(d.low || d.high) &&
+          [d.low, d.high].every((n) => !n || /^\d{1,9}$/.test(n)) &&
+          (!d.high || +d.high >= +d.low);
+    }
+    const changed =
+      pendingFilter !== filters[activeFilter] ||
+      (pendingFilter === 'custom' && Object.keys(d).some((k) => d[k] !== fields[k]));
+    $('[data-fit=filter]').disabled = !valid || !changed;
+    $('.wd-pop [role=status]').textContent = valid
+      ? ''
+      : activeFilter === 'creator'
+        ? 'Escribe un nombre.'
+        : 'Revisa los límites de estrellas.';
+  }
   function renderFilters() {
     if (!market) return;
     $('.wd-filterrow').innerHTML = Object.entries(filterOptions)
       .map(
         ([k, [title, list]]) =>
-          `<button type="button" aria-expanded="false" data-filter="${k}">${k === 'sort' ? title + ' ' : ''}${esc(list[filters[k]])}${icon('downchev')}</button>`,
+          `<button type="button" aria-expanded="false" data-filter="${k}">${k === 'sort' ? title + ' ' : ''}${esc(filterLabel(k, list))}${icon('downchev')}</button>`,
       )
       .join('');
     $('[data-search-type]').value = filters.category;
@@ -734,14 +1106,18 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const pop = $('.wd-pop');
     b.setAttribute('aria-expanded', 'true');
     pop.hidden = false;
-    pop.innerHTML = `<div class="wd-row"><h2>${title}</h2>${plainIcon('close', 'Cerrar filtro', 'close')}</div><div class="wd-options-list">${Object.entries(
-      values,
-    )
-      .map(
-        ([key, label]) =>
-          `<label>${esc(label)}<input name="wd-option" type="radio" value="${key}" ${pendingFilter === key ? 'checked' : ''}></label>`,
-      )
-      .join('')}</div><button type="button" class="wd-cta" data-fit="filter" disabled>Aplicar</button>`;
+    const option = ([key, label]) =>
+      `<label>${esc(label)}<input name="wd-option" type="radio" value="${key}" ${pendingFilter === key ? 'checked' : ''}></label>`;
+    const custom = k === 'creator' || k === 'price';
+    const valuesList = Object.entries(values);
+    const compact = custom ? valuesList.slice(0, 1) : valuesList;
+    const more = custom
+      ? `<details ${pendingFilter !== 'all' && pendingFilter !== 'custom' ? 'open' : ''}><summary>${k === 'creator' ? 'Ver creadores' : 'Rangos rápidos'}</summary>${valuesList.slice(1).map(option).join('')}</details>`
+      : '';
+    pop.innerHTML = `<div class="wd-row"><h2>${title}</h2>${plainIcon('close', 'Cerrar filtro', 'close')}</div>
+      <div class="wd-options-list">${compact.map(option).join('')}${extraFields(k)}${more}</div>
+      <small role="status"></small><button type="button" class="wd-cta" data-fit="filter" disabled>Aplicar</button>`;
+    pop.dataset.kind = k;
     const bounds = $('.wd-filters').getBoundingClientRect(),
       target = b.getBoundingClientRect();
     pop.style.left = Math.max(0, Math.min(target.left - bounds.left, bounds.width - pop.offsetWidth)) + 'px';
@@ -761,10 +1137,21 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const { category, creator, price, sort, sale, state } = filters;
     const list = items.filter(
       (i) =>
-        (category === 'all' || category === i.slot) &&
-        (creator === 'all' || vendors[Number(creator.slice(1))] === author(i)) &&
+        (category === 'all' ||
+          category === i.slot ||
+          (category === 'parts' && ['face', 'hair'].includes(i.slot)) ||
+          (category === 'clothing' && ['pants', 'jacket', 'mark'].includes(i.slot)) ||
+          (category === 'accessories' && ['hat', 'cap', 'glasses', 'back'].includes(i.slot))) &&
+        (filters.availability === 'show' || !i.game || games.has(i.game) || owned(i)) &&
+        (creator === 'all' ||
+          (creator === 'custom' && clean(author(i)).includes(clean(fields.creator))) ||
+          vendors[Number(creator.slice(1))] === author(i)) &&
         searchable(i).includes(q) &&
         (price === 'all' ||
+          (price === 'custom' &&
+            Number.isFinite(i.price) &&
+            i.price >= +fields.low &&
+            (!fields.high || i.price <= +fields.high)) ||
           (price === 'free' && i.price === 0) ||
           (price === 'paid' && i.price > 0) ||
           (price === 'low' && i.price > 0 && i.price <= 10) ||
@@ -793,6 +1180,21 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function inCategory(i) {
     if (!searchable(i).includes(q)) return false;
     if (cat === 'equipped') return equipped(i);
+    if (cat === 'worn') return true;
+    if (cat === 'accessories') return ['cap', 'back', 'glasses', 'hat'].includes(i.slot);
+    if (cat === 'clothing') return ['jacket', 'pants', 'mark'].includes(i.slot);
+    if (cat === 'parts') return ['hair', 'face'].includes(i.slot);
+    if (cat === 'classicTops') return ['jacket5', 'jacket6'].includes(i.sku);
+    if (cat === 'classicLegs') return i.sku === 'pants1';
+    if (cat === 'shirts')
+      return (
+        ['jacket1', 'jacket2', 'jacket3', 'jacket4'].includes(i.sku) || (creatorSku(i.sku) && i.slot === 'jacket')
+      );
+    if (cat === 'sweaters') return i.sku === 'jacket7';
+    if (cat === 'coats') return i.sku === 'jacket8';
+    if (cat === 'torso' || cat === 'arms') return i.slot === 'jacket';
+    if (cat === 'lower') return i.slot === 'pants';
+    if (Object.hasOwn(makeup, cat)) return i.slot === 'face' && makeup[cat].includes(i.index);
     if (cat === 'holiday') return holiday.includes(i);
     if (cat === 'game') return !!i.game;
     if (cat === 'classic') return ['jacket5', 'jacket6', 'pants1'].includes(i.sku);
@@ -817,13 +1219,29 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         : '')
     );
   }
+  const makeup = {
+    makeup: options.face.map((_, i) => i),
+    eyes: [1, 2, 3, 4, 9, 10],
+    expression: [0, 5, 6, 7, 8, 11],
+    mouth: [0, 2, 5, 6],
+    brows: [1, 6, 8, 9],
+  };
   function section() {
-    if (market) return listing(shopList());
-    if (cat === 'moves') return motions();
-    if (cat === 'saved') return outfits();
+    if (market) {
+      if (filters.category === 'backgrounds') return backgrounds();
+      if (filters.category === 'moves') return motions();
+      return listing(shopList());
+    }
+    if (cat === 'moves' || cat === 'emotes') return motions();
+    if (cat === 'saved' || cat === 'characters') return outfits();
+    if (cat === 'costumes') return costumes();
+    if (cat === 'backgrounds') return backgrounds();
+    if (cat === 'mygames' || cat === 'history') return places();
+    if (cat === 'body') return bodyTypes();
     if (editor) {
       if (cat === 'size') return proportions();
-      if (cat === 'body') return bodyTypes();
+      if (Object.hasOwn(makeup, cat))
+        return choices('face', makeup[cat]) + '<p>Cada estilo cambia la expresión completa.</p>';
       if (cat === 'hair' || cat === 'hairColor') {
         const hat = bySku('cap7');
         return (
@@ -847,14 +1265,22 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       if (Object.hasOwn(options, cat)) return choices(cat);
     }
     const all = items.filter(inCategory);
-    const list = all.filter(owned);
+    let list = sandbox ? all.slice() : all.filter(owned);
+    if (cat === 'worn') {
+      const history = local.history();
+      list = [...new Set([...worn(), ...history.map(bySku)])].filter((i) => i && list.includes(i));
+    }
     if (cat === 'recent' && me?.owned?.length) {
       // Las prendas de la cuenta ya vienen ordenadas por fecha de obtención.
       const rank = new Map(me.owned.map((sku, n) => [sku, n]));
       list.sort((a, b) => (rank.get(a.sku) ?? rank.size) - (rank.get(b.sku) ?? rank.size));
     }
-    const recommended = cat === 'equipped' || q ? [] : all.filter((i) => !owned(i)).slice(0, inventory ? 6 : 7);
-    const html = listing(list);
+    const recommended =
+      sandbox || ['equipped', 'worn'].includes(cat) || q
+        ? []
+        : all.filter((i) => !owned(i)).slice(0, inventory ? 6 : 7);
+    const baseColor = cat === 'torso' || cat === 'arms' ? 'suit' : cat === 'lower' ? 'legs' : null;
+    const html = (editor && baseColor ? swatch(baseColor) : '') + listing(list);
     return (
       html +
       (recommended.length
@@ -887,25 +1313,48 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   }
   function draw() {
     const focus = $('[data-fit]:focus')?.dataset.fit;
-    const title = editor ? editorMenus[folder][0] : inventory ? inventoryMenus[folder][0] : '';
+    const title =
+      sandbox && cat === 'all'
+        ? 'Catálogo'
+        : editor
+          ? editorMenus[folder][0]
+          : inventory
+            ? inventoryMenus[folder][0]
+            : '';
     const header = market
       ? ''
       : `<div class="wd-row wd-btitle">${crumbs(title, currentTitle())}${inventory ? marketLink : ''}</div>`;
     const modal = dialog?.open;
+    if (market) stopHover();
     if (!modal) {
       $('.wd-browse').innerHTML = header + (editor ? details() : '') + section();
-      if (cat === 'moves')
+      if (cat === 'moves' || cat === 'emotes' || (market && filters.category === 'moves'))
         for (const [index, time] of [0.5, 0.16, 1.4, 0.5].entries())
-          paint2(segments($('.wd-action-' + index)), pose(index, time), v.style);
+          if ($('.wd-action-' + index)) paint2(segments($('.wd-action-' + index)), pose(index, time), v.style);
       if (editor) wornPanel();
+      if (sandbox)
+        for (const b of $$('.wd-sandboxbar button')) b.setAttribute('aria-current', b.dataset.fit === 'tab-' + cat);
       if (!market)
         for (const [index, b] of $$('.wd-tabs>button').entries())
           b.setAttribute('aria-current', index === folder ? 'true' : 'false');
       if (focus && /^[a-zA-Z0-9-]+$/.test(focus)) $('[data-fit="' + focus + '"]')?.focus({ preventScroll: true });
     } else {
-      $('.wd-details').innerHTML = selected ? details() : button('apply', 'Guardar avatar', 'wd-cta');
+      $('.wd-details').innerHTML = localTrial
+        ? trialName
+          ? `<h2>${esc(trialName)}</h2><p>Prueba local sin compras.</p>${button('return', 'Volver a mi avatar', 'wd-cta')}`
+          : basketDetails()
+        : selected
+          ? details()
+          : button('apply', 'Guardar avatar', 'wd-cta');
+      $('.wd-dialog-local').innerHTML = local.saved.length
+        ? `<label>Probar conjunto local<select data-probe><option value="">Elige un conjunto</option>${local.saved.map((l, i) => `<option value="${i}">${esc(l.name)}</option>`).join('')}</select></label>`
+        : '';
+      if (!localTrial && selected)
+        $('.wd-dialog-local').innerHTML += button('send', 'Combinar en el Sandbox', 'wd-sandbox-link');
     }
+    scene();
     status();
+    if (editor) setTabEdges();
     if (catalog.length) paintItems(root);
   }
   function closeMenu() {
@@ -964,6 +1413,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     viewport?.dispose();
     viewport = null;
     selected = temp = null;
+    localTrial = false;
+    stage = local.stage;
     v = { ...saved };
     $('.preview-root').replaceChildren();
     draw();
@@ -983,8 +1434,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function tryItem(i, toggle = false) {
     if (!i) return;
     finishTry();
-    if (!editor || !owned(i)) selected = i;
-    if (!owned(i)) temp = { ...v };
+    if (!sandbox && (!editor || !owned(i))) selected = i;
+    if (!sandbox && !owned(i)) temp = { ...v };
     const remove = editor && toggle && equipped(i);
     const next = holiday.includes(i) ? chooseIncluded(i, remove) : equip(v, remove ? defaultSlot(i.slot) : i);
     change(next, i);
@@ -993,15 +1444,39 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function switchCategory(key, folderId) {
     const menus = inventory ? inventoryMenus : editorMenus;
     folder = folderId ?? menus.findIndex(([, keys]) => keys.flat().includes(key));
+    if (folder < 0) folder = 0;
     cat = key;
+    if (sandbox && cat !== 'all') {
+      q = '';
+      $('.wd-search input').value = '';
+    }
     pageNo = 1;
     closeMenu();
     finishTry();
     if (editor) change(v, { slot: ['hair', 'hairColor', 'face', 'glasses'].includes(cat) ? cat : '' });
     else draw();
   }
-  if (editor) openPreview();
-  else {
+  if (editor) {
+    openPreview();
+    $('.wd-tabs').addEventListener('scroll', setTabEdges, { passive: true });
+    watchTabs = new ResizeObserver(setTabEdges);
+    watchTabs.observe($('.wd-tabs'));
+    root.addEventListener('pointerdown', (e) => {
+      const pad = e.target.closest('.wd-body-pad');
+      if (!pad) return;
+      pad.setPointerCapture(e.pointerId);
+      movePad(e, pad);
+    });
+    root.addEventListener('pointermove', (e) => {
+      const pad = e.target.closest('.wd-body-pad');
+      if (pad && pad.hasPointerCapture(e.pointerId)) movePad(e, pad);
+    });
+    function movePad(e, pad) {
+      const b = pad.getBoundingClientRect();
+      const y = Math.max(0, Math.min(1, ((e.clientY - b.top) / b.height - 0.1) / 0.75));
+      resizeBody(100 + (50 * ((e.clientX - b.left) / b.width - 0.5)) / (1 - 0.76 * y), 115 - y * 30);
+    }
+  } else {
     dialog.addEventListener('cancel', (e) => {
       e.preventDefault();
       closeDialog();
@@ -1018,7 +1493,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     nav.addEventListener('pointerover', (e) => {
       if (e.pointerType === 'touch') return;
       const b = e.target.closest('[data-expand]');
-      if (b) expand(b);
+      if (b && editor && Number(b.dataset.expand) === 6) closeMenu();
+      else if (b) expand(b);
       else if (e.target.closest('.wd-tabs [data-fit]')) closeMenu();
     });
     nav.addEventListener('pointerleave', (e) => {
@@ -1026,10 +1502,22 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     });
   }
   root.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('[data-criterion]')) {
+      e.preventDefault();
+      $('[data-fit=filter]').click();
+      return;
+    }
     if (e.key === 'Escape' && $('[aria-expanded=true]')) {
       e.preventDefault();
       $('[aria-expanded=true]').focus();
       closeMenu();
+    }
+    if (e.target.closest('.wd-body-pad') && e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      return resizeBody(
+        v.width + Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'),
+        v.height + Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown'),
+      );
     }
     const b = e.target.closest('[data-expand],[data-filter]');
     if (b && ['ArrowDown', 'ArrowRight'].includes(e.key)) {
@@ -1051,14 +1539,28 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   document.addEventListener('focusin', outside);
   const observer = new MutationObserver(() => {
     if (root.isConnected) return;
+    watchTabs?.disconnect();
+    stopHover();
+    hoverRig?.dispose();
+    hoverRig = null;
     document.removeEventListener('pointerdown', outside);
     document.removeEventListener('focusin', outside);
     observer.disconnect();
   });
   observer.observe(root.closest('main') || document.body, { childList: true, subtree: true });
   root.addEventListener('input', (e) => {
+    if (e.target.matches('[data-criterion]')) {
+      pendingFilter = 'custom';
+      $('.wd-pop [value=custom]').checked = true;
+      validateFilter();
+      return;
+    }
     if (e.target.matches('.wd-search input')) {
       q = clean(e.target.value);
+      if (sandbox) {
+        cat = 'all';
+        folder = 0;
+      }
       pageNo = 1;
       renderFilters();
       draw();
@@ -1068,29 +1570,44 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (!slider) return;
     const key = slider.dataset.size;
     if (!['height', 'width'].includes(key)) return;
-    v = { ...v, [key]: slider.valueAsNumber };
-    slider.previousElementSibling.textContent = slider.value + ' %';
-    slider.setAttribute('aria-valuetext', slider.value + ' %');
-    viewport.set(v);
-    status();
+    resizeBody(key === 'width' ? slider.valueAsNumber : v.width, key === 'height' ? slider.valueAsNumber : v.height);
   });
   root.addEventListener('change', (e) => {
     const t = e.target;
+    if (t.matches('[data-probe]') && t.value !== '') return localPreview(Number(t.value));
     if (t.matches('[data-search-type]')) {
       filters.category = t.value;
       pageNo = 1;
       closeMenu();
       renderFilters();
       draw();
-    } else if (t.matches('.wd-pop input')) {
+    } else if (t.matches('.wd-pop input[type=radio]')) {
       pendingFilter = t.value;
-      $('[data-fit=filter]').disabled = pendingFilter === filters[activeFilter];
+      validateFilter();
     } else if (t.matches('.wd-motion select')) {
       viewport.animate();
       change({ ...v, motion: Number(t.value) });
     }
   });
   root.addEventListener('submit', (e) => {
+    if (sandbox) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.target.matches('[data-local]')) return;
+      const input = e.target.elements.namedItem('name');
+      const name = input.value.trim().slice(0, 32);
+      if (!name) {
+        input.focus();
+        return status('Elige un nombre para tu conjunto.');
+      }
+      if (local.saved.some((entry) => entry.name === name) && !confirm('¿Reemplazar el conjunto «' + name + '»?'))
+        return;
+      if (!local.save(name, v, stage)) return status(noStorage);
+      input.value = '';
+      switchCategory('costumes');
+      status('Guardado en este navegador · ' + name);
+      return;
+    }
     if (!e.target.matches('[data-outfit]')) return;
     e.preventDefault();
     e.stopPropagation();
@@ -1105,6 +1622,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   root.addEventListener('click', (e) => {
     const menu = e.target.closest('[data-expand]');
     if (menu) {
+      if (editor && Number(menu.dataset.expand) === 6) return switchCategory('backgrounds', 6);
       if (pinned && expanded === Number(menu.dataset.expand)) return closeMenu();
       expand(menu);
       pinned = true;
@@ -1115,8 +1633,65 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const k = e.target.closest('[data-fit]')?.dataset.fit;
     if (!k) return;
     const [op, val, extra] = k.split('-');
+    if ((sandbox || localTrial) && ['apply', 'login', 'outfit', 'remove', 'get', 'toggle', 'stars'].includes(op))
+      return;
+    if (op === 'leftTabs' || op === 'rightTabs') {
+      closeMenu();
+      return $('.wd-tabs').scrollBy({
+        left: (op === 'leftTabs' ? -1 : 1) * Math.max(150, $('.wd-tabs').clientWidth * 0.72),
+        behavior: 'smooth',
+      });
+    }
+    if (op === 'local') return localPreview(Number(val));
+    if (op === 'return') return closeDialog();
+    if (op === 'forget' && sandbox && confirm('¿Eliminar el conjunto de este navegador?')) {
+      if (!local.remove(Number(val))) return status(noStorage);
+      return draw();
+    }
+    if (op === 'controls') {
+      const hidden = $('.wd-model').classList.toggle('wd-compact');
+      const b = $('[data-fit=controls]');
+      b.textContent = hidden ? 'Mostrar controles' : 'Ocultar controles';
+      b.setAttribute('aria-pressed', hidden);
+      return;
+    }
+    if (op === 'redraw') {
+      viewport.dispose();
+      openPreview();
+      scene();
+      return;
+    }
+    if (op === 'scene') {
+      stage = Number(val);
+      if (!sandbox) {
+        local.stage = stage;
+        if (!local.setStage(stage)) toast(noStorage);
+      }
+      if (!editor) {
+        localTrial = true;
+        trialName = stages[stage];
+        return change(v);
+      }
+      draw();
+      status('Fondo · ' + stages[stage]);
+      return;
+    }
+    if (op === 'basket') return showBasket();
+    if (op === 'bag' && bySku(val)) return inBasket(bySku(val));
+    if (op === 'send') {
+      if (local.sendToSandbox(v, stage)) location.hash = '#avatar/sandbox';
+      else status(noStorage);
+      return;
+    }
     if (op === 'close') return closeMenu();
-    if (op === 'tab') return switchCategory(val, e.target.closest('.wd-options') ? expanded : null);
+    if (op === 'tab') {
+      const active = e.target.closest('.wd-options')
+        ? expanded
+        : e.target.closest('.wd-tabs')
+          ? $$('.wd-tabs>button').indexOf(e.target.closest('button'))
+          : null;
+      return switchCategory(val, active);
+    }
     if (op === 'page') {
       pageNo += val === 'next' ? 1 : -1;
       draw();
@@ -1128,7 +1703,10 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       return track.scrollBy({ left: track.clientWidth * (op === 'next' ? 0.72 : -0.72), behavior: 'smooth' });
     }
     if (['tag', 'all', 'filter'].includes(op)) {
-      if (op === 'filter' && activeFilter) filters[activeFilter] = pendingFilter;
+      if (op === 'filter' && activeFilter) {
+        if (pendingFilter === 'custom') Object.assign(fields, proposed());
+        filters[activeFilter] = pendingFilter;
+      }
       if (op === 'all') Object.assign(filters, defaults);
       if (op !== 'filter') {
         const tag = op === 'tag' ? marketTags[Number(val)] : '';
@@ -1188,6 +1766,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
           me.avatar = data;
         } else localStorage.setItem('rg.look', JSON.stringify(data));
         saved = data;
+        local.record(items.filter((i) => equippedItem(data, i)).map((i) => i.sku));
         refresh();
         if (dialog?.open) closeDialog();
         status('Avatar guardado');
@@ -1216,7 +1795,10 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     finishTry();
     if (op === 'end') return change(v);
     if (['undo', 'outfit', 'random'].includes(op)) previous.clear();
-    if (op === 'undo') return change(saved, {});
+    if (op === 'undo') {
+      stage = local.stage;
+      return change(saved, {});
+    }
     if (op === 'outfit') return change(me.looks.find((l) => String(l.id) === k.slice(7))?.avatar);
     if (op === 'remove' && confirm('¿Eliminar este conjunto?'))
       return handle(async () => {
@@ -1239,7 +1821,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         d = equip(d, { slot: key, index: Math.floor(Math.random() * max) });
       }
       for (const slot of Object.keys(slots)) {
-        const available = items.filter((i) => i.slot === slot && owned(i));
+        const available = items.filter((i) => i.slot === slot && (sandbox || owned(i)));
         if (available.length && Math.random() < 0.5)
           d = equip(d, available[Math.floor(Math.random() * available.length)]);
       }

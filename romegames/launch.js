@@ -1,4 +1,4 @@
-import { escapeHtml as esc } from './accounts.js?v=2';
+import { escapeHtml as esc } from './accounts.js?v=3';
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
 import { request } from './api.js?v=4';
 import { costume } from './winter.js?v=1';
@@ -79,7 +79,7 @@ async function previous(id) {
   });
 }
 
-export function launch(frame, game, info, { token, profile, toast, ready, mode }, signal) {
+export function launch(frame, game, info, { token, profile, toast, ready, mode, room }, signal) {
   const origin = 'https://rome-' + game.id + '.140-82-29-142.sslip.io';
   const play = (op, extra = {}) => request('play', { op, game: game.id, ...extra }, token);
   const overlay = document.createElement('div');
@@ -253,6 +253,13 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
       play('pulse', { ticket })
         .then(({ reward }) => {
           if (run !== serial || !active || signal.aborted) return;
+          if (room && !pulsed && token) {
+            const selected=room;
+            room=null;
+            import('./salas.js?v=1').then(({joinParty})=>{
+              if(!signal.aborted && run===serial && active)joinParty(frame.closest('main'),selected,play,ticket,signal);
+            }).catch(()=>toast('No se pudo abrir la sala. Puedes seguir jugando.'));
+          }
           pulsed = true;
           for (const [key, state] of awards) if (state === 'queued') queueAward(key);
           if (!reward) return;

@@ -1,8 +1,10 @@
+import { tradePanel, comparison } from './panel-pro.js?v=1';
 import { request } from './api.js?v=4';
-import { escapeHtml as esc, markedName } from './accounts.js?v=2';
+import { escapeHtml as esc, markedName } from './accounts.js?v=3';
 import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=5';
 import { icon } from './icons.js?v=7';
 import { modes, preference } from './graphics.js?v=1';
+import { playtime, proEnabled, proMark } from './pro.js?v=1';
 
 function read(key) {
   try {
@@ -33,8 +35,18 @@ export function browserTheme(config = read('theme')) {
   root.dataset.mode = config.mode === 'contraste' ? 'contraste' : 'oscuro';
   root.toggleAttribute('data-still', !!config.still);
 }
+function noticePrefs(me) {
+  return {
+    friends: true,
+    messages: true,
+    trades: true,
+    muted: false,
+    ...read('notice.' + (me?.id || 'guest')),
+  };
+}
 export function inboxSettings(me) {
-  return { friends: true, messages: true, trades: true, ...read('notice.' + (me?.id || 'guest')) };
+  const prefs = noticePrefs(me);
+  return prefs.muted ? { ...prefs, friends: false, messages: false, trades: false } : prefs;
 }
 const sections = {
   cuenta: 'Información de la cuenta',
@@ -60,7 +72,6 @@ const subpages = {
   datos: 'Datos de la cuenta, desactivación y eliminación',
 };
 const heading = (txt) => `<h3>${txt}</h3>`;
-const go = (href, text) => `<a class="cfg-go" href="${href}">${text}<span>›</span></a>`;
 const action = (id, title) => `<button data-act="${id}">${title}</button>`;
 const row = (k, v) => `<div class="cfg-row"><span>${k}</span><span>${v}</span></div>`;
 const toggle = (id, text, on) =>
@@ -71,6 +82,7 @@ export async function portalAccount(ctx) {
   const { social, token, games } = get(),
     me = social.profile;
   const api = (op, extra = {}) => request('social', { op, ...extra }, token);
+  if (page === 'regalos' || (page === 'intercambio' && slug === 'panel')) return tradePanel(ctx, api, me);
   if (page === 'intercambio') return tradePage(ctx, api, me);
   if (page === 'plus') return benefits(main, me, social, games);
   const tab = Object.hasOwn(sections, slug) ? slug : 'cuenta';
@@ -79,7 +91,7 @@ export async function portalAccount(ctx) {
       ([id, text]) => `<a href="#configuracion/${id}" ${id === tab ? 'aria-current="page"' : ''}>${text}</a>`,
     )
     .join('');
-  const prefs = inboxSettings(me),
+  const prefs = noticePrefs(me),
     config = read('theme');
   let family = Object.keys(themes).find((k) => Object.hasOwn(themes[k], config.theme)) || 'Dinámico';
   const edit = '<a href="#editar" class="cfg-edit">Editar</a>';
@@ -95,123 +107,422 @@ export async function portalAccount(ctx) {
       )
       .join('')}</div>`;
   }
+  const audience = { friends: 'Amigos', trusted: 'Amigos de confianza', none: 'Nadie' };
+  const note = (title, desc) => `<div class="cfg-text">${title}${desc ? `<small>${desc}</small>` : ''}</div>`;
+  const card = (title, desc = '', control = '') => `<div class="cfg-card">${note(title, desc)}${control}</div>`;
+  const switchRow = (
+    field,
+    name,
+    desc,
+    on,
+    group = 'pref',
+    disabled = false,
+  ) => `<label class="cfg-card cfg-switch">
+    ${note(name, desc)}<input type="checkbox" role="switch" data-${group}="${field}" ${on ? 'checked' : ''} ${disabled ? 'disabled' : ''}></label>`;
+  const back = (href, title) =>
+    `<a class="cfg-back" href="${href}" aria-label="${title}. Volver a la sección anterior">${icon('back')}${title}</a>`;
+  const sublink = (href, title, desc = '') =>
+    `<a class="cfg-menu" href="${href}">${note(title, desc)}${icon('next')}</a>`;
+  const gameLink = (g) => '#juego/' + (g.gameId || g.id);
+  const credential = () =>
+    social.provider === 'rome'
+      ? card(
+          'Correo electrónico',
+          social.verified
+            ? 'Verificado'
+            : social.mail
+              ? 'Vincula un correo para recuperar tu cuenta.'
+              : 'Pendiente de configuración.',
+          social.mail ? action('email', social.verified ? 'Cambiar correo' : 'Vincular correo') : '',
+        )
+      : '';
+  function scope(id, title, value, desc) {
+    return `<section class="cfg-audience"><fieldset><legend>${title}</legend>${Object.entries(audience)
+      .map(
+        ([k, label]) =>
+          `<label><input type="radio" data-visibility="${id}" name="${id}" value="${k}" ${value === k ? 'checked' : ''}>${label}</label>`,
+      )
+      .join('')}</fieldset>
+      <small>${desc}</small></section>`;
+  }
   function privacy() {
+    const home = '#configuracion/privacidad';
+    const online = me.presence || (me.showOnline ? 'friends' : 'none');
+    if (key === 'visibilidad')
+      return (
+        back(home + '/actividad', 'Visibilidad') +
+        '<p>El juego actual solo se muestra a quienes también pueden ver tu estado. La opción más privada tiene prioridad.</p>' +
+        scope('presence', 'Estado de conexión', online, 'Quién puede ver si estás en línea.') +
+        scope(
+          'playingVisibility',
+          'Mostrar juego actual',
+          me.playingVisibility || 'friends',
+          'Solo se comparten juegos públicos.',
+        ) +
+        switchRow(
+          'shareLastSeen',
+          'Última conexión',
+          online === 'none'
+            ? 'Elige quién puede ver tu conexión para activar este ajuste.'
+            : 'Quienes puedan ver tu estado verán cuánto tiempo ha pasado, sin la hora exacta.',
+          online !== 'none' && me.shareLastSeen,
+          'visibility',
+          online === 'none',
+        ) +
+        heading('Perfil público') +
+        switchRow(
+          'showFriends',
+          'Amigos',
+          'Solo se muestran las amistades que ambas personas hayan hecho públicas.',
+          me.showFriends,
+          'visibility',
+        ) +
+        switchRow(
+          'showGroups',
+          'Comunidades',
+          'Muestra las comunidades abiertas de las que formas parte.',
+          me.showGroups,
+          'visibility',
+        ) +
+        switchRow(
+          'showFavorites',
+          'Favoritos',
+          'Muestra tus juegos públicos favoritos.',
+          me.showFavorites,
+          'visibility',
+        ) +
+        switchRow(
+          'showGames',
+          'Juegos que administras',
+          'Incluye los juegos públicos de tu cuenta.',
+          me.showGames,
+          'visibility',
+        ) +
+        sublink('#perfil', 'Ver mi perfil')
+      );
     if (!Object.hasOwn(subpages, key))
       return Object.entries(subpages)
-        .map(([slug, title]) => go('#configuracion/privacidad/' + slug, title))
+        .map(([slug, title]) => sublink(home + '/' + slug, title))
         .join('');
     const details = {
       contenido: () =>
-        '<p>Los juegos de ROME aún no tienen clasificación por edad. Revisa su descripción y sus controles antes de jugar.</p>' +
-        go('#descubrir', 'Explorar juegos'),
+        '<p>Los juegos de ROME aún no tienen clasificación por edad. Consulta la descripción y los controles de cada juego.</p>' +
+        games.map((g) => sublink(gameLink(g), esc(g.title), esc(g.summary || g.genre || ''))).join(''),
       tiempo: () =>
-        '<p>El historial de este navegador muestra los últimos juegos abiertos. ROME todavía no aplica límites de tiempo.</p>' +
-        go('#biblioteca', 'Juegos recientes'),
+        '<p>El tiempo de juego se guarda por cuenta en este navegador y solo cuenta mientras la pestaña está visible.</p>' +
+        (proEnabled('time')
+          ? '<div class="cfg-time" data-playtime></div>'
+          : '<p>El registro de tiempo está desactivado.</p>') +
+        sublink(
+          '#pro',
+          'Gestionar el registro de tiempo',
+          'Activa el contador o borra los tiempos de este navegador.',
+        ) +
+        sublink('#biblioteca', 'Juegos recientes'),
       comunicacion: () =>
-        toggle('chat', 'Permitir el chat con amigos', me.chat) +
-        go('#mensajes', 'Mensajes') +
-        go('#denuncias', 'Mis denuncias'),
+        switchRow(
+          'chat',
+          'Chatea con amigos',
+          'Ambas personas deben permitir el chat. Los mensajes se conservan 30 días.',
+          me.chat,
+        ) +
+        sublink('#mensajes', 'Mensajes') +
+        sublink(home + '/bloqueados', 'Usuarios bloqueados') +
+        sublink('#denuncias', 'Mis denuncias'),
       actividad: () =>
-        toggle('online', 'Mostrar a mis amigos que estoy en línea', me.showOnline) +
-        go('#editar', 'Visibilidad de mi perfil') +
-        '<p>Los juegos actuales no ofrecen servidores privados.</p>',
+        sublink(
+          home + '/visibilidad',
+          'Visibilidad',
+          audience[online] + ' · Estado de conexión, juego actual y perfil',
+        ) + card('Servidores privados', 'Los juegos actuales no ofrecen servidores privados.'),
       amigos: () =>
-        toggle('invites', 'Aceptar solicitudes de amistad', me.invites) +
-        go('#amigos', 'Mis amistades') +
-        go('#amigos/received', 'Solicitudes recibidas'),
+        switchRow(
+          'invites',
+          'Solicitudes de amistad',
+          'Permite que otros jugadores te envíen solicitudes.',
+          me.invites,
+        ) +
+        sublink('#amigos', 'Mis amistades', 'Para añadir a alguien a tu lista de confianza, abre su perfil.') +
+        sublink('#amigos/received', 'Solicitudes recibidas') +
+        sublink('#amigos/sent', 'Solicitudes enviadas'),
       inventario: () =>
-        toggle('trades', 'Permitir intercambios entre amigos', me.exchanges) +
-        go('#intercambio', 'Mis intercambios') +
-        go('#inventario', 'Mi inventario'),
+        switchRow(
+          'trades',
+          'Intercambios entre amigos',
+          'Ambas personas deben permitirlos. Desactívalos para cerrar todas las ofertas pendientes.',
+          me.exchanges,
+        ) +
+        sublink('#intercambio', 'Mis intercambios') +
+        sublink(
+          '#inventario',
+          'Mi inventario',
+          'El perfil público solo muestra los artículos que llevas puestos.',
+        ),
       anuncios: () =>
-        '<p>ROME no muestra publicidad personalizada.</p>' +
-        action('privacy', 'Consultar los datos que se guardan'),
-      bloqueados: () => go('#amigos/blocked', 'Administrar usuarios bloqueados'),
+        card('Anuncios', 'ROME no muestra publicidad personalizada.') +
+        action('privacy', 'Ver qué información guardamos'),
+      bloqueados: () => '<div data-blocked aria-live="polite">Consultando usuarios bloqueados…</div>',
       datos: () =>
-        row('Historial y récords de este navegador', action('history', 'Borrar historial')) +
-        row('Información de la cuenta', action('privacy', 'Tus datos')) +
-        row('Eliminar mi cuenta', action('remove', 'Eliminar datos')),
+        credential() +
+        card(
+          'Información de la cuenta',
+          'Consulta los datos que guarda el portal.',
+          action('privacy', 'Tus datos'),
+        ) +
+        card(
+          'Resumen del perfil',
+          'Descarga tu perfil, avatar, inventario, ajustes de privacidad y juegos favoritos en un archivo JSON.',
+          '<button data-download-profile>Descargar</button>',
+        ) +
+        card(
+          'Historial local',
+          'Borra los juegos recientes y los récords de este navegador.',
+          '<button data-clear-history>Borrar</button>',
+        ) +
+        card(
+          'Eliminar mi cuenta',
+          'Se borrarán permanentemente tus datos en línea. Tendrás que confirmar antes de continuar.',
+          action('remove', 'Eliminar'),
+        ),
     };
-    return `<a href="#configuracion/privacidad">‹ Volver</a>${heading(subpages[key])}${details[key]()}`;
+    return back(home, subpages[key]) + details[key]();
+  }
+  function announcements() {
+    const home = '#configuracion/notificaciones';
+    const groups = {
+      dispositivo: [
+        'Notificaciones del dispositivo',
+        'Administrar la campana de este navegador',
+        () =>
+          switchRow(
+            'muted',
+            'Silenciar avisos sociales',
+            'Tus mensajes, solicitudes y ofertas seguirán disponibles en sus secciones.',
+            prefs.muted,
+          ) + sublink(home + '/juegos', 'Avisos de juegos'),
+      ],
+      comunidades: [
+        'Comunidades',
+        'Publicaciones y avisos de tus comunidades',
+        () =>
+          sublink(
+            '#comunidades/mias',
+            'Mis comunidades',
+            'Entra en cada comunidad para consultar sus anuncios y publicaciones.',
+          ) + sublink('#comunidades', 'Buscar comunidades'),
+      ],
+      juegos: [
+        'Juegos',
+        'Actualizaciones y eventos',
+        () => {
+          const discord = social.provider === 'discord';
+          const controls = games.map((g) => {
+            if (discord)
+              return sublink(
+                gameLink(g),
+                esc(g.title),
+                social.prefs?.[g.id]?.alerts
+                  ? 'Avisos de Discord activos'
+                  : 'Administrar avisos en la ficha del juego',
+              );
+            let active = false;
+            try {
+              active = !!localStorage.getItem('rome.alert.' + me.id + '.' + g.id);
+            } catch {}
+            return switchRow(
+              g.id,
+              esc(g.title),
+              'Avisos de nuevas versiones en este navegador.',
+              active,
+              'local-game',
+            );
+          });
+          return controls.join('') + sublink('#biblioteca/avisos', 'Ver avisos activos');
+        },
+      ],
+      noticias: [
+        'Noticias de la plataforma',
+        'Eventos y publicaciones de ROME',
+        () => sublink('#mensajes/news', 'Noticias de ROME') + sublink('#prensa', 'Sala de prensa'),
+      ],
+      social: [
+        'Social',
+        'Amistades, mensajes e intercambios',
+        () =>
+          (prefs.muted
+            ? sublink(
+                home + '/dispositivo',
+                'Avisos silenciados',
+                'Pulsa para activar los avisos sociales en este navegador.',
+              )
+            : '') +
+          toggle('friends', 'Solicitudes de amistad', prefs.friends) +
+          toggle('messages', 'Mensajes nuevos', prefs.messages) +
+          toggle('offers', 'Ofertas de intercambio y regalos', prefs.trades),
+      ],
+    };
+    if (Object.hasOwn(groups, key)) return back(home, groups[key][0]) + groups[key][2]();
+    return (
+      '<p>Elige qué notificaciones quieres recibir y dónde consultarlas.</p>' +
+      Object.entries(groups)
+        .map(([k, [title, desc]]) => sublink(home + '/' + k, title, desc))
+        .join('')
+    );
   }
   const pages = {
     cuenta: () =>
-      row('Nombre público', `${markedName(me.handle || 'Sin nombre', me)} ${edit}`) +
-      row('Usuario de acceso', esc(social.name)) +
-      row('ID de usuario', Number(me.userId) || '—') +
-      row('Inicio de sesión', provider) +
-      (social.provider === 'rome'
-        ? row(
-            'Correo electrónico',
-            social.mail
-              ? action('email', social.verified ? 'Cambiar correo' : 'Vincular correo')
-              : 'Pendiente de configuración',
-          )
-        : '') +
+      '<div class="cfg-identity">' +
+      card('Nombre público', markedName(me.handle || 'Sin nombre', me), edit) +
+      card('Usuario de acceso', esc(social.name)) +
+      card('ID de usuario', Number(me.userId) || '—') +
+      credential() +
+      '</div>' +
       heading('Información de inicio de sesión') +
-      row('Cuenta y recuperación', action('account', 'Mi cuenta')) +
+      card(
+        provider,
+        social.provider === 'rome'
+          ? 'Gestiona tus métodos de recuperación.'
+          : 'El inicio de sesión depende de tu proveedor.',
+        action('account', 'Mi cuenta'),
+      ) +
+      sublink('#configuracion/seguridad', 'Seguridad y sesiones') +
       heading('Personal') +
-      row('Sobre mí', esc(me.bio || '') + ' ' + edit) +
-      row('Idioma', 'Español') +
-      go('#configuracion/privacidad', 'Privacidad del perfil') +
-      go('#configuracion/navegador', 'Preferencias del navegador'),
+      card('Sobre mí', esc(me.bio || 'Añade una descripción a tu perfil.'), edit) +
+      card('Idioma', 'Español') +
+      sublink('#configuracion/privacidad/visibilidad', 'Visibilidad del perfil') +
+      sublink('#configuracion/navegador', 'Preferencias del navegador'),
     seguridad: () =>
       heading('Acceso a la cuenta') +
-      row('Método de inicio de sesión', provider) +
+      card('Método de inicio de sesión', provider, action('account', 'Mi cuenta')) +
       (social.provider === 'rome'
-        ? '<p>Conserva en privado el código personal que recibiste al crear tu cuenta. Puedes usarlo desde Recuperar cuenta al iniciar sesión.</p>'
-        : '<p>Configura la verificación en dos pasos con tu proveedor de inicio de sesión.</p>') +
+        ? card(
+            'Recuperación de cuenta',
+            'Guarda en privado el código que recibiste al crear tu cuenta. Puedes utilizarlo desde Recuperar cuenta.',
+          ) + credential()
+        : card(
+            'Verificación en dos pasos',
+            'Gestiona la seguridad de acceso directamente desde tu cuenta de ' + provider + '.',
+          )) +
       heading('Dónde has iniciado sesión') +
-      row('Este dispositivo', action('logout', 'Cerrar sesión')) +
+      card('Este dispositivo', 'Tu sesión actual.', action('logout', 'Cerrar sesión')) +
       '<div data-sessions aria-live="polite">Consultando sesiones…</div>' +
-      go('#denuncias', 'Denuncias') +
-      go('https://discord.gg/SgjguUvTwE', 'Ayuda de Rocket Meteor'),
+      sublink('#denuncias', 'Mis denuncias') +
+      sublink('https://discord.gg/SgjguUvTwE', 'Ayuda de Rocket Meteor'),
     privacidad: privacy,
-    notificaciones: () =>
-      '<p>Elige qué avisos aparecerán en la campana de este navegador.</p>' +
-      toggle('friends', 'Solicitudes de amistad', prefs.friends) +
-      toggle('messages', 'Nuevos mensajes', prefs.messages) +
-      toggle('offers', 'Ofertas de intercambio', prefs.trades) +
-      heading('Actualizaciones de juegos') +
-      games
-        .map((g) => row(esc(g.title), `<a href="#juego/${g.gameId || g.id}">Administrar en el juego</a>`))
-        .join('') +
-      go('#biblioteca/avisos', 'Avisos de Discord'),
+    notificaciones: announcements,
     pagos: () =>
-      '<p>ROME no guarda métodos de pago. Puedes conseguir estrellas jugando.</p>' +
-      go('#configuracion/estrellas', 'Mi saldo'),
+      card('Métodos de pago', 'ROME no guarda métodos de pago. Puedes conseguir estrellas jugando.') +
+      sublink('#configuracion/estrellas', 'Mi saldo'),
     estrellas: () =>
-      row('Saldo disponible', `${icon('star')} ${Number(me.stars) || 0} estrellas`) +
-      go('#mercado', 'Ir al mercado') +
-      go('#inventario', 'Ver mi inventario') +
-      go('#intercambio/completado', 'Intercambios completados'),
+      card('Saldo disponible', `${icon('star')} ${Number(me.stars) || 0} estrellas`) +
+      sublink('#mercado', 'Ir al mercado') +
+      sublink('#inventario', 'Mi inventario') +
+      sublink('#intercambio/completado', 'Intercambios completados'),
     suscripciones: () =>
-      '<p>ROME Games no tiene suscripciones de pago.</p>' + go('#biblioteca/siguiendo', 'Creadores que sigo'),
+      card('Suscripciones', 'ROME Games no tiene suscripciones de pago.') +
+      sublink('#biblioteca/siguiendo', 'Creadores que sigo'),
     familia: () =>
       '<p>Los ajustes se aplican a esta cuenta. El acceso con una cuenta parental independiente aún no está disponible.</p>' +
-      go('#configuracion/privacidad/comunicacion', 'Comunicación') +
-      go('#configuracion/privacidad/amigos', 'Solicitudes de amistad') +
-      go('#configuracion/privacidad/inventario', 'Intercambios'),
+      sublink('#configuracion/privacidad/tiempo', 'Tiempo en pantalla') +
+      sublink('#configuracion/privacidad/comunicacion', 'Comunicación') +
+      sublink('#configuracion/privacidad/amigos', 'Amistades y solicitudes') +
+      sublink('#configuracion/privacidad/inventario', 'Intercambios'),
     permisos: () =>
       heading('Partidas en la nube') +
-      games.map((g) => go('#partida/' + g.id, esc(g.title))).join('') +
+      games.map((g) => sublink('#partida/' + g.id, esc(g.title))).join('') +
       heading('Datos del avatar') +
-      '<p>Los juegos compatibles reciben el aspecto de tu personaje al iniciar la partida.</p>' +
-      go('#avatar', 'Editar avatar') +
+      card('Aspecto del personaje', 'Los juegos compatibles reciben tu aspecto al iniciar la partida.') +
+      sublink('#avatar', 'Editar avatar') +
       action('privacy', 'Más sobre tus datos'),
     navegador:
-      () => `<label class="cfg-row">Modo<select data-pref="mode"><option value="oscuro">Oscuro</option><option value="contraste" ${config.mode === 'contraste' ? 'selected' : ''}>Alto contraste</option></select></label>
-   <p>Los cambios se aplican a este navegador.</p>${heading('Tema de la app')}
-   <div class="cfg-choices"><button data-theme="" aria-pressed="${!config.theme}"><i></i>Predeterminado</button></div>
-   ${heading('Temas de ROME')}<div data-theme-list>${themeOptions()}</div>
-   ${toggle('still', 'Reducir movimiento de la interfaz', config.still)}
-   ${row('API gráfica', action('graphics', '<span data-api-label>' + modes[preference()] + '</span>'))}`,
+      () => `<label class="cfg-mode">${note('Modo', 'Este cambio solo se aplica en este navegador.')}<select data-pref="mode">
+      <option value="oscuro">Oscuro</option><option value="contraste" ${config.mode === 'contraste' ? 'selected' : ''}>Alto contraste</option></select></label>
+      ${heading('Tema de la app')}<p>Elige un color para las acciones principales de ROME.</p>
+      <div class="cfg-choices"><button data-theme="" aria-pressed="${!config.theme}"><i></i>Predeterminado</button></div>
+      ${heading('Temas de ROME')}<div data-theme-list>${themeOptions()}</div>
+      ${sublink('#temas', proMark + ' Portada del sitio', 'Personaliza la cabecera y el menú de ROME Games.')}
+      ${toggle('still', 'Reducir movimiento de la interfaz', config.still)}
+      ${row('API gráfica', action('graphics', '<span data-api-label>' + modes[preference()] + '</span>'))}`,
   };
   const guest = !me && !['navegador', 'permisos', 'pagos', 'suscripciones'].includes(tab);
-  main.innerHTML = `<section class="cfg"><h1>Configuración</h1><div class="cfg-split">
+  main.innerHTML = `<section class="cfg cfg-settings" data-tab="${tab}"><h1>Configuración</h1><div class="cfg-split">
    <nav aria-label="Configuración">${nav}</nav><section><h2>${sections[tab]}</h2>
    ${guest ? '<button class="btn primary" data-act="account">Iniciar sesión o crear cuenta</button>' : pages[tab]()}</section></div></section>`;
   const root = main.querySelector('.cfg');
+  const scroller = root.querySelector('nav');
+  const current = scroller.querySelector('[aria-current]');
+  if (scroller.scrollWidth > scroller.clientWidth)
+    scroller.scrollLeft = Math.max(0, current.offsetLeft - 8);
+  const times = root.querySelector('[data-playtime]');
+  if (times) playtime(times, games, me);
+  async function blockedPeople() {
+    const list = root.querySelector('[data-blocked]');
+    if (!list || !me) return;
+    try {
+      const { blocked } = me.handle ? await api('contacts') : { blocked: [] };
+      if (valid())
+        list.innerHTML =
+          blocked
+            .map((p) =>
+              card(
+                markedName(p.handle, p),
+                p.userId ? 'ID ' + Number(p.userId) : '',
+                `<button data-unblock="${esc(p.id)}">Desbloquear</button>`,
+              ),
+            )
+            .join('') || '<p>No tienes usuarios bloqueados.</p>';
+    } catch {
+      if (valid()) list.innerHTML = sublink('#amigos/blocked', 'Administrar usuarios bloqueados');
+    }
+  }
+  blockedPeople();
+  function downloadProfile() {
+    const {
+      userId,
+      handle,
+      bio,
+      avatar,
+      owned,
+      showFriends,
+      showGames,
+      showGroups,
+      showFavorites,
+      presence,
+      playingVisibility,
+      shareLastSeen,
+      chat,
+      invites,
+      exchanges,
+    } = me;
+    const data = {
+      userId,
+      handle,
+      bio,
+      avatar,
+      owned,
+      privacy: {
+        showFriends,
+        showGames,
+        showGroups,
+        showFavorites,
+        presence,
+        playingVisibility,
+        shareLastSeen,
+        chat,
+        invites,
+        exchanges,
+      },
+      favorites: games
+        .filter((g) => social.prefs?.[g.id]?.favorite)
+        .map((g) => ({ game: g.id, title: g.title })),
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.download = 'rome-perfil.json';
+    a.href = url;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
   async function sessions(op) {
     const line = root.querySelector('[data-sessions]');
     try {
@@ -226,10 +537,47 @@ export async function portalAccount(ctx) {
     }
   }
   if (!guest && tab === 'seguridad') sessions('sessions');
-  root.addEventListener('click', (e) => {
+  root.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || !valid() || token !== get().token) return;
+    if (b.dataset.unblock) {
+      if (!confirm('¿Desbloquear a este usuario? La amistad anterior no se restablecerá.')) return;
+      b.disabled = true;
+      try {
+        await api('relation', { id: b.dataset.unblock, action: 'unblock' });
+        if (valid() && token === get().token) await blockedPeople();
+      } catch {
+        b.disabled = false;
+        if (valid()) toast('No se pudo desbloquear al usuario.');
+      }
+      return;
+    }
+    if (b.hasAttribute('data-download-profile')) {
+      try {
+        downloadProfile();
+      } catch {
+        toast('Tu navegador no permite esta descarga.');
+      }
+      return;
+    }
+    if (b.hasAttribute('data-clear-history')) {
+      if (
+        !confirm(
+          '¿Borrar los juegos recientes y los récords locales de este navegador para todos los usuarios? Se conservarán tus partidas en la nube.',
+        )
+      )
+        return;
+      try {
+        for (const key of Object.keys(localStorage))
+          if (key === 'rg.recent' || key.startsWith('rg.best.')) localStorage.removeItem(key);
+        toast('Historial y récords locales borrados.');
+      } catch {
+        toast('No se pudo borrar el historial local.');
+      }
+      return;
+    }
     if (b.hasAttribute('data-end')) {
+      if (!confirm('¿Cerrar todas las demás sesiones de ROME Games?')) return;
       b.disabled = true;
       sessions('closeOthers');
       return;
@@ -247,7 +595,23 @@ export async function portalAccount(ctx) {
     const el = e.target,
       k = el.dataset.pref,
       on = el.checked;
-    if (!k) return;
+    if (!valid() || token !== get().token) return;
+    if (el.dataset.localGame && me && social.provider !== 'discord') {
+      const game = games.find((g) => g.id === el.dataset.localGame);
+      if (!game) return;
+      const storageKey = 'rome.alert.' + me.id + '.' + game.id;
+      try {
+        if (on) localStorage.setItem(storageKey, String(game.version));
+        else localStorage.removeItem(storageKey);
+      } catch {
+        el.checked = !on;
+        return toast('Almacenamiento no disponible.');
+      }
+      refresh();
+      return;
+    }
+    const field = el.dataset.visibility;
+    if (!k && !field) return;
     if (k === 'mode' || k === 'still') {
       config[k] = k === 'mode' ? el.value : on;
       browserTheme(config);
@@ -255,37 +619,64 @@ export async function portalAccount(ctx) {
       return;
     }
     if (!me) return login();
-    if (['friends', 'messages', 'offers'].includes(k)) {
-      prefs[k === 'offers' ? 'trades' : k] = on;
+    if (['friends', 'messages', 'offers', 'muted'].includes(k)) {
+      const prop = k === 'offers' ? 'trades' : k;
+      prefs[prop] = on;
       if (!save('notice.' + me.id, prefs)) {
+        prefs[prop] = !on;
         el.checked = !on;
         return toast('Almacenamiento no disponible.');
       }
       refresh();
       return;
     }
-    el.disabled = true;
+    if (!field && !['invites', 'trades', 'chat'].includes(k)) return;
+    if (!me.handle) {
+      location.hash = 'editar';
+      return;
+    }
+    if (
+      k === 'trades' &&
+      !on &&
+      !confirm(
+        '¿Desactivar los intercambios? Se cerrarán todas las ofertas pendientes que enviaste o recibiste.',
+      )
+    ) {
+      el.checked = true;
+      return;
+    }
+    const keepFocus = document.activeElement === el;
+    const inputs = Array.from(root.querySelectorAll('input:enabled'));
+    for (const input of inputs) input.disabled = true;
+    const scroll = window.scrollY;
+    const hash = location.hash;
     try {
-      if (k === 'invites') {
-        if (!me.handle) {
-          location.hash = 'editar';
-          return;
-        }
-        await api('edit', { handle: me.handle, bio: me.bio || '', invites: on });
-      } else if (k === 'trades') await api('tradePrivacy', { enabled: on });
-      else
-        await api('preferences', {
-          chat: k === 'chat' ? on : me.chat,
-          online: k === 'online' ? on : me.showOnline,
-        });
+      if (k === 'trades') await api('tradePrivacy', { enabled: on });
+      else await api('profilePrivacy', { field: field || k, value: el.type === 'radio' ? el.value : on });
       if (token === get().token) await loadState();
-      if (valid()) route();
+      if (valid()) {
+        await route();
+        if (location.hash === hash) {
+          if (keepFocus) {
+            const next = Array.from(main.querySelectorAll('.cfg-settings input')).find((input) =>
+              field ? input.dataset.visibility === field && input.value === el.value : input.dataset.pref === k,
+            );
+            next?.focus({ preventScroll: true });
+          }
+          window.scrollTo(0, scroll);
+        }
+      }
     } catch {
       if (valid()) {
-        el.disabled = false;
-        el.checked = !on;
+        if (el.type === 'radio') {
+          for (const option of root.querySelectorAll('input[type="radio"]')) {
+            if (option.name === field) option.checked = option.defaultChecked;
+          }
+        } else el.checked = !on;
         toast('No se pudo guardar el cambio.');
       }
+    } finally {
+      for (const input of inputs) input.disabled = false;
     }
   });
 }
@@ -295,7 +686,8 @@ async function tradePage(ctx, api, me) {
   const tabs = { recibido: 'Recibido', enviado: 'Enviado', completado: 'Completado', cerrado: 'Cerrado' };
   const tab = Object.hasOwn(tabs, slug) ? slug : 'recibido';
   main.innerHTML = `<section class="trades">
-  <div class="trade-help">Puedes consultar tus estrellas y tu inventario desde <a href="#configuracion/estrellas">Mi saldo</a>.</div>
+  ${proEnabled('trades')?`<a class="rp-trade-link" href="#intercambio/panel">${proMark} Panel de intercambios</a>`:''}
+  <div class="trade-help"><button data-hide-help aria-label="Ocultar consejo">${icon('close')}</button>Puedes consultar tus estrellas y tu inventario desde <a href="#configuracion/estrellas">Mi saldo</a>.</div>
   <div class="trade-columns"><section><h1>Intercambio <a aria-label="Preferencias de intercambio" href="#configuracion/privacidad/inventario">${icon('settings')}</a></h1>
   <div class="cfg-pills">${Object.entries(tabs)
     .map(
@@ -306,6 +698,7 @@ async function tradePage(ctx, api, me) {
   const root = main.querySelector('.trades'),
     list = root.querySelector('[data-offers]'),
     pane = root.querySelector('[data-trade-pane]');
+  root.querySelector('[data-hide-help]').onclick=()=>root.querySelector('.trade-help').remove();
   if (!me) {
     list.innerHTML = '<button class="btn" data-act="account">Iniciar sesión</button>';
     return;
@@ -347,7 +740,7 @@ async function tradePage(ctx, api, me) {
       : '';
   };
   function pair(a, b) {
-    return `<div class="trade-pair">${piece(a, 'Entregas')}${icon('share')}${piece(b, 'Recibes')}</div>`;
+    return `<div class="trade-pair">${piece(a, 'Entregas')}${icon('share')}${piece(b, 'Recibes')}</div>${proEnabled('trades')?comparison(a,b):''}`;
   }
   list.innerHTML =
     records
@@ -428,8 +821,8 @@ async function tradePage(ctx, api, me) {
         if (tab === next) route();
         else location.hash = 'intercambio/' + next;
       }
-    } catch {
-      if (valid()) toast('Oferta no disponible. Revisa las piezas, los conjuntos guardados y la amistad.');
+    } catch (e) {
+      if (valid()) toast(e.status===409?'La oferta no alcanza el mínimo de valor de una de las cuentas.':'Oferta no disponible. Revisa las piezas, los conjuntos guardados y la amistad.');
     } finally {
       busy = false;
     }
@@ -442,30 +835,98 @@ async function tradePage(ctx, api, me) {
 }
 
 function benefits(main, me, social, games) {
-  const rows = [
-    ['Estrellas disponibles', Number(me?.stars) || 0],
-    ['Piezas en tu inventario', me?.owned?.length || 0],
-    ['Conjuntos guardados', me?.looks?.length || 0],
-    ['Juegos favoritos', games.filter((g) => social.prefs?.[g.id]?.favorite).length],
+  const member = !!(me || social.name);
+  const rewardGames = games.filter((g) => ['press-the-button', 'meteor-miner'].includes(g.id));
+  const gameNames = rewardGames.map((g) => esc(g.title)).join(' y ');
+  const ownProfile = me?.handle && (me.userId || me.id);
+  const format = (n) => (Number.isFinite(n) ? n.toLocaleString('es-MX') : '—');
+  const count = (list) => (Array.isArray(list) ? list.length : null);
+  const rows = me
+    ? [
+        ['Estrellas disponibles', me.stars, '#configuracion/estrellas'],
+        ['Artículos obtenidos', count(me.owned), '#inventario'],
+        ['Conjuntos de tu cuenta', count(me.looks), '#avatar'],
+        ['Juegos favoritos', games.filter((g) => social.prefs?.[g.id]?.favorite).length, '#biblioteca/favoritos'],
+      ]
+    : [
+        ['Juegos con premio diario', rewardGames.length, '#descubrir'],
+        ['Accesorios incluidos', items.filter((item) => item.included).length, '#inventario'],
+        [
+          'Artículos para obtener gratis',
+          items.filter((item) => item.price === 0 && !item.included).length,
+          '#mercado',
+        ],
+        ['Juegos disponibles', games.length, '#descubrir'],
+      ];
+  const features = [
+    ['store', '#mercado', 'Ropa y accesorios', 'Canjea estrellas por artículos para tu avatar.'],
+    ['build', '#avatar', 'Fondos y animaciones de avatar', 'Elige un fondo y prueba tus movimientos en 3D o en 2D.'],
+    [
+      'dice',
+      '#avatar/sandbox',
+      'Sandbox de avatares',
+      'Combina prendas sin comprarlas y guarda tus pruebas en este navegador.',
+    ],
+    ['orbit', '#temas', 'Temas de la aplicación', 'Cambia los colores y el fondo de ROME.'],
+    ['user', '#perfil', 'Marcos de perfil', 'Personaliza el marco de tu avatar y la portada de tu perfil.'],
+    [
+      'game',
+      '#configuracion/permisos',
+      'Partidas en la nube',
+      'Elige en qué juegos quieres guardar tu progreso en la cuenta.',
+    ],
+    ['inventory', '#regalos', 'Regalos para amigos', 'Regala una pieza de tu inventario que se pueda transferir.'],
+    ['share', '#intercambio', 'Intercambio de artículos', 'Revisa las ofertas o propón un intercambio a un amigo.'],
+    ['external', '#crear', 'Juegos y premios de creador', 'Prepara tu juego en ROME Studio y solicita su revisión.'],
   ];
-  main.innerHTML = `<section class="benefits">
-    <h1>${icon('star')} ROME Plus</h1>
-    <p>Beneficios de la cuenta <span>Sin costo</span></p>
-    <div class="daily-bonus">Recompensa diaria por juego
-      <strong>${icon('star')} 20 estrellas</strong>
-      <p>Juega a Press the Button o Meteor Miner con tu cuenta. Cada uno entrega estrellas una vez por día UTC.</p>
+  const promo = !member
+    ? `<h3>Únete a ROME</h3><p>Usa tu cuenta para conseguir estrellas, guardar conjuntos y jugar con amigos.</p>
+       <button type="button" data-act="account">Iniciar sesión</button>`
+    : ownProfile
+      ? `<h3>Invita a un amigo</h3><p>Comparte tu perfil para que tus amigos te encuentren en ROME y puedan agregarte.</p>
+         <button type="button" data-copy-profile>Copiar enlace</button>
+         <input aria-label="Enlace de tu perfil" readonly hidden><small role="status"></small>`
+      : `<h3>Elige tu nombre público</h3><p>Crea tu perfil para que tus amigos te encuentren y puedas guardar tus conjuntos.</p>
+         <a href="#editar">Crear perfil</a>`;
+  main.innerHTML = `<section class="rome-plus">
+    <header>
+      <h1><img src="./rome.svg" alt="">ROME Plus</h1>
+      <p>Incluido sin coste para los miembros <span>${member ? 'Activo' : 'Gratis'}</span></p>
+    </header>
+    <a class="plus-reward" href="#descubrir">
+      <div>${gameNames ? 'Premio diario en ' + gameNames : 'Premios diarios en juegos compatibles'}
+        <strong>${icon('star')} 20 estrellas por juego</strong>
+      </div>
+      <i aria-hidden="true">${icon('check')}</i>
+    </a>
+    <h2>Saca más provecho de Plus</h2>
+    <div class="plus-invite">${promo}</div>
+    <h2>${me ? 'Tu actividad en ROME' : 'Explora ROME'}</h2>
+    <div class="plus-stats">
+      ${rows.map(([label, n, href]) => `<a href="${href}">${label}<strong>${label === 'Estrellas disponibles' ? icon('star') : ''}${format(n)}</strong></a>`).join('')}
     </div>
-    ${
-      me
-        ? `<h2>Mi actividad</h2><div class="bonus-stats">${rows.map(([label, n]) => `<div>${label}<strong>${n}</strong></div>`).join('')}</div>`
-        : '<button data-act="account" class="btn primary">Iniciar sesión o crear cuenta</button>'
-    }
-    <h2>Beneficios de ROME</h2>
-    ${go('#descubrir', 'Jugar y desbloquear recompensas')}
-    ${go('#mercado', 'Conseguir accesorios con estrellas')}
-    ${go('#avatar', 'Guardar conjuntos para tu personaje')}
-    ${go('#configuracion/permisos', 'Guardar tus partidas en la nube')}
-    ${go('#configuracion/navegador', 'Personalizar el tema')}
-    ${go('#intercambio', 'Intercambiar objetos con amigos')}
+    <small class="plus-note">${me ? 'Los conjuntos del Sandbox se guardan aparte en este navegador.' : 'Con tu perfil verás aquí tus estrellas, tus artículos y tus juegos favoritos.'}</small>
+    <h2>Beneficios de ROME Plus</h2>
+    <nav aria-label="Beneficios de ROME Plus">
+     ${features.map(([glyph, href, label, description]) => `<a href="${href}">${icon(glyph)}<span><b>${label}</b><small>${description}</small></span>${icon('next')}</a>`).join('')}
+    </nav>
+    ${member ? '<a class="plus-account" href="#configuracion/cuenta">Ver cuenta</a>' : '<button type="button" class="plus-account" data-act="account">Iniciar sesión o crear cuenta</button>'}
   </section>`;
+  const copy = main.querySelector('[data-copy-profile]');
+  if (copy)
+    copy.onclick = async () => {
+      const url = new URL(location.pathname, location.origin);
+      url.hash = 'perfil/' + encodeURIComponent(ownProfile);
+      const note = copy.parentElement.querySelector('[role=status]');
+      try {
+        await navigator.clipboard.writeText(url.href);
+        note.textContent = 'Enlace copiado.';
+      } catch {
+        const input = copy.parentElement.querySelector('input');
+        input.value = url.href;
+        input.hidden = false;
+        input.select();
+        note.textContent = 'Copia este enlace para compartir tu perfil.';
+      }
+    };
 }

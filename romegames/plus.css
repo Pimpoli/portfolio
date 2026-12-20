@@ -1,0 +1,261 @@
+/* Beneficios incluidos en la cuenta. */
+main > .rome-plus {
+  max-width: 564px;
+  margin-inline: auto;
+  padding-block: 20px 30px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.rome-plus > header {
+  position: static;
+  display: block;
+  text-align: center;
+  height: auto;
+  padding: 0;
+  margin: 0 0 7px;
+  background: transparent;
+  border: 0;
+}
+.rome-plus h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  margin: 0;
+  font-size: 31px;
+  font-weight: 660;
+  letter-spacing: -0.022em;
+}
+.rome-plus h1 img {
+  width: 32px;
+  height: 27px;
+}
+.rome-plus header p {
+  color: var(--ink);
+  margin: 10px 0 0;
+  line-height: 18px;
+  font-size: 11px;
+}
+.rome-plus header p span {
+  background: var(--slab);
+  border-radius: 14px;
+  padding: 3px 8px;
+  font-weight: 530;
+  font-size: 10.5px;
+  margin-left: 3px;
+}
+.rome-plus h2 {
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: 0;
+  line-height: 20px;
+  margin: 24px 0 10px;
+}
+.rome-plus .plus-reward + h2 {
+  margin-top: 17px;
+}
+.rome-plus .plus-reward,
+.rome-plus .plus-stats > a {
+  padding: 12px 13px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.rome-plus .plus-reward {
+  display: flex;
+  position: relative;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  min-height: 72px;
+  overflow: hidden;
+}
+.rome-plus strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 550;
+  font-size: 20px;
+  line-height: 24px;
+  margin-top: 6px;
+}
+.rome-plus strong .ico {
+  color: #ffcd61;
+  width: 16px;
+  height: 16px;
+}
+.plus-reward i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border: 1px solid var(--line);
+  transform: rotate(-15deg);
+  margin-right: -12px;
+}
+.plus-reward i svg.ico {
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 100%;
+  transform: rotate(15deg);
+  padding: 1px;
+}
+.rome-plus .plus-invite {
+  border-radius: 6px;
+  padding: 12px;
+  width: 177px;
+  min-height: 138px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  background: var(--chrome);
+}
+.rome-plus .plus-invite h3 {
+  font-size: 12px;
+  line-height: 1.33;
+  margin: 0;
+  font-weight: 570;
+}
+.rome-plus .plus-invite p {
+  font-size: 11.2px;
+  line-height: 1.34;
+  margin: 0;
+  flex: auto;
+  color: var(--ink);
+}
+.plus-invite input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+}
+.rome-plus .plus-invite :is(a, button),
+.rome-plus .plus-account {
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--panel);
+  font-size: 11px;
+  font-weight: 520;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.rome-plus .plus-invite :is(a, button) {
+  padding: 4px 8px;
+  min-height: 24px;
+}
+.rome-plus .plus-invite small:empty {
+  display: none;
+}
+.rome-plus .plus-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.rome-plus .plus-stats > a {
+  min-height: 70px;
+  background: var(--slab);
+}
+.rome-plus .plus-note {
+  display: block;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.rome-plus > nav {
+  display: grid;
+  gap: 0;
+}
+.rome-plus > nav > a {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) 10px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  min-height: 55px;
+  border-radius: 6px;
+}
+.rome-plus > nav b {
+  display: block;
+  font-size: 11.3px;
+  line-height: 1.35;
+  font-weight: 540;
+}
+.rome-plus > nav small {
+  display: block;
+  font-size: 10.5px;
+  margin-top: 3px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.rome-plus > nav .ico {
+  height: 15px;
+  width: 15px;
+}
+.rome-plus > nav .ico:last-child {
+  width: 11px;
+  height: 11px;
+}
+.rome-plus .plus-account {
+  min-height: 36px;
+  width: 100%;
+  margin-top: 20px;
+}
+.rome-plus :is(a, button):hover {
+  background: var(--hover);
+}
+.rome-plus .plus-stats > a:hover {
+  background: var(--hover);
+}
+@media (max-width: 670px) {
+  main > .rome-plus {
+    padding-top: 4px;
+  }
+  .rome-plus h1 {
+    font-size: 28px;
+  }
+  .rome-plus header p {
+    font-size: 12px;
+  }
+  .rome-plus .plus-invite {
+    width: 100%;
+    min-height: 0;
+    gap: 9px;
+  }
+  .rome-plus .plus-invite h3,
+  .rome-plus > nav b {
+    font-size: 14px;
+  }
+  .rome-plus .plus-invite p,
+  .rome-plus > nav small,
+  .rome-plus .plus-stats > a,
+  .rome-plus .plus-reward {
+    font-size: 12px;
+  }
+  .rome-plus .plus-invite :is(a, button),
+  .rome-plus .plus-account {
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .rome-plus .plus-note {
+    font-size: 11px;
+  }
+  .rome-plus strong {
+    font-size: 18px;
+  }
+  .rome-plus > nav > a {
+    min-height: 59px;
+    padding-block: 10px;
+  }
+  .rome-plus .plus-stats > a {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}

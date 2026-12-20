@@ -733,7 +733,7 @@
   pointer-events: none;
 }
 body.playing .chat-dock,
-body[data-page='mensajes'] .chat-dock {
+body:has(.page-mensajes [data-thread]) .chat-dock {
   display: none;
 }
 .dock-overview,
@@ -1022,5 +1022,779 @@ body[data-page='mensajes'] .chat-dock {
   }
   .profile-actions .btn {
     min-height: 36px;
+  }
+}
+
+/* Portadas ROME Pro. Cada fondo y marco se comparte con la muestra del selector. */
+[data-cover='slate'] {
+  --profile-cover: radial-gradient(ellipse at 49% 30%, #282d38, #1b1e26 88%);
+}
+[data-cover='aurora'] {
+  --profile-cover:
+    linear-gradient(130deg, transparent 28%, #83fcff55 34%, transparent 43%),
+    radial-gradient(ellipse 48% 90% at 14% -8%, #69ebc699, transparent),
+    radial-gradient(ellipse 48% 90% at 80% 120%, #b77affaa, transparent),
+    linear-gradient(135deg, #144765, #4b4a91 56%, #193349);
+}
+[data-cover='sunset'] {
+  --profile-cover:
+    linear-gradient(178deg, transparent 72%, #522c63 72.5%, #271e49 95%),
+    radial-gradient(circle at 77% 68%, #ffe7a2 0 8%, #ffce7955 8.5%, transparent 22%),
+    linear-gradient(#653e85, #ef716b 58%, #ffca81);
+}
+[data-cover='orbit'] {
+  --profile-cover:
+    radial-gradient(ellipse 56% 162% at 55% 145%, transparent 72%, #adb8ff99 72.3%, transparent 73%),
+    radial-gradient(ellipse 72% 110% at 28% -10%, transparent 73%, #e1daff55 73.4%, transparent 74%),
+    radial-gradient(circle at 82% 30%, #eee2ff 0 0.6%, transparent 0.75%),
+    radial-gradient(circle at 28% 58%, #6dafff, #5860ca 36%, #282d6c 78%);
+}
+[data-cover='sakura'] {
+  --profile-cover:
+    radial-gradient(ellipse 26% 78% at 2% -10%, #ffcfdf 26%, transparent 28%),
+    radial-gradient(ellipse 20% 80% at 12% -10%, #ffb6dd 32%, transparent 34%),
+    radial-gradient(ellipse 33% 135% at 95% 115%, #ffd8ed 22%, transparent 24%),
+    radial-gradient(ellipse 26% 130% at 80% 118%, #e39aca 31%, transparent 33%),
+    linear-gradient(136deg, #ae6fb4, #f09eb5 56%, #8a628f);
+}
+[data-cover='pixel'] {
+  --profile-cover:
+    repeating-linear-gradient(0deg, transparent 0 24px, #45bbff38 24px 25px),
+    repeating-linear-gradient(90deg, transparent 0 24px, #45bbff38 24px 25px),
+    radial-gradient(ellipse at 52% 95%, #bf56ec, #403174 66%, #101733);
+}
+[data-cover='ocean'] {
+  --profile-cover:
+    radial-gradient(ellipse 54% 62% at 12% 127%, #113461 79%, transparent 80%),
+    radial-gradient(ellipse 58% 68% at 87% 135%, #154a76 85%, transparent 86%),
+    radial-gradient(ellipse 54% 77% at 30% 125%, #236591 78%, transparent 79%),
+    linear-gradient(168deg, #5fd7ce, #2680b0);
+}
+[data-cover='eclipse'] {
+  --profile-cover:
+    radial-gradient(circle at 26% 53%, #0f0e1d 0 8%, #ffc384 8.4%, #cb657855 9.2%, transparent 17%),
+    linear-gradient(75deg, #2a2034, #080916 68%);
+}
+[data-frame='none'] {
+  --portrait-border: var(--line);
+}
+[data-frame='comet'] {
+  --portrait-border: conic-gradient(#f45341, #ffba5b, #cd2a4c, #622557, #ffad3a, #f45341);
+}
+[data-frame='solar'] {
+  --portrait-border: conic-gradient(#ffea92, #d88236, #ffdf86, #ffe7ba, #d18c38, #ffea92);
+}
+[data-frame='ice'] {
+  --portrait-border: conic-gradient(#74ffea, #409af9, #a0a9ff, #a8fff9, #2d70bc, #74ffea);
+}
+[data-frame='bloom'] {
+  --portrait-border: conic-gradient(#ff87bf, #ffffff, #ec5996, #bd74ff, #ff87bf);
+}
+.profile-top[data-cover] .profile-view .turntable {
+  background: var(--profile-cover);
+}
+.profile-top .profile-view :is(.flat-rig, canvas) {
+  transform: scale(var(--cover-zoom, 1));
+  transform-origin: 50% 39%;
+}
+.profile-top[data-frame] .profile-identity > .face-ball {
+  border: 0;
+  isolation: isolate;
+}
+.profile-top[data-frame] .profile-identity > .face-ball::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--portrait-border);
+  border-radius: 50%;
+  z-index: -1;
+}
+.profile-top[data-frame] .profile-identity > .face-ball .character {
+  background: #323749;
+  width: 94%;
+  height: 94%;
+  inset: 3%;
+}
+.profile-name > div,
+.profile-pro,
+.profile-name [data-profile-like],
+.theme-sheet > div,
+.theme-sheet > label,
+.profile-mutual a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.profile-name > div {
+  min-width: 0;
+}
+.profile-name [data-profile-like] {
+  color: var(--muted);
+  font-size: 11px;
+  gap: 3px;
+  justify-content: center;
+  padding: 3px 5px;
+}
+.profile-name [data-profile-like] .ico {
+  width: 15px;
+  height: 15px;
+}
+.profile-name button[data-profile-like]:hover,
+.profile-name [data-profile-like][aria-pressed='true'] {
+  color: #ff85a2;
+}
+.profile-name [data-profile-like][aria-pressed='true'] .ico {
+  fill: currentColor;
+}
+.profile-pro {
+  width: fit-content;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.profile-pro span {
+  background: #1463a2;
+  color: #fff;
+  padding: 1px 8px;
+  border-radius: 5px;
+}
+.profile-pro:hover span {
+  background: #1e72c0;
+}
+.profile-name .profile-mutual {
+  position: relative;
+  width: fit-content;
+  font-size: 12px;
+}
+.page-perfil .profile-name .profile-mutual summary {
+  font-size: 12px;
+  margin: 2px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.profile-mutual summary:hover {
+  text-decoration: underline;
+}
+.profile-mutual > div,
+.people-info > div {
+  position: absolute;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px #0005;
+  border-radius: 9px;
+  padding: 7px;
+  z-index: 12;
+  min-width: 190px;
+  max-height: 236px;
+  overflow-y: auto;
+}
+.profile-mutual .face-ball {
+  width: 34px;
+}
+.profile-mutual a {
+  padding: 5px 8px;
+  border-radius: 5px;
+}
+.profile-mutual a:hover {
+  background: var(--hover);
+}
+.profile-actions [data-profile-trust][aria-pressed='true'] {
+  color: var(--mint);
+}
+.theme-sheet {
+  display: grid;
+  gap: 15px;
+  border-radius: 10px;
+  padding: 16px;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.theme-sheet h2 {
+  font-size: 16px;
+}
+.theme-sheet a {
+  color: var(--accent-text);
+}
+.theme-sheet a:hover {
+  text-decoration: underline;
+}
+.theme-sheet > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.theme-sheet fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.theme-sheet legend {
+  padding: 0;
+  margin: 0 0 6px;
+  font-weight: 560;
+}
+.theme-sheet fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.theme-sheet fieldset label {
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+  font-size: 11px;
+}
+.theme-sheet fieldset input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.theme-sheet fieldset label span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--panel);
+  border-radius: 7px;
+  padding: 4px 4px 5px;
+  border: 2px solid transparent;
+}
+.theme-sheet fieldset label:hover span {
+  background: var(--hover);
+}
+.theme-sheet fieldset :checked + span {
+  border-color: var(--accent-text);
+  background: var(--hover);
+}
+.theme-sheet fieldset input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.theme-sheet fieldset i {
+  display: block;
+  width: 100%;
+  height: 38px;
+  border-radius: 4px;
+  background: var(--profile-cover);
+  margin-bottom: 5px;
+}
+.theme-sheet .theme-rings i {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  margin: 0 auto 4px;
+  background: radial-gradient(circle, var(--panel) 54%, transparent 56%), var(--portrait-border);
+}
+.theme-zoom input {
+  min-width: 45px;
+  flex: 1;
+  max-width: 380px;
+  accent-color: var(--accent-text);
+}
+.theme-seen input {
+  accent-color: var(--accent);
+}
+.theme-actions small {
+  margin-right: auto;
+}
+.theme-actions .btn {
+  font-size: 12px;
+  min-height: 32px;
+}
+.profile-groups .profile-item > span {
+  position: relative;
+}
+.profile-groups em {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  line-height: 1.2;
+  padding: 3px 6px;
+  background: #080914d9;
+  color: white;
+  font-size: 10px;
+  border-radius: 9px;
+  font-style: normal;
+}
+.profile-groups .profile-item b {
+  line-height: 1.34;
+}
+.profile-item .worn-motion {
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1) brightness(1.3);
+}
+.profile-item .worn-motion.motion-1 [data-leg='1'] {
+  transform: rotate(-20deg);
+  transform-box: fill-box;
+  transform-origin: top;
+}
+.profile-item .worn-motion.motion-2 [data-arm='1'] {
+  transform: rotate(-128deg);
+  transform-box: fill-box;
+  transform-origin: top;
+}
+.profile-item .worn-motion.motion-3 {
+  transform: rotate(-14deg);
+}
+.earned-badge i {
+  position: relative;
+  width: 90%;
+  height: 90%;
+  display: grid;
+  place-items: center;
+  background: #252c42;
+  border-radius: 50%;
+  border: 5px solid #8a9bce;
+  box-shadow: 0 0 0 3px #111327;
+}
+.earned-badge [data-tier='1'] {
+  border-color: #be83fd;
+}
+.earned-badge [data-tier='2'] {
+  border-color: #ffb34b;
+}
+.earned-badge .ico {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  padding: 5px;
+  background: var(--chrome);
+  border-radius: 50%;
+  width: 30%;
+  height: 30%;
+  color: #ffcc7a;
+}
+.page-perfil .earned-badge i img {
+  position: absolute;
+  width: 87%;
+  height: 87%;
+  border-radius: 50%;
+}
+
+/* Medidas de la fila social y del menú de retrato. */
+#friends-home .friend-pop {
+  background: var(--panel);
+  width: 180px;
+  padding: 0;
+  gap: 0;
+  border-radius: 3px;
+  border: 0;
+  overflow: hidden;
+}
+#friends-home .friend-pop a {
+  font-size: 12px;
+  height: 37px;
+  padding: 8px 10px;
+  gap: 6px;
+  color: var(--muted);
+  border-radius: 0;
+}
+#friends-home .friend-pop a + a {
+  border-top: 1px solid #ffffff1c;
+}
+#friends-home .friend-pop a:hover {
+  color: var(--ink);
+}
+#friends-home .friend-pop .ico {
+  height: 18px;
+  width: 18px;
+  stroke-width: 1.55;
+  flex: none;
+}
+.people-info {
+  position: relative;
+  margin-right: auto;
+}
+.people-header h2 {
+  margin: 0;
+}
+.page-amigos .people-info summary,
+.page-amigos .people-info[open] summary {
+  font-size: 10px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  color: var(--muted);
+  list-style: none;
+  margin: 0;
+  cursor: pointer;
+}
+.people-info > div {
+  font-size: 12px;
+  width: 210px;
+  left: -98px;
+  padding: 12px;
+  line-height: 1.5;
+  top: 19px;
+}
+.people-info a {
+  display: block;
+  padding: 6px 8px;
+  margin-top: 6px;
+}
+.people-header h2 + details {
+  margin-left: -4px;
+}
+.people-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  line-height: 1.2;
+  font-size: 12px;
+}
+.people-page button {
+  font-size: 19px;
+  padding: 2px 6px;
+}
+.page-amigos .people-empty,
+.page-amigos [data-no-friends] {
+  text-align: center;
+  font-size: 12px;
+  margin-top: 12px;
+}
+.people-filters .people-add {
+  margin-left: auto;
+}
+.mail-empty {
+  font-size: 12px;
+  padding: 12px 13px;
+  color: var(--muted);
+  line-height: 1.3;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.mail-empty a {
+  color: var(--accent-text);
+}
+.mail-controls:empty {
+  height: 36px;
+  padding: 0;
+}
+.mail-list .mail-row > a:first-child {
+  grid-column: 2/-1;
+}
+.page-mensajes .people-nav a:hover {
+  background: var(--panel);
+}
+.page-mensajes .people-nav a:not([aria-current]):hover {
+  border-color: transparent;
+}
+.dock-controls [data-minimize-chat] {
+  height: 28px;
+  font-size: 18px;
+  line-height: 1;
+  align-items: center;
+}
+.dock-window .chat-top {
+  padding-right: 94px;
+}
+.dock-window.is-minimized .messenger {
+  height: 43px;
+}
+.dock-window.is-minimized :is(.chat-lines, .composer, .chat-policy) {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  /* La referencia usa 31px de cabecera y el margen del scrollbar clásico. */
+  #main > .page-perfil {
+    padding-top: 4px;
+    gap: 24px;
+  }
+  #main > .page-perfil .profile-name h2 {
+    font-size: 19px;
+    font-weight: 570;
+  }
+  #main > .page-perfil .profile-name {
+    padding-top: 0;
+    line-height: 1.15;
+  }
+  #main > .page-perfil .profile-name :is(p, small) {
+    font-size: 11px;
+    line-height: 1.28;
+    margin-top: 2px;
+  }
+  .page-perfil .profile-view .view-top :is(.switch-flat button, .viewport-btn) {
+    width: 31px;
+    height: 36px;
+    font-size: 11px;
+  }
+  .page-perfil .profile-actions {
+    margin-top: 17px;
+    justify-content: flex-start;
+  }
+  .page-perfil .profile-actions:has(.profile-playing) {
+    margin-top: 11px;
+    gap: 12px;
+  }
+  .page-perfil .profile-actions > div > .btn,
+  .page-perfil .profile-more summary {
+    font-size: 11px;
+    min-height: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 4px 9px;
+  }
+  .page-perfil .profile-actions > div > .btn.primary {
+    min-width: 121px;
+  }
+  .page-perfil .profile-playing {
+    height: 50px;
+    font-size: 11px;
+  }
+  .page-perfil .profile-more > div {
+    min-width: 123px;
+    max-width: 165px;
+    border-radius: 10px;
+  }
+  .page-perfil .profile-more > div :is(.btn:not(.primary), .btn.primary, button, small) {
+    height: auto;
+    min-height: 27px;
+    line-height: 1.3;
+    font-size: 11px;
+    padding: 6px 7px;
+  }
+  .page-perfil .profile-numbers > * {
+    font-size: 11px;
+    min-height: 24px;
+    padding: 5px 9px;
+  }
+  .profile-shelf .profile-track {
+    gap: 13.5px;
+  }
+  .profile-shelf .profile-item > span {
+    margin-bottom: 8px;
+  }
+  .profile-shelf .profile-item b {
+    font-weight: 460;
+    line-height: 1.4;
+    font-size: 11px;
+  }
+  .profile-shelf .profile-item small {
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .profile-shelf:not(.profile-friends, .profile-groups) .profile-track {
+    min-height: 170px;
+  }
+  .profile-shelf .profile-swipe button {
+    top: calc(50% - 15px);
+  }
+  .profile-shelf .profile-swipe button:first-child {
+    left: -15px;
+  }
+  .profile-shelf .profile-swipe button:last-child {
+    right: -15px;
+  }
+  .profile-friends .profile-track {
+    gap: 0;
+    margin-top: 5px;
+    min-height: 91px;
+  }
+  .profile-friends .profile-track > a {
+    flex-basis: 90px;
+  }
+  .profile-friends .face-ball {
+    margin: 0 auto 2px;
+  }
+  .profile-friends :is(b, small) {
+    font-size: 10px;
+  }
+  .page-perfil .profile-shelf h2,
+  #main .people-header h2 {
+    font-size: 15px;
+  }
+  .page-perfil .profile-shelf h2 {
+    line-height: 20px;
+  }
+  #friends-home .faces-track {
+    min-height: 95px;
+    padding-top: 9px;
+    scrollbar-width: none;
+  }
+  #friends-home .faces-track > :is(a, button),
+  #friends-home .faces-track b {
+    gap: 3px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  #friends-home .face-ball.add-ball {
+    font-size: 44px;
+    font-weight: 310;
+  }
+  #friends-home .faces-track .rome-name :is(svg, img) {
+    width: 11px;
+    height: 11px;
+  }
+  #friends-home .faces-track b {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+  #main > .page-amigos,
+  #main > .page-personas {
+    gap: 12px;
+  }
+  #main > .page-amigos > h1,
+  #main > .page-personas > h1 {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 580;
+  }
+  .people-nav a {
+    font-size: 11.5px;
+    line-height: 15px;
+    padding: 6px 1px;
+  }
+  .people-header {
+    min-height: 29px;
+    align-items: start;
+    padding-top: 2px;
+  }
+  .people-header .people-info {
+    margin-top: 1px;
+  }
+  .people-header :is(button, a) {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  .people-header .inline-search {
+    min-height: 27px;
+    max-width: 225px;
+    padding: 3px 6px;
+  }
+  .people-header .inline-search input {
+    font-size: 11.5px;
+  }
+  .people-filters > * {
+    min-height: 24px;
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+  .people-filters .people-add .ico {
+    width: 14px;
+    height: 14px;
+  }
+  .people-filters {
+    margin-bottom: 3px;
+  }
+  .person-id :is(small, .who-game) {
+    font-size: 10px;
+  }
+  .person-id strong {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .person-id .rome-name :is(svg, img) {
+    width: 12px;
+    height: 12px;
+  }
+  .person-actions .btn {
+    font-size: 11px;
+  }
+  #main > .page-mensajes {
+    gap: 16px;
+  }
+  #main > .page-mensajes > h1 {
+    font-size: 20px;
+    font-weight: 570;
+    line-height: 24px;
+  }
+  .page-mensajes .people-nav a {
+    padding-block: 9px;
+    font-size: 11px;
+  }
+  .page-mensajes .mail-controls {
+    padding: 18px 12px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .page-mensajes .mail-controls :is(button, a),
+  .mail-pages > span {
+    height: 30px;
+    text-align: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .page-mensajes .mail-row > a {
+    font-size: 11.5px;
+  }
+  .page-mensajes .mail-row time {
+    font-size: 10px;
+  }
+  .page-mensajes .mail-new {
+    top: -2px;
+    min-height: 27px;
+    height: 27px;
+    font-size: 11px;
+  }
+  .chat-dock {
+    right: 15px;
+    font-size: 12px;
+  }
+  .chat-dock .dock-bar button {
+    height: 35px;
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+  .chat-dock .dock-bar button .ico {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (max-width: 930px) {
+  .theme-sheet fieldset > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .profile-actions > div {
+    max-width: 267px;
+  }
+}
+@media (max-width: 670px) {
+  .profile-actions > div {
+    max-width: none;
+  }
+  .theme-sheet {
+    padding: 10px;
+  }
+  .theme-sheet fieldset label {
+    font-size: 10px;
+  }
+  .theme-sheet fieldset > div {
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  }
+  .theme-sheet .theme-actions small {
+    flex-basis: 100%;
+  }
+  .profile-pro {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .profile-name .profile-mutual > div {
+    right: 0;
+    left: auto;
+    transform: translateX(15%);
+  }
+  .profile-identity .profile-name,
+  .profile-identity .profile-actions {
+    min-width: 0;
+  }
+  .theme-sheet .theme-zoom {
+    flex-wrap: wrap;
+  }
+  .theme-sheet .theme-zoom input {
+    width: 70px;
+  }
+  .page-perfil .profile-actions > div > .btn {
+    font-size: 11px;
+    padding-inline: 7px;
   }
 }

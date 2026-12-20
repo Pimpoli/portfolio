@@ -103,6 +103,7 @@ export function access({ modal, dialog, get, enter, toast }) {
       ${
         mode === 'login'
           ? `<div class="cluster spread">${link('signup', 'Crear cuenta')} ${link('reset', 'Olvidé mi contraseña')}</div>
+        <button type="button" class="btn wide" data-act="pair">Inicio de sesión rápido</button>
         <div class="separator">o continúa con</div><div id="google-login"></div>
         ${state.oauth !== false ? '<button class="btn wide discord" data-act="authorize"><img src="../img/discord.webp" alt="">Discord</button>' : ''}
         <details ${state.oauth === false ? 'open' : ''}><summary>Usar un código de Discord</summary>

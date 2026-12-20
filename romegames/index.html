@@ -33,10 +33,13 @@
     <link rel="stylesheet" href="./badges.css?v=1" />
     <link rel="stylesheet" href="./inicio.css?v=1" />
     <link rel="stylesheet" href="./portal.css?v=1" />
-    <link rel="stylesheet" href="./perfiles.css?v=1" />
-    <link rel="stylesheet" href="./vestidor.css?v=1" />
-    <link rel="stylesheet" href="./comunidades.css?v=1" />
-    <script type="module" src="./app.js?v=33"></script>
+    <link rel="stylesheet" href="./perfiles.css?v=2" />
+    <link rel="stylesheet" href="./vestidor.css?v=2" />
+    <link rel="stylesheet" href="./comunidades.css?v=2" />
+    <link rel="stylesheet" href="./plus.css?v=1" />
+    <link rel="stylesheet" href="./pro.css?v=1" />
+    <link rel="stylesheet" href="./ajustes-pro.css?v=1" />
+    <script type="module" src="./app.js?v=34"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -117,19 +120,27 @@
         <a href="#configuracion/estrellas" id="header-stars" title="Estrellas disponibles" hidden>
           <i data-icon="star"></i><b></b>
         </a>
+        <a href="#inventario" id="rp-wallet" title="Valor de las piezas adquiridas en estrellas" hidden><i data-icon="inventory"></i><b></b></a>
+        <nav class="rp-shortcuts" aria-label="Social"><a href="#amigos" aria-label="Mis amistades"><i data-icon="group"></i></a><a href="#mensajes/chats" aria-label="Abrir chats"><i data-icon="message"></i></a></nav>
         <button class="discord" id="account" data-act="account">
           <i data-icon="user"></i><span>Entrar</span>
         </button>
         <button class="square" data-act="settings" aria-label="Ajustes" aria-expanded="false" aria-controls="settings">
           <i data-icon="settings"></i>
         </button>
+        <button id="rp-toggle" aria-label="ROME Pro" aria-controls="rp-tools" aria-expanded="false"><img src="./rome.svg" alt=""><sup>+</sup></button>
+        <div class="popmenu" id="rp-tools" hidden>
+          <strong>ROME Pro</strong><small data-user></small>
+          <a href="#pro">Ajustes de ROME Pro</a><button data-act="graphics">API gráfica</button>
+          <a href="#denuncias" id="reports-link" hidden>Denuncias</a><a href="#temas">Temas</a>
+          <a href="#avatar/sandbox">Sandbox</a><a href="#intercambio/panel">Panel de intercambios</a>
+          <a href="#biblioteca">Mis juegos</a><a href="#prensa">Novedades</a>
+        </div>
         <div id="settings" class="popmenu" hidden>
           <a href="#configuracion">Configuración</a>
-          <button data-act="account">Mi cuenta</button>
+          <button data-act="pair">Inicio de sesión rápido</button>
           <a href="#configuracion/seguridad">Ayuda y seguridad</a>
-          <button data-act="graphics">API gráfica</button>
-          <a href="#denuncias" id="reports-link" hidden>Denuncias</a>
-          <button data-act="switch" class="only-logged">Cambiar de cuenta</button>
+          <button data-act="switch" class="only-logged">Cambiar cuentas</button>
           <button data-act="logout" class="only-logged">Cerrar sesión</button>
         </div>
       </div>
@@ -155,10 +166,20 @@
         <a href="#mensajes" class="chat-link"><i data-icon="message"></i>Mensajes <span data-unread hidden></span></a>
         <a href="#amigos"><i data-icon="group"></i>Amigos <span id="requests" hidden></span></a>
         <a href="#avatar"><i data-icon="build"></i>Avatar</a>
+        <a href="#avatar/sandbox"><i data-icon="dice"></i>Sandbox</a>
         <a href="#inventario"><i data-icon="inventory"></i>Inventario</a>
         <a href="#intercambio"><i data-icon="share"></i>Intercambiar</a>
         <a href="#comunidades"><i data-icon="follow"></i>Comunidades</a>
-        <a href="#mercado"><i data-icon="store"></i>Mercado</a>
+        <a href="#temas"><i data-icon="orbit"></i>Temas</a>
+        <a href="#prensa"><i data-icon="info"></i>Sala de prensa</a>
+        <a href="#mercado"><i data-icon="store"></i>Tienda oficial</a>
+        <a href="#regalos"><i data-icon="inventory"></i>Tarjetas regalo</a>
+      </nav>
+      <a href="#mercado/buscar/Navidad" id="rp-gift" aria-label="Navidad en el mercado"></a>
+      <details class="rp-expand"><summary>Más de ROME</summary>
+      <nav class="rp-more" aria-label="Más de ROME">
+        <a href="#pro"><i data-icon="settings"></i>ROME Pro</a>
+        <a href="#denuncias"><i data-icon="info"></i>Denuncias</a>
         <a href="#crear"><i data-icon="game"></i>Crear</a>
         <a href="#biblioteca/avisos">
           <i data-icon="bell"></i>
@@ -195,7 +216,7 @@
           Discord
         </a>
       </nav>
-      <div class="sidefoot">
+      </details><div class="sidefoot">
         <a href="#configuracion">Configuración</a>
         <button data-act="graphics">API gráfica</button>
           <button data-act="privacy">Privacidad</button>

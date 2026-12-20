@@ -1,7 +1,8 @@
-import { markedName } from './accounts.js?v=2';
+import { markedName } from './accounts.js?v=3';
 import { character, creatorSku, equippedItem, hairStyles, items, names, normalize } from './appearance.js?v=5';
 import { icon } from './icons.js?v=7';
 import { paintItems } from './items.js?v=2';
+import { proEnabled,inventoryPrice } from './pro.js?v=1';
 
 export const face = (p) =>
   `<span class="face-ball ${p.online || p.playing ? 'here' : ''} ${p.playing ? 'in-game' : ''}">${character(p.avatar, true)}</span>`;
@@ -14,6 +15,20 @@ const time = (t) =>
     minute: '2-digit',
   });
 const profile = (p) => `#perfil/${p.userId || p.id}`;
+const lastActive = (p) =>
+  ({ minutes: 'Hace menos de una hora', hours: 'Hace unas horas', days: 'Hace más de un día' })[p.lastSeen] || '';
+const covers = {
+  slate: 'Grafito',
+  aurora: 'Aurora',
+  sunset: 'Atardecer',
+  orbit: 'Órbita',
+  sakura: 'Flor de cerezo',
+  pixel: 'Arcade',
+  ocean: 'Océano',
+  eclipse: 'Eclipse',
+};
+const frames = { none: 'Sin marco', comet: 'Cometa', solar: 'Sol', ice: 'Hielo', bloom: 'Flor' };
+const trustedLabel = (trusted) => (trusted ? 'Quitar de confianza' : 'Añadir a confianza');
 const groupNames = {
   friends: 'Amigos',
   following: 'Siguiendo',
@@ -118,13 +133,12 @@ export async function strip(el, { social, token, games }, esc, api) {
     if (!el.isConnected || el.requestId !== request) return;
     const list = data.friends.sort((a, b) => Number(!!b.online) - Number(!!a.online));
     const shown = list.slice(0, 24),
-      stamp = JSON.stringify([me.id, list.length, shown, data.received.length]);
+      stamp = JSON.stringify([me.id, list.length, shown]);
     if (el.lastRow === stamp) return;
     const offset = el.querySelector('.faces-track')?.scrollLeft || 0;
     el.innerHTML = `<h2><a href="#amigos">Amigos (${list.length}) <span aria-hidden="true">›</span></a></h2>
       <div class="faces-track"><a href="#personas">${add}</a>
       ${shown.map((p) => portrait(p, games, esc, true)).join('')}
-      ${data.received.length ? `<a href="#amigos/received"><span class="face-ball add-ball">+${data.received.length}</span>Solicitudes</a>` : ''}
       </div><div class="friend-pop" hidden></div>`;
     el.querySelector('.faces-track').scrollLeft = offset;
     el.lastRow = stamp;
@@ -138,9 +152,12 @@ export async function strip(el, { social, token, games }, esc, api) {
 
 export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games, page }) {
   const find = page === 'personas';
-  const list = me?.handle ? await api('contacts') : {};
+  const enhanced = proEnabled('profiles');
+  const list = me?.handle ? await api(enhanced ? 'profileContacts' : 'contacts') : {};
   const key = find ? 'find' : Object.hasOwn(groupNames, slug) ? slug : 'friends';
   const all = find ? (await api('find', { query: q })).list : list[key] || [];
+  if (key === 'friends')
+    all.sort((a, b) => Number(!!b.trusted) - Number(!!a.trusted) || a.handle.localeCompare(b.handle, 'es'));
   const selected = key === 'sent' ? 'received' : key === 'blocked' ? 'friends' : key;
   const nav = `<nav class="people-nav" aria-label="Amistades">${['friends', 'following', 'followers', 'received']
     .map((k) => `<a href="#amigos/${k}" ${k === selected ? 'aria-current="page"' : ''}>${groupNames[k]}</a>`)
@@ -155,7 +172,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
       ? ''
       : g
         ? `<a class="who-game" href="#juego/${g.gameId || g.id}">${icon('play')} ${esc(g.title)}</a>`
-        : `<small>${f ? (p.online ? 'En línea' : 'Sin actividad visible') : esc(p.bio || '')}</small>`;
+        : `<small>${f ? (p.online ? 'Conectado' : lastActive(p) || 'Sin actividad visible') : esc(p.bio || '')}</small>`;
     const actions = blocked
       ? rel(p.id, 'unblock')
       : !me?.handle
@@ -164,15 +181,15 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
           ? rel(p.id, 'decline') + rel(p.id, 'accept')
           : has('sent')
             ? rel(p.id, 'cancel')
-            : key === 'following'
-              ? rel(p.id, 'unfollow')
+            : ['following', 'followers'].includes(key)
+              ? ''
               : f
                 ? ''
                 : p.accepts === false
                   ? rel(p.id, has('following') ? 'unfollow' : 'follow')
                   : rel(p.id, 'ask') + (find ? rel(p.id, has('following') ? 'unfollow' : 'follow') : '');
-    const who = `<strong>${markedName(p.handle, p)}</strong><small>@${esc(p.handle)}</small>`;
-    return `<article class="person-cell" data-who="${esc(p.handle.toLowerCase())}" data-online="${Boolean(p.online)}">
+    const who = `<strong>${markedName(p.handle, p)}</strong><small>@${esc(p.handle)}${p.trusted ? ' · Confiable' : ''}</small>`;
+    return `<article class="person-cell" data-who="${esc(p.handle.toLowerCase())}" data-online="${Boolean(p.online)}" data-trusted="${Boolean(p.trusted)}">
       ${blocked ? face(p) : `<a href="${profile(p)}" tabindex="-1" aria-hidden="true">${face(p)}</a>`}
       <div class="person-id">${blocked ? who : `<a href="${profile(p)}">${who}</a>`}${info}</div>
       ${f?.chat ? direct(p, icon('message') + `<span>Chatear con ${esc(p.handle)}</span>`, 'person-chat') : ''}
@@ -180,21 +197,31 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   }
   const search = `<label class="inline-search">${icon('search')}<input data-filter-friends type="search" placeholder="Buscar ${key === 'friends' ? 'amigos' : 'en la lista'}" aria-label="Buscar en la lista"></label>`;
   const requests = ['received', 'sent'].includes(key);
+  const hint = {
+    friends: 'Busca a tus amigos o marca a tus personas de confianza desde su perfil. Es una lista privada.',
+    received: 'Acepta o ignora las solicitudes. Ignorar no envía ningún aviso.',
+    sent: 'Puedes cancelar una solicitud pendiente.',
+    blocked: 'Los jugadores bloqueados no pueden contactar contigo.',
+    following: 'Estas son las personas a las que sigues.',
+    followers: 'Estas personas siguen tu perfil.',
+  }[key];
   const head = find
     ? searchBox('Buscar por nombre de jugador', esc(q))
-    : `<div class="people-header"><h2>${groupNames[key]} (${all.length})</h2>${
+    : `<div class="people-header"><h2>${groupNames[key]} (${all.length})</h2><details class="people-info"><summary aria-label="Más información">?</summary><div>${hint}${me?.handle ? '<a href="#personas">Añadir amigos</a><a href="#amigos/blocked">Bloqueados</a>' : ''}</div></details>${
         requests
           ? `<a href="#amigos/${key === 'sent' ? 'received' : 'sent'}">${key === 'sent' ? 'Recibidas' : 'Enviadas'} (${list[key === 'sent' ? 'received' : 'sent']?.length || 0})</a>` +
             (key === 'received' && all.length
               ? `<button type="button" data-ignore="${all.map((p) => p.id).join(',')}">Ignorar todas</button>`
               : '')
-          : search
+          : ['friends', 'blocked'].includes(key)
+            ? search
+            : ''
       }</div>`;
   const filters =
     key === 'friends'
       ? `<div class="people-filters"><button data-people-filter="all" aria-pressed="true">Todos</button>
-    <button data-people-filter="online" aria-pressed="false">En línea</button>
-    <a href="#personas">${icon('follow')} Añadir amigos</a><a href="#amigos/blocked">Bloqueados</a></div>`
+    ${enhanced ? '<button data-people-filter="trusted" aria-pressed="false">Confiable</button>' : '<button data-people-filter="online" aria-pressed="false">En línea</button>'}
+    <a href="#personas" class="people-add">${icon('follow')} Añadir amigos</a></div>`
       : '';
   return (
     nav +
@@ -202,24 +229,55 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
     filters +
     (me?.handle ? '' : editHelp()) +
     (all.length
-      ? `<section class="people-grid">${all.map(card).join('')}</section><p data-no-friends hidden>No hay coincidencias en esta lista.</p>`
-      : me?.handle || find
-        ? `<div class="blank-state">${icon(find ? 'search' : 'group')}<h2>${find ? 'Sin resultados' : 'Esta lista está vacía'}</h2>
+      ? `<section class="people-grid" data-paging="${['followers', 'following'].includes(key)}">${all.map(card).join('')}</section><nav class="people-page" hidden aria-label="Páginas"><button aria-label="Anterior" data-dir="-1">‹</button><span></span><button aria-label="Siguiente" data-dir="1">›</button></nav><p data-no-friends hidden>Sin resultados.</p>`
+      : me?.handle && !find && key !== 'friends'
+        ? '<p class="people-empty">Sin resultados.</p>'
+        : me?.handle || find
+          ? `<div class="blank-state">${icon(find ? 'search' : 'group')}<h2>${find ? 'Sin resultados' : 'Esta lista está vacía'}</h2>
         <p>${find ? 'Busca por el nombre público del jugador.' : 'Conoce a otros jugadores en una comunidad o busca a alguien por su nombre.'}</p>
         <a class="btn" href="#comunidades">Explorar comunidades</a></div>`
-        : '')
+          : '')
   );
 }
 
 export function wirePeople(root, { api, reload, handle, again, valid, toast }) {
+  const pager = root.querySelector('.people-page');
+  let page = 1;
   const filter = () => {
-    const online = root.querySelector('[data-people-filter="online"]')?.getAttribute('aria-pressed') === 'true';
+    const mode = root.querySelector('[data-people-filter][aria-pressed=true]')?.dataset.peopleFilter;
     const q = root.querySelector('[data-filter-friends]')?.value.trim().toLowerCase().replace(/^@/, '') || '';
-    for (const card of root.querySelectorAll('[data-who]'))
-      card.hidden = !card.dataset.who.includes(q) || (online && card.dataset.online !== 'true');
+    const paged = !!root.querySelector('[data-paging=true]');
+    let n = 0;
+    for (const card of root.querySelectorAll('[data-who]')) {
+      const matches = card.dataset.who.includes(q) && (!mode || mode === 'all' || card.dataset[mode] === 'true');
+      card.hidden = !matches || (paged && Math.floor(n / 18) + 1 !== page);
+      if (matches) n++;
+    }
     const empty = root.querySelector('[data-no-friends]');
-    if (empty) empty.hidden = !!root.querySelector('[data-who]:not([hidden])');
+    if (empty) empty.hidden = !!n;
+    if (pager && paged) {
+      pager.hidden = !n;
+      pager.querySelector('span').textContent = page;
+      pager.firstElementChild.disabled = page <= 1;
+      pager.lastElementChild.disabled = page >= Math.ceil(n / 18);
+    }
   };
+  for (const button of root.querySelectorAll('[data-dir]'))
+    button.onclick = () => {
+      page += Number(button.dataset.dir);
+      filter();
+      root.scrollIntoView({ block: 'start' });
+    };
+  const info = root.querySelector('.people-info');
+  if (info) {
+    info.onkeydown = (e) => {
+      if (e.key === 'Escape') info.open = false;
+    };
+    info.onfocusout = (e) => {
+      if (!info.contains(e.relatedTarget)) info.open = false;
+    };
+  }
+  filter();
   root.querySelector('[data-filter-friends]')?.addEventListener('input', filter);
   for (const button of root.querySelectorAll('[data-people-filter]'))
     button.onclick = () => {
@@ -294,7 +352,152 @@ function outfit(look, catalog, esc) {
     ),
   );
   pieces.push(tile(character(bare), (v.style ? 'ROME R' : 'Clásico R') + v.rig));
+  const moves = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
+  pieces.push(
+    tile(
+      `<span class="worn-motion motion-${v.motion}">${character(bare)}</span>`,
+      moves[v.motion] + ' · Animación',
+    ),
+  );
   return pieces.join('');
+}
+
+function themePicker(p, me) {
+  const selected = p.theme || { cover: 'slate', frame: 'none', zoom: 100 };
+  const radio = (group, list) =>
+    Object.entries(list)
+      .map(
+        ([value, title]) => `<label>
+    <input type="radio" name="${group}" value="${value}" ${selected[group] === value ? 'checked' : ''}>
+    <span data-${group}="${value}"><i aria-hidden="true"></i>${title}</span></label>`,
+      )
+      .join('');
+  return `<section class="theme-sheet" id="profile-theme" hidden aria-label="Portada del perfil">
+    <div><h2>Portada · ROME Pro</h2><a href="#temas">Temas del sitio ›</a></div>
+    <fieldset><legend>Fondo</legend><div>${radio('cover', covers)}</div></fieldset>
+    <fieldset class="theme-rings"><legend>Marco de perfil</legend><div>${radio('frame', frames)}</div></fieldset>
+    <label class="theme-zoom">Zoom del avatar <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
+    <label class="theme-seen"><input type="checkbox" name="seen" ${me.showOnline && p.shareLastSeen ? 'checked' : ''} ${me.showOnline ? '' : 'disabled'}>
+      Mostrar a mis amigos hace cuánto estuve en línea</label>
+    ${me.showOnline ? '' : '<small>Activa primero tu estado en línea en <a href="#editar">Editar perfil</a>.</small>'}
+    <div class="theme-actions"><small>La portada y el marco son públicos.</small>
+      <button type="button" class="btn" data-discard>Cancelar</button>
+      <button type="button" class="btn primary" data-theme-save>Guardar</button>
+    </div></section>`;
+}
+
+function earnedBadges(games, esc) {
+  return games
+    .flatMap((g) => {
+      let score;
+      try {
+        score = Number(localStorage.getItem('rg.best.' + g.id));
+      } catch {
+        return [];
+      }
+      if (!Number.isFinite(score) || !score) return [];
+      return (g.badges || [])
+        .filter((b) => b.score <= score)
+        .map(
+          (
+            b,
+            i,
+          ) => `<a class="profile-item earned-badge" href="#juego/${g.gameId || g.id}/insignias" title="${esc(g.title)} · En este dispositivo">
+      <span><i data-tier="${i % 3}"><img src="${esc(g.icon)}" alt="" loading="lazy">${icon('medal')}</i></span><b>${esc(b.title)}</b></a>`,
+        );
+    })
+    .join('');
+}
+
+function wirePro(root, toast, { api, handle, view, valid }) {
+  const p = view.person;
+  const like = root.querySelector('button[data-profile-like]');
+  if (like)
+    like.onclick = () =>
+      handle(async () => {
+        const next = await api('profileLike', { id: p.id, enabled: !p.liked });
+        if (!valid()) return;
+        Object.assign(p, next);
+        like.setAttribute('aria-pressed', String(p.liked));
+        like.setAttribute('aria-label', (p.liked ? 'Quitar Me gusta' : 'Me gusta') + ' · ' + p.likes);
+        like.querySelector('span').textContent = p.likes;
+      });
+  const trust = root.querySelector('[data-profile-trust]');
+  if (trust)
+    trust.onclick = () =>
+      handle(async () => {
+        const next = await api('profileTrust', { id: p.id, enabled: !p.trusted });
+        if (!valid()) return;
+        p.trusted = next.trusted;
+        trust.textContent = trustedLabel(p.trusted);
+        trust.setAttribute('aria-pressed', String(p.trusted));
+        toast(p.trusted ? 'Añadido a tu lista privada de confianza' : 'Quitado de tu lista privada de confianza');
+      });
+  for (const button of root.querySelectorAll('[data-section]'))
+    button.onclick = () => {
+      root.querySelector('.profile-more').open = false;
+      root.querySelector('.' + button.dataset.section)?.scrollIntoView({ block: 'center' });
+    };
+  const picker = root.querySelector('.theme-sheet');
+  if (!picker) return;
+  const top = root.querySelector('.profile-top');
+  const button = root.querySelector('[data-profile-theme]');
+  const grab = (s) => picker.querySelector(s);
+  const read = () => ({
+    cover: grab('[name="cover"]:checked').value,
+    frame: grab('[name="frame"]:checked').value,
+    zoom: Number(grab('[name="zoom"]').value),
+    lastSeen: grab('[name="seen"]').checked,
+  });
+  const update = (data) => {
+    top.dataset.cover = data.cover;
+    top.dataset.frame = data.frame;
+    top.style.setProperty('--cover-zoom', data.zoom / 100);
+    grab('output').textContent = data.zoom + '%';
+  };
+  let saved = read();
+  function close() {
+    picker.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    button.focus({ preventScroll: true });
+  }
+  function cancel() {
+    grab('[name="cover"][value="' + saved.cover + '"]').checked = true;
+    grab('[name="frame"][value="' + saved.frame + '"]').checked = true;
+    grab('[name="zoom"]').value = saved.zoom;
+    grab('[name="seen"]').checked = saved.lastSeen;
+    update(saved);
+    close();
+  }
+  button.onclick = () => {
+    if (!picker.hidden) return cancel();
+    picker.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    grab('[name="cover"]:checked').focus({ preventScroll: true });
+  };
+  picker.oninput = () => update(read());
+  picker.onkeydown = (e) => {
+    if (e.key === 'Escape') cancel();
+  };
+  grab('[data-discard]').onclick = cancel;
+  grab('[data-theme-save]').onclick = () =>
+    handle(async () => {
+      const draft = read();
+      picker.inert = true;
+      button.disabled = true;
+      try {
+        await api('profileTheme', draft);
+        if (!valid()) return;
+        saved = draft;
+        picker.inert = false;
+        button.disabled = false;
+        close();
+        toast('Portada guardada');
+      } finally {
+        picker.inert = false;
+        button.disabled = false;
+      }
+    });
 }
 
 export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, report, editPrompt, esc, badge }) {
@@ -303,9 +506,32 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
   const own = p.id === me?.id,
     { games, social } = get();
   view.look = p.avatar;
+  view.person = p;
+  const enhanced = proEnabled('profiles');
+  const theme = (enhanced && p.theme) || { cover: 'slate', frame: 'none', zoom: 100 };
+  const mutual = (p.friendList || []).filter((f) => p.mutualIds?.includes(f.id));
+  const common =
+    enhanced && mutual.length
+      ? `<details class="profile-mutual"><summary>${mutual.length} ${mutual.length === 1 ? 'amigo en común' : 'amigos en común'}</summary>
+    <div>${mutual.map((f) => `<a href="${profile(f)}">${face(f)}${markedName(f.handle, f)}</a>`).join('')}</div></details>`
+      : '';
+  const likeIcon = icon('heart') + `<span>${p.likes || 0}</span>`;
+  const likes = !enhanced
+    ? ''
+    : !own && me?.handle
+      ? `<button data-profile-like aria-pressed="${!!p.liked}" title="Me gusta" aria-label="Me gusta · ${p.likes || 0}">${likeIcon}</button>`
+      : `<span data-profile-like title="Me gusta en el perfil">${likeIcon}</span>`;
+  const trust =
+    enhanced && p.friend
+      ? `<button data-profile-trust class="btn" aria-pressed="${!!p.trusted}" title="Solo tú verás esta lista">${trustedLabel(p.trusted)}</button>`
+      : '';
+  const pro =
+    enhanced && own
+      ? '<button class="btn" data-profile-theme aria-controls="profile-theme" aria-expanded="false">Editar tema</button>'
+      : '';
   const playing = games.find((g) => g.id === p.playing);
   const actions = own
-    ? nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
+    ? pro + nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
     : !me?.handle
       ? editPrompt()
       : p.friend
@@ -326,6 +552,8 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
     ? nav('inventario', 'Inventario') + nav('biblioteca/favoritos', 'Favoritos')
     : me?.handle
       ? (p.friend || p.received || p.sent || p.accepts ? rel(p.id, p.follows ? 'unfollow' : 'follow') : '') +
+        '<button data-section="profile-current">Ropa equipada</button>' +
+        (p.favorites?.length ? '<button data-section="profile-favorites">Favoritos</button>' : '') +
         (p.friend ? rel(p.id, 'remove') : '') +
         rel(p.id, 'block') +
         report('person', p.id)
@@ -349,29 +577,44 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
       <b>${esc(g.title)}</b><small>${votes ? icon('up') + Math.round((stats.up * 100) / votes) + '%' : ''} ${Number.isFinite(live) ? icon('user') + live : ''}</small></a>`;
       })
       .join('');
-  return `<section class="profile-top">
+  const groups = (p.communities || [])
+    .map((c) => {
+      const image = c.icon ? `<img src="data:image/webp;base64,${esc(c.icon)}" loading="lazy" alt="">` : badge(c);
+      const role = { owner: 'Propietario', member: 'Miembro', mod: 'Moderador' }[c.role];
+      return `<a class="profile-item" href="#comunidad/${c.id}"><span>${image}${c.role === 'owner' ? '<em>Propietario</em>' : ''}</span>
+      <b>${markedName(c.name, c, true)}</b><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'}</small><small>${role}</small></a>`;
+    })
+    .join('');
+  const last = enhanced && p.friend && lastActive(p);
+  return `<section class="profile-top" data-cover="${theme.cover}" data-frame="${theme.frame}" style="--cover-zoom:${theme.zoom / 100}">
     <div class="profile-view"></div>
     <div class="profile-identity">
       ${face(p)}
-      <div class="profile-name"><h2>${markedName(p.handle, p)}</h2><small>@${esc(p.handle)}${p.online && !playing ? ' · En línea' : ''}</small>
-      ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}</div>
+      <div class="profile-name"><div><h2>${markedName(p.handle, p)}</h2>${likes}</div>
+        <small>@${esc(p.handle)}${p.online && !playing ? ' · En línea' : last ? ' · ' + last : ''}</small>
+        ${common}
+        ${pro ? '<a href="#temas" class="profile-pro">ROME Pro <span>Temas del sitio ›</span></a>' : ''}
+        ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}</div>
       <div class="profile-actions">
         ${playing ? `<a class="profile-playing" href="#juego/${playing.gameId || playing.id}"><img src="${esc(playing.icon)}" alt="">${esc(playing.title)}${icon('play')}</a>` : ''}
-        <div>${actions}
+        <div>${actions}${trust}
         <details class="profile-more"><summary aria-label="Más acciones">•••</summary>
-        <div>${extra}${link}${p.userId ? `<small>ID · ${Number(p.userId)}</small>` : ''}</div></details></div>
+        <div>${pro?`<a class="btn" href="#inventario" title="Valor del inventario en estrellas">Inventario · ${inventoryPrice(me)} ★</a>`:''}${extra}${link}${p.userId ? `<small>ID · ${Number(p.userId)}</small>` : ''}</div></details></div>
       </div>
       <div class="profile-numbers">${counters}</div>
     </div>
   </section>
-  ${stripSection('Ropa actual', outfit(p.avatar, social.creatorItems || [], esc))}
+  ${pro ? themePicker(p, me) : ''}
+  ${stripSection('Ropa actual', outfit(p.avatar, social.creatorItems || [], esc), '', 'profile-current')}
   ${stripSection('Juegos', gameList(p.createdGames))}
-  ${stripSection('Favoritos', gameList(p.favorites), own ? '#biblioteca/favoritos' : '')}
+  ${stripSection('Favoritos', gameList(p.favorites), own ? '#biblioteca/favoritos' : '', 'profile-favorites')}
   ${stripSection('Amigos (' + p.friends + ')', (p.friendList || []).map((f) => portrait(f, games, esc)).join(''), own ? '#amigos' : '', 'profile-friends')}
-  ${stripSection('Comunidades', (p.communities || []).map((c) => `<a class="profile-item" href="#comunidad/${c.id}"><span>${badge(c)}</span><b>${esc(c.name)}</b></a>`).join(''), own ? '#comunidades/mias' : '')}`;
+  ${stripSection('Comunidades', groups, own ? '#comunidades/mias' : '', 'profile-groups')}
+  ${own ? stripSection('Insignias', earnedBadges(games, esc), '#biblioteca/insignias') : ''}`;
 }
 
-export function wireProfile(root, toast) {
+export function wireProfile(root, toast, context) {
+  wirePro(root, toast, context);
   if (root.querySelector('[data-piece-sku]')) paintItems(root);
   for (const list of root.querySelectorAll('.profile-track')) {
     const prev = list.previousElementSibling,

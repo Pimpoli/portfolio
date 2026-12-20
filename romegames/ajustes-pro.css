@@ -1,0 +1,286 @@
+/* Panel de Configuración. El resto de vistas de la cuenta comparte portal.css. */
+.cfg.cfg-settings {
+  max-width: 711px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.cfg-settings .cfg-split {
+  gap: 9px;
+}
+.cfg-settings .cfg-split > section {
+  min-width: 0;
+}
+.cfg-settings .cfg-split nav {
+  position: relative;
+}
+.cfg.cfg-settings .cfg-split nav a {
+  border-left-width: 3px;
+  font-size: 10px;
+}
+.cfg-settings .cfg-split > section > h2 {
+  line-height: 19px;
+  margin-bottom: 10px;
+}
+.cfg-settings h2 + h3 {
+  margin-top: 14px;
+}
+.cfg-settings p {
+  margin: 8px 0 12px;
+}
+.cfg-back,
+.cfg-mode,
+.cfg-card,
+.cfg-menu {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  min-height: 42px;
+  padding: 7px 0;
+  font-weight: 450;
+}
+.cfg-back {
+  justify-content: flex-start;
+  gap: 7px;
+  width: fit-content;
+  margin: 0 0 8px;
+  min-height: 30px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cfg-menu {
+  padding-inline: 8px;
+}
+.cfg-menu:hover {
+  background: var(--hover);
+  border-radius: 5px;
+}
+.cfg-menu > .ico,
+.cfg-back > .ico {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.cfg-back:hover {
+  color: var(--accent-text);
+}
+.cfg-text {
+  min-width: 0;
+}
+.cfg-text small,
+.cfg-audience small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.cfg-text :is(.ico, .rome-check, .rome-staff, .rp-mark) {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+.cfg-settings[data-tab='notificaciones'] .cfg-menu,
+.cfg-card,
+.cfg-mode {
+  border-bottom: 1px solid var(--line);
+  min-height: 49px;
+}
+.cfg-settings :is(.cfg-card, .cfg-row) :is(button, .cfg-edit) {
+  flex: none;
+  max-width: 47%;
+  min-height: 25px;
+  text-align: center;
+}
+.cfg-identity .cfg-card {
+  padding-inline: 8px;
+}
+.cfg-identity .cfg-text {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 31% minmax(0, 1fr);
+  gap: 7px;
+  align-items: center;
+}
+.cfg-identity .cfg-text small {
+  margin: 0;
+  font-size: 11px;
+}
+.cfg-settings[data-tab='seguridad'] .cfg-card {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-block: 9px;
+}
+.cfg-settings[data-tab='seguridad'] h3:first-of-type + .cfg-card {
+  border-color: var(--ink);
+}
+.cfg-settings :is([data-clear-history], [data-end], [data-act='remove']) {
+  background: none;
+  border: 1px solid currentColor;
+  color: #ff93a4;
+}
+.cfg-settings [data-blocked] .cfg-card {
+  min-height: 55px;
+  padding-inline: 8px;
+}
+.cfg-settings .cfg-switch {
+  cursor: pointer;
+}
+.cfg-settings input[role='switch'] {
+  flex: none;
+}
+.cfg-settings .cfg-switch:has(input:disabled) {
+  opacity: 0.64;
+  cursor: default;
+}
+.cfg-audience {
+  border-radius: 5px;
+  background: var(--panel);
+  margin: 12px 0;
+  padding: 16px 18px;
+}
+.cfg-audience fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cfg-audience legend {
+  font-weight: 600;
+  padding: 0;
+  margin: 0 0 5px;
+}
+.cfg-audience label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 27px;
+  cursor: pointer;
+}
+.cfg-audience input[type='radio'] {
+  flex: none;
+  cursor: pointer;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: none;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+}
+.cfg-audience input[type='radio']:checked {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--panel);
+  border-color: var(--ink);
+}
+.cfg-audience small {
+  margin-top: 8px;
+}
+.cfg-settings .cfg-mode {
+  padding-bottom: 15px;
+}
+.cfg-settings .cfg-mode select {
+  flex: none;
+  width: 49%;
+  height: 36px;
+}
+.cfg-settings .cfg-mode + h3 {
+  margin-top: 18px;
+}
+.cfg-settings .cfg-choices button {
+  min-width: 0;
+}
+.cfg-settings .cfg-time {
+  padding: 12px 0;
+}
+.cfg-settings .cfg-time .rp-time-head {
+  display: flex;
+  flex-wrap: wrap;
+}
+.cfg-settings .cfg-time select {
+  width: auto;
+  max-width: 100%;
+}
+.cfg-settings .rp-carousel {
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  height: auto;
+  min-height: 82px;
+  margin-block: 10px;
+}
+.cfg-settings .rp-carousel [data-step] {
+  padding: 0;
+  font-size: 22px;
+}
+.cfg-settings .rp-plays {
+  min-width: 0;
+}
+.cfg-settings .rp-plays a:not(.rp-verify) {
+  width: min(23%, 110px);
+}
+@media (max-width: 700px) {
+  .cfg.cfg-settings,
+  .cfg-settings .cfg-identity small,
+  .cfg.cfg-settings :is(button, .cfg-edit),
+  .cfg-settings .cfg-back {
+    font-size: 14px;
+  }
+  .cfg-settings .cfg-text small,
+  .cfg-settings .cfg-audience small {
+    font-size: 13px;
+  }
+  .cfg.cfg-settings .cfg-split nav a {
+    font-size: 13px;
+    border-left: 0;
+    min-height: 44px;
+    padding: 14px 8px;
+  }
+  .cfg-settings .cfg-identity .cfg-text {
+    display: block;
+  }
+  .cfg-settings .cfg-card,
+  .cfg-settings .cfg-menu,
+  .cfg-settings .cfg-back,
+  .cfg-settings .cfg-mode {
+    min-height: 48px;
+    gap: 8px;
+  }
+  .cfg-settings .cfg-card {
+    padding-block: 10px;
+  }
+  .cfg-settings .cfg-card :is(button, .cfg-edit),
+  .cfg-settings .cfg-row button,
+  .cfg-settings .cfg-pills button {
+    min-height: 40px;
+  }
+  .cfg-settings .cfg-audience label {
+    min-height: 42px;
+  }
+  .cfg-settings .cfg-audience {
+    padding: 14px;
+  }
+  .cfg-settings .cfg-choices button {
+    height: auto;
+    min-height: 48px;
+    overflow-wrap: anywhere;
+  }
+  .cfg-settings .cfg-choices i {
+    flex: none;
+  }
+  .cfg-settings .cfg-mode {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .cfg-settings .cfg-mode select {
+    width: 100%;
+    height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .cfg-audience input[type='radio'] {
+    appearance: auto;
+  }
+}

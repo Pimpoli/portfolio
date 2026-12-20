@@ -1,14 +1,17 @@
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=8';
+import {socialPages} from './social-ui.js?v=9';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=5';
-import { access, markedName, escapeHtml as escape } from './accounts.js?v=2';
-import {cloudOn} from './launch.js?v=7-meteor4';
+import { access, markedName, escapeHtml as escape } from './accounts.js?v=3';
+import {cloudOn} from './launch.js?v=8';
 import { request, authorize, mediaUrl } from './api.js?v=4';
-import { portalAccount, browserTheme, inboxSettings } from './preferencias.js?v=1';
+import { portalAccount, browserTheme, inboxSettings } from './preferencias.js?v=2';
 import { paintItems } from './items.js?v=2';
+import { proEnabled,initPro,bindChrome,inventoryPrice,themePage,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=1';
+import { rooms, takeRoom } from './salas.js?v=1';
 import { icon } from './icons.js?v=7';
 
 browserTheme();
+initPro();
 const $ = (s) => document.querySelector(s);
 const main = $('#main'),
   search = $('input[type=search]'),
@@ -192,7 +195,7 @@ function home() {
     (a, b) => history.includes(a) - history.includes(b) || (b.genre === genre) - (a.genre === genre)
   );
   main.innerHTML = `<div class="inicio">
-    <h1>Inicio</h1>
+    <div class="rp-home-top"><h1>Inicio</h1>${proEnabled('time')?'<section aria-label="Tus más jugados" class="rp-playlist"></section>':''}</div>
     <section id="friends-home" aria-label="Amigos"></section>
     <section class="recs">
       <div class="shelf-head"><h2>Recomendadas para ti</h2></div>
@@ -206,6 +209,7 @@ function home() {
   initialState.then(() => {
     if (!el.isConnected) return;
     counts();
+    playtime($('.rp-playlist'),games,social.profile);
     community.home(el);
     homeRows();
   });
@@ -224,6 +228,7 @@ function homeRows() {
   rows.hidden = !rows.children.length;
   arrows();
 }
+let subgenre='';
 const deviceNames = { todos: 'Todos', pc: 'PC', movil: 'Móvil' };
 const saveNames = { todos: 'Cualquiera', guarda: 'Se guarda sola' };
 const sorts = { orden: 'Sugeridos', tendencia:'Visitas', activos:'En línea', nombre: 'Nombre', votos: 'Más me gusta', peso: 'Menor tamaño', nuevos: 'Más nuevos' };
@@ -272,7 +277,8 @@ function discover(category = '') {
     </div>`;
     return;
   }
-  const list = games.filter((g) => (!genre || genre === g.genre) && fits(g));
+  if(!games.some(g=>g.genre===genre&&g.subgenre===subgenre))subgenre='';
+  const list = games.filter((g) => (!genre || genre === g.genre) && (!subgenre||subgenre===g.subgenre) && fits(g));
   const genreOptions = { '': 'Todos', ...Object.fromEntries(tags.map((t) => [categories[t], t])) };
   const weightOptions = { 0: 'cualquiera', ...Object.fromEntries(weights().map((n) => [n, 'hasta ' + n + ' MB'])) };
   const active = [filters.device !== 'todos', !!filters.weight, filters.save !== 'todos', !!genre].filter(Boolean).length;
@@ -298,11 +304,13 @@ function discover(category = '') {
   main.innerHTML = `<div class="discover">
     <div class="discover-top"><h1>Destacadas</h1>
       <div class="pills desk">
-        ${pill('Dispositivo', 'device', deviceNames, filters.device)}
-        ${pill('Género', 'genre', genreOptions, slug)}
-        ${pill('Peso', 'weight', weightOptions, filters.weight)}
+        ${pill('Dispositivo', 'device', {...deviceNames,todos:'Todos'}, filters.device).replace('Dispositivo: ','')}
+        ${pill('Género', 'genre', {...genreOptions,'':'Género'}, slug).replace('Género: ','')}
+        ${view === 'rejilla' ? sortPill() : ''}
+        <details class="rp-other-filters"><summary aria-label="Más filtros y vista" title="Más filtros y vista">${icon('filter')}${filters.weight||filters.save!=='todos'?' •':''}</summary>
+        <div>${pill('Peso', 'weight', weightOptions, filters.weight)}
         ${pill('Partida', 'save', { todos: 'cualquiera', guarda: 'se guarda sola' }, filters.save)}
-        ${view === 'rejilla' ? sortPill() : ''}${viewButton}
+        ${viewButton}</div></details>
       </div>
       <div class="pills phone">
         <button class="pill on" data-act="sheet">Filtros${active ? ' (' + active + ')' : ''}</button>
@@ -312,6 +320,7 @@ function discover(category = '') {
         ${view === 'rejilla' ? sortPill() : ''}${viewButton}
       </div>
     </div>
+    ${proEnabled('genre')?'<div class="rp-genres"></div>':''}
     ${body}
     <button class="sheet-scrim" data-act="sheet" aria-label="Cerrar filtros" ${sheet ? '' : 'hidden'}></button>
     <div class="sheet" role="dialog" aria-label="Filtros" ${sheet ? '' : 'hidden'}>
@@ -324,6 +333,11 @@ function discover(category = '') {
       <button class="go" data-act="sheet">Ver juegos</button>
     </div>
   </div>`;
+  genreTools($('.rp-genres'),games,{slug,genres:categories,sortBy,active:subgenre,search:(next,sub,order)=>{
+    view='rejilla';sortBy=order;subgenre=sub;
+    const destination='#descubrir'+(next?'/'+next:'');
+    if(location.hash===destination)discover(next);else location.hash=destination;
+  }});
   document.body.classList.toggle('sheet-open', sheet);
   arrows();
 }
@@ -523,7 +537,6 @@ function gameShop(g){
 function detailPanel(g, key) {
   if (!Object.hasOwn(panels,key)) key='info';
   const activity=social.plays?.[g.id];
-  const solo = g.web==='isolated';
   const access=({public:'Público',private:'Privado',invite:'Por invitación',suspended:'En revisión'})[activity?.mode];
   const content = {
     info: () => `<h2 class="desc-title">Descripción</h2><p class="game-copy">${escape(g.description)}</p>
@@ -544,18 +557,14 @@ function detailPanel(g, key) {
       ${g.creator==='rocket-meteor'?`<h2>Enlaces sociales</h2><a class="game-social" href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">
         <img src="../img/discord.webp" alt="" width="40" height="40">Únete al Discord de Rocket Meteor</a>`:''}`,
     tienda: () => gameShop(g),
-    servidores: () => `<div class="servers">
-      <h2>Servidores privados</h2><p>Este juego no admite servidores privados.</p>
-      <h2>Servidores en los que están mis amigos</h2><p>${solo?'Cada partida se ejecuta en el navegador del jugador.':'No hay partidas compartidas disponibles.'}</p>
-      <h2>Otros servidores <button data-act="reload">Actualizar ${icon('restart')}</button></h2>
-      <p>${activity?`${num(activity.live)} en línea · `:''}Sin servidores públicos a los que unirse.</p>
-      </div>`,
+    servidores: () => '<div class="servers rp-servers"></div>',
   };
   $('#panel').innerHTML = `${tabs(panels, key, id=>link(g)+(id==='info'?'':'/'+id),'panel-tabs')}
     <div class="about">${content[key]()}</div>`;
   const rest = main.querySelector('.more-games');
   if(rest)rest.hidden=key!=='info';
   if(key==='tienda')paintItems($('#panel'));
+  if(key==='servidores')rooms($('.rp-servers'),g,{get,toast,dialog,login});
 }
 // Los permisos y la ficha pública proceden del servidor. La descarga y el ID
 // conservan siempre los datos del catálogo publicado.
@@ -655,10 +664,11 @@ function details(g, key) {
         <div class="game-heading"><h1>${escape(g.title)}</h1>${gameMenu(g)}</div>
         <div class="by">De <a href="${origin(g)}">@${escape(g.author)}</a><span data-follow>${followButton(g)}</span></div>
         <div class="tags">${devices(g)} ${turn?' · '+turn:''} · ${size(g)}</div>
+        <div class="rp-game-time"></div>
         ${score?`<div class="record">${icon('trophy')}${num(score)} pts</div>`:''}
         <div class="launch-pair">
           <a class="play-btn" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${escape(g.title)}" title="Jugar">${icon('play')}</a>
-          <button data-act="play-options" aria-label="Opciones para jugar" title="Opciones para jugar">${icon('build')}</button>
+          <button data-act="play-options" aria-label="Opciones para jugar" title="Opciones para jugar">${icon(proEnabled('servers')?'dice':'build')}</button>
         </div>
         <div id="social">${actions(g)}</div>
       </div>
@@ -670,6 +680,7 @@ function details(g, key) {
     <div><strong>${escape(g.title)}</strong><span>${size(g)} · se guarda solo</span></div>
     <a class="play-btn" href="#jugar/${g.gameId || g.id}">${icon('play')}Jugar</a>
   </div>`;
+  playtime($('.rp-game-time'),games,social.profile,g);
   detailPanel(g, key);
 }
 const noticeButton = $('#notice-toggle');
@@ -702,7 +713,7 @@ function counts() {
   count($('#requests'), invitations);
   count($('#notices .count-dot'), invitations);
   const updates = games.filter(g=>localAlert(g)>0 && localAlert(g)<g.version);
-  const total = updates.length + (prefs.friends ? invitations : 0)
+  const total = (prefs.trades?me?.gifts||0:0) + updates.length + (prefs.friends ? invitations : 0)
     + (prefs.messages ? unread : 0) + (prefs.trades ? me?.offers || 0 : 0);
   count($('#notice-toggle .count-dot'), total);
   noticeButton.setAttribute('aria-label',total ? `Notificaciones (${total})` : 'Notificaciones');
@@ -710,6 +721,7 @@ function counts() {
     ...updates.map(g=>`<a href="${link(g)}">${icon('bell')}Nueva versión de ${escape(g.title)}</a>`),
     prefs.friends && invitations ? `<a href="#amigos/received">${icon('group')}Solicitudes pendientes (${invitations})</a>` : '',
     prefs.messages && unread ? `<a href="#mensajes">${icon('message')}Mensajes sin leer (${unread})</a>` : '',
+    prefs.trades && me?.gifts ? `<a href="#regalos">${icon('inventory')}Regalos recibidos (${me.gifts})</a>` : '',
     prefs.trades && me?.offers ? `<a href="#intercambio">${icon('share')}Ofertas recibidas (${me.offers})</a>` : ''
   ].join('') || '<p>Estás al día</p>';
   $('#reports-link').hidden = !me?.handle;
@@ -717,6 +729,9 @@ function counts() {
   document.querySelectorAll('[data-unread]').forEach((el) => count(el, unread));
   const balance = $('#header-stars');
   balance.hidden = !Number.isSafeInteger(me?.stars);
+  const wallet=$('#rp-wallet');
+  wallet.hidden=balance.hidden;
+  wallet.querySelector('b').textContent='★ '+num(inventoryPrice(me));
   balance.querySelector('b').textContent = balance.hidden ? '' : num(me.stars);
   balance.setAttribute('aria-label', balance.hidden ? 'Estrellas' : `${num(me.stars)} estrellas disponibles. Ver mi saldo`);
 }
@@ -726,6 +741,10 @@ async function updateCounts(){
   try{
     const state=await request('social',{op:'status'},token);
     if(me===social.profile){
+     if(!modal.open&&!stop&&inboxSettings(me).trades&&proEnabled('trades')){
+       if(state.offers>me.offers)toast('Tienes una oferta nueva en Intercambio.');
+       else if(state.gifts>me.gifts)toast('Has recibido una tarjeta regalo.');
+     }
      Object.assign(me,state);counts();
      const el=$('#friends-home');
      if(el)community.home(el);
@@ -733,8 +752,24 @@ async function updateCounts(){
   }catch{}
 }
 setInterval(updateCounts,30000);
+setInterval(async()=>{
+  if(document.hidden||!proEnabled('live')||!$('[data-stats],#facts'))return;
+  const before=revision;
+  try {
+    const {stats,plays}=await request('state',null,'');
+    if(before!==revision||!stats||!plays)return;
+    Object.assign(social,{stats,plays});
+    for(const el of document.querySelectorAll('[data-stats]')){
+      const game=find(el.dataset.stats);
+      if(game)el.innerHTML=cardStats(game,!!el.closest('.wide'));
+    }
+    if(current&&$('#facts'))$('#facts').innerHTML=facts(current);
+    if(current&&$('#social')&&!$('#social').contains(document.activeElement))$('#social').innerHTML=actions(current);
+  }catch{} // Mantener la última lectura al perder la conexión.
+},45000);
 function refresh() {
   syncGameMenu();
+  if(current && $('.rp-game-time'))playtime($('.rp-game-time'),games,social.profile,current);
   const display = logged() ? markedName(social.profile?.handle || social.name, social.profile) : 'Invitado';
   account.innerHTML = logged()
     ? `<span class="avatar">${face()}</span>`
@@ -798,14 +833,15 @@ function clearSession() {
   } catch {}
 }
 const get=()=>({token,social,games});
-const login=access({modal,dialog,get,toast,enter:async value=>{
+const enter=async value=>{
   token=value;
   try{sessionStorage.setItem('rg.session',token)}catch{}
   modal.close();
   await loadState();
   if(!stop)await route();
   if(logged())toast('Sesión iniciada');
-}});
+};
+const login=access({modal,dialog,get,toast,enter});
 const community=socialPages({main,get,login,toast,reload:loadState,refresh,escape,route});
 function graphics() {
   const details = {
@@ -825,6 +861,7 @@ function privacy() {
     'Tus datos',
     `<p>Los récords, las insignias y los juegos recientes se guardan en este dispositivo. Jugar no requiere cuenta.</p>
     <p>Guardamos el identificador y nombre de tu cuenta, tu perfil, relaciones, actividad en grupos y preferencias. Las cuentas de ROME guardan una huella de la contraseña y, si lo vinculas, un correo verificado. La copia de tu partida en la nube es opcional por juego. La sesión dura hasta 7 días o hasta cerrar la pestaña.</p>
+    <p>ROME Pro guarda en este navegador hasta 90 días de tiempo de juego. Puedes borrarlo o desactivarlo en ROME Pro. Si te unes a una sala se muestra tu avatar, nombre y reacciones a quienes pueden verla.</p>
     <p>El inventario, las estrellas y los conjuntos se guardan en tu cuenta. El chat entre amigos y la visibilidad de tu actividad son opcionales. Conservamos los mensajes hasta 30 días. Si denuncias un mensaje, se guarda una copia en la denuncia. Puedes desactivar el chat o la actividad en Editar perfil.</p>
     <p>Al jugar un rato se envía una sola vez, sin cuenta ni IP: el juego, los FPS medios y los más bajos, la resolución de la pantalla y si es un móvil. Sirve para saber en qué aparatos va lento. No se envía nada si tu navegador pide no ser rastreado. El botón Informe del reproductor solo copia el texto: tú decides si lo mandas.</p>
     <p>El nombre público, la biografía, el avatar y los recuentos se muestran en tu perfil si lo creas. Los juegos compatibles reciben tu aspecto. Las publicaciones en grupos abiertos son públicas. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
@@ -946,6 +983,7 @@ function handle(button) {
     case 'reset':
       filters.device = filters.save = 'todos';
       filters.weight = 0;
+      subgenre='';
       if (slug) location.hash = '#descubrir';
       else discover();
       break;
@@ -984,6 +1022,7 @@ function handle(button) {
         ${g.gpuBytes?`<a class="btn primary" href="#jugar/${g.gameId || g.id}/webgpu">Jugar con WebGPU</a>`:''}
         <a class="btn primary" href="#jugar/${g.gameId || g.id}/webgl2">Jugar con WebGL 2</a>
         <button data-act="graphics">API gráfica · ${modes[preference()]}</button>
+        ${proEnabled('servers')?`<a class="btn" href="#juego/${g.gameId||g.id}/servidores">Ver servidores y amigos</a>`:''}
         <a class="btn" href="#partida/${g.id}">Mi partida</a></div>`);
       break;
     case 'graphics':
@@ -1011,6 +1050,9 @@ function handle(button) {
     case 'privacy':
       privacy();
       break;
+    case 'pair':
+      import('./pair.js?v=1').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
+      break;
     case 'settings':
       $('#settings').hidden = !$('#settings').hidden;
       button.setAttribute('aria-expanded', String(!$('#settings').hidden));
@@ -1019,7 +1061,7 @@ function handle(button) {
     case 'history':
       try {
         for (const key of Object.keys(localStorage))
-          if (key.startsWith('rg.')) localStorage.removeItem(key);
+          if (key.startsWith('rg.')||key==='rome.pro.time.'+(social.profile?.id||'guest')) localStorage.removeItem(key);
         modal.close();
         toast('Historial y récords borrados');
         if (!stop) route();
@@ -1208,7 +1250,7 @@ function searchChanged() {
 }
 main.addEventListener('change', (event) => {
   const el = event.target;
-  if (!el.matches('select') || !el.closest('.discover')) return;
+  if (!el.matches('select') || !el.closest('.discover') || el.closest('.rp-genres')) return;
   const key = el.dataset.filter;
   if (key === 'genre') {
     location.hash = '#descubrir' + (el.value ? '/' + el.value : '');
@@ -1229,6 +1271,7 @@ async function route(typing = false) {
   const id = ++routeId;
   const [page = 'inicio', slug, key] = (location.hash.slice(1) || 'inicio').split('/');
   if (small.matches) setMenu(false);
+  initPro();
   if (page === 'juego' && current && current === find(slug) && $('#panel') && !modal.open) {
     detailPanel(current, key);
     return;
@@ -1273,7 +1316,7 @@ async function route(typing = false) {
           ? '#creador/' + slug
           : page === 'juego'
             ? ''
-            : '#' + ({personas:'amigos',comunidad:'comunidades',nueva:'comunidades',editar:'perfil'}[page]||page);
+            : page==='avatar'&&slug==='sandbox'?'#avatar/sandbox':'#' + ({personas:'amigos',comunidad:'comunidades',nueva:'comunidades',editar:'perfil'}[page]||page);
   document.querySelectorAll('nav a,header a.square').forEach((a) => {
     if (a.hash && a.hash === marker) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -1291,8 +1334,11 @@ async function route(typing = false) {
     return;
   }
   wantSearch = false;
-  if (page === 'plus' || page === 'configuracion' || page === 'intercambio') {
-    document.title=(page==='plus'?'ROME Plus':page==='configuracion'?'Configuración':'Intercambio')+' · ROME Games';
+  if(page==='temas'){document.title='Temas · ROME Pro';return themePage({main,hash:slug,toast});}
+  if(page==='prensa'){document.title='Sala de prensa · ROME';return pressPage(main,games);}
+  if(page==='pro'){await initialState;if(id===routeId){document.title='ROME Pro';return optionsPage({main,toast,me:social.profile})}return;}
+  if (page === 'plus' || page === 'configuracion' || page === 'intercambio' || page==='regalos') {
+    document.title=(page==='regalos'?'Tarjetas regalo':page==='plus'?'ROME Plus':page==='configuracion'?'Configuración':'Intercambio')+' · ROME Games';
     await initialState;
     if(id===routeId) return portalAccount({page,slug,key,main,get,login,toast,dialog,refresh,route,loadState,valid:()=>id===routeId});
     return;
@@ -1326,22 +1372,25 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=14-meteor4');
+    const { mount } = await import('./rome-player.js?v=15');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
-    const dispose=await mount(main,game,{mode:playMode(game,key),token,profile:social.profile,toast,ready:()=>{
+    let closeClock;
+    const dispose=await mount(main,game,{room:takeRoom(game),mode:playMode(game,key),token,profile:social.profile,toast,ready:()=>{
       if(id!==routeId)return;
+      closeClock?.();closeClock=startClock(game,social.profile);
       try{localStorage.setItem('rg.recent',JSON.stringify([...new Set([game.id,...recent().map(g=>g.id)])].slice(0,6)))}catch{}
     }});
     if(id!==routeId){dispose?.();return}
-    stop=()=>{dispose();initialState=loadState()};
+    stop=()=>{closeClock?.();dispose();initialState=loadState()};
   } catch (e) {
     if (id !== routeId) return;
     console.error(e);
     main.innerHTML = `<p>No se pudo abrir el juego. Comprueba tu conexión y vuelve a intentarlo.</p><a class="btn" href="${link(current)}">Volver a la ficha</a>`;
   }
 }
+bindChrome({get});
 const queryList=$('#query-list');
 function suggest(){
   const q=search.value.trim().replace(/[\uD800-\uDFFF]/gu,'�');
@@ -1349,7 +1398,7 @@ function suggest(){
   if(!q)return;
   const categories=[['buscar/','Experiencias'],['personas/','Personas'],['mercado/buscar/','Mercado'],['comunidades/buscar/','Comunidades']];
   queryList.innerHTML=categories.map(([route,type])=>`<a href="#${route}${encodeURIComponent(q)}">${icon('search')}<span><b>${escape(q)}</b> en ${type}</span></a>`).join('')
-    + games.filter(g=>plain(g.title).includes(plain(q))).slice(0,4).map(g=>`<a href="${link(g)}"><img src="${g.icon||g.cover}" alt="">${escape(g.title)}</a>`).join('');
+    + games.filter(g=>plain(g.title).includes(plain(q))).slice(0,4).map(g=>`<a href="${link(g)}"><img src="${g.icon||g.cover}" alt="">${escape(g.title)}</a>`).join('') + quickItems(q);
 }
 search.addEventListener('input',suggest);
 search.addEventListener('focus',suggest);

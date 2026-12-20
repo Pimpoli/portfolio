@@ -1,11 +1,11 @@
-import { markedName, nameError } from './accounts.js?v=2';
+import { markedName, nameError } from './accounts.js?v=3';
 import { colors, names, character } from './appearance.js?v=5';
 import { icon } from './icons.js?v=7';
-import { dressing, preview } from './dressing.js?v=5';
-import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=4';
-import { mailbox, desktopChat } from './bandeja.js?v=1';
+import { dressing, preview } from './dressing.js?v=6';
+import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=5';
+import { mailbox, desktopChat } from './bandeja.js?v=2';
 import { request } from './api.js?v=4';
-import { cloudKey, cloudOn } from './launch.js?v=7-meteor4';
+import { cloudKey, cloudOn } from './launch.js?v=8';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -153,7 +153,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=1');
+      const { communityPage } = await import('./comunidades.js?v=2');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
@@ -247,7 +247,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       return mailbox(node('[data-chat]'), {api, me, slug, key, esc, toast, get, refresh, handle});
     if (node('.profile-view')) {
       preview(node('.profile-view'),view.look);
-      wireProfile(root,toast);
+      wireProfile(root,toast,{api,handle,view,valid});
     }
     if (page === 'amigos' || page === 'personas')
       wirePeople(root,{api,reload,handle,again,valid,toast});
