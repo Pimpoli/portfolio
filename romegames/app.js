@@ -1134,7 +1134,7 @@ async function route(typing = false) {
     return;
   }
   if (page === 'juego' && current) return details(current, key);
-  if (page === 'juego' || page === 'jugar') {
+  if (!current && (page === 'juego' || page === 'jugar')) {
     main.innerHTML='<section class="blank-state"><h1>Juego no encontrado</h1><p>Revisa el número del juego o elige otro del catálogo.</p><a class="btn" href="#descubrir">Ver juegos</a></section>';
     return;
   }
