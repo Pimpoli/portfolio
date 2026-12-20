@@ -200,7 +200,7 @@ function home() {
     (a, b) => history.includes(a) - history.includes(b) || (b.genre === genre) - (a.genre === genre)
   );
   main.innerHTML = `<div class="inicio">
-    <div class="rp-home-top"><h1>Inicio</h1>${proEnabled('time')?'<section aria-label="Tus más jugados" class="rp-playlist"></section>':''}</div>
+    <h1>Inicio</h1>
     <section id="friends-home" aria-label="Amigos"></section>
     <section class="recs">
       <div class="shelf-head"><h2>Recomendadas para ti</h2></div>
@@ -214,7 +214,6 @@ function home() {
   initialState.then(() => {
     if (!el.isConnected) return;
     counts();
-    playtime($('.rp-playlist'),games,social.profile);
     community.home(el);
     homeRows();
   });

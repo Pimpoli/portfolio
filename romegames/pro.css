@@ -165,30 +165,11 @@
 #rp-gift svg:last-child {
   transform: rotate(-24deg);
 }
-.rp-home-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.inicio .rp-home-top h1 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.rp-playlist {
-  width: min(420px, 65%);
-  margin: -10px 0 0 auto;
-  font-size: 12px;
-}
 .rp-time-head {
   min-height: 20px;
 }
 .rp-time-head strong {
   font-weight: 550;
-}
-.rp-playlist .rp-time-head {
-  margin-inline: 18px 21px;
 }
 .rp-time-head select {
   color: inherit;
@@ -585,37 +566,14 @@
   #rp-wallet {
     margin-left: -5px;
   }
-  .rp-home-top:has(.rp-playlist) {
-    min-height: 127px;
-  }
-  .rp-playlist {
-    margin-right: -2px;
-  }
 }
 @media (max-width: 1099px) {
   .rp-shortcuts,
   #rp-wallet {
     display: none;
   }
-  .rp-home-top:has(.rp-playlist) {
-    min-height: 116px;
-  }
-  .rp-playlist {
-    margin-top: 0;
-  }
 }
 @media (max-width: 760px) {
-  .rp-home-top {
-    display: grid;
-    gap: 12px;
-  }
-  .rp-playlist {
-    width: min(100%, 420px);
-    margin-inline: 0;
-  }
-  .rp-playlist .rp-time-head {
-    margin-inline: 0;
-  }
   .rp-plays .rp-verify {
     align-self: center;
     font-size: 13px;
@@ -766,9 +724,6 @@
     font-weight: 400;
     font-size: 11.5px;
   }
-  .rp-home-top {
-    align-items: start;
-  }
   #sidebar .identity {
     padding-left: 1px;
   }
@@ -792,9 +747,6 @@
   }
   .trades .trade-help {
     line-height: 14px;
-  }
-  .rp-playlist {
-    margin-right: -9px;
   }
   header .top-links {
     width: 33vw;
@@ -969,9 +921,6 @@
 .rp-pair input:not([type='checkbox']) {
   min-width: 0;
   width: 100%;
-}
-.rp-home-top .rp-verify {
-  background: var(--bg);
 }
 .rp-panel [hidden],
 .rp-servers [hidden],
