@@ -1,6 +1,6 @@
 import { escapeHtml as esc } from './accounts.js?v=2';
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
-import { request } from './api.js?v=3';
+import { request } from './api.js?v=4';
 import { costume } from './winter.js?v=1';
 import { garments } from './items.js?v=2';
 import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=5';
@@ -160,8 +160,35 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
   }
   const avatar = game.avatar ? gameAvatar(profile) || resolve(baseLook) : null;
   if (avatar) avatar.costume = costume(avatar);
-  const model =
-    avatar && avatar.style !== 1 ? import('./studio.js?v=1').then(({ studio }) => studio[avatar.rig || 15]) : null;
+  // Solo el permiso de acceso es imprescindible. El avatar también tiene un modelo local.
+  async function loadModel() {
+    if (!avatar || avatar.style === 1) return null;
+    let timer;
+    try {
+      return await Promise.race([
+        import('./studio.js?v=1').then(({ studio }) => studio[avatar.rig || 15]),
+        new Promise((resolve) => { timer = setTimeout(() => resolve(null), 6000); }),
+      ]);
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  async function accessFor(run) {
+    try {
+      return await play('launch');
+    } catch (error) {
+      // Repetir una sola vez si la red se interrumpió o el servicio se está reiniciando.
+      if (![502, 503, 504].includes(error.status) && !(error instanceof TypeError) && error.name !== 'TimeoutError')
+        throw error;
+      if (run !== serial || signal.aborted) throw error;
+      note.textContent = 'Reconectando con ROME Games…';
+      await new Promise((resolve) => setTimeout(resolve, 850));
+      if (run !== serial || signal.aborted) throw error;
+      return play('launch');
+    }
+  }
   let wearables = {},
     pulsed = false;
   const awards = new Map();
@@ -278,10 +305,10 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     cloud = cloudOn(profile, game);
     try {
       const [access, copy, legacy, studio, equipped] = await Promise.all([
-        play('launch'),
+        accessFor(run),
         cloud ? play('read').catch(() => null) : null,
-        previous(game.id),
-        model,
+        previous(game.id).catch(() => ({})),
+        loadModel(),
         garments(avatar).catch(() => {
           if (run === serial && !signal.aborted)
             toast('No se pudo descargar un accesorio. Vuelve a entrar para reintentarlo.');
@@ -297,8 +324,9 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
       rev = copy?.rev || 0;
       if (studio) avatar.studio = studio;
       wearables = equipped;
-      ticket = access.ticket;
-      if (!/^[\w-]{32}$/.test(ticket)) throw Error();
+      ticket = access?.ticket;
+      if (typeof ticket !== 'string' || !/^[\w-]{32}$/.test(ticket))
+        return fail('El servidor no devolvió un permiso de juego válido. Vuelve a intentarlo.');
       active = true;
       note.textContent = 'Iniciando el motor';
       watch();
@@ -308,13 +336,13 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
       frame.src = origin + '/run/' + game.id + '/' + ticket + '/index.html';
     } catch (e) {
       if (run !== serial || signal.aborted) return;
-      fail(
-        e.status === 403
-          ? 'Solo las cuentas autorizadas pueden entrar en este juego.'
-          : e.status === 401
-            ? 'Tu sesión caducó. Vuelve a iniciar sesión.'
-            : 'No se pudo conectar al juego.',
-      );
+      if (e.status === 403) return fail('Solo las cuentas autorizadas pueden entrar en este juego.');
+      if (e.status === 401) return fail('Tu sesión caducó. Vuelve a iniciar sesión.');
+      if (e.status === 429) return fail('Demasiados intentos. Espera un minuto antes de volver a jugar.');
+      if (e.status >= 500) return fail('El servidor de juegos está temporalmente fuera de servicio.');
+      if (e.status) return fail('No se pudo iniciar la partida (HTTP ' + e.status + ').');
+      if (e.name === 'TimeoutError') return fail('El servidor tardó demasiado en responder.');
+      fail('No se pudo contactar con ROME Games. Comprueba tu conexión y vuelve a intentarlo.');
     }
   }
   function handle(e) {

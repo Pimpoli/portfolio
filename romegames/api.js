@@ -5,6 +5,19 @@ export async function request(path, body, token) {
   const headers = {};
   if (token) headers.Authorization = 'Bearer ' + token;
   if (body) headers['Content-Type'] = 'application/json';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    return await fetchJson(path, body, headers, controller.signal);
+  } catch (error) {
+    if (controller.signal.aborted) throw new DOMException('Tiempo de espera agotado', 'TimeoutError');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchJson(path, body, headers, signal) {
   const response = await fetch(base + path, {
     method: body ? 'POST' : 'GET',
     headers,
@@ -12,7 +25,7 @@ export async function request(path, body, token) {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     redirect: 'error',
-    signal: AbortSignal.timeout(12000),
+    signal,
   });
   if (!response.ok) {
     const error = Object.assign(new Error('API'), { status: response.status });

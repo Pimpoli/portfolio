@@ -1,9 +1,9 @@
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=5';
+import {socialPages} from './social-ui.js?v=6';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=5';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=2';
-import {cloudOn} from './launch.js?v=5';
-import { request, authorize, mediaUrl } from './api.js?v=3';
+import {cloudOn} from './launch.js?v=6';
+import { request, authorize, mediaUrl } from './api.js?v=4';
 import { icon } from './icons.js?v=7';
 
 const $ = (s) => document.querySelector(s);
@@ -1240,7 +1240,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=12');
+    const { mount } = await import('./rome-player.js?v=13');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
