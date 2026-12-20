@@ -1,6 +1,6 @@
 import { escapeHtml as esc } from './accounts.js?v=4';
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
-import { request } from './api.js?v=5';
+import { request } from './api.js?v=6';
 import { costume } from './winter.js?v=2';
 import { garments } from './items.js?v=3';
 import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=6';
@@ -81,7 +81,8 @@ async function previous(id) {
 
 export function launch(frame, game, info, { token, profile, toast, ready, mode, room }, signal) {
   const origin = 'https://rome-' + game.id + '.140-82-29-142.sslip.io';
-  const play = (op, extra = {}) => request('play', { op, game: game.id, ...extra }, token);
+  const play = (op, extra = {}) =>
+    request('play', { op, game: game.id, ...extra }, token, op === 'launch' ? accessRequest.signal : undefined);
   const overlay = document.createElement('div');
   overlay.className = 'boot';
   overlay.innerHTML = `<div class="boot-body"><img alt="" src="${game.icon}"><h2>${esc(game.title)}</h2>
@@ -102,7 +103,9 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     serial = 0,
     pulse,
     exitTimer,
-    timeout,
+    accessRequest,
+    startedAt,
+    progressAt,
     slow,
     ticket,
     active = false,
@@ -146,8 +149,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     pauseTime();
     clearTimeout(exitTimer);
     exitTimer = null;
-    clearTimeout(timeout);
-    clearTimeout(slow);
+    accessRequest?.abort();
+    clearInterval(slow);
     clearInterval(pulse);
   }
   function reportBootFailure() {
@@ -166,16 +169,22 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     info.report('fallo');
     frame.src = 'about:blank';
   }
+  function explainDelay() {
+    if (readyOnce || !choice.hidden || signal.aborted || performance.now() - startedAt < 12000) return;
+    const waiting = performance.now() - progressAt > 10000;
+    const cause = !navigator.onLine && phase !== 'scene' ? 'El navegador indica que no hay conexión. Comprueba tu red.'
+      : !active ? 'Aún faltan el acceso o los datos de la partida.'
+      : phase === 'scene' ? 'El motor está preparando la escena y la primera imagen.'
+      : phase === 'download' ? (waiting ? 'El porcentaje de descarga lleva unos segundos sin cambiar. Comprueba tu conexión.'
+        : 'Aún se están descargando los archivos del juego.')
+      : 'El navegador aún está iniciando el motor gráfico.';
+    const message = 'La carga está tardando más de lo habitual. ' + cause + ' Seguiremos esperando.';
+    if (note.textContent !== message) note.textContent = message;
+    buttons.hidden = false;
+  }
   function watch() {
-    clearTimeout(timeout);
-    timeout = setTimeout(
-      () => {
-        if (document.hidden) return watch();
-        if (game.gpuBytes && renderer === 'WebGPU' && !retried) return start(renderer === 'WebGPU', true);
-        fail('El juego tardó demasiado en mostrar la primera imagen.');
-      },
-      phase === 'download' ? 60000 : 45000,
-    );
+    startedAt = progressAt = performance.now();
+    slow = setInterval(explainDelay, 1000);
   }
   // Los juegos reciben únicamente el nombre público elegido en ROME Games.
   const username = Number.isSafeInteger(profile?.userId) && profile.userId > 0 &&
@@ -267,7 +276,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
   function heartbeat() {
     const run = serial;
     if (!document.hidden && active && readyOnce) {
-      if (performance.now() - lastFrame > 55000) return fail('La imagen dejó de responder.');
+      if (performance.now() - lastFrame > 55000) return pauseTime();
       const startedTicket = ticket;
       creditOpen = Boolean(token);
       pendingTime = pendingTime.then(() => play('pulse', { ticket: startedTicket }))
@@ -351,6 +360,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     note.textContent = 'Comprobando acceso';
     frame.src = 'about:blank';
     cloud = cloudOn(profile, game);
+    accessRequest = new AbortController();
+    watch();
     try {
       const [access, copy, legacy, studio, equipped] = await Promise.all([
         accessFor(run),
@@ -377,10 +388,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         return fail('El servidor no devolvió un permiso de juego válido. Vuelve a intentarlo.');
       active = true;
       note.textContent = 'Iniciando el motor';
-      watch();
-      slow = setTimeout(() => {
-        if (!readyOnce && choice.hidden) buttons.hidden = false;
-      }, 11000);
+      explainDelay();
       frame.src = origin + '/run/' + game.id + '/' + ticket + '/index.html';
     } catch (e) {
       if (run !== serial || signal.aborted) return;
@@ -389,7 +397,6 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       if (e.status === 429) return fail('Demasiados intentos. Espera un minuto antes de volver a jugar.');
       if (e.status >= 500) return fail('El servidor de juegos está temporalmente fuera de servicio.');
       if (e.status) return fail('No se pudo iniciar la partida (HTTP ' + e.status + ').');
-      if (e.name === 'TimeoutError') return fail('El servidor tardó demasiado en responder.');
       fail('No se pudo contactar con ROME Games. Comprueba tu conexión y vuelve a intentarlo.');
     }
   }
@@ -435,6 +442,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (data.type === 'warning') info.report('aviso');
     if (data.type === 'failed' && exitTimer) return;
     if (data.type === 'failed') {
+      if (!readyOnce && data.reason === 'download') return fail('Se interrumpió la descarga de los archivos del juego.');
       if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple) return start(!!data.gpu, true);
       return fail('El motor del juego no pudo continuar.');
     }
@@ -471,11 +479,12 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       if (mode === 'webgpu' && renderer === 'WebGL 2') toast('WebGPU no está disponible. Se usará WebGL 2.');
       info.report(renderer);
       note.textContent = renderer;
+      explainDelay();
     }
     if (data.type === 'phase') {
       if (!['engine', 'download', 'scene'].includes(data.phase)) return;
       const part = Number.isFinite(data.part) ? Math.min(99, Math.max(0, Math.floor(data.part))) : 0;
-      if (phase !== data.phase || part > lastProgress) watch();
+      if (phase !== data.phase || part > lastProgress) progressAt = performance.now();
       phase = data.phase;
       lastProgress = part;
       if (phase === 'download') {
@@ -485,7 +494,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         bar.removeAttribute('value');
         title.textContent = phase === 'scene' ? 'Abriendo la escena…' : 'Iniciando el motor…';
       }
-      note.textContent = renderer + (phase === 'scene' ? ' · Esperando la primera imagen' : '');
+      if (buttons.hidden) note.textContent = renderer + (phase === 'scene' ? ' · Esperando la primera imagen' : '');
+      explainDelay();
     }
     if (data.type === 'ready') {
       clear();
@@ -518,9 +528,6 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       watch();
       title.textContent = 'Cargando la partida…';
       note.textContent = '';
-      slow = setTimeout(() => {
-        if (!readyOnce) buttons.hidden = false;
-      }, 11000);
     },
     { signal },
   );

@@ -5,10 +5,12 @@ export const objectImage = (sku, hash) =>
     : '';
 export const application = '1233053218964111431';
 
-export async function request(path, body, token) {
+export async function request(path, body, token, signal) {
   const headers = {};
   if (token) headers.Authorization = 'Bearer ' + token;
   if (body) headers['Content-Type'] = 'application/json';
+  // El lanzamiento puede esperar hasta que el usuario salga o reintente.
+  if (signal) return fetchJson(path, body, headers, signal);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {

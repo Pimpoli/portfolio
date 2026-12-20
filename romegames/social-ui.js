@@ -6,7 +6,7 @@ import { dressing, preview } from './dressing.js?v=7';
 import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=6';
 import { mailbox, desktopChat } from './bandeja.js?v=3';
 import { request } from './api.js?v=5';
-import { cloudKey, cloudOn } from './launch.js?v=10';
+import { cloudKey, cloudOn } from './launch.js?v=11';
 
 const pages = {
   amigos: 'Mis amistades',
