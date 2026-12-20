@@ -5,6 +5,8 @@ signal premio_procesado(clave: String, estado: String)
 const Figura = preload("rome_figure.gd")
 var aspecto: Dictionary = {}
 var user_id := 0
+var username := ""
+var _retrato: Dictionary = {}
 var game_id := 0
 var _sdk
 var _avatares := 0
@@ -23,6 +25,11 @@ func _enter_tree() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 99
 	if _sdk.userId != null: user_id = int(_sdk.userId)
+	# El apodo es presentación pública. No cambia la identidad de red ni las claves de guardado.
+	if user_id > 0 and _sdk.username != null:
+		var nombre := str(_sdk.username)
+		if nombre.length() >= 3 and nombre.length() <= 24 and ("u" + nombre).is_valid_ascii_identifier():
+			username = nombre
 	if _sdk.gameId != null: game_id = int(_sdk.gameId)
 	_config = str(_sdk.graphicsMode)
 	get_tree().node_added.connect(_configurar_api)
@@ -33,9 +40,16 @@ func _enter_tree() -> void:
 	var datos = JSON.parse_string(str(_sdk.avatarJSON))
 	if datos is Dictionary and datos.has("suit"):
 		aspecto = datos
+	if not username.is_empty():
+		_retrato = aspecto
+		if _retrato.is_empty() and _sdk.menuAvatarJSON != null:
+			var menu = JSON.parse_string(str(_sdk.menuAvatarJSON))
+			if menu is Dictionary and menu.has("suit"): _retrato = menu
+	if not aspecto.is_empty() or not _retrato.is_empty():
 		var prendas = JSON.parse_string(str(_sdk.wearablesJSON)) if _sdk.wearablesJSON != null else {}
 		if prendas is Dictionary: _prendas = prendas
 		get_tree().node_added.connect(_nodo)
+	if not aspecto.is_empty():
 		avatar_listo.emit(aspecto.duplicate(true))
 	_esperar_inicio.call_deferred()
 
@@ -75,7 +89,9 @@ func _respuesta(args: Array) -> void:
 
 func _nodo(nodo: Node) -> void:
 	if not nodo is Node3D: return
-	if nodo.get_meta("ROMEAvatar", false):
+	if not _retrato.is_empty() and nodo.get_meta("ROMEMenuAvatar", false) and _visor(nodo) != null:
+		_aplicar.call_deferred(nodo, _retrato, true)
+	elif not aspecto.is_empty() and nodo.get_meta("ROMEAvatar", false):
 		aplicar.call_deferred(nodo)
 
 func _visor(n: Node) -> Node:
@@ -86,20 +102,23 @@ func _visor(n: Node) -> Node:
 	return null
 
 func aplicar(modelo: Node3D) -> Node3D:
+	return _aplicar(modelo, aspecto, false)
+
+func _aplicar(modelo: Node3D, look: Dictionary, retrato: bool) -> Node3D:
 	# El modelo físico sigue siendo dueño del movimiento, las colisiones y las cámaras.
-	if aspecto.is_empty() or not is_instance_valid(modelo) or not modelo.is_inside_tree(): return null
+	if look.is_empty() or not is_instance_valid(modelo) or not modelo.is_inside_tree(): return null
 	var id := modelo.get_instance_id()
 	if id in _trajes: return _trajes[id].figura
 	var view := _visor(modelo)
 	var raiz := modelo.get_node_or_null("HumanoidRootPart") as Node3D
 	var escala := float(modelo.get_meta("ROMEAvatarScale",1.45 if raiz else 1.0))
 	var base := float(modelo.get_meta("ROMEAvatarY",-3.08 if raiz else 0.0))
-	var plano := int(aspecto.get("dim",3)) == 2
+	var plano := int(look.get("dim",3)) == 2
 	var espacio := Node3D.new()
 	espacio.name = "ROMEAspecto"
 	var figura := Figura.new()
 	espacio.add_child(figura)
-	figura.construir(aspecto.duplicate(true))
+	figura.construir(look.duplicate(true))
 	for slot in _prendas:
 		if slot not in ["cap","back","glasses","jacket"]: continue
 		var ancla := figura.ancla(slot) as Node3D
@@ -115,10 +134,11 @@ func aplicar(modelo: Node3D) -> Node3D:
 			if pieza is Node3D and pieza != espacio: pieza.hide()
 	var info := {"figura":figura, "raiz":raiz if raiz else modelo, "plano":plano,
 		"view":view, "nodo":espacio, "escala":escala, "base":base, "modelo":modelo,
-		"sigue_rig":raiz != null}
+		"sigue_rig":raiz != null, "retrato":retrato}
 	_trajes[id]=info
 	modelo.tree_exiting.connect(_salir.bind(id),CONNECT_ONE_SHOT)
 	_posicionar(info)
+	if retrato: return figura
 	_avatares += 1
 	if _sdk != null: _sdk.dressed(_avatares)
 	return figura
@@ -149,8 +169,9 @@ func _posicionar(i: Dictionary) -> void:
 			var cam := get_viewport().get_camera_3d()
 			if cam: dir = cam.global_basis.orthonormalized()
 	var factor := float(i.escala)
-	var ancho := clampf(float(aspecto.get("width", 100)), 80, 120) * .01
-	var alto := clampf(float(aspecto.get("height", 100)), 85, 115) * .01
+	var look := _retrato if i.retrato else aspecto
+	var ancho := clampf(float(look.get("width", 100)), 80, 120) * .01
+	var alto := clampf(float(look.get("height", 100)), 85, 115) * .01
 	var matriz := dir.scaled_local(Vector3(factor*ancho, factor*alto, factor * (0.04 if i.plano else ancho)))
 	i.nodo.global_transform = Transform3D(matriz,xf.origin + orient.y*float(i.base))
 	i.figura.animar(_reloj)
@@ -196,6 +217,11 @@ func _configurar_api(nodo: Node) -> void:
 	if nodo.get_class()=="RobloxWorkspace":
 		nodo.set_meta("ROMEUserId", user_id)
 		nodo.set_meta("ROMEGameId", game_id)
+		if not username.is_empty():
+			nodo.set_meta("ROMEUsername", username)
+			if not _retrato.is_empty():
+				nodo.set_meta("ROMEMenuAvatar", true)
+				nodo.set_meta("ROMEHeight", clampf(float(_retrato.get("height",100)),85,115)*0.01)
 		if _config in ["auto","webgpu","webgl2"]:
 			nodo.set_meta("RomeWebApi", _config)
 			nodo.set_meta("RomeWebMenu", true)

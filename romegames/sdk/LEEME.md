@@ -17,6 +17,19 @@ Los datos incluyen `rig` (6 o 15), `style` (0 Clásico, 1 ROME), `dim` (3 o 2), 
 
 En JavaScript consulta `window.ROMEPlayer.getAvatar()` y `window.ROMEPlayer.getWearables()`. La segunda llamada devuelve por ranura primitivas con posiciones v, normales n, colores lineales c e índices i. Recibes datos cosméticos. La cuenta se gestiona en el portal.
 
+## Nombre y avatar en Personas
+
+`ROMEPlayer.username` contiene el nombre público de ROME Games sin la arroba. Si el jugador es invitado o su perfil aún no tiene nombre público, el valor es una cadena vacía. Usa el nombre público para el título de la tarjeta y añade `@` al mostrar el identificador.
+
+Para la tarjeta de Personas, reutiliza el avatar del juego si está disponible. En juegos que usan su propio personaje, el portal entrega el modelo de la cuenta en `menuAvatarJSON` y mantiene `getAvatar()` en `null`. Ambas rutas comparten los accesorios de `getWearables()`.
+
+~~~js
+const jugador = window.ROMEPlayer;
+const nombre = jugador.username || 'Invitado';
+const identificador = jugador.username ? `@${jugador.username}` : '';
+const retrato = jugador.getAvatar() ?? JSON.parse(jugador.menuAvatarJSON || 'null');
+~~~
+
 ## IDs de usuario y juego
 
 Los números son públicos y se asignan por separado para usuarios y juegos. El nombre de un juego se puede repetir. Los IDs se mantienen cuando cambia el título. Un invitado o un jugador sin perfil publicado se representa con 0. El cliente nunca debe usar un número como autorización.

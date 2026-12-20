@@ -39,14 +39,17 @@
     if (d.type !== 'init' || started) return;
     started = true;
     const avatar = d.avatar || null,
-      wearables = d.wearables || {};
+      wearables = d.wearables || {},
+      userId = Number.isSafeInteger(d.userId) && d.userId > 0 ? d.userId : 0;
     const api = Object.freeze({
       gameId: Number.isSafeInteger(d.gameId) ? d.gameId : 0,
-      userId: Number.isSafeInteger(d.userId) ? d.userId : 0,
+      userId,
+      username: userId && typeof d.username === 'string' && /^[A-Za-z0-9_]{3,24}$/.test(d.username) ? d.username : '',
       graphicsMode: d.mode || 'auto',
       setGraphicsMode: (mode) => send('graphics', { mode }),
       willExit: () => send('exit'),
       avatarJSON: JSON.stringify(avatar),
+      menuAvatarJSON: JSON.stringify(d.menuAvatar || null),
       wearablesJSON: JSON.stringify(wearables),
       getAvatar: () => structuredClone(avatar),
       getWearables: () => structuredClone(wearables),

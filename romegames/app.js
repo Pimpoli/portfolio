@@ -1,8 +1,8 @@
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=9';
+import {socialPages} from './social-ui.js?v=10';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=5';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=3';
-import {cloudOn} from './launch.js?v=8';
+import {cloudOn} from './launch.js?v=9';
 import { request, authorize, mediaUrl } from './api.js?v=4';
 import { portalAccount, browserTheme, inboxSettings } from './preferencias.js?v=2';
 import { paintItems } from './items.js?v=2';
@@ -1382,7 +1382,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=15');
+    const { mount } = await import('./rome-player.js?v=16');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
@@ -1444,7 +1444,7 @@ try {
     const abort=new AbortController();
     const timeout=setTimeout(()=>abort.abort(),8500);
     try {
-      const response=await fetch('./catalog.json?v=24-meteor4',{signal:abort.signal,cache:reload?'reload':'default'});
+      const response=await fetch('./catalog.json?v=25-profile',{signal:abort.signal,cache:reload?'reload':'default'});
       if(!response.ok)throw new Error('Catálogo no disponible');
       const list=await response.json();
       if(!Array.isArray(list))throw new Error('Formato de catálogo incorrecto');

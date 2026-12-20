@@ -176,15 +176,22 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       phase === 'download' ? 60000 : 45000,
     );
   }
-  const avatar = game.avatar ? gameAvatar(profile) || resolve(baseLook) : null;
-  if (avatar) avatar.costume = costume(avatar);
+  // Los juegos reciben únicamente el nombre público elegido en ROME Games.
+  const username = Number.isSafeInteger(profile?.userId) && profile.userId > 0 &&
+    typeof profile.handle === 'string' && /^[A-Za-z0-9_]{3,24}$/.test(profile.handle) ? profile.handle : '';
+  const userId = username ? profile.userId : 0;
+  // Compartir el modelo con Personas sin sustituir el personaje propio del juego.
+  const look = game.avatar || username ? gameAvatar(profile) || resolve(baseLook) : null;
+  const avatar = game.avatar ? look : null;
+  const menuAvatar = avatar ? null : look;
+  if (look) look.costume = costume(look);
   // Solo el permiso de acceso es imprescindible. El avatar también tiene un modelo local.
   async function loadModel() {
-    if (!avatar || avatar.style === 1) return null;
+    if (!look || look.style === 1) return null;
     let timer;
     try {
       return await Promise.race([
-        import('./studio.js?v=1').then(({ studio }) => studio[avatar.rig || 15]),
+        import('./studio.js?v=1').then(({ studio }) => studio[look.rig || 15]),
         new Promise((resolve) => { timer = setTimeout(() => resolve(null), 6000); }),
       ]);
     } catch {
@@ -256,7 +263,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           if (room && !pulsed && token) {
             const selected=room;
             room=null;
-            import('./salas.js?v=1').then(({joinParty})=>{
+            import('./salas.js?v=2').then(({joinParty})=>{
               if(!signal.aborted && run===serial && active)joinParty(frame.closest('main'),selected,play,ticket,signal);
             }).catch(()=>toast('No se pudo abrir la sala. Puedes seguir jugando.'));
           }
@@ -334,7 +341,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         cloud ? play('read').catch(() => null) : null,
         previous(game.id).catch(() => ({})),
         loadModel(),
-        garments(avatar).catch(() => {
+        garments(look).catch(() => {
           if (run === serial && !signal.aborted)
             toast('No se pudo descargar un accesorio. Vuelve a entrar para reintentarlo.');
           return {};
@@ -347,7 +354,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       }
       save = copy?.rev ? copy.data : legacy;
       rev = copy?.rev || 0;
-      if (studio) avatar.studio = studio;
+      if (studio) look.studio = studio;
       wearables = equipped;
       ticket = access?.ticket;
       if (typeof ticket !== 'string' || !/^[\w-]{32}$/.test(ticket))
@@ -382,8 +389,10 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         save,
         cloud,
         avatar,
+        menuAvatar,
         wearables,
-        userId: profile?.handle ? profile.userId : 0,
+        userId,
+        username,
         gameId: game.gameId,
       });
       return;
