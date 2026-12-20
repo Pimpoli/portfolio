@@ -1182,7 +1182,7 @@ let initialState=loadState();
 const recovery=location.hash.match(/^#(verificar|restablecer)\/([a-zA-Z0-9_-]{43})$/);
 if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
-  const response = await fetch('./catalog.json?v=21');
+  const response = await fetch('./catalog.json?v=22');
   games = await response.json();
   for(const g of games) {
     const n=social.plays?.[g.id]?.gameId;
