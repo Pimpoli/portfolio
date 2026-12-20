@@ -1,6 +1,6 @@
-import { launch } from './launch.js?v=3';
+import { launch } from './launch.js?v=4';
 import { icon } from './icons.js?v=7';
-import { vigilar } from './informe.js?v=2';
+import { vigilar } from './informe.js?v=3';
 
 const Modos = {
   auto: 'Giro automático',
@@ -19,12 +19,12 @@ export async function mount(main, g, options) {
     if (libre) Modo = localStorage.getItem('rg.orient.' + g.id) || 'auto';
   } catch {}
 
-  main.innerHTML = `<div class="hud"><a href="#juego/${g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a><h1>${g.title}</h1>
+  main.innerHTML = `<div class="hud"><a href="#juego/${g.gameId || g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a><h1>${g.title}</h1>
   <div class="actions"><button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
   <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
   <div class="stage rome${movil ? ' phone' : ''}"><iframe title="${g.title}" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
   <div class="actions"><button data-player="more" class="square handle" aria-label="Opciones del reproductor" aria-expanded="false" title="Opciones">${icon('menu')}</button>
-  <a href="#juego/${g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a>
+  <a href="#juego/${g.gameId || g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a>
   ${movil && libre ? `<button data-player="orient" class="square" aria-label="${Modos[Modo]}" title="${Modos[Modo]}">${icon('rotate')}</button>` : ''}
   <button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
   <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>

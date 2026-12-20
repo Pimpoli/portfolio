@@ -1,0 +1,53 @@
+/* Keep both marks visible when the nickname is long. */
+.rome-name {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: bottom;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.22em;
+}
+
+.rome-name > bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rome-name > :is(.rome-check, .rome-staff) {
+  display: block;
+  flex: none;
+  width: clamp(16px, 1.18em, 32px);
+  height: clamp(16px, 1.18em, 32px);
+  object-fit: contain;
+}
+
+.rome-name > .rome-staff {
+  border-radius: 25%;
+}
+
+.id-card > :last-child,
+.friend-data,
+.friend-data > a,
+.dialog-title > h2,
+.profile-banner > div,
+.club-hero > div {
+  min-width: 0;
+}
+
+:is(.dialog-title, .profile-banner, .club-hero, .chat-empty) h2 .rome-name > bdi {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.faces-track .rome-name {
+  gap: 2px;
+}
+
+.auth-box .invitation {
+  padding: 13px;
+  border: 1px solid #485d89;
+  border-radius: 12px;
+  background: #192136;
+}

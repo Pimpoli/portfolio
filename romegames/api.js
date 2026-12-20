@@ -14,7 +14,14 @@ export async function request(path, body, token) {
     redirect: 'error',
     signal: AbortSignal.timeout(12000),
   });
-  if (!response.ok) throw Object.assign(new Error('API'), { status: response.status });
+  if (!response.ok) {
+    const error = Object.assign(new Error('API'), { status: response.status });
+    if (response.status === 403 || response.status === 409) {
+      const body = await response.json().catch(() => null);
+      if (['reserved', 'invite', 'taken'].includes(body?.error)) error.code = body.error;
+    }
+    throw error;
+  }
   return response.json();
 }
 

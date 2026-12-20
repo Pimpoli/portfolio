@@ -28,7 +28,10 @@
     <link rel="stylesheet" href="./pages.css?v=5" />
     <link rel="stylesheet" href="./community.css?v=4" />
     <link rel="stylesheet" href="./nova.css?v=1" />
-    <script type="module" src="./app.js?v=26"></script>
+    <link rel="stylesheet" href="./rig.css?v=2" />
+    <link rel="stylesheet" href="./badges.css?v=1" />
+    <link rel="stylesheet" href="./inicio.css?v=1" />
+    <script type="module" src="./app.js?v=27"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -77,10 +80,10 @@
       </a>
       <strong class="head-title"></strong>
       <nav class="top-links" aria-label="Portal">
-        <a href="#descubrir">Descubrir</a>
+        <a href="#inicio">Inicio</a>
+        <a href="#descubrir">Destacados</a>
         <a href="#mercado">Mercado</a>
         <a href="#crear">Crear</a>
-        <a href="#comunidades">Comunidades</a>
       </nav>
       <div class="searchbox" role="search">
         <i data-icon="search"></i>
@@ -96,8 +99,17 @@
       </div>
       <a class="square find" href="#descubrir" data-act="find" aria-label="Buscar en ROME"><i data-icon="search"></i></a>
       <div class="right">
-        <a class="square chat-icon" href="#mensajes" title="Mensajes" aria-label="Mensajes">
-          <i data-icon="message"></i><span data-unread hidden></span>
+        <button class="square" id="notice-toggle" aria-label="Notificaciones" aria-controls="notices" aria-expanded="false">
+          <i data-icon="bell"></i><span class="count-dot" hidden></span>
+        </button>
+        <div id="notices" class="popmenu" aria-label="Notificaciones" role="group" hidden>
+          <strong>Notificaciones</strong>
+          <a href="#amigos/received"><i data-icon="follow"></i>Solicitudes de amistad<span class="count-dot" hidden></span></a>
+          <a href="#mensajes"><i data-icon="message"></i>Mensajes<span data-unread hidden></span></a>
+          <a href="#biblioteca/avisos"><i data-icon="bell"></i>Avisos de juegos</a>
+        </div>
+        <a href="#mercado" id="header-stars" title="Estrellas disponibles · Ir al mercado" hidden>
+          <i data-icon="star"></i><b></b>
         </a>
         <button class="discord" id="account" data-act="account">
           <i data-icon="user"></i><span>Entrar</span>
@@ -130,7 +142,7 @@
         </a>
         <a href="#descubrir" class="compact">
           <i data-icon="compass"></i>
-          Descubrir
+          Destacados
         </a>
         <a href="#perfil"><i data-icon="user"></i>Perfil</a>
         <a href="#mensajes" class="chat-link"><i data-icon="message"></i>Mensajes <span data-unread hidden></span></a>
@@ -190,7 +202,7 @@
       </a>
       <a href="#descubrir">
         <i data-icon="compass"></i>
-        Descubrir
+        Destacados
       </a>
       <a href="#biblioteca">
         <i data-icon="favorite"></i>

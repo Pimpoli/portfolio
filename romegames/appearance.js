@@ -37,13 +37,18 @@ export const baseLook = {
   face: 0,
   mark: 0,
   dim: 3,
+  rig: 15,
+  style: 0,
+  width: 100,
+  height: 100,
+  pants: 0,
   motion: 0,
   cap: 0,
   back: 0,
   jacket: 0,
   glasses: 0,
 };
-export const slots = { cap: 'Cabeza', back: 'Espalda', jacket: 'Ropa', glasses: 'Cara' };
+export const slots = { cap: 'Cabeza', back: 'Espalda', jacket: 'Camisetas', pants: 'Pantalones', glasses: 'Cara' };
 export const items = [
   ['cap', 1, 'Gorra del equipo', 0],
   ['cap', 2, 'Orejas de lince', 10],
@@ -59,6 +64,12 @@ export const items = [
   ['jacket', 2, 'Órbita', 15],
   ['jacket', 3, 'Gala', 10],
   ['jacket', 4, 'Circuito', 20],
+  ['jacket', 5, 'Camiseta Órbita 2D', 0],
+  ['jacket', 6, 'Camiseta Meta 2D', 0],
+  ['jacket', 7, 'Sudadera Aurora 3D', 0],
+  ['jacket', 8, 'Chaleco Expedición 3D', 0],
+  ['pants', 1, 'Vaqueros Índigo 2D', 0],
+  ['pants', 2, 'Cargo 3D', 0],
   ['glasses', 1, 'Gafas redondas', 0],
   ['glasses', 2, 'Visor solar', 10],
   ['glasses', 3, 'Píxel', 20],
@@ -73,18 +84,32 @@ const limits = {
   mark: 3,
   cap: 6,
   back: 4,
-  jacket: 4,
+  jacket: 8,
+  pants: 2,
+  width: 120,
+  height: 115,
   glasses: 3,
   dim: 3,
   motion: 3,
+  style: 1,
 };
+const minimum = { dim: 2, width: 80, height: 85 };
+export const creatorSku = (value) => typeof value === 'string' && /^ugc[a-f0-9]{20}$/.test(value);
 export function normalize(data) {
   const look = { ...baseLook };
   for (const [key, max] of Object.entries(limits)) {
     const v = data?.[key];
-    if (Number.isInteger(v) && v <= max && v >= (key === 'dim' ? 2 : 0)) look[key] = v;
+    if (Number.isInteger(v) && v <= max && v >= (minimum[key] ?? 0)) look[key] = v;
   }
-  if (look.cap) look.hat = 0;
+  if (data?.rig === 6) look.rig = 6;
+  for (const slot of Object.keys(slots)) {
+    const sku = data?.custom?.[slot];
+    if (slot === 'pants' || !creatorSku(sku)) continue;
+    (look.custom ??= {})[slot] = sku;
+    look[slot] = 0;
+  }
+  if (look.cap || look.custom?.cap) look.hat = 0;
+  if ((look.glasses || look.custom?.glasses) && look.face === 3) look.face = 0;
   return look;
 }
 export function currentAvatar(profile) {
@@ -104,22 +129,56 @@ export function resolve(avatar) {
 export function gameAvatar(profile) {
   const v = currentAvatar(profile);
   if (!v) return null;
-  const out = resolve(v);
-  // Las experiencias con el primer esqueleto siguen recibiendo sus accesorios equivalentes.
-  if (out.cap) out.hat = { 1: 2, 2: 2, 3: 2, 4: 1, 5: 1, 6: 2 }[out.cap];
-  return out;
+  return resolve(v);
+}
+export function equippedItem(look, item) {
+  return creatorSku(item.sku)
+    ? look.custom?.[item.slot] === item.sku
+    : !look.custom?.[item.slot] && look[item.slot] === item.index;
 }
 export function equip(look, item) {
-  const out = { ...look, [item.slot]: item.index };
-  if (item.slot === 'cap') out.hat = 0;
-  if (item.slot === 'hat') out.cap = 0;
-  if (item.slot === 'glasses' && out.face === 3) out.face = 0;
-  if (item.slot === 'face' && out.face === 3) out.glasses = 0;
+  const { slot, index, sku } = item;
+  if (slot === 'pants' && creatorSku(sku)) return look;
+  const out = { ...look, [slot]: index };
+  const custom = { ...look.custom };
+  if (Object.hasOwn(slots, slot)) {
+    if (creatorSku(sku)) {
+      custom[slot] = sku;
+      out[slot] = 0;
+    } else delete custom[slot];
+  }
+  if (slot === 'cap') out.hat = 0;
+  if (slot === 'hat') {
+    out.cap = 0;
+    delete custom.cap;
+  }
+  if (slot === 'glasses' && out.face === 3) out.face = 0;
+  if (slot === 'face' && out.face === 3) {
+    out.glasses = 0;
+    delete custom.glasses;
+  }
+  if (Object.keys(custom).length) out.custom = custom;
+  else delete out.custom;
   return out;
+}
+// La ropa prediseñada cubre el color base sin sustituir los tonos guardados del usuario.
+export function fabrics(v) {
+  return {
+    shirt: { 5: '#17274b', 6: '#d53043', 7: '#aa8af3', 8: '#faeace' }[v.jacket] || v.suit,
+    trim: { 5: '#42e4da', 6: '#fff8f3', 7: '#8365d4', 8: '#faeace' }[v.jacket] || v.accent,
+    trousers: { 1: '#325883', 2: '#596156' }[v.pants] || v.legs,
+    short: [5, 6, 8].includes(v.jacket),
+    print: v.jacket === 5 || v.jacket === 6,
+    hoodie: v.jacket === 7,
+  };
 }
 let n = 0;
 export function character(avatar, crop = false, part = '') {
-  const { suit: s, accent: a, legs: l, skin: k, hat, face, mark, cap, back, jacket, glasses: g } = resolve(avatar);
+  const v = resolve(avatar);
+  const { shirt: s, trim, trousers: l, short, hoodie } = fabrics(v);
+  const { accent: a, pants, width, height, skin: k, hat, face, mark, cap, back, jacket, glasses: g, rig, style } = v;
+  const block = rig === 6,
+    classic = style === 0;
   const id = 'shine' + ++n;
   const both = (fn) => [-1, 1].map((i) => `<g transform="translate(110 0) scale(${i} 1)">${fn(i)}</g>`).join('');
   const r = (x, y, w, h, rad, fill) =>
@@ -175,44 +234,144 @@ export function character(avatar, crop = false, part = '') {
     p('M68 175v-21l82-33v22Z', a) + p('M68 182v-4l82-32v5Z', white),
     p('M84 117h52l-26 54Z', white) + p('M102 126h16l-4 7 4 18-8 14-8-14 4-18z', a),
     both(() => p('M31 122 12 136v22l19 14v-7l-13-11v-15l13-10Z', a)),
+    '<circle cx="110" cy="144" r="15" fill="#77b8ff"/>' +
+      p('M97 136l5-4 20 5 2 4Z', trim) +
+      p('M99 153l23-5q-7 17-23 5Z', '#487bdd') +
+      '<ellipse cx="110" cy="144" rx="25" ry="7" transform="rotate(-22 110 144)" fill="none" stroke="#ff8368" stroke-width="3"/>' +
+      p('M86 127l1 4 4 1-4 2-1 4-1-4-4-2 4-1Z M133 151l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z', '#fff4da'),
+    p('M79 151 141 122v10l-62 29zM79 164 141 135v3l-62 29z', trim) +
+      r(81, 124, 28, 18, 1, '#1d2435') +
+      Array.from({ length: 15 }, (_, i) =>
+        i % 2 === 0 ? r(82 + (i % 5) * 5, 125 + Math.floor(i / 5) * 5, 5, 5, 0, trim) : '',
+      ).join(''),
+    r(72, 106, 76, 22, 11, trim) +
+      r(70, 166, 80, 8, 3, trim) +
+      p('M86 166v-10l10-11h28l10 11v10Z', trim) +
+      '<path d="M100 121l-1 19m22-19 1 15" stroke="#f6f3ff" stroke-linecap="round" stroke-width="3"/>',
+    both(
+      () =>
+        r(2, 112, 35, 61, 5, '#176462') +
+        [0, 1, 2].map((i) => r(3, 114 + 19 * i, 33, 18, 3, '#21827b')).join('') +
+        r(19, 108, 9, 24, 2, '#123e45') +
+        r(18, 126, 11, 6, 1, '#ffb44d') +
+        r(8, 142, 24, 20, 3, '#176462') +
+        r(7, 141, 26, 7, 2, '#21827b') +
+        r(16, 146, 6, 5, 1, '#ffb44d'),
+    ) +
+      r(108, 113, 4, 60, 1, '#123e45') +
+      r(107, 119, 6, 8, 1, '#ffb44d'),
   ][jacket];
   const markShape = [
     p('M108 134 97 153h11l-4 15 19-25h-10l6-9Z', a),
     p('m110 133 5 10 12 2-9 8 2 12-10-6-11 6 3-12-9-8 12-2Z', a),
     `<circle cx="110" cy="150" r="10" fill="${a}"/><ellipse cx="110" cy="150" rx="20" ry="5" transform="rotate(-32 110 150)" fill="none" stroke="${a}" stroke-width="3"/>`,
     '',
-  ][mark];
-  const legs = both(
-    (i) =>
-      `<g data-leg="${i}">${r(3, 176, 35, 67, 9, l)}${r(4, 200, 34, 9, 2, '#120d2929')}${r(2, 230, 46, 24, 9, a)}${r(1, 246, 48, 10, 5, white)}${r(12, 236, 16, 4, 2, white)}</g>`,
-  );
-  const arms = both(
-    (i) =>
-      `<g data-arm="${i}" transform="rotate(-13 44 133)">${r(31, 119, 30, 60, 14, s)}${r(31, 119, 30, 60, 14, shine)}${r(32, 168, 28, 30, 13, k)}${r(30, 163, 32, 13, 5, a)}</g>`,
-  );
-  const torso =
-    r(69, 109, 82, 81, 21, s) +
-    r(69, 109, 82, 81, 21, shine) +
-    coat +
-    r(70, 176, 80, 10, 5, a) +
-    r(85, 111, 50, 15, 6, a) +
-    (jacket ? markShape.replace(/^(.+)$/, '<g transform="translate(87 62) scale(.4)">$1</g>') : markShape);
-  const head =
-    r(60, 73, 100, 22, 11, k) +
-    r(68, 34, 84, 83, 27, k) +
-    r(68, 34, 84, 83, 27, shine) +
-    `<g fill="${ink}" stroke="${ink}" stroke-linecap="round" stroke-width="4">${
-      face === 3
-        ? r(70, 71, 80, 21, 9, ink) + both(() => r(15, 76, 13, 4, 2, '#595376'))
-        : both((i) =>
-            face === 2 || (face === 1 && i === 1)
-              ? '<path d="M13 82q6-8 12 0" fill="none"/>'
-              : r(15, 73, 5, 12, 2, ink),
+  ][jacket >= 5 ? 3 : mark];
+  // Miniaturas y respaldo accesible si el navegador no puede crear un contexto WebGL.
+  const legTrim =
+    pants === 1
+      ? r(31, 190, 4, classic ? 65 : 40, 0, '#6b95bc') +
+        `<path d="M28 191v${classic ? 65 : 40}" stroke="#f6c980" stroke-width="1.5" stroke-dasharray="4 3"/>`
+      : pants === 2
+        ? r(1, 197, 39, 4, 1, '#303f3a') +
+          r(1, 218, 39, 4, 1, '#303f3a') +
+          r(30, 197, 16, 24, 2, '#596156') +
+          r(29, 196, 18, 10, 2, '#7e8774') +
+          r(38, 203, 4, 6, 1, '#d9b161')
+        : '';
+  const legs = classic
+    ? both(
+        (i) =>
+          `<g data-leg="${i}">${
+            block
+              ? r(0, 188, 41, 82, 2, l)
+              : r(0, 188, 39, 43, 3, l) + r(0, 228, 39, 34, 3, l) + r(0, 257, 40, 13, 2, a)
+          }${legTrim}</g>`,
+      )
+    : block
+      ? both(
+          (i) =>
+            `<g data-leg="${i}">${r(2, 176, 38, 68, 3, l)}${r(2, 230, 45, 22, 3, a)}${r(1, 248, 47, 8, 2, white)}${r(12, 236, 16, 4, 2, white)}${legTrim}</g>`,
+        )
+      : both(
+          (i) =>
+            `<g data-leg="${i}">${r(3, 176, 35, 67, 9, l)}${r(4, 200, 34, 9, 2, '#120d2929')}${r(2, 230, 46, 24, 9, a)}${r(1, 246, 48, 10, 5, white)}${r(12, 236, 16, 4, 2, white)}${legTrim}</g>`,
+        );
+  const arms =
+    short || hoodie
+      ? both((i) => {
+          const x = classic ? 41 : 34,
+            y = classic ? 109 : 116,
+            w = classic ? 40 : 33;
+          return `<g data-arm="${i}" transform="rotate(-10 ${x + w / 2} 128)">${
+            r(x, y, w, 82, 3, k) +
+            r(x - 1, y, w + 2, short ? 34 : 71, hoodie ? 6 : 3, s) +
+            (hoodie ? r(x - 1, y + 62, w + 2, 10, 3, trim) : jacket === 8 ? '' : r(x, y + 29, w, 5, 1, trim))
+          }</g>`;
+        })
+      : classic
+        ? both(
+            (i) =>
+              `<g data-arm="${i}" transform="rotate(-9 60 128)">${
+                block
+                  ? r(41, 109, 41, 82, 2, k) + r(41, 109, 41, 34, 2, jacket === 1 ? a : s)
+                  : r(39, 108, 40, 44, 3, jacket === 1 ? a : s) + r(39, 151, 40, 31, 3, s) + r(39, 180, 40, 13, 2, k)
+              }</g>`,
           )
-    }
+        : block
+          ? both(
+              (i) =>
+                `<g data-arm="${i}" transform="rotate(-10 46 133)">${r(36, 119, 36, 55, 3, jacket === 1 ? a : s)}${r(36, 168, 36, 30, 3, k)}${r(35, 162, 38, 13, 2, a)}</g>`,
+            )
+          : both(
+              (i) =>
+                `<g data-arm="${i}" transform="rotate(-13 44 133)">${r(31, 119, 30, 60, 14, s)}${r(31, 119, 30, 60, 14, shine)}${r(32, 168, 28, 30, 13, k)}${r(30, 163, 32, 13, 5, a)}</g>`,
+            );
+  const base = classic
+    ? r(69, 109, 82, 81, 2, s) + (block ? '' : r(69, 177, 82, 14, 2, l))
+    : r(69, 109, 82, 81, block ? 5 : 21, s) +
+      r(69, 109, 82, 81, block ? 5 : 21, shine) +
+      r(70, 176, 80, 10, 5, trim) +
+      r(85, 111, 50, 15, 6, trim);
+  const torso =
+    base +
+    coat +
+    (jacket ? markShape.replace(/^(.+)$/, '<g transform="translate(87 62) scale(.4)">$1</g>') : markShape);
+  const classicEyes = both((i) =>
+    face === 2 || (face === 1 && i === 1)
+      ? '<path d="M6 71Q11 64 16 71" fill="none" stroke="#171621" stroke-width="2.5" stroke-linecap="round"/>'
+      : '<ellipse cx="11" cy="70" rx="3" ry="6" fill="#171621"/>',
+  );
+  const classicMouth =
+    face === 2
+      ? p('M99 81H121Q118 91 110 91T99 81Z', '#171621')
+      : '<path d="M95 78Q98 83 110 83T125 78" fill="none" stroke="#171621" stroke-width="2.5" stroke-linecap="round"/>';
+  const head = classic
+    ? `<g transform="translate(44 39) scale(.6)">${
+        r(68, 34, 84, 83, 17, k) +
+        classicEyes +
+        classicMouth +
+        (face === 3 ? r(66, 62, 88, 24, 6, ink) + r(71, 66, 78, 16, 4, '#454160') : '') +
+        '<g transform="translate(0 -8)">' +
+        glasses +
+        '</g>' +
+        headwear
+      }</g>`
+    : r(60, 73, 100, 22, 11, k) +
+      r(68, 34, 84, 83, block ? 9 : 27, k) +
+      r(68, 34, 84, 83, block ? 9 : 27, shine) +
+      `<g fill="${ink}" stroke="${ink}" stroke-linecap="round" stroke-width="4">${
+        face === 3
+          ? r(70, 71, 80, 21, 9, ink) + both(() => r(15, 76, 13, 4, 2, '#595376'))
+          : both((i) =>
+              face === 2 || (face === 1 && i === 1)
+                ? '<path d="M13 82q6-8 12 0" fill="none"/>'
+                : r(15, 73, 5, 12, 2, ink),
+            )
+      }
      ${face === 2 ? '<path d="M99 95h22q-10 20-22 0z"/>' : '<path d="M102 97q8 7 16-1" fill="none"/>'}</g>` +
-    glasses +
-    headwear;
+      glasses +
+      headwear;
   const staff =
     hat === 3
       ? p('m168 250 10-152 7 1-10 151z', a) + p('m183 58 17 26-20 23-17-26Z', a) + p('m183 71 7 13-10 11-7-13Z', s)
@@ -221,11 +380,16 @@ export function character(avatar, crop = false, part = '') {
     cap: ['46 -11 128 124', headwear],
     back: ['1 28 218 218', gear],
     glasses: ['48 18 124 124', glasses],
-    jacket: ['40 76 140 140', arms + torso],
+    jacket: [classic ? '9 49 202 202' : '20 65 180 180', arms + torso],
+    pants: [classic ? '51 169 118 118' : '51 158 118 118', legs],
     hat: hat === 3 ? ['110 33 135 238', staff] : null,
   }[part];
-  const view = standalone?.[0] || (crop ? '39 0 142 142' : '0 -9 220 284');
-  return `<svg class="character" role="img" aria-label="Avatar de ROME" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
+  const view =
+    standalone?.[0] ||
+    (classic ? (crop ? '59 32 102 102' : '-14 -6 248 294') : crop ? '39 0 142 142' : '-14 -44 248 327');
+  const pivot = crop ? (classic ? 84 : 75) : classic ? 270 : 257;
+  const transform = `translate(110 ${pivot}) scale(${width / 100} ${height / 100}) translate(-110 ${-pivot})`;
+  return `<svg class="character" role="img" aria-label="Avatar ${classic ? 'Clásico' : 'ROME'} R${rig}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
   <defs><linearGradient id="${id}" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#170932" stop-opacity=".19"/></linearGradient></defs>
-  ${standalone ? standalone[1] : `<ellipse cx="110" cy="257" rx="74" ry="11" fill="#110e29" opacity=".29"/>${legs}<g data-torso>${gear}${arms}${torso}<g data-head>${head}</g>${staff}</g>`}</svg>`;
+  ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${classic ? 270 : 257}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${legs}<g data-torso>${gear}${arms}${torso}<g data-head>${head}</g>${staff}</g></g>`}</svg>`;
 }

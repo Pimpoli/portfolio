@@ -1,4 +1,4 @@
-import { request } from '../api.js';
+import { request } from '../api.js?v=2';
 
 const result = new URLSearchParams(location.hash.slice(1));
 history.replaceState(null, '', location.pathname);

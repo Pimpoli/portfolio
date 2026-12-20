@@ -1,6 +1,10 @@
-import * as T from './three-core.js?v=1';
+import * as T from './three-core.js?v=2';
+import { limbPose, studioScale } from './motion.js?v=3';
+import { fabrics } from './appearance.js?v=4';
+import { studio } from './studio.js?v=1';
+import { attachCreator, disposeItems } from './items.js?v=1';
 
-export function figure(canvas) {
+export function figure(canvas, invalidate = () => {}, notify = () => {}) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -21,25 +25,43 @@ export function figure(canvas) {
     parent.add(obj);
     return obj;
   };
-  const player = group(scene),
+  // El último nodo proyecta al plano de la cámara después de la animación.
+  const plane = group(scene),
+    player = group(plane),
     headColor = '#201c37',
     snow = '#f6f6ff';
-  let spine,
+  const anchors = new Map();
+  const anchor = (slot) => anchors.get(slot);
+  let revision = 0,
+    flat = false,
+    skeleton = 15,
+    classic = false,
+    scale = 1,
+    base = 1.29,
+    edge = 2.13,
+    top = 4.587,
+    bottom = -0.453,
+    pelvis,
+    spine,
     head,
     arms = [],
     lower = [],
+    hands = [],
     legs = [],
     knees = [],
+    feet = [],
     dust,
     hover;
   const meshes = new Map(),
     mats = new Map();
   function mesh(parent, key, geometry, color, x = 0, y = 0, z = 0, metal = false) {
-    const mk = color + String(metal);
+    const mk = color + (flat ? ':flat' : String(metal));
     if (!mats.has(mk))
       mats.set(
         mk,
-        new T.MeshStandardMaterial({ color, roughness: metal ? 0.29 : 0.64, metalness: metal ? 0.25 : 0 }),
+        flat
+          ? new T.MeshBasicMaterial({ color })
+          : new T.MeshStandardMaterial({ color, roughness: metal ? 0.29 : 0.64, metalness: metal ? 0.25 : 0 }),
       );
     if (!meshes.has(key)) meshes.set(key, geometry());
     const obj = new T.Mesh(meshes.get(key), mats.get(mk));
@@ -142,40 +164,497 @@ export function figure(canvas) {
       r.rotation.z = 0.55;
     }
   }
+  // Cada malla de Studio conserva su centro original. Solo desplazamos el origen hasta la articulación.
+  function studioPart(node, part, color, x, y) {
+    const data = studio[skeleton][part];
+    const obj = mesh(
+      node,
+      'studio-' + skeleton + '-' + part,
+      () => {
+        const shape = new T.BufferGeometry();
+        shape.setAttribute('position', new T.Float32BufferAttribute(data.v, 3));
+        shape.setAttribute('normal', new T.Float32BufferAttribute(data.n, 3));
+        shape.setIndex(data.i);
+        return shape;
+      },
+      color,
+      data.center[0] - x,
+      data.center[1] - y,
+      data.center[2],
+    );
+    obj.name = part;
+  }
+
+  // Los estampados se triangulan en un solo plano. No tienen cara posterior ni relieve lateral.
+  function patch(node, color, points, z, indices = null) {
+    return mesh(
+      node,
+      'print' + points,
+      () => {
+        const geometry = new T.BufferGeometry();
+        geometry.setAttribute(
+          'position',
+          new T.Float32BufferAttribute(
+            points.flatMap(([x, y]) => [x, y, 0]),
+            3,
+          ),
+        );
+        if (!indices) {
+          const area = points.reduce((sum, [x, y], j) => {
+            const [u, v] = points[(j + 1) % points.length];
+            return sum + x * v - y * u;
+          }, 0);
+          indices = [];
+          for (let j = 2; j < points.length; j++) indices.push(0, ...(area > 0 ? [j - 1, j] : [j, j - 1]));
+        }
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+        return geometry;
+      },
+      color,
+      0,
+      0,
+      z,
+    );
+  }
+  function stripe(node, col, x, y, z, w, h) {
+    return mesh(node, 'stripe' + [w, h], () => new T.PlaneGeometry(w, h), col, x, y, z);
+  }
+  function orbit(node, trim) {
+    patch(
+      node,
+      '#77b8ff',
+      Array.from({ length: 40 }, (_, i) => [
+        0.214 * Math.cos((i * Math.PI) / 20),
+        0.685 + 0.214 * Math.sin((i * Math.PI) / 20),
+      ]),
+      0.369,
+    );
+    patch(
+      node,
+      trim,
+      [
+        [-0.184, 0.79],
+        [-0.132, 0.852],
+        [0.191, 0.773],
+        [0.213, 0.713],
+      ],
+      0.373,
+    );
+    patch(
+      node,
+      '#487bdd',
+      [
+        [-0.178, 0.571],
+        [0.191, 0.626],
+        [0.157, 0.541],
+        [0.074, 0.485],
+        [-0.033, 0.475],
+        [-0.127, 0.515],
+      ],
+      0.373,
+    );
+    for (const half of [0, 1]) {
+      const vertices = [],
+        index = [];
+      for (let j = 0; j <= 24; j++) {
+        const angle = Math.PI * (half + j / 24);
+        for (const delta of [-0.022, 0.022]) {
+          const x = (0.364 + delta) * Math.cos(angle),
+            y = (0.102 + delta) * Math.sin(angle);
+          vertices.push([x * Math.cos(0.38) - y * Math.sin(0.38), 0.685 + x * Math.sin(0.38) + y * Math.cos(0.38)]);
+        }
+        const i = 2 * j;
+        if (j) index.push(i - 2, i - 1, i, i, i - 1, i + 1);
+      }
+      patch(node, '#ff8368', vertices, half ? 0.377 : 0.365, index);
+    }
+    for (const [x, y, r] of [
+      [-0.337, 0.858, 0.053],
+      [0.321, 0.511, 0.04],
+      [-0.212, 0.942, 0.024],
+      [0.255, 0.925, 0.027],
+    ]) {
+      const points = [[x, y]],
+        index = [];
+      for (let j = 0; j < 8; j++) {
+        const a = (j * Math.PI) / 4,
+          d = r * (j % 2 ? 0.33 : 1);
+        points.push([x + d * Math.cos(a), y + 1.25 * d * Math.sin(a)]);
+        index.push(0, j + 1, ((j + 1) % 8) + 1);
+      }
+      patch(node, '#fff4da', points, 0.367, index);
+    }
+  }
+  function finishLine(node, trim) {
+    patch(
+      node,
+      trim,
+      [
+        [-0.425, 0.458],
+        [0.425, 0.853],
+        [0.425, 0.997],
+        [-0.425, 0.602],
+      ],
+      0.366,
+    );
+    patch(
+      node,
+      trim,
+      [
+        [-0.425, 0.373],
+        [0.425, 0.768],
+        [0.425, 0.806],
+        [-0.425, 0.411],
+      ],
+      0.366,
+    );
+    stripe(node, '#1d2435', -0.216, 0.837, 0.37, 0.403, 0.253);
+    for (let row = -1; row <= 1; row++)
+      for (let col = -2; col <= 2; col++)
+        if ((row + col + 1) % 2 === 0)
+          stripe(node, trim, -0.216 + 0.075 * col, 0.837 + 0.075 * row, 0.374, 0.075, 0.075);
+  }
+  function hood(node, shirt, trim) {
+    const border = '#6449b3';
+    box(node, trim, 0, 0.961, -0.394, 0.94, 0.579, 0.38, 0.183);
+    const hood = ring(node, shirt, 0, 1.154, -0.07, 0.421, 0.113);
+    hood.rotation.x = Math.PI / 2;
+    hood.scale.y = 0.922;
+    box(node, trim, 0, 0.283, 0, 1.21, 0.116, 0.761, 0.056);
+    cut(
+      node,
+      trim,
+      [
+        [-0.352, 0.345],
+        [-0.352, 0.476],
+        [-0.214, 0.633],
+        [0.214, 0.633],
+        [0.352, 0.476],
+        [0.352, 0.345],
+      ],
+      0,
+      0,
+      0.348,
+      0.099,
+    );
+    box(node, border, 0, 0.361, 0.443, 0.665, 0.025, 0.018, 0.009);
+    for (const i of [-1, 1]) {
+      line(
+        node,
+        border,
+        0,
+        0,
+        0.449,
+        [
+          [i * 0.338, 0.463],
+          [i * 0.276, 0.532],
+          [i * 0.206, 0.612],
+        ],
+        0.019,
+      );
+      cyl(node, border, i * 0.147, 1.063, 0.402, 0.045, 0.046).rotation.x = Math.PI / 2;
+      const end = i < 0 ? 0.731 : 0.816;
+      line(
+        node,
+        '#f6f3ff',
+        0,
+        0,
+        0.432,
+        [
+          [i * 0.147, 1.062],
+          [i * 0.123, 0.922],
+          [i * 0.145, end],
+        ],
+        0.022,
+      );
+      cyl(node, border, i * 0.145, end, 0.432, 0.028, 0.067);
+    }
+  }
+  function vest(node) {
+    const base = '#176462',
+      panel = '#21827b',
+      strap = '#123e45',
+      buckle = '#ffb44d';
+    box(node, base, 0, 0.702, -0.359, 1.174, 0.939, 0.161, 0.08);
+    for (const i of [-1, 1]) {
+      box(node, base, i * 0.278, 0.687, 0.351, 0.525, 0.914, 0.158, 0.076);
+      for (let j = 0; j < 3; j++) box(node, panel, i * 0.281, 0.387 + j * 0.273, 0.411, 0.487, 0.268, 0.107, 0.05);
+      box(node, strap, i * 0.35, 1.019, 0.403, 0.112, 0.338, 0.152, 0.047);
+      box(node, strap, i * 0.35, 1.153, 0, 0.112, 0.11, 0.858, 0.042);
+      box(node, buckle, i * 0.35, 0.909, 0.486, 0.142, 0.091, 0.038, 0.018);
+      box(node, strap, i * 0.35, 0.909, 0.505, 0.077, 0.036, 0.011, 0.005);
+      box(node, base, i * 0.281, 0.513, 0.485, 0.36, 0.275, 0.164, 0.047);
+      box(node, panel, i * 0.281, 0.614, 0.558, 0.375, 0.12, 0.065, 0.03);
+      box(node, buckle, i * 0.281, 0.553, 0.591, 0.058, 0.083, 0.021, 0.01);
+    }
+    box(node, strap, 0, 0.676, 0.437, 0.063, 0.833, 0.061, 0.027);
+    box(node, buckle, 0, 1.007, 0.471, 0.067, 0.112, 0.038, 0.015);
+  }
+  function trousers(pants, side, hip, knee) {
+    if (!pants) return;
+    const block = skeleton === 6;
+    const upper = group(hip);
+    if (classic) {
+      if (!block) upper.scale.set(0.993, 0.91, 0.973);
+    } else if (block) upper.scale.set(0.6, 0.51, 0.628);
+    else upper.scale.set(0.575, 0.48, 0.606);
+    if (pants === 1) {
+      const seam = (leg, length, stitches) => {
+        stripe(leg, '#6b95bc', side * 0.3, -length / 2, 0.501, 0.104, length);
+        for (let j = 0; j < stitches; j++)
+          stripe(leg, '#f6c980', side * 0.214, -0.18 - 0.14 * j, 0.503, 0.025, 0.068);
+      };
+      seam(upper, block ? 1.9 : 0.91, block ? 12 : 5);
+      if (!block) {
+        const shin = group(knee);
+        if (classic) shin.scale.set(0.963, 0.95, 0.973);
+        else shin.scale.set(0.548, 0.4, 0.6);
+        seam(shin, 0.91, 5);
+      }
+    } else {
+      for (const y of [-0.29, -0.746]) box(upper, '#303f3a', 0, y, 0, 1.016, 0.107, 1.018, 0.047);
+      box(upper, '#596156', side * 0.5, -0.55, 0.075, 0.235, 0.51, 0.675, 0.075);
+      box(upper, '#7e8774', side * 0.545, -0.37, 0.07, 0.21, 0.2, 0.715, 0.043);
+      box(upper, '#d9b161', side * 0.652, -0.435, 0.07, 0.047, 0.114, 0.142, 0.023);
+    }
+  }
+
+  function studioLimbs(v, cloth, side, shoulder, hip, pivotX, pivotY) {
+    const armColor = v.jacket === 1 ? v.accent : v.suit;
+    // La media vuelta de la exportación sitúa la izquierda del personaje en +X.
+    const prefix = side > 0 ? 'Left' : 'Right';
+    const x = 0.5 * side;
+    if (skeleton === 6) {
+      studioPart(shoulder, prefix + ' Arm', v.skin, pivotX, pivotY);
+      if (cloth.hoodie) {
+        box(shoulder, armColor, 0, -0.27, 0, 1.04, 1.57, 1.02, 0.085);
+        box(shoulder, cloth.trim, 0, -1.11, 0, 1.05, 0.19, 1.025, 0.045);
+      } else {
+        box(shoulder, armColor, 0, 0.09, 0, 1.012, 0.84, 0.992, 0.04);
+        if (cloth.print) box(shoulder, cloth.trim, 0, -0.29, 0, 1.03, 0.115, 1.012, 0.025);
+      }
+      studioPart(hip, prefix + ' Leg', v.legs, x, 2);
+      return;
+    }
+    const elbow = group(shoulder, 0, -0.7738);
+    const wrist = group(elbow, 0, -0.807);
+    const knee = group(hip, 0, -0.9207);
+    const ankle = group(knee, 0, -1.0098);
+    lower.push(elbow);
+    hands.push(wrist);
+    knees.push(knee);
+    feet.push(ankle);
+    studioPart(shoulder, prefix + 'UpperArm', armColor, pivotX, pivotY);
+    studioPart(elbow, prefix + 'LowerArm', cloth.short ? v.skin : v.suit, pivotX, pivotY - 0.7738);
+    if (cloth.print) box(shoulder, cloth.trim, 0, -0.62, 0, 1.012, 0.11, 0.99, 0.034);
+    if (cloth.hoodie) {
+      box(shoulder, v.suit, 0, -0.405, 0, 1.035, 1.21, 1.015, 0.1);
+      box(elbow, v.suit, 0, -0.253, 0, 1.005, 0.86, 1.033, 0.1);
+      box(elbow, cloth.trim, 0, -0.716, 0, 1.022, 0.19, 1.041, 0.044);
+    }
+    studioPart(wrist, prefix + 'Hand', v.skin, pivotX, pivotY - 0.7738 - 0.807);
+    studioPart(hip, prefix + 'UpperLeg', v.legs, x, 2.1925);
+    studioPart(knee, prefix + 'LowerLeg', v.legs, x, 2.1925 - 0.9207);
+    studioPart(ankle, prefix + 'Foot', v.accent, x, 0.262);
+  }
+
+  function studioFace(face) {
+    const ink = '#171621';
+    // Los trazos se adaptan al cilindro de la cabeza. La deformación se guarda una vez por gesto.
+    const bend = (obj, key) => {
+      if (!meshes.has(key)) {
+        obj.updateMatrix();
+        const shape = obj.geometry.clone().applyMatrix4(obj.matrix);
+        const { position, normal } = shape.attributes;
+        const n = new T.Vector3();
+        for (let i = 0; i < position.count; i++) {
+          const x = position.getX(i),
+            depth = Math.sqrt(0.36 - x * x);
+          position.setZ(i, position.getZ(i) + depth + 0.004);
+          n.fromBufferAttribute(normal, i);
+          n.x += (n.z * x) / depth;
+          n.normalize();
+          normal.setXYZ(i, n.x, n.y, n.z);
+        }
+        meshes.set(key, shape);
+      }
+      obj.geometry = meshes.get(key);
+      obj.position.setScalar(0);
+      obj.scale.setScalar(1);
+    };
+    for (const side of [-1, 1]) {
+      const x = 0.165 * side;
+      if (face === 2 || (face === 1 && side === 1))
+        bend(
+          line(
+            head,
+            ink,
+            x,
+            0.69,
+            0,
+            [
+              [-0.0725, 0],
+              [0, 0.053],
+              [0.0725, 0],
+            ],
+            0.017,
+          ),
+          'wink' + side,
+        );
+      else bend(orb(head, ink, x, 0.704, 0, 0.042, 0.086, 0.018), 'eye' + side);
+    }
+    if (face === 2)
+      bend(
+        cut(
+          head,
+          ink,
+          [
+            [-0.16, 0.548],
+            [0.16, 0.548],
+            [0.125, 0.458],
+            [0.065, 0.413],
+            [0, 0.401],
+            [-0.065, 0.413],
+            [-0.125, 0.458],
+          ],
+          0,
+          0,
+          0,
+          0.018,
+        ),
+        'laugh',
+      );
+    else
+      bend(
+        line(
+          head,
+          ink,
+          0,
+          0,
+          0,
+          [
+            [-0.225, 0.59],
+            [-0.15, 0.543],
+            [0, 0.525],
+            [0.15, 0.543],
+            [0.225, 0.59],
+          ],
+          0.017,
+        ),
+        'smile',
+      );
+  }
+
   // Sombra de contacto y base de estudio. Los accesorios comparten geometría y materiales.
   const platform = group(scene);
   cyl(platform, '#6b68aa', 0, -0.1, 0, 1.48, 0.11);
   cyl(platform, '#9697dc', 0, -0.037, 0, 1.44, 0.027);
   ring(platform, '#d9eaff', 0, -0.01, 0, 1.34, 0.013).rotation.x = Math.PI / 2;
   const sh = orb(platform, '#615d9a', 0, -0.01, 0, 0.94, 0.015, 0.54);
+  // Calculamos el encuadre una vez cuando se incorpora una prenda de creador.
+  // El radio horizontal deja margen para girarla incluso si sobresale por la espalda.
+  function fitItem(mount) {
+    mount.updateWorldMatrix(true, true);
+    const inverse = mount.matrixWorld.clone().invert();
+    const offsetY = base + (mount.parent === head ? head.position.y * scale : 0);
+    const size = mount.parent.scale.clone().multiplyScalar(scale);
+    const point = new T.Vector3();
+    mount.traverse((node) => {
+      const points = node.geometry?.attributes?.position;
+      if (!points) return;
+      const local = inverse.clone().multiply(node.matrixWorld);
+      for (let i = 0; i < points.count; i++) {
+        point.fromBufferAttribute(points, i).applyMatrix4(local).add(mount.position).multiply(size);
+        const radius = 1.2 * Math.hypot(point.x, point.z);
+        const margin = 0.28 + 0.29 * radius;
+        edge = Math.max(edge, radius + 0.26 + 0.16 * Math.abs(point.y));
+        top = Math.max(top, 1.15 * (offsetY + point.y) + margin);
+        bottom = Math.min(bottom, 1.15 * (offsetY + point.y) - margin);
+      }
+    });
+  }
+  function resize(width = 100, height = 100) {
+    // Escala a partir de la planta del pie. La cámara conserva el tamaño de referencia.
+    const w = width / 100;
+    player.scale.set(w, height / 100, w);
+    plane.scale.z = flat ? 0.04 / w : 1;
+    sh.scale.z = 0.54 * w;
+  }
   function update(v) {
+    const build = ++revision;
+    disposeItems(player);
     player.clear();
+    anchors.clear();
+    flat = v.dim === 2;
+    skeleton = v.rig === 6 ? 6 : 15;
+    const block = skeleton === 6;
+    classic = v.style !== 1;
+    scale = classic ? studioScale(skeleton) : 1;
+    const origin = classic ? (block ? 2 : 2.1925) : 1.29;
+    base = origin * scale;
+    edge = v.hat === 3 ? 3.37 : classic ? 2.8 : 2.57;
+    top = v.cap === 4 || v.hat === 3 ? 5.31 : 5.12;
+    bottom = -0.453;
+    // Conservamos solo un margen Z para ordenar la superficie visible (ojos, lentes y ropa).
+    resize(v.width, v.height);
+    platform.visible = !flat;
+    camera.near = flat ? 9 : 0.1;
+    camera.far = flat ? 11 : 50;
     arms = [];
     lower = [];
+    hands = [];
     legs = [];
     knees = [];
+    feet = [];
     dust = null;
     hover = null;
-    const { suit: s, accent: a, legs: l, skin: k, hat, face, mark: m, cap, back, jacket, glasses: g } = v;
-    spine = group(player, 0, 1.29, 0);
-    box(spine, s, 0, 0.57, 0, 1.19, 1.22, 0.72, 0.19);
-    box(spine, a, 0, 0.087, 0, 1.19, 0.137, 0.72, 0.06);
-    box(spine, l, 0, 0.166, 0.365, 0.32, 0.127, 0.056, 0.028);
-    box(spine, snow, 0, 0.167, 0.399, 0.17, 0.047, 0.018, 0.009);
-    cyl(spine, k, 0, 1.22, 0, 0.32, 0.29);
-    const collar = ring(spine, a, 0, 1.147, 0, 0.36, 0.086);
-    collar.rotation.x = Math.PI / 2;
-    collar.scale.y = 0.83;
-    mark(spine, a, m, jacket ? 0.31 : 0, jacket ? 0.8 : 0.64, 0.375, jacket ? 0.52 : 1);
+    const cloth = fabrics(v);
+    const { shirt: s, trousers: l, trim, short, hoodie } = cloth;
+    const { accent: a, skin: k, hat, face, mark: m, cap, back, jacket, glasses: g } = v;
+    const puff = hoodie ? 0.025 : 0;
+    spine = group(player, 0, base);
+    pelvis = block ? spine : group(player, 0, base);
+    const outfit = classic ? group(spine) : spine;
+    if (classic) {
+      spine.scale.setScalar(scale);
+      pelvis.scale.setScalar(scale);
+      // La ropa, mochilas y puntos de anclaje se ajustan al ancho, alto y fondo del torso.
+      outfit.scale.set(2 / 1.19, (block ? 2 : 2.098) / 1.18, 1 / 0.72);
+      if (block) studioPart(spine, 'Torso', s, 0, origin);
+      else {
+        studioPart(spine, 'UpperTorso', s, 0, origin);
+        studioPart(pelvis, 'LowerTorso', l, 0, origin);
+      }
+    } else {
+      if (block) {
+        box(spine, s, 0, 0.57, 0, 1.19, 1.22, 0.72, 0.045);
+      } else {
+        box(spine, s, 0, 0.68, 0, 1.19, 1.0, 0.72, 0.17);
+        box(pelvis, s, 0, 0.166, 0, 1.14, 0.441, 0.685, 0.112);
+      }
+      box(pelvis, trim, 0, 0.087, 0, 1.19, 0.137, 0.72, 0.06);
+      box(pelvis, l, 0, 0.166, 0.365, 0.32, 0.127, 0.056, 0.028);
+      box(pelvis, snow, 0, 0.167, 0.399, 0.17, 0.047, 0.018, 0.009);
+      cyl(spine, k, 0, 1.22, 0, 0.32, 0.29);
+      const collar = ring(spine, trim, 0, 1.147, 0, 0.36, 0.086);
+      collar.rotation.x = Math.PI / 2;
+      collar.scale.y = 0.83;
+    }
+    if (jacket === 5) orbit(outfit, trim);
+    else if (jacket === 6) finishLine(outfit, trim);
+    else if (jacket === 7) hood(outfit, s, trim);
+    else if (jacket === 8) vest(outfit);
+    else mark(outfit, a, m, jacket ? 0.31 : 0, jacket ? 0.8 : 0.64, 0.375, jacket ? 0.52 : 1);
     if (jacket === 1) {
-      box(spine, snow, 0, 0.639, 0.367, 0.068, 0.92, 0.024, 0.01);
-      for (let i = 0; i < 4; i++) orb(spine, l, 0, 0.37 + i * 0.19, 0.39, 0.023);
+      box(outfit, snow, 0, 0.639, 0.367, 0.068, 0.92, 0.024, 0.01);
+      for (let i = 0; i < 4; i++) orb(outfit, l, 0, 0.37 + i * 0.19, 0.39, 0.023);
     } else if (jacket === 2) {
       for (let i = 0; i < 2; i++)
-        box(spine, i ? snow : a, 0, 0.65 - i * 0.177, 0.372, 1.18, i ? 0.042 : 0.19, 0.025, 0.011).rotation.z = 0.47;
+        box(outfit, i ? snow : a, 0, 0.65 - i * 0.177, 0.372, 1.18, i ? 0.042 : 0.19, 0.025, 0.011).rotation.z = 0.47;
     } else if (jacket === 3) {
       cut(
-        spine,
+        outfit,
         snow,
         [
           [-0.29, 1.12],
@@ -187,7 +666,7 @@ export function figure(canvas) {
         0.362,
       );
       cut(
-        spine,
+        outfit,
         a,
         [
           [-0.092, 1.08],
@@ -206,7 +685,7 @@ export function figure(canvas) {
     for (const side of [-1, 1]) {
       if (jacket === 4)
         line(
-          spine,
+          outfit,
           a,
           0,
           0,
@@ -219,84 +698,121 @@ export function figure(canvas) {
           ],
           0.045,
         );
-      const shoulder = group(spine, side * 0.794, 0.969, 0),
-        elbow = group(shoulder, 0, -0.46, 0);
+      const ax = side * (classic ? (block ? 1.5 : 1.4721) : block ? 0.872 : 0.794);
+      const ay = classic ? (block ? 1.5 : 1.8465) : 0.969;
+      const shoulder = group(spine, ax, ay);
+      const hip = group(player, side * (classic ? 0.5 * scale : 0.317), classic ? base : 1.39);
       arms.push(shoulder);
-      lower.push(elbow);
-      box(shoulder, jacket === 1 ? a : s, 0, -0.128, 0, 0.46, 0.672, 0.635, 0.16);
-      box(elbow, s, 0, -0.125, 0, 0.445, 0.425, 0.589, 0.12);
-      box(elbow, a, 0, -0.254, 0, 0.458, 0.159, 0.605, 0.069);
-      box(elbow, k, 0, -0.479, 0.018, 0.394, 0.39, 0.5, 0.147);
-      orb(elbow, k, side * -0.133, -0.446, 0.234, 0.121, 0.134, 0.1);
-      const hip = group(player, side * 0.317, 1.39, 0),
-        knee = group(hip, 0, -0.54, 0);
       legs.push(hip);
-      knees.push(knee);
-      box(hip, l, 0, -0.25, 0, 0.575, 0.661, 0.606, 0.123);
-      box(knee, l, 0, -0.174, 0, 0.548, 0.563, 0.6, 0.096);
-      box(knee, a, 0, -0.497, 0.085, 0.581, 0.358, 0.838, 0.113);
-      box(knee, snow, 0, -0.761, 0.093, 0.627, 0.17, 0.881, 0.07);
-      box(knee, headColor, 0, -0.661, 0.091, 0.604, 0.083, 0.85, 0.034);
-      for (const y of [-0.51, -0.41]) box(knee, snow, 0, y, 0.5, 0.29, 0.035, 0.022, 0.01);
-      box(knee, snow, side * 0.295, -0.51, 0.09, 0.026, 0.084, 0.313, 0.012).rotation.x = 0.3;
+      if (classic) {
+        hip.scale.setScalar(scale);
+        studioLimbs({ ...v, suit: s, legs: l }, cloth, side, shoulder, hip, ax, origin + ay);
+        trousers(v.pants, side, hip, knees.at(-1));
+        continue;
+      }
+      if (block) {
+        // Las cuatro extremidades R6 permanecen rígidas, incluso al saludar.
+        if (short) {
+          box(shoulder, s, 0, -0.06, 0, 0.56, 0.55, 0.635, 0.045);
+          box(shoulder, k, 0, -0.57, 0, 0.55, 0.48, 0.62, 0.04);
+          if (cloth.print) box(shoulder, trim, 0, -0.31, 0, 0.566, 0.08, 0.64, 0.02);
+        } else {
+          box(shoulder, jacket === 1 ? a : s, 0, -0.249, 0, 0.56 + puff, 0.926, 0.635 + puff, 0.043);
+          box(shoulder, trim, 0, -0.716, 0, 0.566 + puff, 0.15, 0.64 + puff, 0.026);
+        }
+        box(shoulder, k, 0, -0.947, 0, 0.549, 0.367, 0.618, 0.045);
+        box(hip, l, 0, -0.463, 0, 0.6, 1.04, 0.628, 0.039);
+      } else {
+        const elbow = group(shoulder, 0, -0.46, 0);
+        const wrist = group(elbow, 0, -0.32, 0);
+        const knee = group(hip, 0, -0.54, 0);
+        const ankle = group(knee, 0, -0.481, 0);
+        lower.push(elbow);
+        hands.push(wrist);
+        knees.push(knee);
+        feet.push(ankle);
+        box(shoulder, jacket === 1 ? a : s, 0, -0.128, 0, 0.46 + puff, 0.672, 0.635 + puff, 0.16);
+        box(elbow, short ? k : s, 0, -0.125, 0, 0.445 + puff, 0.425, 0.589 + puff, 0.12);
+        if (cloth.print) box(shoulder, trim, 0, -0.344, 0, 0.46, 0.08, 0.635, 0.035);
+        if (!short) box(elbow, trim, 0, -0.254, 0, 0.458 + puff, 0.159, 0.605 + puff, 0.069);
+        box(wrist, k, 0, -0.159, 0.018, 0.394, 0.39, 0.5, 0.147);
+        orb(wrist, k, side * -0.133, -0.126, 0.234, 0.121, 0.134, 0.1);
+        box(hip, l, 0, -0.25, 0, 0.575, 0.661, 0.606, 0.123);
+        box(knee, l, 0, -0.174, 0, 0.548, 0.563, 0.6, 0.096);
+      }
+      trousers(v.pants, side, hip, knees.at(-1));
+      const shoe = block ? hip : feet.at(-1);
+      const top = block ? -1.021 : 0;
+      box(shoe, a, 0, top - 0.016, 0.085, 0.581, 0.358, 0.838, block ? 0.04 : 0.113);
+      box(shoe, snow, 0, top - 0.28, 0.093, 0.627, 0.17, 0.881, block ? 0.028 : 0.07);
+      box(shoe, headColor, 0, top - 0.18, 0.091, 0.604, 0.083, 0.85, 0.034);
+      for (const y of [-0.029, 0.071]) box(shoe, snow, 0, top + y, 0.5, 0.29, 0.035, 0.022, 0.01);
+      box(shoe, snow, side * 0.295, top - 0.029, 0.09, 0.026, 0.084, 0.313, 0.012).rotation.x = 0.3;
     }
-    head = group(spine, 0, 1.253, 0);
-    box(head, k, 0, 0.632, 0, 1.404, 1.259, 1.2, 0.31);
-    for (const side of [-1, 1]) {
-      orb(head, k, side * 0.704, 0.537, 0, 0.121, 0.149, 0.115);
-      if (face === 2 || (face === 1 && side === 1)) {
+    if (classic) {
+      const neck = studio[skeleton].Head.center[1] - 0.632;
+      head = group(spine, 0, neck - origin);
+      studioPart(head, 'Head', k, 0, neck);
+      studioFace(face);
+    } else {
+      head = group(spine, 0, 1.253, 0);
+      box(head, k, 0, 0.632, 0, 1.404, 1.259, 1.2, block ? 0.136 : 0.31);
+      for (const side of [-1, 1]) {
+        orb(head, k, side * 0.704, 0.537, 0, 0.121, 0.149, 0.115);
+        if (face === 2 || (face === 1 && side === 1)) {
+          line(
+            head,
+            headColor,
+            side * 0.292,
+            0.57,
+            0.615,
+            [
+              [-0.11, 0],
+              [0, 0.071],
+              [0.11, 0],
+            ],
+            0.029,
+          );
+        } else {
+          box(head, headColor, side * 0.285, 0.605, 0.612, 0.112, 0.225, 0.054, 0.05);
+          orb(head, snow, side * 0.285 - 0.017, 0.661, 0.642, 0.024);
+        }
+      }
+      if (face === 2) {
+        cut(
+          head,
+          headColor,
+          [
+            [-0.161, 0.357],
+            [0.161, 0.357],
+            [0.113, 0.259],
+            [0.04, 0.22],
+            [-0.058, 0.22],
+            [-0.115, 0.254],
+          ],
+          0,
+          0,
+          0.607,
+        );
+        orb(head, '#fb799b', 0, 0.251, 0.64, 0.075, 0.028, 0.02);
+      } else
         line(
           head,
           headColor,
-          side * 0.292,
-          0.57,
-          0.615,
+          0,
+          0.328,
+          0.609,
           [
-            [-0.11, 0],
-            [0, 0.071],
-            [0.11, 0],
+            [-0.146, 0.035],
+            [-0.078, -0.017],
+            [0.015, -0.029],
+            [0.103, 0],
+            [0.154, 0.045],
           ],
-          0.029,
+          0.026,
         );
-      } else {
-        box(head, headColor, side * 0.285, 0.605, 0.612, 0.112, 0.225, 0.054, 0.05);
-        orb(head, snow, side * 0.285 - 0.017, 0.661, 0.642, 0.024);
-      }
     }
-    if (face === 2) {
-      cut(
-        head,
-        headColor,
-        [
-          [-0.161, 0.357],
-          [0.161, 0.357],
-          [0.113, 0.259],
-          [0.04, 0.22],
-          [-0.058, 0.22],
-          [-0.115, 0.254],
-        ],
-        0,
-        0,
-        0.607,
-      );
-      orb(head, '#fb799b', 0, 0.251, 0.64, 0.075, 0.028, 0.02);
-    } else
-      line(
-        head,
-        headColor,
-        0,
-        0.328,
-        0.609,
-        [
-          [-0.146, 0.035],
-          [-0.078, -0.017],
-          [0.015, -0.029],
-          [0.103, 0],
-          [0.154, 0.045],
-        ],
-        0.026,
-      );
-    if (g || face === 3) {
+    if (g || (face === 3 && !v.custom?.glasses)) {
       for (const i of [-1, 1]) box(head, headColor, 0.69 * i, 0.67, 0.29, 0.042, 0.067, 0.79, 0.02);
       if (g === 1) {
         for (const i of [-1, 1]) ring(head, headColor, i * 0.316, 0.593, 0.689, 0.247, 0.028);
@@ -344,7 +860,12 @@ export function figure(canvas) {
       for (const i of [-1, 1]) box(head, a, i * 0.679, 0.924, 0.021, 0.177, 0.522, 0.94, 0.082);
     }
     if (hat === 3) {
-      const staff = group(lower[1], 0, -0.469, 0.33);
+      const staff = group(
+        block ? arms[1] : hands[1],
+        0,
+        classic ? (block ? -1.25 : -0.13) : block ? -0.929 : -0.149,
+        classic ? 0.51 : 0.33,
+      );
       cyl(staff, a, 0, 0.5, 0, 0.053, 2.47);
       gem(staff, a, 0, 1.854, 0, 0.247, 0.361);
       gem(staff, snow, 0, 1.86, 0.173, 0.106, 0.15);
@@ -419,12 +940,12 @@ export function figure(canvas) {
       hover.rotation.x = 1.42;
     }
     if (back === 3) {
-      box(spine, a, 0, 0.57, -0.547, 1.21, 1.104, 0.549, 0.193);
-      box(spine, l, 0, 0.446, -0.825, 0.916, 0.556, 0.138, 0.059);
-      for (const i of [-1, 1]) box(spine, l, i * 0.462, 0.681, 0, 0.121, 1.12, 0.806, 0.057);
+      box(outfit, a, 0, 0.57, -0.547, 1.21, 1.104, 0.549, 0.193);
+      box(outfit, l, 0, 0.446, -0.825, 0.916, 0.556, 0.138, 0.059);
+      for (const i of [-1, 1]) box(outfit, l, i * 0.462, 0.681, 0, 0.121, 1.12, 0.806, 0.057);
     }
     if (back === 1 || back === 2 || back === 4) {
-      dust = group(spine, 0, 0.571, -0.503);
+      dust = group(outfit, 0, 0.571, -0.503);
       for (const side of [-1, 1]) {
         const mount = group(dust);
         mount.rotation.y = side === 1 ? 0 : Math.PI;
@@ -454,9 +975,29 @@ export function figure(canvas) {
         }
       }
     }
+    // Los puntos de ajuste están en coordenadas locales de cabeza y torso,
+    // compartidas con el jugador Godot de ROME.
+    anchors.set('cap', group(head, 0, 1.23, 0));
+    anchors.set('glasses', group(head, 0, 0.6, 0.67));
+    anchors.set('back', group(outfit, 0, 0.63, -0.36));
+    anchors.set('jacket', group(outfit, 0, 0.6, 0));
+    for (const [slot, sku] of Object.entries(v.custom || {})) {
+      const mount = anchor(slot);
+      if (!mount) continue;
+      attachCreator(mount, sku, v.dim)
+        .then(() => {
+          if (build === revision) {
+            fitItem(mount);
+            invalidate();
+          } else disposeItems(mount);
+        })
+        .catch(() => {
+          if (build === revision) notify('Una prenda del creador no se pudo mostrar. Tu inventario sigue intacto.');
+        });
+    }
   }
   let lastSize = '';
-  function render(pose, yaw, zoom, t) {
+  function render(pose, yaw, zoom) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -464,36 +1005,60 @@ export function figure(canvas) {
       renderer.setSize(w, h, false);
       lastSize = w + 'x' + h;
     }
-    const view = Math.max(2.52, (2.13 * h) / w) / zoom;
+    const view = Math.max((top - bottom) / 2, (edge * h) / w) / zoom;
     camera.left = (-view * w) / h;
     camera.right = -camera.left;
     camera.top = view;
     camera.bottom = -view;
-    const y = 2.067 + (zoom - 1) * 1.25;
-    camera.position.set(0, y + 1.56, 10);
+    const y = (top + bottom) / 2 + (zoom - 1) * 1.25;
+    camera.position.set(0, y + (flat ? 0 : 1.56), 10);
     camera.lookAt(0, y, 0);
     camera.updateProjectionMatrix();
     player.rotation.y = yaw;
-    spine.position.set(pose.side, 1.29 + pose.lift, 0);
+    spine.position.set(pose.side, base + pose.lift, 0);
     spine.rotation.set(0.01, pose.turn, pose.lean);
-    head.rotation.set(0.036 * Math.sin(t * 2), -0.45 * pose.turn, pose.head);
+    if (skeleton === 15) {
+      if (classic) {
+        pelvis.position.copy(spine.position);
+        pelvis.rotation.set(0.01, -0.3 * pose.turn, pose.lean);
+      } else {
+        pelvis.position.set(pose.side * 0.5, base + 0.65 * pose.lift, 0);
+        pelvis.rotation.y = -0.3 * pose.turn;
+      }
+    }
+    head.rotation.set(pose.nod, -0.45 * pose.turn, pose.head);
     if (dust) dust.rotation.z = pose.head * 0.5;
-    if (hover) hover.position.y = 1.521 + 0.044 * Math.sin(t * 2.75);
-    sh.scale.x = 0.94 - 0.4 * pose.lift;
+    if (hover) hover.position.y = 1.521 + pose.halo;
+    sh.scale.x = (0.94 - 0.4 * pose.lift) * player.scale.x;
     for (const [idx, sign] of ['L', 'R'].entries()) {
-      const i = 2 * idx - 1;
-      arms[idx].rotation.set(pose['swing' + sign], 0, i * pose['arm' + sign]);
-      lower[idx].rotation.set(-0.098, 0, i * pose['elbow' + sign]);
-      legs[idx].rotation.x = pose['stride' + sign];
-      knees[idx].rotation.x = pose['knee' + sign];
-      legs[idx].position.y = 1.39 + pose['lift' + sign];
+      const limb = limbPose(pose, skeleton, sign, classic);
+      arms[idx].rotation.set(limb.swing, 0, limb.arm);
+      if (classic) {
+        // Mantiene el hombro unido al torso al levantar el brazo por encima de la cabeza.
+        const reach =
+          skeleton === 6 ? 1.5 - Math.min(0.15, 0.08 * limb.arm ** 2) : 1.4721 - Math.min(0.42, 0.17 * limb.arm ** 2);
+        arms[idx].position.x = idx === 0 ? -reach : reach;
+      }
+      legs[idx].rotation.x = limb.hip;
+      legs[idx].position.y = limb.y;
+      if (skeleton === 15) {
+        lower[idx].rotation.set(-0.098, 0, limb.elbow);
+        hands[idx].rotation.z = limb.wrist;
+        knees[idx].rotation.x = limb.knee;
+        feet[idx].rotation.x = limb.ankle;
+      }
     }
     renderer.render(scene, camera);
   }
   return {
     update,
+    resize,
     render,
+    anchor,
     dispose() {
+      revision++;
+      disposeItems(player);
+      anchors.clear();
       for (const m of meshes.values()) m.dispose();
       for (const m of mats.values()) m.dispose();
       renderer.dispose();

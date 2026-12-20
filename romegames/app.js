@@ -1,9 +1,9 @@
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=3';
-import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=2';
-import {access} from './accounts.js?v=1';
-import {cloudOn} from './launch.js?v=3';
-import { request, authorize } from './api.js';
+import {socialPages} from './social-ui.js?v=4';
+import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=4';
+import { access, markedName, escapeHtml as escape } from './accounts.js?v=2';
+import {cloudOn} from './launch.js?v=4';
+import { request, authorize } from './api.js?v=2';
 import { icon } from './icons.js?v=7';
 
 const $ = (s) => document.querySelector(s);
@@ -12,12 +12,6 @@ const main = $('#main'),
   account = $('#account'),
   modal = $('dialog');
 document.querySelectorAll('[data-icon]').forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
-const escape = (s) =>
-  String(s)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 const date = (s) =>
   new Date(s + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
 const plain = (s) =>
@@ -48,12 +42,12 @@ let games = [],
   lastPage = '#inicio',
   wantSearch = false;
 const filters = { device: 'todos', weight: 0, save: 'todos' };
-const find = (id) => games.find((g) => g.id === id);
+const find = (id) => games.find((g) => g.gameId && String(g.gameId) === String(id)) || games.find((g) => g.id === id);
 const logged = () => Boolean(token && social.name);
 const likes = (g) => social.stats?.[g.id] || { up: 0, down: 0, favorites: 0 };
 const pref = (g) => social.prefs?.[g.id] || {};
 const follows = (g) => social.following?.includes(g.creator) ?? false;
-const link = (g) => '#juego/' + g.id;
+const link = (g) => '#juego/' + (g.gameId || g.id);
 const rate = (g) => {
   if (social.offline) return 'Sin conexión';
   const { up, down } = likes(g);
@@ -116,7 +110,7 @@ function gallery(g) {
   const list = covers(g).map((c, i) => `<div class="slide"><img src="${c}" alt="${g.title}, imagen ${i + 1}"${i ? ' loading="lazy"' : ''}></div>`);
   if (g.video)
     list.splice(1, 0, `<div class="slide"><video src="${g.video}" poster="${covers(g)[1] || g.cover}" muted loop playsinline preload="none" aria-label="Video de ${g.title}"></video></div>`);
-  if (list.length < 2) return `<a class="shot" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">${art(g)}</a>`;
+  if (list.length < 2) return `<a class="shot" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${g.title}">${art(g)}</a>`;
   return `<div class="shot gallery">
       <div class="slides">${list.join('')}</div>
       <button class="slide-arrow" data-act="slide-prev" aria-label="Imagen anterior">‹</button>
@@ -154,7 +148,7 @@ function tile(g, kind = '') {
         <h3>${g.title}</h3>
         ${kind === 'simple' ? '' : `<div class="meta" data-stats="${g.id}">${cardStats(g)}</div>`}
       </a>
-      <a href="#jugar/${g.id}" class="quick" aria-label="Jugar a ${g.title}" title="Jugar a ${g.title}">${icon('play')}</a>
+      <a href="#jugar/${g.gameId || g.id}" class="quick" aria-label="Jugar a ${g.title}" title="Jugar a ${g.title}">${icon('play')}</a>
     </article>`;
 }
 function grid(list, kind = '') {
@@ -192,54 +186,36 @@ function sorted(list, by) {
 function home() {
   const history = [...new Set(recent())];
   const genre = history[0]?.genre;
-  // Todos los juegos: primero los que no has jugado y luego los del genero que jugaste
   const picks = [...games].sort(
     (a, b) => history.includes(a) - history.includes(b) || (b.genre === genre) - (a.genre === genre)
   );
-  const nuevo = sorted(games, 'nuevos')[0];
-  // Prioriza a los creadores seguidos.
-  const sigues = logged() ? games.filter((g, i) => follows(g) && games.findIndex((x) => x.creator === g.creator) === i) : [];
-  const gente = sigues.length ? sigues : games.filter((g, i) => games.findIndex((x) => x.creator === g.creator) === i);
   main.innerHTML = `<div class="inicio">
     <h1>Inicio</h1>
-    <div id="friends-home"></div>
-    ${shelf('Continuar', history, more('#biblioteca'), { kind: 'simple', cls: 'squares' })}
-    ${
-      nuevo
-        ? `<section class="hero">
-      ${art(nuevo)}
-      <div class="hero-text">
-        <span class="pill">Nuevo</span>
-        <h2>${nuevo.title} llega a ROME Games</h2>
-        <p>${nuevo.summary}</p>
-        <a class="btn primary" href="#jugar/${nuevo.id}">Jugar</a>
-      </div>
-      <a class="hero-link" href="${link(nuevo)}" aria-label="Ficha de ${nuevo.title}"></a>
-      <small>Para todos · ${nuevo.author}</small>
-    </section>`
-        : ''
-    }
-
+    <section id="friends-home" aria-label="Amigos"></section>
     <section class="recs">
       <div class="shelf-head"><h2>Recomendados para ti</h2>${more('#descubrir')}</div>
-      <div class="grid wide-grid">${picks.map((g) => tile(g, 'wide')).join('')}
-        <a class="tile studio-tile" href="#crear"><span class="thumb">${icon('build')}</span><h3>Crea tu juego con ROME Studio</h3><span class="meta">Gratis · Windows</span></a>
-      </div>
+      <div class="grid wide-grid">${picks.map((g) => tile(g, 'wide')).join('')}</div>
     </section>
-    <section class="styles-home">
-      <div class="split-head"><h2>Tu estilo</h2><a href="#mercado">Ver mercado ›</a></div>
-      <div class="styles-row"><a href="#avatar"><div><b>Personaliza tu avatar</b><span>Prueba el editor 3D y 2D</span></div>${character(currentAvatar(social.profile)||{...baseLook,cap:2,jacket:2,glasses:1})}</a>
-      ${items.filter(i=>i.game).map(i=>`<a href="#mercado/${i.sku}"><div><b>${i.name}</b><span>${escape(games.find(g=>g.id===i.game)?.title||'Premio del juego')}</span></div>${character(equip({...baseLook,hat:0},i),false,i.slot)}</a>`).join('')}</div>
-    </section>
-    <section class="people">
-      <h2><a href="#biblioteca/siguiendo">${sigues.length ? `Siguiendo (${sigues.length})` : 'Creadores'} <span aria-hidden="true">›</span></a></h2>
-      <div class="people-row">
-        <a class="person" href="#descubrir"><span class="circle">${icon('follow')}</span>Seguir creadores</a>
-        ${gente.map((g) => `<a class="person" href="${origin(g)}"><span class="circle">${authorImg}</span>${g.author}</a>`).join('')}
-      </div>
-    </section>
+    ${shelf('Continuar', history, more('#biblioteca'), { kind: 'simple', cls: 'squares' })}
+    <details id="home-chat" hidden>
+      <summary>${icon('message')} Chat <span data-unread hidden></span>${icon('downchev')}</summary>
+      <div class="chat-shortcuts"></div>
+      <a href="#mensajes">Abrir mensajes <span aria-hidden="true">›</span></a>
+    </details>
   </div>`;
-  const el=$('#friends-home');initialState.then(()=>{if(el?.isConnected)community.home(el)});
+  const el = $('#friends-home');
+  const chat = $('#home-chat');
+  chat.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      chat.open = false;
+      chat.querySelector('summary').focus();
+    }
+  });
+  initialState.then(() => {
+    if (!el.isConnected) return;
+    counts();
+    community.home(el);
+  });
   arrows();
 }
 
@@ -507,6 +483,7 @@ function actions(g) {
 function facts(g) {
   const rows = [
     ['Favoritos', social.offline ? '' : num(likes(g).favorites)],
+    ['ID de juego', g.gameId ? String(g.gameId) : ''],
     ['Creado', date(g.created)],
     ['Actualizado', date(g.updated)],
     ['Género', `<a href="#descubrir/${categories[g.genre]}">${g.genre}</a>`],
@@ -516,7 +493,7 @@ function facts(g) {
     ['Acceso',({public:'Público',private:'Privado',invite:'Por invitación',suspended:'En revisión'})[social.plays?.[g.id]?.mode]],
     ['Dispositivos', devices(g)],
     ['Pantalla', screens[g.orientation] || ''],
-    ['Premio de avatar',items.filter(i=>i.game===g.id).map(i=>`<a href="#mercado/${i.sku}">${i.name} · Ver en el mercado</a>`).join('')],
+    ['Premio de avatar',[...items,...(social.creatorItems || [])].filter(i=>i.game===g.id).map(i=>`<a href="#mercado/${encodeURIComponent(i.sku)}">${escape(i.name)} · Ver en el mercado</a>`).join('<br>')],
     ['Partida guardada', `<a href="#partida/${g.id}">${cloudOn(social.profile,g)?'Nube y dispositivo':'Configurar la nube'}</a>`],
   ];
   return rows
@@ -531,7 +508,7 @@ function detailPanel(g, key) {
   if (!g.badges?.length) delete list.insignias;
   if (!Object.hasOwn(list, key)) key = 'info';
   const content = {
-    info: () => `<h2 class="desc-title">Descripción</h2><p>${g.description}</p>
+    info: () => `<h2 class="desc-title">Descripción</h2><p>${escape(g.description)}</p>
       <h3>Versión ${g.version}</h3><p>${escape(g.notes||'')}</p>
       <div class="cluster">${g.avatar?'<a class="btn" href="#avatar">Editar mi avatar</a>':''}<a class="btn" href="#partida/${g.id}">Mi partida</a><a class="btn" href="#comunidades/juego/${g.id}">Comunidades del juego</a>
       <a class="btn minor" href="#reportar/game/${g.id}">Denunciar una copia o problema</a></div>`,
@@ -562,9 +539,9 @@ function details(g, key) {
           <span>${devices(g)}</span>
           ${turn ? `<span title="Se juega en ${screens[g.orientation].toLowerCase()}">${turn}</span>` : ''}
         </div>
-        <a class="play-btn" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">${icon('play')}</a>
+        <a class="play-btn" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${g.title}">${icon('play')}</a>
         <span class="note">Descarga inicial ${size(g)}${g.gpuBytes?' a '+size({bytes:g.gpuBytes}):''} · sin cuenta</span>
-        ${g.gpuBytes?`<button class="graphics-current" data-act="graphics">${icon('settings')} API gráfica · <span data-api-label>${modes[preference()]}</span></button><a class="launch-safe" href="#jugar/${g.id}/webgl2">Jugar con WebGL 2</a><a class="launch-safe" href="#jugar/${g.id}/webgpu">Jugar con WebGPU</a>`:''}
+        ${g.gpuBytes?`<button class="graphics-current" data-act="graphics">${icon('settings')} API gráfica · <span data-api-label>${modes[preference()]}</span></button><a class="launch-safe" href="#jugar/${g.gameId || g.id}/webgl2">Jugar con WebGL 2</a><a class="launch-safe" href="#jugar/${g.gameId || g.id}/webgpu">Jugar con WebGPU</a>`:''}
         ${score ? `<div class="record" title="Tu récord en este dispositivo">${icon('trophy')}Tu récord: ${num(score)} pts</div>` : ''}
         <div id="social">${actions(g)}</div>
       </div>
@@ -575,16 +552,47 @@ function details(g, key) {
   </div>
   <div class="playbar">
     <div><strong>${g.title}</strong><span>${size(g)} · se guarda solo</span></div>
-    <a class="play-btn" href="#jugar/${g.id}">${icon('play')}Jugar</a>
+    <a class="play-btn" href="#jugar/${g.gameId || g.id}">${icon('play')}Jugar</a>
   </div>`;
   detailPanel(g, key);
 }
-function counts(){
-  const invitations=social.profile?.requests||0;
-  $('#requests').hidden=!invitations;
-  $('#requests').textContent=invitations;
-  const unread=social.profile?.unread||0;
-  document.querySelectorAll('[data-unread]').forEach(el=>{el.hidden=!unread;el.textContent=unread>99?'99+':unread});
+const noticeButton = $('#notice-toggle');
+const notices = $('#notices');
+function showNotices(open) {
+  notices.hidden = !open;
+  noticeButton.setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', (event) => {
+  const chat = $('#home-chat[open]');
+  if (chat && !chat.contains(event.target)) chat.open = false;
+  if (noticeButton.contains(event.target)) showNotices(notices.hidden);
+  else if (!notices.hidden && (!notices.contains(event.target) || event.target.closest('a'))) showNotices(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !notices.hidden) {
+    showNotices(false);
+    noticeButton.focus();
+  }
+});
+window.addEventListener('hashchange', () => showNotices(false));
+
+function counts() {
+  const me = logged() ? social.profile : null;
+  const invitations = me?.requests || 0;
+  const unread = me?.unread || 0;
+  const count = (el, value) => {
+    el.hidden = !value;
+    el.textContent = value > 99 ? '99+' : value;
+  };
+  count($('#requests'), invitations);
+  count($('#notices .count-dot'), invitations);
+  count($('#notice-toggle .count-dot'), invitations + unread);
+  noticeButton.setAttribute('aria-label', invitations + unread ? `Notificaciones (${invitations + unread})` : 'Notificaciones');
+  document.querySelectorAll('[data-unread]').forEach((el) => count(el, unread));
+  const balance = $('#header-stars');
+  balance.hidden = !Number.isSafeInteger(me?.stars);
+  balance.querySelector('b').textContent = balance.hidden ? '' : num(me.stars);
+  balance.setAttribute('aria-label', balance.hidden ? 'Estrellas' : `${num(me.stars)} estrellas disponibles. Ir al mercado`);
 }
 async function updateCounts(){
   const me=social.profile;
@@ -600,7 +608,7 @@ async function updateCounts(){
 }
 setInterval(updateCounts,30000);
 function refresh() {
-  const display = logged() ? escape(social.profile?.handle||social.name) : 'Invitado';
+  const display = logged() ? markedName(social.profile?.handle || social.name, social.profile) : 'Invitado';
   account.innerHTML = logged()
     ? `<span class="avatar">${face()}</span>`
     : icon('user') + '<span>Entrar</span>';
@@ -633,6 +641,10 @@ async function loadState() {
     const data = await request('state', null, token);
     if (v !== revision) return;
     social = data;
+    for(const g of games) {
+      const n=data.plays?.[g.id]?.gameId;
+      if(Number.isSafeInteger(n)&&n>0)g.gameId=n;
+    }
   } catch (error) {
     if (v !== revision) return;
     if (error.status === 401) {
@@ -866,7 +878,7 @@ function handle(button) {
       if (!logged()) login();
       else
         dialog(
-          escape(social.name),
+          markedName(social.name, social.profile),
           `<p>Cuenta de ${({rome:'ROME',google:'Google',discord:'Discord'})[social.provider]||'ROME'}</p>
         <div class="cluster"><a class="btn" href="#perfil" data-act="close">Mi perfil</a><a class="btn" href="#avatar" data-act="close">Editar avatar</a>
         ${social.provider==='rome'&&social.mail?`<button class="btn" data-act="email">${social.verified?'Cambiar correo':'Vincular correo'}</button>`:''}</div>
@@ -1052,7 +1064,7 @@ async function route(typing = false) {
   const id = ++routeId;
   const [page = 'inicio', slug, key] = (location.hash.slice(1) || 'inicio').split('/');
   if (small.matches) setMenu(false);
-  if (page === 'juego' && current && current.id === slug && $('#panel') && !modal.open) {
+  if (page === 'juego' && current && current === find(slug) && $('#panel') && !modal.open) {
     detailPanel(current, key);
     return;
   }
@@ -1114,7 +1126,18 @@ async function route(typing = false) {
   wantSearch = false;
   if (page === 'biblioteca') return library(slug);
   if (page === 'creador' && current) return creator(current);
+  if (page === 'registro') {
+    history.replaceState(null,'',location.pathname+'#inicio');
+    await route();
+    await initialState;
+    if (location.hash === '#inicio' && !logged()) login('signup');
+    return;
+  }
   if (page === 'juego' && current) return details(current, key);
+  if (page === 'juego' || page === 'jugar') {
+    main.innerHTML='<section class="blank-state"><h1>Juego no encontrado</h1><p>Revisa el número del juego o elige otro del catálogo.</p><a class="btn" href="#descubrir">Ver juegos</a></section>';
+    return;
+  }
   if(community.match(page)){
     document.title=community.match(page)+' · ROME Games';
     await initialState;
@@ -1126,7 +1149,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=10');
+    const { mount } = await import('./rome-player.js?v=11');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
@@ -1159,8 +1182,12 @@ let initialState=loadState();
 const recovery=location.hash.match(/^#(verificar|restablecer)\/([a-zA-Z0-9_-]{43})$/);
 if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
-  const response = await fetch('./catalog.json?v=20');
+  const response = await fetch('./catalog.json?v=21');
   games = await response.json();
+  for(const g of games) {
+    const n=social.plays?.[g.id]?.gameId;
+    if(Number.isSafeInteger(n)&&n>0)g.gameId=n;
+  }
   await route();
   if(recovery)login(recovery[1]==='verificar'?'verify':'reset',recovery[2]);
 } catch {

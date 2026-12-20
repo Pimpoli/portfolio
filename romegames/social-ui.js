@@ -1,9 +1,10 @@
-import { colors, names, character } from './appearance.js?v=2';
+import { markedName, nameError } from './accounts.js?v=2';
+import { colors, names, character } from './appearance.js?v=4';
 import { icon } from './icons.js?v=7';
-import { dressing, preview } from './dressing.js?v=1';
-import { friends, chat, strip } from './friends.js?v=1';
-import { request } from './api.js';
-import { cloudKey, cloudOn } from './launch.js?v=3';
+import { dressing, preview } from './dressing.js?v=3';
+import { friends, chat, strip } from './friends.js?v=2';
+import { request } from './api.js?v=2';
+import { cloudKey, cloudOn } from './launch.js?v=4';
 
 const pages = {
   amigos: 'Amigos',
@@ -70,16 +71,18 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
   const api = (op, fields = {}, path = 'social') => request(path, { op, ...fields }, get().token);
   const game = (op, fields) => api(op, fields, 'play');
   const error = (e) =>
-    ({
+    nameError(e.code) ||
+    {
       400: 'Revisa los datos. Usa un nombre válido y evita los nombres reservados.',
       401: 'Inicia sesión para continuar.',
       403: 'Tu cuenta no tiene acceso a esta acción.',
       404: 'No se encontró este contenido o perfil.',
       409: 'El nombre ya existe o se actualizó la partida. Actualiza la página.',
       429: 'Has hecho varias solicitudes. Inténtalo en un minuto.',
-    })[e.status] || 'No se pudo conectar. Vuelve a intentarlo.';
+    }[e.status] ||
+    'No se pudo conectar. Vuelve a intentarlo.';
   const person = (p, open = true) =>
-    `<${open ? 'a href="#perfil/' + p.id + '"' : 'span'} class="id-card"><span class="portrait">${character(p.avatar, true)}</span><span><b>@${esc(p.handle)}</b>${p.role ? `<small>${roles[p.role]}</small>` : ''}</span></${open ? 'a' : 'span'}>`;
+    `<${open ? 'a href="#perfil/' + (p.userId || p.id) + '"' : 'span'} class="id-card"><span class="portrait">${character(p.avatar, true)}</span><span><b>${markedName('@' + p.handle, p)}</b>${p.role ? `<small>${roles[p.role]}</small>` : ''}</span></${open ? 'a' : 'span'}>`;
   const editPrompt = () => (get().social.profile ? nav('editar', 'Elegir un nombre público', 'primary') : invite);
   const editHelp = () =>
     box(
@@ -109,9 +112,9 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
             ? rel(p.id, 'ask')
             : '';
     return `<section class="surface profile-banner"><div class="profile-view"></div>
-      <div><h2>@${esc(p.handle)}</h2>${playing ? nav('juego/' + playing.id, 'Jugando a ' + esc(playing.title)) : p.online ? '<span class="online-tag">En línea</span>' : ''}<p>${esc(p.bio)}</p>
+      <div><h2>${markedName('@' + p.handle, p)}</h2>${p.userId ? `<small>ID de usuario · ${Number(p.userId)}</small>` : ''}${playing ? nav('juego/' + (playing.gameId || playing.id), 'Jugando a ' + esc(playing.title)) : p.online ? '<span class="online-tag">En línea</span>' : ''}<p>${esc(p.bio)}</p>
       <div class="cluster counters">${['friends', 'followers', 'following'].map((k) => `<span><b>${p[k]}</b> ${tabs[k]}</span>`).join('')}</div>
-      <div class="cluster">${own ? nav('editar', 'Editar perfil', 'primary') + nav('avatar', 'Personalizar avatar') + nav('perfil/' + p.id, 'Enlace público') : me?.handle ? friends + rel(id, p.follows ? 'unfollow' : 'follow') + rel(id, 'block') + report('person', id) : editPrompt()}</div></div></section>`;
+      <div class="cluster">${own ? nav('editar', 'Editar perfil', 'primary') + nav('avatar', 'Personalizar avatar') + nav('perfil/' + (p.userId || p.id), 'Enlace público') : me?.handle ? friends + rel(id, p.follows ? 'unfollow' : 'follow') + rel(id, 'block') + report('person', id) : editPrompt()}</div></div></section>`;
   };
   const symbols = ['game', 'bolt', 'trophy', 'group', 'build', 'heart', 'compass', 'star'];
   const symbolNames = ['Mando', 'Rayo', 'Trofeo', 'Equipo', 'Cubo', 'Corazón', 'Brújula', 'Estrella'];
@@ -127,7 +130,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       .join('')}</div>`;
   const clubCard = (c, me) => `<article class="club-tile">
     <a href="#comunidad/${c.id}"><div class="club-art" style="--ink:${colors[c.color]}">${badge(c)}</div>
-    <h2>${esc(c.name)}</h2><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'} · ${c.private ? 'Con aprobación' : 'Abierta'}</small><p>${esc(c.about)}</p></a>
+    <h2>${markedName(c.name, c, true)}</h2><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'} · ${c.private ? 'Con aprobación' : 'Abierta'}</small><p>${esc(c.about)}</p></a>
     ${me?.handle && !c.role ? btn('join', c.private ? 'Solicitar acceso' : 'Unirme', c.id, '', 'primary') : nav('comunidad/' + c.id, c.role === 'request' ? 'Solicitud enviada' : c.role ? roles[c.role] + ' · Ver grupo' : 'Ver comunidad')}</article>`;
   const aboutClub = (c = {}) =>
     field('about', 'Descripción', 240, 2, esc(c.about || ''), true) +
@@ -202,9 +205,9 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
           ? btn('leave', inside ? 'Salir del grupo' : 'Cancelar solicitud', id)
           : btn('join', c.private ? 'Solicitar acceso' : 'Unirme', id, '', 'primary');
     return `${clubNav('comunidades')}
-    <div class="club-hero" style="--ink:${colors[c.color]}">${badge(c)}<div><h2>${esc(c.name)}</h2><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'} · ${c.private ? 'Con aprobación' : 'Abierta'} ${c.role ? ' · ' + roles[c.role] : ''}</small><p>${esc(c.about)}</p></div>
+    <div class="club-hero" style="--ink:${colors[c.color]}">${badge(c)}<div><h2>${markedName(c.name, c, true)}</h2><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'} · ${c.private ? 'Con aprobación' : 'Abierta'} ${c.role ? ' · ' + roles[c.role] : ''}</small><p>${esc(c.about)}</p></div>
     <div class="cluster">${me?.handle ? tools : editPrompt()}${c.role === 'owner' ? '' : report('club', id)}</div></div>
-    ${featured ? `<a href="#juego/${featured.id}" class="featured-game"><img src="${esc(featured.icon)}" alt=""><div><small>Juego destacado</small><b>${esc(featured.title)}</b></div>${icon('play')}</a>` : ''}
+    ${featured ? `<a href="#juego/${featured.gameId || featured.id}" class="featured-game"><img src="${esc(featured.icon)}" alt=""><div><small>Juego destacado</small><b>${esc(featured.title)}</b></div>${icon('play')}</a>` : ''}
     ${c.role === 'owner' ? box('<details><summary>Ajustes de la comunidad</summary>' + form('editClub', aboutClub(c), 'Guardar cambios', id) + btn('deleteClub', 'Eliminar comunidad', id, '', 'minor') + '</details>') : ''}
     ${
       !inside && c.private
@@ -226,7 +229,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
   async function create(me) {
     const instructions = `<div class="surface maker"><h2>Publica tu juego en ROME</h2><p>Prepara tu proyecto, prueba el juego en web y solicita una revisión.</p>
     <div class="cluster"><a href="../ROME-Studio/" class="btn primary">Descargar ROME Studio</a>
-    <a href="./sdk/rome_player.gd" download class="btn">Integración para Godot</a></div></div>
+    <a href="./sdk/rome-avatar.zip" download class="btn">SDK de avatares y premios</a></div></div>
     <div class="card-grid">${box('<h3>1 · Prepara tu juego</h3><p>Conserva el proyecto original en privado. Usa recursos propios o con permiso y prepara una portada horizontal.</p>')}
     ${box('<h3>2 · Exporta para web</h3><p>Prueba controles de móvil y PC. Añade el script de avatar como autoload si tienes un personaje compatible.</p>')}
     ${box('<h3>3 · Pide una revisión</h3><p>Indica el título, cómo se juega y tus derechos de uso. El equipo revisa la propuesta antes de instalar una versión en el servidor.</p>')}</div>
@@ -237,12 +240,12 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         .games.slice(0, 2)
         .map(
           (g) =>
-            `<a href="#juego/${g.id}"><img loading="lazy" alt="Portada de ${esc(g.title)}" src="${esc(g.cover)}"><strong>${esc(g.title)}</strong></a>`,
+            `<a href="#juego/${g.gameId || g.id}"><img loading="lazy" alt="Portada de ${esc(g.title)}" src="${esc(g.cover)}"><strong>${esc(g.title)}</strong></a>`,
         )
         .join('')}</div>
       <p>En la propuesta describe los controles, plataformas y permisos sobre los recursos. El equipo revisa el arranque, el guardado y el paquete de distribución antes de publicarlo. Conserva en privado el proyecto editable y las credenciales.</p>
     </details>`)}
-    ${box('<details><summary>Cómo usar el avatar en tu juego</summary><p>En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.</p><p>En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes los colores en hexadecimal, la vista <code>dim</code> (2 o 3), <code>motion</code> (0 a 3), la expresión y el emblema. Los campos <code>cap</code>, <code>back</code>, <code>glasses</code> y <code>jacket</code> corresponden a artículos del inventario. Cero indica una ranura vacía. El juego necesita modelos o imágenes propios para cada pieza adicional. El campo <code>hat</code> mantiene la compatibilidad con los accesorios básicos. El juego no recibe los datos de tu cuenta.</p></details>')}`;
+    ${box('<details><summary>Cómo usar el avatar en tu juego</summary><p>Guarda ambos archivos .gd del SDK en la misma carpeta. En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.</p><p>En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes los colores en hexadecimal, la vista <code>dim</code> (2 o 3), <code>motion</code> (0 a 3), la expresión y el emblema. Los campos <code>cap</code>, <code>back</code>, <code>glasses</code> y <code>jacket</code> corresponden a artículos del inventario. Cero indica una ranura vacía. El SDK monta la ropa y los accesorios en los cuerpos R6 y R15, incluida la proyección plana. En JavaScript, getWearables() entrega las mallas de creador indicadas por custom. Para premiar a un jugador usa <code>JugadorROME.conceder("res://premios/visera.glb")</code>. El recolector del SDK prepara los modelos referenciados y su manifiesto para revisión junto al juego. El campo <code>hat</code> mantiene la compatibilidad con los accesorios básicos. El juego no recibe los datos de tu cuenta.</p></details>')}`;
     if (!me) return instructions + invite;
     const dash = await game('dashboard');
     return (
@@ -312,7 +315,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       return box(`<h2>${esc(g.title)}</h2><p>${data.stamp ? 'Última copia en la nube · ' + when(data.stamp) : 'Todavía no hay una copia en la nube.'}</p>
       <p>Al activar la sincronización se subirá el progreso de este navegador a tu cuenta. Hazlo solo si la partida local es tuya. Puedes desactivarla sin borrar la copia guardada.</p>
       <div class="cluster">${btn('cloud', on ? 'Desactivar sincronización' : 'Activar sincronización', g.id, '', 'primary')}
-      ${data.backup ? btn('restore', 'Recuperar copia anterior', g.id, String(data.rev)) : ''}${nav('juego/' + g.id, 'Volver al juego')}</div>`);
+      ${data.backup ? btn('restore', 'Recuperar copia anterior', g.id, String(data.rev)) : ''}${nav('juego/' + (g.gameId || g.id), 'Volver al juego')}</div>`);
     }
     if (
       page === 'reportar' &&

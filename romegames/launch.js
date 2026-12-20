@@ -1,6 +1,7 @@
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
-import { request } from './api.js';
-import { gameAvatar, items } from './appearance.js?v=2';
+import { request } from './api.js?v=2';
+import { garments } from './items.js?v=1';
+import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=4';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
@@ -84,7 +85,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
   overlay.innerHTML = `<div class="boot-body"><img alt="" src="${game.icon}"><h2>${game.title}</h2>
     <p role="status"></p><progress aria-label="Carga del juego" max="100"></progress><small></small>
     <div class="boot-buttons" hidden><button class="btn primary" data-boot="retry">Reintentar</button>
-    <button class="btn" data-boot="safe">Usar WebGL 2</button><a class="btn" href="#juego/${game.id}">Salir</a></div>
+    <button class="btn" data-boot="safe">Usar WebGL 2</button><a class="btn" href="#juego/${game.gameId || game.id}">Salir</a></div>
     <div class="boot-choice" hidden><button class="btn primary" data-boot="cloud">Restaurar la nube</button>
     <button class="btn" data-boot="device">Jugar solo en este dispositivo</button></div></div>`;
   frame.after(overlay);
@@ -119,7 +120,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     if (!active || signal.aborted) return;
     active = false;
     clear();
-    location.hash = '#juego/' + game.id;
+    location.hash = '#juego/' + (game.gameId || game.id);
   }
   function clear() {
     clearTimeout(exitTimer);
@@ -151,12 +152,58 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
       phase === 'download' ? 60000 : 45000,
     );
   }
+  const avatar = game.avatar ? gameAvatar(profile) || resolve(baseLook) : null;
+  const model =
+    avatar && avatar.style !== 1 ? import('./studio.js?v=1').then(({ studio }) => studio[avatar.rig || 15]) : null;
+  let wearables = {},
+    pulsed = false;
+  const awards = new Map();
+  function queueAward(key) {
+    if (typeof key !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(key)) return;
+    const reply = (status) => tell('awardResult', { key, status });
+    if (!token) return reply('guest');
+    if (!awards.has(key)) {
+      if (awards.size >= 32) return reply('denied');
+      awards.set(key, 'queued');
+    }
+    const state = awards.get(key);
+    if (state === 'sending') return;
+    if (state !== 'queued') return reply(state);
+    if (!pulsed) return;
+    const run = serial;
+    awards.set(key, 'sending');
+    play('grant', { ticket, key })
+      .then(({ name, added }) => {
+        if (run !== serial || !active || signal.aborted) return;
+        awards.set(key, 'owned');
+        reply(added ? 'granted' : 'owned');
+        if (!added) return;
+        const notice = document.createElement('div');
+        notice.className = 'game-gift';
+        notice.setAttribute('role', 'status');
+        notice.textContent = '★ ' + name + ' en tu inventario';
+        frame.parentElement.querySelector('.game-gift')?.remove();
+        frame.after(notice);
+        setTimeout(() => notice.remove(), 5200);
+      })
+      .catch((e) => {
+        if (run !== serial || !active || signal.aborted) return;
+        const denied = [400, 401, 403, 404].includes(e.status);
+        if (denied) awards.set(key, 'denied');
+        else awards.delete(key);
+        reply(denied ? 'denied' : 'error');
+      });
+  }
   function heartbeat() {
+    const run = serial;
     if (!document.hidden && active && readyOnce) {
       if (performance.now() - lastFrame > 55000) return fail('La imagen dejó de responder.');
       play('pulse', { ticket })
         .then(({ reward }) => {
-          if (!reward || signal.aborted) return;
+          if (run !== serial || !active || signal.aborted) return;
+          pulsed = true;
+          for (const [key, state] of awards) if (state === 'queued') queueAward(key);
+          if (!reward) return;
           const item = items.find((i) => i.sku === reward.sku);
           const message = document.createElement('div');
           message.className = 'game-gift';
@@ -198,6 +245,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
   }
   let retried = false;
   async function start(compat = false, fallback = false) {
+    pulsed = false;
+    awards.clear();
     retried = fallback;
     const run = ++serial;
     clear();
@@ -220,10 +269,16 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     frame.src = 'about:blank';
     cloud = cloudOn(profile, game);
     try {
-      const [access, copy, legacy] = await Promise.all([
+      const [access, copy, legacy, studio, equipped] = await Promise.all([
         play('launch'),
         cloud ? play('read').catch(() => null) : null,
         previous(game.id),
+        model,
+        garments(avatar).catch(() => {
+          if (run === serial && !signal.aborted)
+            toast('No se pudo descargar un accesorio. Vuelve a entrar para reintentarlo.');
+          return {};
+        }),
       ]);
       if (run !== serial || signal.aborted) return;
       if (cloud && !copy) {
@@ -232,6 +287,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
       }
       save = copy?.rev ? copy.data : legacy;
       rev = copy?.rev || 0;
+      if (studio) avatar.studio = studio;
+      wearables = equipped;
       ticket = access.ticket;
       if (!/^[\w-]{32}$/.test(ticket)) throw Error();
       active = true;
@@ -257,10 +314,20 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     if (!active || e.origin !== origin || e.source !== frame.contentWindow || data?.rome !== 1) return;
     if (data.type === 'hello' && !initialized) {
       initialized = true;
-      tell('init', { simple, mode, save, cloud, avatar: gameAvatar(profile) });
+      tell('init', {
+        simple,
+        mode,
+        save,
+        cloud,
+        avatar,
+        wearables,
+        userId: profile?.handle ? profile.userId : 0,
+        gameId: game.gameId,
+      });
       return;
     }
     if (!initialized) return;
+    if (data.type === 'award') return queueAward(data.key);
     // El motor ya cerró la partida y entregó su último guardado.
     // Cambiar de ruta libera el iframe, los temporizadores y la pantalla completa.
     if (data.type === 'exit') return backToGame();

@@ -37,7 +37,8 @@
     "gpuBytes": 0,
     "avatar": false,
     "notes": "Arranque con confirmación de imagen, partidas en la nube opcionales y juego aislado del portal.",
-    "license": "Rocket Meteor · Todos los derechos reservados"
+    "license": "Rocket Meteor · Todos los derechos reservados",
+    "gameId": 2
   },
   {
     "id": "press-the-button",
@@ -45,7 +46,7 @@
     "genre": "Idle",
     "subgenre": "Aventura de botones",
     "summary": "Pulsa el botón, junta oro, mejora tu equipo y renace para llegar más lejos.",
-    "description": "Un juego hecho con ROME Studio a partir de la versión de Roblox. Pulsa el botón para ganar oro, compra mejoras y objetos, y cuando quieras empezar de nuevo con ventaja, renace. Tu partida se guarda en este navegador.",
+    "description": "Pulsa el botón rojo para conseguir oro, mejora tus ganancias y renace para empezar otra ronda con ventaja. Personaliza tu avatar de ROME antes de entrar. La primera pulsación manual con sesión iniciada desbloquea las Antenas de Pulso. Tu partida se guarda en el dispositivo y puedes activar el guardado en la nube desde la ficha.",
     "controls": "Usa el ratón o toca la pantalla.",
     "keyboard": "Mueve el ratón y haz clic en los botones y en el botón rojo.",
     "touch": "Toca el botón rojo y los menús.",
@@ -54,8 +55,8 @@
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-20",
-    "version": 5,
-    "bytes": 30367769,
+    "version": 6,
+    "bytes": 30409283,
     "badges": [],
     "orientation": "landscape",
     "web": "isolated",
@@ -67,11 +68,12 @@
     ],
     "icon": "games-web/press-the-button/icon.webp",
     "video": "games-web/press-the-button/video.mp4",
-    "silentVersion": 5,
-    "assetHash": "f70011572f2107d1178ac28bc8d3324bb0f417f3a0cae526b60e6249e7ab3f9b",
-    "gpuBytes": 33096409,
+    "silentVersion": 6,
+    "assetHash": "537029cf2d04869802f7216fe58d8bda821e11c7ae595c061a2a37dfa92343df",
+    "gpuBytes": 33137921,
     "avatar": true,
-    "notes": "Menú en el idioma del dispositivo, avatar de frente y clics alineados en pantalla completa. Descarga más ligera y selección de WebGPU o WebGL 2.",
-    "license": "Rocket Meteor · Todos los derechos reservados"
+    "notes": "Tu avatar de ROME llega con cuerpo R6 o R15, ropa, accesorios y animaciones en 3D o 2D. Elige Clásico o ROME, personaliza las proporciones y pulsa el botón para desbloquear las Antenas de Pulso.",
+    "license": "Rocket Meteor · Todos los derechos reservados",
+    "gameId": 1
   }
 ]

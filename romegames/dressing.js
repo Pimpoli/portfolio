@@ -4,14 +4,17 @@ import {
   currentAvatar,
   character,
   resolve,
-  items,
+  items as builtins,
+  equippedItem,
+  creatorSku,
   names,
   slots,
   colors,
   skins,
   equip,
-} from './appearance.js?v=2';
-import { pose, mixPose } from './motion.js?v=1';
+} from './appearance.js?v=4';
+import { pose, mixPose } from './motion.js?v=3';
+import { paintItems } from './items.js?v=1';
 import { icon } from './icons.js?v=7';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
@@ -29,14 +32,19 @@ const categories = {
   saved: 'Conjuntos',
 };
 const palette = { suit: 'Camiseta', legs: 'Pantalón', accent: 'Detalles', skin: 'Tono de piel' };
-const gameName = (g) => (g === 'meteor-miner' ? 'Meteor Miner' : 'Press the Button');
 const star = `<span class="star-coin" aria-hidden="true">${icon('star')}</span>`;
 const button = (k, label, extra = '', pressed = null) =>
   `<button type="button" data-fit="${k}" class="${extra}" ${pressed === null ? '' : 'aria-pressed="' + pressed + '"'}>${label}</button>`;
 const circle = (k, glyph, text) =>
   `<button type="button" class="viewport-btn" data-view="${k}" aria-label="${text}" title="${text}">${glyph}</button>`;
 const article = (item, v) =>
-  character(equip({ ...v, cap: 0, hat: 0, glasses: 0, back: 0, jacket: 0 }, item), false, item.slot);
+  creatorSku(item.sku)
+    ? `<canvas data-piece-sku="${item.sku}" aria-hidden="true"></canvas>`
+    : character(
+        equip({ ...v, custom: undefined, cap: 0, hat: 0, glasses: 0, back: 0, jacket: 0, pants: 0 }, item),
+        false,
+        item.slot,
+      );
 function segments(el) {
   return {
     torso: el.querySelector('[data-torso]'),
@@ -45,13 +53,16 @@ function segments(el) {
     legs: Array.from(el.querySelectorAll('[data-leg]')),
   };
 }
-function paint2({ torso, head, arms, legs }, p) {
+function paint2({ torso, head, arms, legs }, p, style) {
   torso.setAttribute('transform', `translate(${p.side * 57} ${-p.lift * 52}) rotate(${-p.lean * 50} 110 165)`);
   head.setAttribute('transform', `rotate(${-p.head * 60} 110 109)`);
   for (const [i, sign] of ['L', 'R'].entries()) {
     const side = i * 2 - 1;
     const angle = -(p['arm' + sign] + p['elbow' + sign] * 0.58) * 57.3;
-    arms[i].setAttribute('transform', `rotate(${angle} 45 134) translate(0 ${p['swing' + sign] * 9})`);
+    arms[i].setAttribute(
+      'transform',
+      `rotate(${angle} ${style === 0 ? '60 128' : '45 134'}) translate(0 ${p['swing' + sign] * 9})`,
+    );
     legs[i].setAttribute(
       'transform',
       `translate(0 ${-p['lift' + sign] * 62}) rotate(${side * p['stride' + sign] * 17} 22 190)`,
@@ -64,7 +75,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     lost = false,
     opening = false,
     paused = matchMedia('(prefers-reduced-motion: reduce)').matches,
-    yaw = -0.34,
+    yaw = v.dim === 2 ? 0 : -0.34,
     zoom = 1,
     drag = null,
     spinning = false,
@@ -77,10 +88,19 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     frame = 0;
   root.innerHTML = `<div class="turntable"><div class="floor-halo"></div>
   <div class="flat-rig"></div><canvas tabindex="0" aria-label="Avatar 3D. Arrastra o usa las flechas para girarlo."></canvas>
-  <div class="view-top"><div class="switch-flat"><button data-view="3">3D</button><button data-view="2">2D</button></div>
+  <div class="view-top"><div class="switch-flat" role="group" aria-label="Vista"><button type="button" data-view="3">3D</button><button type="button" data-view="2">2D</button></div>
   ${circle('pause', icon('pause'), 'Pausar animación')}</div>
   <div class="view-tools">${circle('spin', icon('orbit'), 'Giro automático')}${circle('minus', '−', 'Alejar')}${circle('plus', '+', 'Acercar')}${circle('home', icon('resetView'), 'Centrar')}</div>
-  <span class="view-instruction"></span></div>`;
+  <span class="view-instruction" aria-live="polite"></span></div>
+  <div class="rig-row">
+    <div class="switch-flat" role="group" aria-label="Estilo de avatar">
+      <button type="button" data-view="style-0">Clásico</button>
+      <button type="button" data-view="style-1">ROME</button>
+    </div>
+    <div class="switch-flat" role="group" aria-label="Tipo de cuerpo">
+      <button type="button" data-view="rig-6" title="Cuerpo de seis piezas">R6</button>
+      <button type="button" data-view="rig-15" title="Cuerpo articulado de quince piezas">R15</button>
+    </div></div>`;
   const $ = (s) => root.querySelector(s),
     canvas = $('canvas'),
     flat = $('.flat-rig');
@@ -109,34 +129,41 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       elapsed += dt;
       blending += dt;
     }
-    if (spinning && v.dim === 3) yaw += dt * 0.64;
+    if (spinning) yaw += dt * 0.64;
     nowPose = pose(v.motion, elapsed);
     if (from && blending < 0.25 && !paused) nowPose = mixPose(from, nowPose, blending * 4);
-    if (v.dim === 3 && rig) {
+    if (rig && !lost) {
       try {
-        rig.render(nowPose, yaw, zoom, elapsed);
+        rig.render(nowPose, yaw, zoom);
       } catch {
         fallback();
       }
-    } else paint2(parts, nowPose);
+    } else paint2(parts, nowPose, v.style);
   }
   function controls() {
     dirty = true;
     for (const dim of [2, 3]) at(dim).setAttribute('aria-pressed', v.dim === dim);
     at('spin').setAttribute('aria-pressed', spinning);
-    at('spin').hidden = v.dim !== 3;
+    for (const kind of [6, 15]) at('rig-' + kind).setAttribute('aria-pressed', v.rig === kind);
+    for (const style of [0, 1]) at('style-' + style).setAttribute('aria-pressed', v.style === style);
+    at('spin').hidden = lost;
+    canvas.setAttribute(
+      'aria-label',
+      `Avatar ${v.style ? 'ROME' : 'Clásico'} R${v.rig} en ${v.dim}D. Arrastra o usa las flechas para girarlo.`,
+    );
     at('3').disabled = lost;
     at('pause').innerHTML = icon(paused ? 'play' : 'pause');
     at('pause').title = paused ? 'Reproducir animación' : 'Pausar animación';
     at('pause').setAttribute('aria-label', at('pause').title);
+    $('.view-instruction').removeAttribute('title');
     $('.view-instruction').textContent = lost
-      ? 'Vista 2D · WebGL no disponible'
-      : v.dim === 3
-        ? rig
+      ? 'Vista básica · WebGL no disponible'
+      : !rig
+        ? 'Preparando el avatar…'
+        : v.dim === 3
           ? 'Arrastra para girar'
-          : 'Preparando la vista 3D…'
-        : 'Vista plana';
-    canvas.hidden = !rig || v.dim !== 3;
+          : 'Vista plana';
+    canvas.hidden = !rig || lost;
     flat.hidden = !canvas.hidden;
     flat.style.transform = `scale(${zoom})`;
   }
@@ -146,16 +173,27 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     v.dim = 2;
     spinning = false;
     controls();
-    onMode(2);
-    notify('Se activó la vista 2D porque el navegador no pudo iniciar WebGL.');
+    onMode(2, v.rig, v.style);
+    notify('El navegador no pudo iniciar WebGL. La vista básica muestra solo las prendas originales de ROME.');
   }
   async function load() {
-    if (opening || lost || rig || v.dim !== 3) return;
+    if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=1');
+      const { figure } = await import('./figure.js?v=3');
       if (!alive || !root.isConnected) return;
-      rig = figure(canvas);
+      rig = figure(
+        canvas,
+        () => {
+          dirty = true;
+        },
+        (message) => {
+          const note = $('.view-instruction');
+          note.textContent = 'Prenda no disponible';
+          note.title = message;
+          notify(message);
+        },
+      );
       rig.update(resolve(v));
       controls();
     } catch {
@@ -171,11 +209,21 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       blending = 0;
       elapsed = paused ? 1.25 : 0;
     }
+    if (lost) data.dim = 2;
+    if (data.dim !== v.dim) {
+      spinning = false;
+      yaw = data.dim === 2 ? 0 : -0.34;
+    }
+    const changed =
+      Object.keys(baseLook).some((k) => !['motion', 'width', 'height'].includes(k) && v[k] !== data[k]) ||
+      Object.keys(slots).some((slot) => v.custom?.[slot] !== data.custom?.[slot]);
     v = data;
-    if (lost) v.dim = 2;
     flat.innerHTML = character(v);
     parts = segments(flat);
-    if (rig && !lost) rig.update(resolve(v));
+    if (rig && !lost) {
+      if (changed) rig.update(resolve(v));
+      else rig.resize(v.width, v.height);
+    }
     controls();
     load();
   }
@@ -205,17 +253,17 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
   root.onclick = (e) => {
     const k = e.target.closest('[data-view]')?.dataset.view;
     if (!k) return;
-    if (k === '3' || k === '2') {
-      v.dim = Number(k);
-      if (v.dim === 2) spinning = false;
-      onMode(v.dim);
-      load();
+    if (/^(?:[23]|rig-(?:6|15)|style-[01])$/.test(k)) {
+      const [property, value] = k.includes('-') ? k.split('-') : ['dim', k];
+      set({ ...v, [property]: Number(value) });
+      onMode(v.dim, v.rig, v.style);
+      return;
     }
     if (k === 'pause') paused = !paused;
     if (k === 'spin') spinning = !spinning;
     if (k === 'plus' || k === 'minus') zoom = Math.min(1.85, Math.max(0.75, zoom + (k === 'plus' ? 0.15 : -0.15)));
     if (k === 'home') {
-      yaw = -0.34;
+      yaw = v.dim === 2 ? 0 : -0.34;
       zoom = 1;
       spinning = false;
     }
@@ -240,7 +288,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     set,
     dispose,
     reveal(item) {
-      yaw = item.slot === 'back' ? Math.PI + 0.48 : -0.34;
+      yaw = item.slot === 'back' ? Math.PI + (v.dim === 2 ? 0 : 0.48) : v.dim === 2 ? 0 : -0.34;
       spinning = false;
       zoom = 1;
       controls();
@@ -255,18 +303,24 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const me = get().social.profile,
     market = page === 'mercado',
     inventory = page === 'inventario';
+  const games = new Map(get().games.map((g) => [g.id, g]));
+  const catalog = (get().social.creatorItems || []).filter(
+    (i) => creatorSku(i.sku) && i.slot !== 'pants' && Object.hasOwn(slots, i.slot) && typeof i.name === 'string',
+  );
+  const items = [...builtins, ...catalog];
+  const gameName = (id) => esc(games.get(id)?.title || 'Premio de juego');
   const owned = (item) => me?.owned?.includes(item.sku);
   const unlocked = (item) => !item || item.index === 0 || !Object.hasOwn(slots, item.slot) || owned(item);
   const initial = normalize(currentAvatar(me));
   let v = { ...initial },
     saved = { ...initial },
-    cat = market || inventory ? 'all' : 'top',
+    cat = market || inventory ? 'all' : 'body',
     filter = 'all',
     q = '',
     selected = items.find((i) => i.sku === slug),
     temp = null;
-  const worn = () => items.filter((i) => v[i.slot] === i.index);
-  const equipped = (i) => v[i.slot] === i.index;
+  const equipped = (i) => equippedItem(v, i);
+  const worn = () => items.filter(equipped);
   const price = (i) =>
     owned(i) ? 'En inventario' : i.game ? gameName(i.game) : i.price ? star + ' ' + i.price : 'Gratis';
   root.innerHTML = `<div class="style-head"><div class="subnav">
@@ -293,6 +347,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         ['free', 'Gratis'],
         ['star', 'Con estrellas'],
         ['game', 'En juegos'],
+        ['creator', 'De creadores'],
         ['new', 'Sin obtener'],
       ]
   )
@@ -304,9 +359,13 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const viewport = preview(
     $('.preview-root'),
     v,
-    (mode) => {
+    (mode, skeleton, style) => {
+      const redraw = v.rig !== skeleton || v.style !== style;
       v.dim = mode;
-      info();
+      v.rig = skeleton;
+      v.style = style;
+      if (redraw) draw();
+      else info();
     },
     toast,
   );
@@ -328,13 +387,18 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function rewards() {
     $('.more-rewards').innerHTML =
       `<div class="split-head"><h2>Premios de los juegos</h2><a href="#mercado">Ir al mercado ›</a></div>
-    <p>Empiezas con 20 estrellas al crear tu cuenta. Inicia sesión y juega unos 40 segundos seguidos para ganar 20 más por juego al día y su accesorio exclusivo la primera vez. Los premios diarios se renuevan a medianoche UTC.</p>
+    <p>Tu cuenta empieza con 20 estrellas. En Press the Button y Meteor Miner, juega unos 40 segundos seguidos para ganar 20 más al día por juego y su accesorio la primera vez. El día cambia a medianoche UTC.${catalog.length ? ' Los premios de creadores tienen sus propios requisitos.' : ''}</p>
     <div class="rewards-list">${items
       .filter((i) => i.game)
       .map((i) => {
-        const g = get().games.find((g) => g.id === i.game);
+        const g = games.get(i.game);
+        const label = owned(i)
+          ? 'En inventario'
+          : creatorSku(i.sku)
+            ? esc(i.hint || 'Ver juego')
+            : star + ' +20 · Jugar';
         return g
-          ? `<a class="prize" href="#juego/${g.id}"><img src="${esc(g.icon)}" alt=""><div><small>${esc(g.title)}</small><strong>${i.name}</strong><span>${owned(i) ? 'En inventario' : star + ' +20 · Jugar'}</span></div>${article(i, v)}</a>`
+          ? `<a class="prize" href="#juego/${g.gameId || g.id}"><img src="${esc(g.icon)}" alt=""><div><small>${esc(g.title)}</small><strong>${esc(i.name)}</strong><span>${label}</span></div>${article(i, v)}</a>`
           : '';
       })
       .join('')}</div>`;
@@ -345,7 +409,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function tile(i) {
     const active = equipped(i);
     return `<button type="button" class="piece" data-fit="try-${i.sku}" aria-pressed="${active}"><span class="piece-art">${article(i, v)}${active ? '<i>' + icon('check') + '</i>' : ''}</span>
-     <strong>${i.name}</strong><small>${price(i)}</small></button>`;
+     <strong>${esc(i.name)}</strong><small>${price(i)}</small></button>`;
   }
   const grid = (html) => `<div class="piece-grid">${html}</div>`;
   function choices(key) {
@@ -359,7 +423,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
           if (key === 'face') {
             d.glasses = 0;
           }
-          return `<button type="button" class="piece" data-fit="${key}-${index}" aria-pressed="${d[key] === v[key] && !(key === 'hat' && v.cap)}">
+          return `<button type="button" class="piece" data-fit="${key}-${index}" aria-pressed="${d[key] === v[key] && !(key === 'hat' && (v.cap || v.custom?.cap))}">
        <span class="piece-art">${character(d, key !== 'mark', key)}</span><strong>${label}</strong></button>`;
         })
         .join(''),
@@ -372,14 +436,40 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       ? button('toggle', equipped(i) ? 'Quitar' : 'Equipar', 'btn primary')
       : !me
         ? button('login', 'Inicia sesión para obtenerlo', 'btn primary')
-        : i.game
-          ? `<a class="btn primary" href="#juego/${i.game}">Ir al juego</a>`
+        : i.game || creatorSku(i.sku)
+          ? games.has(i.game)
+            ? `<a class="btn primary" href="#juego/${games.get(i.game)?.gameId ?? esc(i.game)}">Ir al juego</a>`
+            : '<small>Juego no disponible</small>'
           : me.stars < i.price
             ? button('stars', 'Ganar estrellas', 'btn')
             : button('get', i.price ? 'Canjear por ' + i.price + ' ★' : 'Obtener gratis', 'btn primary');
-    return `<div class="fit-card"><div><small>${slots[i.slot]} · ${price(i)}</small><h3>${i.name}</h3></div>
+    const requirement =
+      creatorSku(i.sku) && !owned(i)
+        ? `<small class="fit-requirement">${esc(i.hint || 'Consigue este artículo en su juego.')}</small>`
+        : '';
+    return `<div class="fit-card"><div><small>${slots[i.slot]} · ${price(i)}</small><h3>${esc(i.name)}</h3>${requirement}</div>
     ${action}${button('end', icon('close') + '<span class="sr-fit">Cerrar vista previa</span>', 'square')}</div>`;
   }
+  function proportions() {
+    const control = (key, label, min, max) => `<label>
+      <span>${label}</span>
+      <input type="range" data-size="${key}" aria-label="${label}" value="${v[key] ?? 100}" step="1" min="${min}" max="${max}" aria-valuetext="${v[key] ?? 100} %">
+      <output>${v[key] ?? 100} %</output></label>`;
+    return `<div class="body-scale"><div><h3>Proporciones</h3>
+      ${button('restoreSize', 'Restablecer', 'text-link')}</div>
+      ${control('height', 'Altura', 85, 115)}${control('width', 'Ancho', 80, 120)}</div>`;
+  }
+  root.addEventListener('input', (e) => {
+    const slider = e.target.closest('[data-size]');
+    if (!slider) return;
+    const key = slider.dataset.size;
+    if (!['height', 'width'].includes(key)) return;
+    v = { ...v, [key]: slider.valueAsNumber };
+    slider.nextElementSibling.textContent = slider.value + ' %';
+    slider.setAttribute('aria-valuetext', slider.value + ' %');
+    viewport.set(v);
+    info();
+  });
   function draw() {
     $('.piece-tabs').innerHTML = Object.entries(market || inventory ? tags : categories)
       .map(([k, name]) => button('tab-' + k, name, '', cat === k))
@@ -390,11 +480,16 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         (i) =>
           (!inventory || owned(i)) &&
           (cat === 'all' || i.slot === cat) &&
-          (i.name + ' ' + slots[i.slot]).toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '').includes(q) &&
+          (i.name + ' ' + slots[i.slot] + ' ' + (games.get(i.game)?.title || ''))
+            .toLocaleLowerCase()
+            .normalize('NFD')
+            .replace(/\p{M}/gu, '')
+            .includes(q) &&
           (filter === 'all' ||
             (filter === 'free' && i.price === 0) ||
             (filter === 'star' && i.price > 0) ||
             (filter === 'game' && i.game) ||
+            (filter === 'creator' && creatorSku(i.sku)) ||
             (filter === 'new' && !owned(i)) ||
             (filter === 'equipped' && equipped(i))),
       );
@@ -404,12 +499,27 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     } else {
       const extra = items.filter(
         (i) =>
-          owned(i) && ({ top: ['cap', 'back'], clothes: ['jacket'], body: ['glasses'] }[cat] || []).includes(i.slot),
+          owned(i) &&
+          ({ top: ['cap', 'back'], clothes: ['jacket', 'pants'], body: ['glasses'] }[cat] || []).includes(i.slot),
       );
       if (cat === 'top') html += '<h3>Accesorios básicos</h3>' + choices('hat');
-      if (cat === 'body') html += swatch('skin') + '<h3>Expresión</h3>' + choices('face');
-      if (cat === 'clothes')
-        html += swatch('suit') + swatch('legs') + swatch('accent') + '<h3>Emblema</h3>' + choices('mark');
+      if (cat === 'body') html += proportions() + swatch('skin') + '<h3>Expresión</h3>' + choices('face');
+      if (cat === 'clothes') {
+        const garment = (slot) => {
+          const item = items.find((i) => i.slot === slot && equipped(i));
+          if (!item) return '';
+          return `<div class="split-head"><h3>${esc(item.name)}</h3>${
+            selected === item && temp
+              ? button('end', 'Cerrar prueba', 'text-link')
+              : button('basic-' + slot, 'Quitar', 'text-link')
+          }</div>`;
+        };
+        html +=
+          (v.jacket >= 5 ? garment('jacket') : swatch('suit')) +
+          (v.pants ? garment('pants') : swatch('legs')) +
+          swatch('accent');
+        if (v.jacket < 5) html += '<h3>Emblema</h3>' + choices('mark');
+      }
       if (cat === 'moves')
         html +=
           grid(
@@ -435,9 +545,11 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
                 !owned(i) &&
                 (cat === 'top'
                   ? ['cap', 'back'].includes(i.slot)
-                  : i.slot === (cat === 'body' ? 'glasses' : 'jacket')),
+                  : cat === 'body'
+                    ? i.slot === 'glasses'
+                    : ['jacket', 'pants'].includes(i.slot)),
             )
-            .slice(0, 4)
+            .slice(0, cat === 'clothes' ? 10 : 4)
             .map(tile)
             .join(''),
         )}`;
@@ -450,6 +562,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       current.parentElement.scrollLeft = Math.max(0, current.offsetLeft - current.parentElement.clientWidth / 3);
     info();
     rewards();
+    if (catalog.length) paintItems(root);
   }
   function change(next, item) {
     v = normalize(next);
@@ -458,7 +571,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     draw();
   }
   function finishTry() {
-    if (temp) v = { ...temp, dim: v.dim, motion: v.motion };
+    if (temp)
+      v = { ...temp, width: v.width, height: v.height, dim: v.dim, rig: v.rig, style: v.style, motion: v.motion };
     selected = null;
     temp = null;
   }
@@ -494,6 +608,11 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const k = e.target.closest('[data-fit]')?.dataset.fit;
     if (!k) return;
     const [op, val] = k.split('-');
+    if (op === 'restoreSize') {
+      change({ ...v, width: 100, height: 100 });
+      $('[data-fit=restoreSize]')?.focus({ preventScroll: true });
+      return;
+    }
     if (op === 'stars') return $('.more-rewards').scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (op === 'login') return login();
     if (op === 'all') {
@@ -520,12 +639,17 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       return;
     }
     if (op === 'toggle' && selected)
-      return change(equipped(selected) ? { ...v, [selected.slot]: 0 } : equip(v, selected), selected);
-    if (op === 'get' && selected) {
+      return change(equipped(selected) ? equip(v, { slot: selected.slot, index: 0 }) : equip(v, selected), selected);
+    if (op === 'get' && selected && !creatorSku(selected.sku)) {
       const item = selected;
-      if (item.price && !confirm('¿Canjear ' + item.price + ' estrellas por ' + item.name + '?')) return;
+      if (
+        item.price &&
+        !confirm(`¿Canjear ${item.price} estrellas por ${item.name}? Te quedarán ${me.stars - item.price} estrellas.`)
+      )
+        return;
       return handle(async () => {
-        Object.assign(me, await api('getItem', { sku: item.sku }));
+        Object.assign(me, await api('getItem', { sku: item.sku, expectedPrice: item.price }));
+        refresh();
         if (selected === item) temp = null;
         draw();
         toast('Artículo añadido al inventario. Guarda el avatar para llevarlo puesto.');
@@ -547,6 +671,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     }
     finishTry();
     if (op === 'end') return change(v);
+    if (op === 'basic' && (val === 'jacket' || val === 'pants')) return change(equip(v, { slot: val, index: 0 }));
     if (op === 'undo') {
       viewport.reveal({});
       return change(saved);
@@ -558,14 +683,22 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         draw();
       });
     if (op === 'random') {
-      const d = { ...baseLook, dim: v.dim, motion: v.motion };
+      let d = {
+        ...baseLook,
+        dim: v.dim,
+        rig: v.rig,
+        style: v.style,
+        width: v.width,
+        height: v.height,
+        motion: v.motion,
+      };
       for (const key of ['suit', 'accent', 'legs', 'face', 'mark', 'skin', 'hat'])
         d[key] = Math.floor(Math.random() * (options[key]?.length || (key === 'skin' ? 6 : 12)));
-      for (const item of items.filter(owned)) if (Math.random() < 0.33) Object.assign(d, equip(d, item));
+      for (const item of items.filter(owned)) if (Math.random() < 0.33) d = equip(d, item);
       return change(d);
     }
     if (Object.hasOwn(options, op) || Object.hasOwn(palette, op)) {
-      if (op === 'face') v.glasses = 0;
+      if (op === 'face') v = equip(v, { slot: 'glasses', index: 0 });
       return change(equip(v, { slot: op, index: Number(val) }));
     }
   });

@@ -1,11 +1,12 @@
-import { character } from './appearance.js?v=2';
+import { markedName } from './accounts.js?v=2';
+import { character } from './appearance.js?v=4';
 import { icon } from './icons.js?v=7';
 const face = (p) =>
   `<span class="face-ball ${p.online || p.playing ? 'here' : ''}">${character(p.avatar, true)}</span>`;
 const gameTitle = (games, p) => games.find((g) => g.id === p.playing)?.title;
 const time = (t) =>
   new Date(t * 1000).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const profile = (p) => `#perfil/${p.id}`;
+const profile = (p) => `#perfil/${p.userId || p.id}`;
 const groupNames = {
   friends: 'Amigos',
   received: 'Solicitudes',
@@ -16,22 +17,60 @@ const groupNames = {
 };
 
 export async function strip(el, { social, token, games }, esc, api) {
-  if (!el || !social.profile?.handle || !token) return;
+  if (!el) return;
+  const me = token && social.profile;
+  const chat = el.parentElement.querySelector('#home-chat');
+  const add = '<span class="face-ball add-ball" aria-hidden="true">+</span>Añadir amigos';
+  if (!me?.handle) {
+    el.innerHTML = `<h2>Amigos</h2><div class="faces-track">
+      ${me ? `<a href="#editar">${add}</a>` : `<button data-act="account">${add}</button>`}
+      <p>${me ? 'Elige un nombre público para conectar con otros jugadores.' : 'Puedes jugar sin cuenta. Inicia sesión para añadir amigos.'}</p>
+    </div>`;
+    return;
+  }
   try {
     const data = await api('contacts');
     if (!el.isConnected) return;
     const list = data.friends.sort((a, b) => Number(!!b.online) - Number(!!a.online));
-    el.innerHTML = `<div class="split-head"><h2>Amigos <span>${list.length}</span></h2><a href="#amigos">Ver todos ›</a></div>
-    <div class="faces-track"><a href="#personas"><span class="face-ball add-ball">${icon('follow')}</span>Añadir</a>
-    ${list
-      .slice(0, 14)
-      .map(
-        (p) =>
-          `<a href="${profile(p)}" title="@${esc(p.handle)}">${face(p)}<b>${esc(p.handle)}</b><small>${esc(gameTitle(games, p) || '')}</small></a>`,
-      )
-      .join('')}
-    ${data.received.length ? `<a href="#amigos/received"><span class="face-ball add-ball">+${data.received.length}</span>Solicitudes</a>` : ''}</div>`;
-  } catch {}
+    const row = `<h2><a href="#amigos">Amigos (${list.length}) <span aria-hidden="true">›</span></a></h2>
+      <div class="faces-track"><a href="#personas">${add}</a>
+      ${list
+        .slice(0, 24)
+        .map(
+          (p) => `<a href="${profile(p)}" title="@${esc(p.handle)}">${face(p)}
+        <b>${markedName(p.handle, p)}</b><small>${esc(gameTitle(games, p) || '')}</small></a>`,
+        )
+        .join('')}
+      ${data.received.length ? `<a href="#amigos/received"><span class="face-ball add-ball">+${data.received.length}</span>Solicitudes</a>` : ''}
+      </div>`;
+    if (row !== el.lastRow) {
+      const offset = el.querySelector('.faces-track')?.scrollLeft || 0;
+      el.innerHTML = row;
+      el.querySelector('.faces-track').scrollLeft = offset;
+      el.lastRow = row;
+    }
+    if (!chat) return;
+    chat.hidden = false;
+    const links = list
+      .filter((p) => p.chat)
+      .slice(0, 8)
+      .map((p) => `<a href="#mensajes/${p.id}">${face(p)}${markedName('@' + p.handle, p)}</a>`)
+      .join('');
+    const shortcuts =
+      links ||
+      (!me.chat
+        ? '<a href="#mensajes">Activar el chat con amigos</a>'
+        : list.length
+          ? '<p>Tus amigos aún no han activado el chat.</p>'
+          : '<a href="#personas">Buscar amigos</a>');
+    if (shortcuts !== chat.lastLinks) {
+      chat.querySelector('.chat-shortcuts').innerHTML = shortcuts;
+      chat.lastLinks = shortcuts;
+    }
+  } catch {
+    if (el.isConnected && !el.lastRow)
+      el.innerHTML = '<h2>Amigos</h2><p>No se pudieron cargar tus contactos. <a href="#amigos">Ver amigos ›</a></p>';
+  }
 }
 export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games, page }) {
   const find = page === 'personas';
@@ -53,7 +92,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
     const stat = blocked
       ? ''
       : p.playing
-        ? `<a class="who-game" href="#juego/${p.playing}">${icon('play')} ${esc(gameTitle(games, p) || 'Jugando')}</a>`
+        ? `<a class="who-game" href="#juego/${games.find((g) => g.id === p.playing)?.gameId || p.playing}">${icon('play')} ${esc(gameTitle(games, p) || 'Jugando')}</a>`
         : `<small>${f ? (p.online ? 'En línea' : 'Sin actividad visible') : esc(p.bio || 'Jugador de ROME')}</small>`;
     const actions = blocked
       ? rel(p.id, 'unblock')
@@ -76,7 +115,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
         : '';
     return `<article class="friend-card"  data-who="${esc(p.handle.toLowerCase())}">
    ${blocked ? face(p) : `<a href="${profile(p)}">${face(p)}</a>`}
-   <div class="friend-data">${blocked ? `<strong>@${esc(p.handle)}</strong>` : `<a href="${profile(p)}"><strong>@${esc(p.handle)}</strong></a>`}
+   <div class="friend-data">${blocked ? `<strong>${markedName('@' + p.handle, p)}</strong>` : `<a href="${profile(p)}"><strong>${markedName('@' + p.handle, p)}</strong></a>`}
    ${stat}</div>
    <div class="friend-ops">${actions}${extra}${f ? `<a class="btn" href="${profile(p)}" aria-label="Ver perfil de ${esc(p.handle)}">•••</a>` : ''}</div></article>`;
   }
@@ -124,7 +163,7 @@ export function chat(root, { api, me, slug, esc, toast, games, refresh, handle }
       visible
         .map(
           (p) => `<a href="#mensajes/${p.id}" ${p.id === open ? 'aria-current="page"' : ''}>${face(p)}
-   <div><strong>@${esc(p.handle)}</strong><small>${esc(!p.chat ? 'Chat desactivado' : p.last?.body || games.find((g) => g.id === p.last?.game)?.title || 'Iniciar conversación')}</small></div>
+   <div><strong>${markedName('@' + p.handle, p)}</strong><small>${esc(!p.chat ? 'Chat desactivado' : p.last?.body || games.find((g) => g.id === p.last?.game)?.title || 'Iniciar conversación')}</small></div>
    ${p.unread ? `<span class="count-dot">${p.unread}</span>` : ''}</a>`,
         )
         .join('') || '<p>Sin amigos en esta lista.</p><a href="#personas">Buscar jugadores ›</a>';
@@ -133,7 +172,7 @@ export function chat(root, { api, me, slug, esc, toast, games, refresh, handle }
   }
   function row(m) {
     const g = games.find((g) => g.id === m.game);
-    return `<div class="line ${m.mine ? 'mine' : ''}"><div class="bubble">${g ? `<a class="chat-game" href="#juego/${g.id}"><img src="${esc(g.icon)}" alt=""><b>${esc(g.title)}</b>${icon('play')}</a>` : ''}${esc(m.body)}</div><small>${time(m.stamp)} · ${m.mine ? `<button type="button" data-erase="${m.id}">Borrar</button>` : `<a href="#reportar/message/${m.id}">Denunciar</a>`}</small></div>`;
+    return `<div class="line ${m.mine ? 'mine' : ''}"><div class="bubble">${g ? `<a class="chat-game" href="#juego/${g.gameId || g.id}"><img src="${esc(g.icon)}" alt=""><b>${esc(g.title)}</b>${icon('play')}</a>` : ''}${esc(m.body)}</div><small>${time(m.stamp)} · ${m.mine ? `<button type="button" data-erase="${m.id}">Borrar</button>` : `<a href="#reportar/message/${m.id}">Denunciar</a>`}</small></div>`;
   }
   async function read(older = false) {
     const p = byId(open);
@@ -158,7 +197,7 @@ export function chat(root, { api, me, slug, esc, toast, games, refresh, handle }
         log.innerHTML =
           (more ? '<button data-past type="button" class="text-link">Ver mensajes anteriores</button>' : '') +
           (rows.map(row).join('') ||
-            empty('Saluda a @' + esc(p.handle), 'Comparte un juego o escribe un mensaje.', ''));
+            empty('Saluda a ' + markedName('@' + p.handle, p), 'Comparte un juego o escribe un mensaje.', ''));
         if (older) log.scrollTop += log.scrollHeight - oldHeight;
         else if (wasBottom || rows.at(-1)?.mine) log.scrollTop = log.scrollHeight;
       }
@@ -193,7 +232,7 @@ export function chat(root, { api, me, slug, esc, toast, games, refresh, handle }
       ? ''
       : '<a class="chat-back" href="#mensajes" aria-label="Volver a conversaciones">' + icon('back') + '</a>';
     $('.chat-top').innerHTML = p
-      ? `${goBack}<a class="id-card" href="${profile(p)}">${face(p)}<b>@${esc(p.handle)}</b></a><a class="text-link" href="${profile(p)}">Perfil</a>`
+      ? `${goBack}<a class="id-card" href="${profile(p)}">${face(p)}<b>${markedName('@' + p.handle, p)}</b></a><a class="text-link" href="${profile(p)}">Perfil</a>`
       : goBack + '<h2>Mensajes</h2>';
     form.hidden = !p?.chat;
     if (!me.chat)
