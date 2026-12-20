@@ -13,8 +13,7 @@ export async function mount(main, g) {
   const movil = matchMedia('(pointer: coarse)').matches,
     vertical = matchMedia('(orientation: portrait)'),
     libre = !g.orientation || g.orientation === 'any';
-  let Modo = libre ? 'auto' : g.orientation,
-    Bloqueado = false;
+  let Modo = libre ? 'auto' : g.orientation;
   try {
     if (libre) Modo = localStorage.getItem('rg.orient.' + g.id) || 'auto';
   } catch {}
@@ -30,6 +29,9 @@ export async function mount(main, g) {
   <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
   <p class="hint">${g.controls}</p>`;
   const stage = main.querySelector('.stage'),
+    // El navegador anula los giros CSS en el propio elemento a pantalla completa.
+    // En móvil, ampliar el contenedor deja que la partida siga girando con los toques.
+    pantalla = movil ? main : stage,
     frame = main.querySelector('iframe'),
     girar = main.querySelector('[data-player=orient]'),
     barra = stage.querySelector('.actions'),
@@ -70,7 +72,7 @@ export async function mount(main, g) {
   // Revisar si hay que girar la partida con CSS porque el navegador no deja bloquear el giro (iPhone)
   function update() {
     const contraria = Modo !== 'auto' && (Modo === 'landscape') === vertical.matches;
-    stage.classList.toggle('sideways', movil && contraria && !Bloqueado);
+    stage.classList.toggle('sideways', movil && contraria);
     if (girar) {
       girar.title = Modos[Modo];
       girar.setAttribute('aria-label', Modos[Modo]);
@@ -79,14 +81,12 @@ export async function mount(main, g) {
   }
   async function bloquear() {
     // Girar ya con CSS por si el navegador tarda o no deja la pantalla completa
-    Bloqueado = false;
     update();
     try {
       if (Modo === 'auto') screen.orientation.unlock();
       else {
-        if (!document.fullscreenElement) await stage.requestFullscreen();
+        if (!document.fullscreenElement) await pantalla.requestFullscreen();
         await screen.orientation.lock(Modo);
-        Bloqueado = true;
       }
     } catch {}
     update();
@@ -100,7 +100,7 @@ export async function mount(main, g) {
         else if (movil) await bloquear();
         else
           try {
-            await stage.requestFullscreen();
+            await pantalla.requestFullscreen();
           } catch {
             stage.classList.toggle('full');
           }
@@ -122,15 +122,7 @@ export async function mount(main, g) {
     },
     { signal: life.signal }
   );
-  document.addEventListener(
-    'fullscreenchange',
-    () => {
-      // Al salir de pantalla completa el navegador suelta el giro
-      if (!document.fullscreenElement) Bloqueado = false;
-      update();
-    },
-    { signal: life.signal }
-  );
+  document.addEventListener('fullscreenchange', update, { signal: life.signal });
   vertical.addEventListener('change', update, { signal: life.signal });
   frame.addEventListener('load', () => frame.focus(), { signal: life.signal });
   update();
@@ -144,7 +136,7 @@ export async function mount(main, g) {
     try {
       screen.orientation.unlock();
     } catch {}
-    if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
+    if (document.fullscreenElement === pantalla) document.exitFullscreen().catch(() => {});
     // Suelta la memoria del juego al salir
     frame.src = 'about:blank';
   };

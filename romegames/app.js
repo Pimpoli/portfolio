@@ -1051,7 +1051,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=5');
+    const { mount } = await import('./rome-player.js?v=6');
     if (id !== routeId) return;
     const dispose = await mount(main, current, () => id === routeId);
     if (id !== routeId) {
@@ -1086,7 +1086,7 @@ try {
 } catch {}
 loadState();
 try {
-  const response = await fetch('./catalog.json?v=11');
+  const response = await fetch('./catalog.json?v=12');
   games = await response.json();
   route();
 } catch {
