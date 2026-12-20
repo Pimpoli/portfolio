@@ -33,29 +33,39 @@ export async function setupLaunch(root, get) {
       if (root.isConnected && !document.hidden) root.querySelector('.studio-help').open = true;
     }, 1600),
   );
+  await studioConnection(root, get);
+}
+
+async function studioConnection(root, get, justApproved = false) {
   const { token, social } = get();
   if (!token || !social.profile) return;
   const label = root.querySelector('[data-studio-state]');
   const revoke = root.querySelector('[data-revoke]');
   async function sync(op) {
+    if (!label.isConnected || token !== get().token) return;
     revoke.disabled = true;
     try {
       const { connected } = await request('studio', { op }, token);
-      if (!root.isConnected || token !== get().token) return;
+      if (!label.isConnected || token !== get().token) return;
+      if (justApproved && !connected) root.querySelector('h1').textContent = 'Studio desconectado';
       label.textContent = connected
         ? 'Studio vinculado a esta cuenta.'
         : op === 'revoke'
           ? 'Acceso revocado.'
-          : 'Inicia sesión desde el menú de cuentas de Studio.';
+          : 'No hay ninguna conexión activa.';
       revoke.hidden = !connected;
     } catch {
-      label.textContent = 'No se pudo comprobar la conexión. Vuelve a intentarlo.';
+      label.textContent = op === 'revoke'
+        ? 'No se pudo desconectar Studio. Vuelve a intentarlo.'
+        : 'No se pudo comprobar la conexión. Vuelve a intentarlo.';
+      revoke.hidden = false;
     } finally {
       revoke.disabled = false;
     }
   }
   revoke.onclick = () => sync('revoke');
-  await sync('status');
+  // El editor todavía puede estar esperando la primera confirmación del navegador.
+  if (!justApproved) await sync('status');
 }
 
 export function studioPage({ main, get, login, slug, valid }) {
@@ -81,9 +91,12 @@ ${content}</div></section>`;
     return;
   }
   if (!code) {
-    render(`<h1>Vincular ROME Studio</h1>${account(me)}<p>Pulsa «Iniciar sesión» en Studio e introduce el código de ocho caracteres que aparece en el editor.</p>
+    render(`<h1>Vincular ROME Studio</h1>${account(me)}
+<div class="studio-connect"><p role="status" data-studio-state>Comprobando la conexión…</p><button class="btn" hidden data-revoke>Desconectar Studio</button></div>
+<p>Pulsa «Iniciar sesión» en Studio e introduce el código de ocho caracteres que aparece en el editor.</p>
 <form><input aria-label="Código de Studio" maxlength="8" required autocomplete="off" spellcheck="false" pattern="[A-HJ-NP-Za-hj-np-z2-9]{8}" placeholder="XXXXXXXX"><button class="btn primary">Continuar</button></form>`);
     const form = main.querySelector('.studio-pair form');
+    studioConnection(main.querySelector('.studio-pair'), get);
     form.onsubmit = (e) => {
       e.preventDefault();
       location.hash = 'studio/' + form.querySelector('input').value.toUpperCase();
@@ -91,10 +104,11 @@ ${content}</div></section>`;
     return;
   }
   render(`<h1>¿Conectar ROME Studio?</h1>${account(me)}
-<p>Comprueba que el código de tu editor coincide. Si no has iniciado esta solicitud en tu PC, cancela.</p>
+<p>Comprueba el código en tu editor. Caduca en 3 minutos. Si alguien te lo envió, cancela.</p>
 <output aria-label="Código">${code.slice(0, 4)} ${code.slice(4)}</output>
-<p>Studio podrá usar tu nombre y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión durante un máximo de 8 horas. Se sustituirá cualquier conexión anterior.</p>
-<label><input type="checkbox">El código coincide con el de mi editor</label>
+<p>Durante un máximo de <strong>8 horas</strong>, Studio podrá usar tu perfil público y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión.</p>
+<p>Podrá crear, descargar y actualizar <strong>proyectos privados</strong> en la nube y gestionar quién edita los tuyos. Esta conexión sustituye a la anterior.</p>
+<label><input type="checkbox">El código coincide y autorizo este acceso</label>
 <p role="alert"></p><div class="cluster"><button class="btn" data-deny>Cancelar</button><button class="btn primary" disabled data-accept>Conectar Studio</button></div>`);
   const check = main.querySelector('.studio-pair input'),
     accept = main.querySelector('[data-accept]'),
@@ -107,15 +121,16 @@ ${content}</div></section>`;
     accept.disabled = deny.disabled = check.disabled = true;
     try {
       await request('studio', { op: approve ? 'approve' : 'deny', confirmed: true, code }, token);
-      if (!valid()) return;
+      if (!valid() || get().token !== token) return;
       history.replaceState(null, '', location.pathname + location.search + '#studio');
       render(
         approve
-          ? `<h1>Acceso autorizado</h1>${account(me)}<p>Vuelve al editor. Tu cuenta aparecerá en el menú cuando Studio reciba la confirmación.</p><a class="btn primary" href="#crear">Volver a Crear</a>`
+          ? `<h1>Acceso autorizado</h1>${account(me)}<p role="status" data-studio-state>Vuelve al editor. Tu cuenta aparecerá en el menú cuando Studio reciba la confirmación.</p><div class="cluster studio-connect"><button class="btn" data-revoke>Desconectar Studio</button><a class="btn primary" href="#crear">Volver a Crear</a></div>`
           : '<h1>Solicitud cancelada</h1><a class="btn" href="#crear">Volver a Crear</a>',
       );
+      if (approve) studioConnection(main.querySelector('.studio-pair'), get, true);
     } catch (e) {
-      if (!valid()) return;
+      if (!valid() || get().token !== token) return;
       main.querySelector('.studio-pair [role=alert]').textContent =
         e.status === 403
           ? 'El código ya no es válido. Solicita otro en Studio.'

@@ -1,5 +1,5 @@
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=12';
+import {socialPages} from './social-ui.js?v=13';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=6';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=4';
 import {cloudOn} from './launch.js?v=10';
@@ -1427,7 +1427,7 @@ async function route(typing = false) {
   }
   if (page === 'studio') {
     document.title='Conectar ROME Studio · ROME Games';
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=1')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=2')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
