@@ -1070,3 +1070,101 @@
     margin-left: 0;
   }
 }
+
+#arranque button {
+  margin-inline-start: 8px;
+}
+@media (min-width: 1100px) {
+  header .searchbox {
+    max-width: min(23.45vw, 600px);
+  }
+  header .top-links {
+    width: 33.25vw;
+  }
+  main > .game .rp-reward-title {
+    margin: 10px 0 -8px;
+  }
+  .game .reward-shelf {
+    grid-template-columns: repeat(6, minmax(0, 113px));
+    gap: 12px;
+  }
+  .game .reward-shelf a {
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 5px;
+    grid-template-rows: 108px 14px 14px 26px;
+    gap: 2px;
+    min-width: 0;
+    align-content: start;
+    font-size: 11px;
+    height: 182px;
+  }
+  .game .reward-shelf a:is(:hover, :focus-visible) {
+    border-color: var(--accent-text);
+  }
+  .game .reward-shelf a span {
+    width: 100%;
+    height: auto;
+    align-self: center;
+    background: none;
+  }
+  .game .reward-shelf a strong,
+  .game .reward-shelf a small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    font-weight: 450;
+    font-size: 11px;
+  }
+  .game .reward-shelf a b {
+    align-self: end;
+    height: 26px;
+    font-size: 11px;
+    line-height: 16px;
+    border-radius: 6px;
+  }
+  .game .game-social {
+    width: 236px;
+    height: 75px;
+    margin-inline: 6px;
+  }
+  .game .game-social img {
+    width: 42px;
+    height: 42px;
+  }
+  .game .facts div {
+    gap: 7px;
+    padding-inline: 1px;
+  }
+  .game .facts {
+    grid-template-columns: 1fr 1fr 1.1fr 1.1fr 1fr 1fr 1.28fr 0.84fr 1.15fr;
+    min-height: 62px;
+  }
+  .game .facts :is(dt, dd) {
+    font-size: 9.6px;
+    line-height: 1.2;
+  }
+  .game .more-games .grid {
+    grid-template-columns: repeat(6, minmax(0, 112px));
+    gap: 9px;
+  }
+  .game .more-games h2 {
+    margin-bottom: 6px;
+  }
+  .game .instructions-panel {
+    margin-block: 0;
+  }
+  .game .game-links {
+    font-size: 11.5px;
+  }
+  .game .game-links > * {
+    min-height: 35px;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1219px) {
+  .game .reward-shelf {
+    grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+  }
+}

@@ -515,23 +515,28 @@ function facts(g) {
   const rows = [
     ['Activos',activity?num(activity.live):'—'],
     ['Visitas',activity?num(activity.visits):'—'],
-    ['Favoritos',social.offline?'—':num(likes(g).favorites)],
+    ['Chat de voz',g.voice===true?'Compatible':'No compatible'],
+    ['Cámara',g.camera===true?'Compatible':'No compatible'],
     ['Creado',date(g.created)],
     ['Actualizado',date(g.updated)],
-    ['Descarga',size(g)],
-    ['Dispositivos',devices(g)],
+    ['Tamaño del servidor',Number.isSafeInteger(g.maxPlayers)?num(g.maxPlayers):'1 por partida'],
     ['Género',`<a href="#descubrir/${categories[g.genre]}">${escape(g.genre)}</a>`],
     ['Subgénero',escape(g.subgenre)],
   ];
   return rows.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join('');
 }
+function updateFacts(g){
+  $('#facts').innerHTML=facts(g);
+  const fav=$('.game-links>span');
+  if(fav)fav.innerHTML=icon('favorite')+' '+num(likes(g).favorites)+' favoritos';
+}
 const panels = { info: 'Info.', tienda: 'Tienda', servidores: 'Servidores' };
 function gameShop(g){
   const rewards = [...items,...(social.creatorItems||[])].filter(i=>i.game===g.id);
-  return `<h2>Artículos del juego</h2><div class="reward-shelf">${rewards.map(i=>
+  return `<h2 class="rp-reward-title">Artículos del juego</h2><div class="reward-shelf">${rewards.map(i=>
     `<a href="#mercado/${encodeURIComponent(i.sku)}">
       <span>${/^ugc[a-f0-9]{20}$/.test(i.sku)?`<canvas data-piece-sku="${i.sku}" width="212" height="212"></canvas>`:character(equip(baseLook,i),false,i.slot)}</span>
-      <strong>${escape(i.name)}</strong><small>${social.profile?.owned?.includes(i.sku)?'En tu inventario':'Se consigue al jugar'}</small>
+      <strong title="${escape(i.name)}">${escape(i.name)}</strong><small>${social.profile?.owned?.includes(i.sku)?'En tu inventario':'Premio del juego'}</small>
       <b>Ver artículo</b></a>`).join('')||'<p>No hay artículos disponibles.</p>'}</div>`;
 }
 function detailPanel(g, key) {
@@ -542,6 +547,7 @@ function detailPanel(g, key) {
     info: () => `<h2 class="desc-title">Descripción</h2><p class="game-copy">${escape(g.description)}</p>
       <p><strong>Versión ${g.version}</strong> ${escape(g.notes||'')}</p>
       <div class="game-links">
+        <span>${icon('favorite')} ${num(likes(g).favorites)} favoritos</span>
         <a href="#partida/${g.id}">${cloudOn(social.profile,g)?'Partida en la nube':'Mi partida'}</a>
         ${g.avatar?'<a href="#avatar">Editar mi avatar</a>':''}
         <a href="#comunidades/juego/${g.id}">Comunidades</a>
@@ -763,7 +769,9 @@ setInterval(async()=>{
       const game=find(el.dataset.stats);
       if(game)el.innerHTML=cardStats(game,!!el.closest('.wide'));
     }
-    if(current&&$('#facts'))$('#facts').innerHTML=facts(current);
+    if(current&&$('#facts')){
+      updateFacts(current);
+    }
     if(current&&$('#social')&&!$('#social').contains(document.activeElement))$('#social').innerHTML=actions(current);
   }catch{} // Mantener la última lectura al perder la conexión.
 },45000);
@@ -790,7 +798,9 @@ function refresh() {
     .forEach((el) => (el.hidden = !pref(find(el.dataset.saved)).favorite));
   if ($('#social') && current) {
     $('#social').innerHTML = actions(current);
-    if($('#facts'))$('#facts').innerHTML = facts(current);
+    if($('#facts')){
+      updateFacts(current);
+    }
     else if($('.game #panel'))detailPanel(current, location.hash.split('/')[2]);
   }
   if ($('[data-follow]') && current) $('[data-follow]').innerHTML = followButton(current);
@@ -1429,12 +1439,24 @@ let initialState=loadState();
 const recovery=location.hash.match(/^#(verificar|restablecer)\/([a-zA-Z0-9_-]{43})$/);
 if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
-  const response = await fetch('./catalog.json?v=24-meteor4');
-  games = await response.json();
+  // Si la primera lectura falla durante una publicación, reintentar sin la caché.
+  const readCatalog=async reload=>{
+    const abort=new AbortController();
+    const timeout=setTimeout(()=>abort.abort(),8500);
+    try {
+      const response=await fetch('./catalog.json?v=24-meteor4',{signal:abort.signal,cache:reload?'reload':'default'});
+      if(!response.ok)throw new Error('Catálogo no disponible');
+      const list=await response.json();
+      if(!Array.isArray(list))throw new Error('Formato de catálogo incorrecto');
+      return list;
+    }finally{clearTimeout(timeout)}
+  };
+  games=await readCatalog(false).catch(()=>readCatalog(true));
   for (const g of games) originals.set(g.id, { ...g });
   applyListings();
   await route();
   if(recovery)login(recovery[1]==='verificar'?'verify':'reset',recovery[2]);
 } catch {
-  main.innerHTML = '<p>No se pudo cargar el catálogo.</p><a class="btn" href="./">Reintentar</a>';
+  main.innerHTML = '<p>No se pudo cargar el catálogo.</p><button class="btn" data-retry>Reintentar</button>';
+  main.querySelector('[data-retry]').onclick=()=>location.reload();
 }

@@ -37,9 +37,10 @@
     <link rel="stylesheet" href="./vestidor.css?v=2" />
     <link rel="stylesheet" href="./comunidades.css?v=2" />
     <link rel="stylesheet" href="./plus.css?v=1" />
-    <link rel="stylesheet" href="./pro.css?v=1" />
+    <link rel="stylesheet" href="./pro.css?v=2" />
     <link rel="stylesheet" href="./ajustes-pro.css?v=1" />
-    <script type="module" src="./app.js?v=34"></script>
+    <script defer src="./inicio-seguro.js?v=1"></script>
+    <script type="module" src="./app.js?v=35"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -223,7 +224,13 @@
         <a href="../">PimpoliDev</a>
       </div>
     </aside>
-    <main id="main" tabindex="-1"><div class="loading">Cargando juegos…</div></main>
+    <main id="main" tabindex="-1">
+      <div id="arranque" class="loading" role="status">
+        Cargando juegos…
+        <p hidden>Está tardando más de lo normal. <button class="btn">Volver a intentar</button></p>
+        <noscript>Activa JavaScript para abrir ROME Games.</noscript>
+      </div>
+    </main>
     <footer id="portal-footer">
       <nav aria-label="Pie de página"><a href="../">Quiénes somos</a><a href="#creador/rocket-meteor">Rocket Meteor</a>
         <a href="../ROME-Studio/">ROME Studio</a><a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
