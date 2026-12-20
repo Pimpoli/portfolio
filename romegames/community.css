@@ -542,3 +542,34 @@ dialog:has(.auth-box) {
     padding: 14px;
   }
 }
+
+.graphics-current {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.graphics-current svg { width: 18px; height: 18px; }
+.graphics-current span { color: #cbb8ff; }
+.graphics-options { display: grid; gap: 10px; margin: 18px 0; }
+.graphics-options button {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 15px;
+}
+.graphics-options button:hover { background: var(--hover); }
+.graphics-options button[aria-pressed="true"] { border-color: #ae8afb; background: #8953fa24; }
+.graphics-options button[aria-pressed="true"] strong::after { content: " ✓"; color: #cbb8ff; }
+.graphics-options span { font-size: 14px; line-height: 1.4; color: #c8c6d4; }
+
+.sidefoot { flex-wrap: wrap; gap: 8px 14px; }
+.sidefoot [data-act="graphics"] { display: none; }
+@media (max-width: 820px) {
+  .sidefoot [data-act="graphics"] { display: block; width: 100%; text-align: left; }
+}

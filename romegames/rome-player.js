@@ -1,4 +1,4 @@
-import { launch } from './launch.js?v=1';
+import { launch } from './launch.js?v=2';
 import { icon } from './icons.js?v=4';
 import { vigilar } from './informe.js?v=2';
 

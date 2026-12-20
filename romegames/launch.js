@@ -1,3 +1,4 @@
+import { chooseMode, modes, validMode } from './graphics.js?v=1';
 import { request } from './api.js';
 import { gameAvatar } from './appearance.js?v=1';
 
@@ -75,7 +76,7 @@ async function previous(id) {
   });
 }
 
-export function launch(frame, game, info, { token, profile, toast, ready, compat }, signal) {
+export function launch(frame, game, info, { token, profile, toast, ready, mode }, signal) {
   const origin = 'https://rome-' + game.id + '.140-82-29-142.sslip.io';
   const play = (op, extra = {}) => request('play', { op, game: game.id, ...extra }, token);
   const overlay = document.createElement('div');
@@ -97,6 +98,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, compat
     hasOutfit = false,
     serial = 0,
     pulse,
+    exitTimer,
     timeout,
     slow,
     ticket,
@@ -113,7 +115,15 @@ export function launch(frame, game, info, { token, profile, toast, ready, compat
     phase = '',
     lastProgress = 0;
   const tell = (type, data = {}) => frame.contentWindow?.postMessage({ rome: 1, type, ...data }, origin);
+  function backToGame() {
+    if (!active || signal.aborted) return;
+    active = false;
+    clear();
+    location.hash = '#juego/' + game.id;
+  }
   function clear() {
+    clearTimeout(exitTimer);
+    exitTimer = null;
     clearTimeout(timeout);
     clearTimeout(slow);
     clearInterval(pulse);
@@ -135,7 +145,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, compat
     timeout = setTimeout(
       () => {
         if (document.hidden) return watch();
-        if (game.gpuBytes && renderer && !retried && (renderer === 'WebGPU' || navigator.gpu))
+        if (game.gpuBytes && renderer === 'WebGPU' && !retried)
           return start(renderer === 'WebGPU', true);
         fail('El juego tardó demasiado en mostrar la primera imagen.');
       },
@@ -236,21 +246,41 @@ export function launch(frame, game, info, { token, profile, toast, ready, compat
     if (!active || e.origin !== origin || e.source !== frame.contentWindow || data?.rome !== 1) return;
     if (data.type === 'hello' && !initialized) {
       initialized = true;
-      tell('init', { simple, save, cloud, avatar: gameAvatar(profile) });
+      tell('init', { simple, mode, save, cloud, avatar: gameAvatar(profile) });
       return;
     }
     if (!initialized) return;
+    // El motor ya cerró la partida y entregó su último guardado.
+    // Cambiar de ruta libera el iframe, los temporizadores y la pantalla completa.
+    if (data.type === 'exit') return backToGame();
+    if (readyOnce && data.type === 'leaving' && !exitTimer) {
+      // Algunas plantillas dejan de dibujar sin devolver el control a onExit.
+      // Dar tiempo a Godot para vaciar userfs y recoger la última partida.
+      title.textContent = 'Cerrando la partida…';
+      note.textContent = '';
+      buttons.hidden = choice.hidden = bar.hidden = true;
+      overlay.hidden = false;
+      exitTimer = setTimeout(backToGame, 3800);
+      return;
+    }
     if (data.type === 'storageError') {
       cloud = false;
       toast('El navegador no permite guardar esta partida. Revisa el almacenamiento del sitio.');
     }
     if (data.type === 'warning') info.report('aviso');
+    if (data.type === 'failed' && exitTimer) return;
     if (data.type === 'failed') {
-      if (!readyOnce && !retried && game.gpuBytes && (data.gpu || (navigator.gpu && simple)))
+      if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple)
         return start(!!data.gpu, true);
       return fail('El motor del juego no pudo continuar.');
     }
     if (readyOnce) {
+      if (data.type === 'graphics' && game.gpuBytes && validMode(data.mode)) {
+        const saved = chooseMode(data.mode);
+        mode = data.mode;
+        toast(modes[mode] + (saved ? ' se usará en la próxima partida.' : ' se usará en esta pestaña.'));
+        return;
+      }
       if (data.type === 'fps') {
         lastFrame = performance.now();
         info.fps(data.value);
@@ -274,6 +304,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, compat
     }
     if (data.type === 'engine') {
       renderer = data.name === 'WebGPU' ? 'WebGPU' : 'WebGL 2';
+      if (mode === 'webgpu' && renderer === 'WebGL 2') toast('WebGPU no está disponible. Se usará WebGL 2.');
       info.report(renderer);
       note.textContent = renderer;
     }
@@ -351,5 +382,5 @@ export function launch(frame, game, info, { token, profile, toast, ready, compat
     },
     { once: true },
   );
-  start(compat);
+  start(mode === 'webgl2');
 }

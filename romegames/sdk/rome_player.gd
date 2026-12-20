@@ -9,6 +9,10 @@ func _enter_tree() -> void:
 	if not OS.has_feature("web"): return
 	_sdk = JavaScriptBridge.get_interface("ROMEPlayer")
 	if _sdk == null: return
+	var ajuste := str(_sdk.graphicsMode)
+	if ajuste in ["auto", "webgpu", "webgl2"]:
+		_modo = ajuste
+		get_tree().node_added.connect(_configurar_api)
 	var datos = JSON.parse_string(str(_sdk.avatarJSON))
 	if datos is Dictionary and datos.has("suit"):
 		aspecto = datos
@@ -72,3 +76,26 @@ func aplicar(modelo: Node) -> void:
 			pieza.set("Color", color)
 	_avatares += 1
 	if _sdk != null: _sdk.dressed(_avatares)
+
+# La opción pertenece al navegador y solo se muestra cuando hay dos motores.
+var _modo := ""
+
+func _configurar_api(nodo: Node) -> void:
+	if nodo.get_class() == "RobloxWorkspace":
+		nodo.set_meta("RomeWebApi", _modo)
+		nodo.set_meta("RomeWebMenu", true)
+	elif nodo.name == &"RomeWebExitRequest" and nodo.get_class() == "StringValue":
+		var world := nodo.get_parent()
+		if world != null and world.get_class() == "RobloxWorkspace":
+			_sdk.willExit()
+			nodo.queue_free()
+	elif nodo.name == &"RomeWebApiRequest" and nodo.get_class() == "StringValue":
+		var parent := nodo.get_parent()
+		if parent == null or parent.get_class() != "RobloxWorkspace":
+			return
+		var valor := str(nodo.get("Value"))
+		if valor in ["auto", "webgpu", "webgl2"] and valor != _modo:
+			_modo = valor
+			parent.set_meta("RomeWebApi", _modo)
+			_sdk.setGraphicsMode(_modo)
+		nodo.queue_free()

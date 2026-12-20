@@ -1,3 +1,4 @@
+import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
 import {socialPages} from './social-ui.js?v=2';
 import {character,currentAvatar} from './appearance.js?v=1';
 import {access} from './accounts.js?v=1';
@@ -554,7 +555,7 @@ function details(g, key) {
         </div>
         <a class="play-btn" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">${icon('play')}</a>
         <span class="note">Descarga inicial ${size(g)}${g.gpuBytes?' a '+size({bytes:g.gpuBytes}):''} · sin cuenta</span>
-        ${g.gpuBytes?`<a class="launch-safe" href="#jugar/${g.id}/webgl2">Jugar con WebGL 2</a><a class="launch-safe" href="#jugar/${g.id}/webgpu">Probar WebGPU</a>`:''}
+        ${g.gpuBytes?`<button class="graphics-current" data-act="graphics">${icon('settings')} API gráfica · <span data-api-label>${modes[preference()]}</span></button><a class="launch-safe" href="#jugar/${g.id}/webgl2">Jugar con WebGL 2</a><a class="launch-safe" href="#jugar/${g.id}/webgpu">Jugar con WebGPU</a>`:''}
         ${score ? `<div class="record" title="Tu récord en este dispositivo">${icon('trophy')}Tu récord: ${num(score)} pts</div>` : ''}
         <div id="social">${actions(g)}</div>
       </div>
@@ -632,6 +633,19 @@ const login=access({modal,dialog,get,toast,enter:async value=>{
   if(logged())toast('Sesión iniciada');
 }});
 const community=socialPages({main,get,login,toast,reload:loadState,refresh,escape,route});
+function graphics() {
+  const details = {
+    auto: 'Intenta WebGPU y usa WebGL 2 si el navegador o el juego lo necesitan.',
+    webgpu: 'Prefiere WebGPU en los juegos compatibles. Si falla el inicio, se usará WebGL 2.',
+    webgl2: 'Inicia con WebGL 2 incluso si el dispositivo admite WebGPU.',
+  };
+  dialog('API gráfica', `<p>Elige cómo se abrirán los juegos en este navegador.</p>
+    <div class="graphics-options">${Object.entries(modes).map(([id, label]) =>
+      `<button data-act="graphics-save" data-field="${id}" aria-pressed="${preference() === id}">
+        <strong>${label}</strong><span>${details[id]}</span></button>`).join('')}</div>
+    ${navigator.gpu ? '' : '<p>Este navegador no ofrece WebGPU en esta sesión.</p>'}`);
+}
+
 function privacy() {
   dialog(
     'Tus datos',
@@ -790,6 +804,16 @@ function handle(button) {
     case 'confirm':
       action(g, field, true, true);
       break;
+    case 'graphics':
+      graphics();
+      break;
+    case 'graphics-save': {
+      const stored = chooseMode(field);
+      document.querySelectorAll('[data-api-label]').forEach((el) => (el.textContent = modes[preference()]));
+      modal.close();
+      toast(stored ? modes[preference()] + ' se usará al jugar.' : 'Selección guardada solo en esta pestaña.');
+      break;
+    }
     case 'privacy':
       privacy();
       break;
@@ -1072,11 +1096,11 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=8');
+    const { mount } = await import('./rome-player.js?v=9');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
-    const dispose=await mount(main,game,{compat:key!=="webgpu",token,profile:social.profile,toast,ready:()=>{
+    const dispose=await mount(main,game,{mode:playMode(game,key),token,profile:social.profile,toast,ready:()=>{
       if(id!==routeId)return;
       try{localStorage.setItem('rg.recent',JSON.stringify([...new Set([game.id,...recent().map(g=>g.id)])].slice(0,6)))}catch{}
     }});
@@ -1105,7 +1129,7 @@ const initialState=loadState();
 const recovery=location.hash.match(/^#(verificar|restablecer)\/([a-zA-Z0-9_-]{43})$/);
 if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
-  const response = await fetch('./catalog.json?v=19');
+  const response = await fetch('./catalog.json?v=20');
   games = await response.json();
   await route();
   if(recovery)login(recovery[1]==='verificar'?'verify':'reset',recovery[2]);
