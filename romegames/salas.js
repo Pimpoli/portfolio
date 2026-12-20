@@ -1,8 +1,8 @@
-import { request } from './api.js?v=4';
-import { escapeHtml as esc } from './accounts.js?v=3';
-import { character, baseLook } from './appearance.js?v=5';
-import { icon } from './icons.js?v=7';
-import { proEnabled, proMark, readLocal, storeLocal } from './pro.js?v=1';
+import { request } from './api.js?v=5';
+import { escapeHtml as esc } from './accounts.js?v=4';
+import { character, baseLook } from './appearance.js?v=6';
+import { icon } from './icons.js?v=8';
+import { proEnabled, readLocal, storeLocal } from './pro.js?v=2';
 
 let nextRoom;
 const signals = { wave: '👋', bravo: '👏', go: '🚀', star: '⭐' };
@@ -44,12 +44,12 @@ export function rooms(root, g, { get, login, toast, dialog }) {
   <h2>Servidores privados <button data-new="private">Crear servidor privado</button></h2>
   <p>Juega en una sala para tus amigos. Cada uno controla su propia partida.</p>
   <div class="rp-rooms" data-mine></div></section>
-  ${advanced ? `<section><h2>Mi servidor reciente ${proMark}</h2><div class="rp-rooms" data-recent></div></section>` : ''}
+  ${advanced ? `<section><h2>Mi servidor reciente</h2><div class="rp-rooms" data-recent></div></section>` : ''}
   <section><h2>Servidores en los que están mis amigos ${update}</h2><div class="rp-rooms" data-friends></div></section>
   <section><h2>Otros servidores ${update}</h2>
   <div class="rp-filterbar"><label>Ordenar por <select data-order><option value="suggested">Recomendaciones para ti</option><option value="full">Más personas</option><option value="empty">Menos personas</option>${advanced ? '<option value="new">Más recientes</option><option value="old">Más antiguos</option>' : ''}</select></label>
   <label><input type="checkbox" data-skip checked> Excluir servidores llenos</label>
-  ${advanced ? `<button data-more>${proMark} Filtros de servidor ${icon('filter')}</button><button data-location>Ubicación · ${prefs.region === 'global' ? 'Global' : 'Todas'} ${icon('compass')}</button>` : ''}</div>
+  ${advanced ? `<button data-more>Filtros de servidor ${icon('filter')}</button><button data-location>Ubicación · ${prefs.region === 'global' ? 'Global' : 'Todas'} ${icon('compass')}</button>` : ''}</div>
   <div data-rules hidden><label>Mínimo <input type="number" min="0" max="20" value="0" data-min></label>
   <label>Máximo <input type="number" min="0" max="20" value="20" data-max></label>
   <button data-random>Unirme al azar</button></div>

@@ -1,8 +1,9 @@
-import { markedName } from './accounts.js?v=3';
-import { character, creatorSku, equippedItem, hairStyles, items, names, normalize } from './appearance.js?v=5';
-import { icon } from './icons.js?v=7';
-import { paintItems } from './items.js?v=2';
-import { proEnabled,inventoryPrice } from './pro.js?v=1';
+import { markedName } from './accounts.js?v=4';
+import { character, creatorSku, equippedItem, hairStyles, items, names, normalize } from './appearance.js?v=6';
+import { icon } from './icons.js?v=8';
+import { paintItems } from './items.js?v=3';
+import { proEnabled, inventoryPrice } from './pro.js?v=2';
+import { localLooks } from './local-looks.js?v=2';
 
 export const face = (p) =>
   `<span class="face-ball ${p.online || p.playing ? 'here' : ''} ${p.playing ? 'in-game' : ''}">${character(p.avatar, true)}</span>`;
@@ -68,12 +69,12 @@ function popover(el, list, games, esc) {
     box.hidden = false;
     const target = a.getBoundingClientRect(),
       parent = el.getBoundingClientRect();
-    box.style.left =
-      Math.max(
-        0,
-        Math.min(parent.width - box.offsetWidth, target.left - parent.left + (target.width - box.offsetWidth) / 2),
-      ) + 'px';
-    box.style.top = target.bottom - parent.top + 1 + 'px';
+    const centered = target.left - parent.left + (target.width - box.offsetWidth) / 2;
+    const roomAbove = target.top > box.offsetHeight + 50;
+    const below = target.bottom + box.offsetHeight + 2 <= window.innerHeight;
+    const top = below || !roomAbove ? target.bottom + 1 : target.top - box.offsetHeight - 1;
+    box.style.left = Math.max(0, Math.min(parent.width - box.offsetWidth, centered)) + 'px';
+    box.style.top = top - parent.top + 'px';
   }
   for (const a of track.querySelectorAll('[data-contact]')) {
     a.onpointerenter = (e) => {
@@ -198,7 +199,9 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   const search = `<label class="inline-search">${icon('search')}<input data-filter-friends type="search" placeholder="Buscar ${key === 'friends' ? 'amigos' : 'en la lista'}" aria-label="Buscar en la lista"></label>`;
   const requests = ['received', 'sent'].includes(key);
   const hint = {
-    friends: 'Busca a tus amigos o marca a tus personas de confianza desde su perfil. Es una lista privada.',
+    friends: enhanced
+      ? 'La lista de confianza es privada. Añade a un amigo desde su perfil y decide en Visibilidad qué actividad compartir.'
+      : 'Busca por nombre o filtra por los amigos conectados.',
     received: 'Acepta o ignora las solicitudes. Ignorar no envía ningún aviso.',
     sent: 'Puedes cancelar una solicitud pendiente.',
     blocked: 'Los jugadores bloqueados no pueden contactar contigo.',
@@ -207,7 +210,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   }[key];
   const head = find
     ? searchBox('Buscar por nombre de jugador', esc(q))
-    : `<div class="people-header"><h2>${groupNames[key]} (${all.length})</h2><details class="people-info"><summary aria-label="Más información">?</summary><div>${hint}${me?.handle ? '<a href="#personas">Añadir amigos</a><a href="#amigos/blocked">Bloqueados</a>' : ''}</div></details>${
+    : `<div class="people-header"><h2>${groupNames[key]} (${all.length})</h2><details class="people-info"><summary aria-label="Más información">?</summary><div>${hint}${me?.handle ? '<a href="#personas">Añadir amigos</a><a href="#amigos/blocked">Bloqueados</a><a href="#configuracion/privacidad/visibilidad">Visibilidad</a>' : ''}</div></details>${
         requests
           ? `<a href="#amigos/${key === 'sent' ? 'received' : 'sent'}">${key === 'sent' ? 'Recibidas' : 'Enviadas'} (${list[key === 'sent' ? 'received' : 'sent']?.length || 0})</a>` +
             (key === 'received' && all.length
@@ -326,7 +329,7 @@ function outfit(look, catalog, esc) {
     );
   if (v.hat)
     pieces.push(
-      tile(character({ ...bare, hat: v.hat }, v.hat !== 3), ['', 'Corona', 'Cabello clásico', 'Báculo'][v.hat]),
+      tile(character({ ...bare, hat: v.hat }, v.hat !== 3, 'hat'), ['', 'Corona', 'Cabello clásico', 'Báculo'][v.hat]),
     );
   if (v.hair) pieces.push(tile(character({ ...bare, hair: v.hair }, true, 'hair'), hairStyles[v.hair]));
   if (!v.jacket && !v.custom?.jacket)
@@ -373,13 +376,13 @@ function themePicker(p, me) {
       )
       .join('');
   return `<section class="theme-sheet" id="profile-theme" hidden aria-label="Portada del perfil">
-    <div><h2>Portada · ROME Pro</h2><a href="#temas">Temas del sitio ›</a></div>
+    <div><h2>Portada del perfil</h2><a href="#temas">Temas del sitio ›</a></div>
     <fieldset><legend>Fondo</legend><div>${radio('cover', covers)}</div></fieldset>
     <fieldset class="theme-rings"><legend>Marco de perfil</legend><div>${radio('frame', frames)}</div></fieldset>
     <label class="theme-zoom">Zoom del avatar <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
     <label class="theme-seen"><input type="checkbox" name="seen" ${me.showOnline && p.shareLastSeen ? 'checked' : ''} ${me.showOnline ? '' : 'disabled'}>
-      Mostrar a mis amigos hace cuánto estuve en línea</label>
-    ${me.showOnline ? '' : '<small>Activa primero tu estado en línea en <a href="#editar">Editar perfil</a>.</small>'}
+      Mostrar mi última conexión a quienes pueden ver mi estado</label>
+    <small><a href="#configuracion/privacidad/visibilidad">${me.showOnline ? 'Elegir quién puede ver mi actividad' : 'Activar mi estado en línea'}</a></small>
     <div class="theme-actions"><small>La portada y el marco son públicos.</small>
       <button type="button" class="btn" data-discard>Cancelar</button>
       <button type="button" class="btn primary" data-theme-save>Guardar</button>
@@ -409,8 +412,19 @@ function earnedBadges(games, esc) {
     .join('');
 }
 
-function wirePro(root, toast, { api, handle, view, valid }) {
+function wireProfileTools(root, toast, { api, handle, view, valid }) {
   const p = view.person;
+  const tryOn = root.querySelector('[data-profile-try]');
+  if (tryOn)
+    tryOn.onclick = () => {
+      if (!valid()) return;
+      const local = localLooks(view.visitor);
+      if (!local.sendToSandbox(p.avatar, local.stage)) {
+        toast('No se pudo guardar temporalmente el conjunto en este navegador.');
+        return;
+      }
+      location.hash = '#avatar/sandbox';
+    };
   const like = root.querySelector('button[data-profile-like]');
   if (like)
     like.onclick = () =>
@@ -419,6 +433,7 @@ function wirePro(root, toast, { api, handle, view, valid }) {
         if (!valid()) return;
         Object.assign(p, next);
         like.setAttribute('aria-pressed', String(p.liked));
+        like.title = p.liked ? 'Quitar Me gusta' : 'Me gusta';
         like.setAttribute('aria-label', (p.liked ? 'Quitar Me gusta' : 'Me gusta') + ' · ' + p.likes);
         like.querySelector('span').textContent = p.likes;
       });
@@ -475,6 +490,7 @@ function wirePro(root, toast, { api, handle, view, valid }) {
     button.setAttribute('aria-expanded', 'true');
     grab('[name="cover"]:checked').focus({ preventScroll: true });
   };
+  if (location.hash.split('/')[2] === 'tema') button.click();
   picker.oninput = () => update(read());
   picker.onkeydown = (e) => {
     if (e.key === 'Escape') cancel();
@@ -507,6 +523,7 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
     { games, social } = get();
   view.look = p.avatar;
   view.person = p;
+  view.visitor = me;
   const enhanced = proEnabled('profiles');
   const theme = (enhanced && p.theme) || { cover: 'slate', frame: 'none', zoom: 100 };
   const mutual = (p.friendList || []).filter((f) => p.mutualIds?.includes(f.id));
@@ -519,19 +536,19 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
   const likes = !enhanced
     ? ''
     : !own && me?.handle
-      ? `<button data-profile-like aria-pressed="${!!p.liked}" title="Me gusta" aria-label="Me gusta · ${p.likes || 0}">${likeIcon}</button>`
+      ? `<button data-profile-like aria-pressed="${!!p.liked}" title="${p.liked ? 'Quitar Me gusta' : 'Me gusta'}" aria-label="${p.liked ? 'Quitar Me gusta' : 'Me gusta'} · ${p.likes || 0}">${likeIcon}</button>`
       : `<span data-profile-like title="Me gusta en el perfil">${likeIcon}</span>`;
   const trust =
     enhanced && p.friend
       ? `<button data-profile-trust class="btn" aria-pressed="${!!p.trusted}" title="Solo tú verás esta lista">${trustedLabel(p.trusted)}</button>`
       : '';
-  const pro =
+  const editTheme =
     enhanced && own
       ? '<button class="btn" data-profile-theme aria-controls="profile-theme" aria-expanded="false">Editar tema</button>'
       : '';
   const playing = games.find((g) => g.id === p.playing);
   const actions = own
-    ? pro + nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
+    ? editTheme + nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
     : !me?.handle
       ? editPrompt()
       : p.friend
@@ -548,16 +565,21 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
               ? rel(p.id, 'ask')
               : rel(p.id, p.follows ? 'unfollow' : 'follow');
   const link = `<button type="button" data-copy-profile="${profile(p)}">Copiar enlace</button>`;
+  const quickTry = !own && me?.handle && !p.friend && !p.received && !p.sent;
+  const tryOn = enhanced
+    ? '<button type="button" class="btn" data-profile-try title="Probar este atuendo sin cambiar tu avatar público">Probar en Sandbox</button>'
+    : '';
   const extra = own
-    ? nav('inventario', 'Inventario') + nav('biblioteca/favoritos', 'Favoritos')
-    : me?.handle
-      ? (p.friend || p.received || p.sent || p.accepts ? rel(p.id, p.follows ? 'unfollow' : 'follow') : '') +
-        '<button data-section="profile-current">Ropa equipada</button>' +
-        (p.favorites?.length ? '<button data-section="profile-favorites">Favoritos</button>' : '') +
-        (p.friend ? rel(p.id, 'remove') : '') +
-        rel(p.id, 'block') +
-        report('person', p.id)
-      : '';
+    ? nav('inventario', enhanced ? 'Inventario · ' + inventoryPrice(me) + ' ★' : 'Inventario') +
+      nav('biblioteca/favoritos', 'Favoritos') + nav('configuracion/privacidad/visibilidad', 'Visibilidad') + tryOn
+    : (p.friend && me?.exchanges ? nav('regalos', 'Regalar artículo') : '') +
+      (me?.handle && (p.friend || p.received || p.sent || p.accepts)
+        ? rel(p.id, p.follows ? 'unfollow' : 'follow') : '') +
+      '<button data-section="profile-current">Ropa equipada</button>' +
+      (quickTry ? '' : tryOn) +
+      (p.favorites?.length ? '<button data-section="profile-favorites">Favoritos</button>' : '') +
+      (p.friend ? rel(p.id, 'remove') : '') +
+      (me?.handle ? rel(p.id, 'block') + report('person', p.id) : '');
   const counters = ['friends', 'followers', 'following']
     .map((k) => {
       const noun = p[k] === 1 ? { friends: 'Amigo', followers: 'Seguidor' }[k] || groupNames[k] : groupNames[k];
@@ -593,18 +615,18 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
       <div class="profile-name"><div><h2>${markedName(p.handle, p)}</h2>${likes}</div>
         <small>@${esc(p.handle)}${p.online && !playing ? ' · En línea' : last ? ' · ' + last : ''}</small>
         ${common}
-        ${pro ? '<a href="#temas" class="profile-pro">ROME Pro <span>Temas del sitio ›</span></a>' : ''}
+        ${editTheme ? '<div class="profile-tools"><a href="#configuracion/herramientas">Herramientas</a><a href="#temas"><span>Temas del sitio ›</span></a></div>' : ''}
         ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}</div>
       <div class="profile-actions">
         ${playing ? `<a class="profile-playing" href="#juego/${playing.gameId || playing.id}"><img src="${esc(playing.icon)}" alt="">${esc(playing.title)}${icon('play')}</a>` : ''}
-        <div>${actions}${trust}
+        <div>${actions}${trust}${quickTry ? tryOn : ''}
         <details class="profile-more"><summary aria-label="Más acciones">•••</summary>
-        <div>${pro?`<a class="btn" href="#inventario" title="Valor del inventario en estrellas">Inventario · ${inventoryPrice(me)} ★</a>`:''}${extra}${link}${p.userId ? `<small>ID · ${Number(p.userId)}</small>` : ''}</div></details></div>
+        <div>${extra}${link}${p.userId ? `<small>ID · ${Number(p.userId)}</small>` : ''}</div></details></div>
       </div>
       <div class="profile-numbers">${counters}</div>
     </div>
   </section>
-  ${pro ? themePicker(p, me) : ''}
+  ${editTheme ? themePicker(p, me) : ''}
   ${stripSection('Ropa actual', outfit(p.avatar, social.creatorItems || [], esc), '', 'profile-current')}
   ${stripSection('Juegos', gameList(p.createdGames))}
   ${stripSection('Favoritos', gameList(p.favorites), own ? '#biblioteca/favoritos' : '', 'profile-favorites')}
@@ -614,7 +636,7 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
 }
 
 export function wireProfile(root, toast, context) {
-  wirePro(root, toast, context);
+  wireProfileTools(root, toast, context);
   if (root.querySelector('[data-piece-sku]')) paintItems(root);
   for (const list of root.querySelectorAll('.profile-track')) {
     const prev = list.previousElementSibling,
@@ -634,15 +656,17 @@ export function wireProfile(root, toast, context) {
     sync();
   }
   const more = root.querySelector('.profile-more');
-  more.onkeydown = (e) => {
-    if (e.key === 'Escape') {
-      more.open = false;
-      more.querySelector('summary').focus();
-    }
-  };
-  more.onfocusout = (e) => {
-    if (!more.contains(e.relatedTarget)) more.open = false;
-  };
+  for (const menu of root.querySelectorAll('.profile-more, .profile-mutual')) {
+    menu.onkeydown = (e) => {
+      if (e.key === 'Escape') {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+    };
+    menu.onfocusout = (e) => {
+      if (!menu.contains(e.relatedTarget)) menu.open = false;
+    };
+  }
   root.querySelector('[data-copy-profile]').onclick = async (e) => {
     const url = new URL(location.pathname + e.currentTarget.dataset.copyProfile, location.origin).href;
     more.open = false;
@@ -671,7 +695,7 @@ export function chat(
   const byId = (id) => list.find((p) => p.id === id);
   const $ = (s) => root.querySelector(s);
   const lines = () => $('.chat-lines');
-  root.innerHTML = `<div class="messenger ${open || !me.chat ? 'conversation' : ''}"><section class="threads"><div class="split-head"><h2>Chats</h2><a href="#editar" aria-label="Privacidad del chat" title="Privacidad">${icon('settings')}</a></div>
+  root.innerHTML = `<div class="messenger ${open || !me.chat ? 'conversation' : ''}"><section class="threads"><div class="split-head"><h2>Chats</h2><a href="#configuracion/privacidad/comunicacion" aria-label="Privacidad del chat" title="Privacidad">${icon('settings')}</a></div>
  <label class="inline-search">${icon('search')}<input type="search" placeholder="Buscar amigos" aria-label="Buscar amigos"></label><div class="threads-list"></div></section>
  <section class="talk"><div class="chat-top"></div><div class="chat-lines" role="log" aria-label="Conversación"></div>
  <form class="composer" hidden><select name="game" aria-label="Compartir un juego"><option value="">+ Juego</option>${games.map((g) => `<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select>
@@ -756,7 +780,7 @@ export function chat(
     const goBack =
       !open || panel
         ? ''
-        : '<a class="chat-back" href="#mensajes" aria-label="Volver a conversaciones">' + icon('back') + '</a>';
+        : '<a class="chat-back" href="#mensajes/chats" aria-label="Volver a conversaciones">' + icon('back') + '</a>';
     $('.chat-top').innerHTML = p
       ? `${goBack}<a class="id-card" href="${profile(p)}">${face(p)}<b>${markedName('@' + p.handle, p)}</b></a><a class="text-link" href="${profile(p)}">Perfil</a>`
       : goBack + '<h2>Mensajes</h2>';
@@ -764,11 +788,11 @@ export function chat(
     if (!me.chat)
       lines().innerHTML = empty(
         'Tú decides quién te escribe',
-        'Al activar el chat podrás hablar solo con amigos que también lo activen. Puedes desactivarlo en tu perfil.',
+        'Al activar el chat podrás hablar solo con amigos que también lo activen. Puedes desactivarlo en Configuración.',
         '<button type="button" class="btn primary" data-enable>Activar chat con amigos</button>',
       );
     else if (p && !p.chat)
-      lines().innerHTML = empty('Chat desactivado', 'Ambas personas deben activar los mensajes en su perfil.', '');
+      lines().innerHTML = empty('Chat desactivado', 'Ambas personas deben permitir el chat entre amigos.', '');
     else if (!p)
       lines().innerHTML = empty(
         list.length ? 'Selecciona un chat' : 'Habla con tus amigos',
@@ -817,7 +841,7 @@ export function chat(
     if (e.target.closest('[data-past]')) return read(true);
     if (e.target.closest('[data-enable]'))
       return handle(async () => {
-        await api('preferences', { chat: true, online: me.showOnline });
+        await api('profilePrivacy', { field: 'chat', value: true });
         if (!root.isConnected) return;
         me.chat = true;
         refresh();

@@ -221,7 +221,78 @@
 .cfg-settings .rp-plays a:not(.rp-verify) {
   width: min(23%, 110px);
 }
+/* Notificaciones y preferencias de aspecto. */
+.cfg-notice-help {
+  margin-top: 15px;
+  font-size: 11px;
+}
+.cfg-notice-help summary {
+  cursor: pointer;
+  list-style: none;
+  width: fit-content;
+}
+.cfg-notice-help summary:hover { text-decoration: underline; }
+.cfg-notice-help p { max-width: 65ch; }
+@media (min-width: 701px) {
+  .cfg-settings .cfg-menu {
+    padding-inline: 0 3px;
+  }
+  .cfg-settings .cfg-menu:hover {
+    background: var(--hover);
+    box-shadow: -5px 0 var(--hover), 5px 0 var(--hover);
+  }
+  .cfg-settings .cfg-back {
+    margin: 0;
+    min-height: 24px;
+    padding-block: 4px;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 450;
+  }
+  .cfg-settings .cfg-back + p { margin: 4px 0 11px; }
+  .cfg-settings .cfg-audience fieldset legend { font-weight: 500; margin-bottom: 3px; }
+  .cfg-settings .cfg-audience small { font-size: 9.5px; }
+  .cfg-settings[data-tab='notificaciones'] h2 + p {
+    margin-block: -6px 0;
+  }
+  .cfg-settings[data-tab='notificaciones'] .cfg-menu {
+    min-height: 42px;
+    border: 0;
+    padding-block: 6px;
+  }
+  .cfg-settings[data-tab='notificaciones'] .cfg-menu:first-of-type {
+    min-height: 49px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+  }
+  .cfg-settings[data-tab='notificaciones'] .cfg-text small {
+    font-size: 9.5px;
+    line-height: 1.2;
+    margin-top: 0;
+  }
+  .cfg-settings[data-tab='navegador'] .cfg-mode {
+    padding-block: 13px 7px;
+    border-bottom: 0;
+  }
+  .cfg-settings[data-tab='navegador'] h3 {
+    font-size: 11.5px;
+    margin: 11px 0 7px;
+  }
+  .cfg-settings[data-tab='navegador'] h3 + p {
+    font-size: 10px;
+    margin-top: -5px;
+  }
+  .cfg-settings .cfg-pills button {
+    font-size: 10.5px;
+    padding: 4px 9px;
+  }
+  .cfg-settings .cfg-choices button {
+    width: calc(50% - 5px);
+  }
+  .cfg-settings .cfg-choices { gap: 10px; }
+}
 @media (max-width: 700px) {
+  .cfg-notice-help summary { padding-block: 10px; font-size: 14px; }
   .cfg.cfg-settings,
   .cfg-settings .cfg-identity small,
   .cfg.cfg-settings :is(button, .cfg-edit),
@@ -281,6 +352,207 @@
 }
 @media (forced-colors: active) {
   .cfg-audience input[type='radio'] {
+    appearance: auto;
+  }
+}
+/* Saldo privado y progreso confirmado por el servidor. */
+.cfg-stars {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cfg-stars-summary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid #5d538e;
+  border-radius: 14px;
+  color: #f7f5ff;
+  background:
+    radial-gradient(ellipse at 82% 30%, #7550c4 0, transparent 42%),
+    linear-gradient(115deg, #211c44 12%, #392775 96%);
+}
+.cfg-star-orbit {
+  position: absolute;
+  z-index: -1;
+  width: min(30%, 155px);
+  aspect-ratio: 1;
+  right: 5%;
+  top: 36%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.cfg-star-orbit::before,
+.cfg-star-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 29% -12%;
+  border: 1px solid #ffffff54;
+  border-radius: 50%;
+  transform: rotate(-24deg);
+}
+.cfg-star-orbit::after {
+  inset: 17% -34%;
+  border-color: #ffffff25;
+}
+.cfg-star-orbit .ico {
+  position: absolute;
+  width: 66%;
+  height: 66%;
+  top: 15%;
+  left: 17%;
+  transform: rotate(13deg);
+  color: #ffcf50;
+  stroke: #ffe99e;
+  stroke-width: 0.75;
+  filter: drop-shadow(0 4px 0 #c17935) drop-shadow(0 7px 8px #2916577d);
+}
+.cfg-star-orbit .ico + .ico {
+  width: 13%;
+  height: 13%;
+  left: 86%;
+  top: 24%;
+  color: #ffeaaa;
+  transform: rotate(-14deg);
+  filter: none;
+}
+.cfg-star-orbit .ico:last-child {
+  left: 1%;
+  top: 69%;
+  width: 9%;
+  height: 9%;
+  color: white;
+}
+.cfg-stars-summary strong {
+  display: block;
+  max-width: 66%;
+  margin: 3px 0 13px;
+  font-size: clamp(26px, 5vw, 35px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.cfg-stars-summary a,
+.cfg-star-totals :is(span, b) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.cfg-stars-summary a {
+  color: #2d214c;
+  background: #ffe39d;
+  border-radius: 7px;
+  padding: 8px 13px;
+}
+.cfg-stars-summary a:hover {
+  background: #fff3d4;
+}
+.cfg-stars .ico.arrow {
+  width: 15px;
+  height: 15px;
+}
+.cfg-star-progress {
+  margin-top: 21px;
+  font-size: 12px;
+}
+.cfg-star-progress div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+.cfg-star-progress progress {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  appearance: none;
+  background: #191039a3;
+  accent-color: #ffcf50;
+}
+.cfg-star-progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+.cfg-star-progress progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #f7aa34, #ffe396);
+  border-radius: 4px;
+}
+.cfg-star-progress progress::-moz-progress-bar {
+  background: #ffcf50;
+  border-radius: 4px;
+}
+.cfg-stars h3 {
+  margin-top: 18px;
+  font-size: 15px;
+}
+.cfg-star-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 10px;
+}
+.cfg-star-totals a {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 10px;
+}
+.cfg-star-totals a:hover {
+  background: var(--hover);
+}
+.cfg-star-totals span .ico {
+  color: #80e0c5;
+  width: 20px;
+  height: 20px;
+}
+.cfg-star-totals a + a span .ico {
+  color: #c1a9ff;
+}
+.cfg-star-totals strong {
+  font-size: 22px;
+  line-height: 1.1;
+}
+.cfg-star-totals small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.cfg-star-totals b {
+  margin-top: auto;
+  padding-top: 3px;
+  color: var(--accent-text);
+}
+.cfg-creator-stars .ico {
+  color: #ffcf50;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.15em;
+}
+.cfg-creator-stars a,
+.cfg-settings[data-tab='estrellas'] p a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .cfg-stars-summary {
+    padding: 16px;
+  }
+  .cfg-stars-summary a {
+    min-height: 42px;
+  }
+  .cfg-stars,
+  .cfg-star-totals small {
+    font-size: 14px;
+  }
+}
+@media (forced-colors: active) {
+  .cfg-star-progress progress {
     appearance: auto;
   }
 }

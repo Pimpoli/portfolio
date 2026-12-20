@@ -1,9 +1,9 @@
-import { escapeHtml as esc } from './accounts.js?v=3';
+import { escapeHtml as esc } from './accounts.js?v=4';
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
-import { request } from './api.js?v=4';
-import { costume } from './winter.js?v=1';
-import { garments } from './items.js?v=2';
-import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=5';
+import { request } from './api.js?v=5';
+import { costume } from './winter.js?v=2';
+import { garments } from './items.js?v=3';
+import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=6';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
@@ -143,6 +143,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     location.hash = '#juego/' + (game.gameId || game.id);
   }
   function clear() {
+    pauseTime();
     clearTimeout(exitTimer);
     exitTimer = null;
     clearTimeout(timeout);
@@ -253,11 +254,23 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         reply(denied ? 'denied' : 'error');
       });
   }
+  // Enviar los cambios de visibilidad en orden. El servidor mide los
+  // segundos, deduplica sesiones y comprueba la entrega del juego.
+  let creditOpen = false;
+  let pendingTime = Promise.resolve();
+  function pauseTime() {
+    if (!creditOpen || !ticket) return;
+    creditOpen = false;
+    const ended = ticket;
+    pendingTime = pendingTime.then(() => play('pulse', { ticket: ended, paused: true })).catch(() => {});
+  }
   function heartbeat() {
     const run = serial;
     if (!document.hidden && active && readyOnce) {
       if (performance.now() - lastFrame > 55000) return fail('La imagen dejó de responder.');
-      play('pulse', { ticket })
+      const startedTicket = ticket;
+      creditOpen = Boolean(token);
+      pendingTime = pendingTime.then(() => play('pulse', { ticket: startedTicket }))
         .then(({ reward }) => {
           if (run !== serial || !active || signal.aborted) return;
           if (room && !pulsed && token) {
@@ -271,11 +284,14 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           for (const [key, state] of awards) if (state === 'queued') queueAward(key);
           if (!reward) return;
           const item = items.find((i) => i.sku === reward.sku);
+          const gained = (reward.stars || 0) + (reward.creatorSelf ? reward.creatorStars || 0 : 0);
+          if (!gained && !item) return;
           const message = document.createElement('div');
           message.className = 'game-gift';
           message.setAttribute('role', 'status');
           message.textContent =
-            '★ +' + reward.stars + ' estrellas' + (item ? ' · ' + item.name + ' en tu inventario' : '');
+            [gained ? '★ +' + gained + (gained === 1 ? ' Star' : ' Stars') : '',
+              item ? item.name + ' en tu inventario' : ''].filter(Boolean).join(' · ');
           frame.after(message);
           setTimeout(() => message.remove(), 4600);
         })
@@ -484,7 +500,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       }
       lastFrame = performance.now();
       heartbeat();
-      pulse = setInterval(heartbeat, 40000);
+      pulse = setInterval(heartbeat, token ? 15000 : 40000);
       ready();
       frame.focus();
     }
@@ -512,8 +528,10 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
   document.addEventListener(
     'visibilitychange',
     () => {
-      if (document.hidden) tell('flush');
-      else {
+      if (document.hidden) {
+        pauseTime();
+        tell('flush');
+      } else {
         lastFrame = performance.now();
         heartbeat();
       }
@@ -530,5 +548,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     },
     { once: true },
   );
+  window.addEventListener('pagehide', pauseTime, { signal });
   start(mode === 'webgl2');
+  return () => pendingTime;
 }

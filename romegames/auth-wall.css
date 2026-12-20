@@ -1,0 +1,123 @@
+/* Los cuadros giran juntos y el marco de color gira sobre cada ilustración. */
+.auth-wall {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #000;
+  container-type: size;
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+}
+.auth-wall > div {
+  --step: max(16.1vw, 20vh);
+  position: absolute;
+  inset: 51.4% auto auto 49.3%;
+  transform: translate(-50%, -50%) rotate(15deg);
+  display: grid;
+  grid-template-columns: repeat(9, var(--step));
+  grid-auto-rows: var(--step);
+  place-items: center;
+  width: max-content;
+}
+@supports (width: 1cqw) {
+  .auth-wall > div {
+    --step: max(16.1cqw, 20cqh);
+  }
+}
+.auth-wall i {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  width: 62%;
+  --x: 0%;
+  --y: 0%;
+  --tint: #5595db;
+  --angle: -25deg;
+}
+.auth-wall i:nth-child(even) {
+  width: 80%;
+}
+.auth-wall i::after,
+.auth-wall i::before {
+  display: block;
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.auth-wall i::before {
+  border: clamp(1px, 0.1vw, 2px) solid var(--tint);
+  transform: rotate(var(--angle));
+  opacity: 0.79;
+}
+.auth-wall i:nth-child(3n + 1) {
+  --angle: 24deg;
+}
+.auth-wall i:nth-child(6n + 2) {
+  --angle: 19deg;
+}
+.auth-wall i:nth-child(4n + 1)::before,
+.auth-wall i:nth-child(7n + 3)::before {
+  display: none;
+}
+.auth-wall i::after {
+  border-radius: 3%;
+  background: url('./auth-wall.webp') var(--x) var(--y) / 600% 400% no-repeat;
+}
+.auth-wall .x0 {
+  --tint: #de3257;
+}
+.auth-wall .x1 {
+  --x: 20%;
+  --tint: #eb9c3e;
+}
+.auth-wall .x2 {
+  --x: 40%;
+  --tint: #3baada;
+}
+.auth-wall .x3 {
+  --x: 60%;
+  --tint: #5888d4;
+}
+.auth-wall .x4 {
+  --x: 80%;
+  --tint: #a37dde;
+}
+.auth-wall .x5 {
+  --x: 100%;
+  --tint: #da56bc;
+}
+.auth-wall .y1 {
+  --y: 33.333333%;
+}
+.auth-wall .y2 {
+  --y: 66.666667%;
+}
+.auth-wall .y3 {
+  --y: 100%;
+}
+.auth-wall .aw-button::after {
+  background: url('./games-web/press-the-button/icon.webp') center / cover;
+}
+.auth-wall .aw-miner::after {
+  background: url('./games-web/meteor-miner/icon.webp') center / cover;
+}
+.auth-wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, #0006, transparent 18%, transparent 83%, #0002),
+    radial-gradient(ellipse 61% 71% at 50% 53%, #0005 0%, #0006 45%, #000a 82%, #000e 100%);
+}
+@media (prefers-contrast: more) {
+  .auth-wall::after {
+    background: #000c;
+  }
+}
+@media (forced-colors: active) {
+  .auth-wall {
+    display: none;
+  }
+}

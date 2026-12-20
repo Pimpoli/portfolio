@@ -1,9 +1,9 @@
-import { costume } from './winter.js?v=1';
+import { costume } from './winter.js?v=2';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=3';
-import { fabrics, faceArt } from './appearance.js?v=5';
+import { fabrics, faceArt } from './appearance.js?v=6';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=2';
+import { attachCreator, disposeItems } from './items.js?v=3';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });

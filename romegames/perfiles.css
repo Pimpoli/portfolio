@@ -733,6 +733,7 @@
   pointer-events: none;
 }
 body.playing .chat-dock,
+body:has(.cp-thumbs) .chat-dock,
 body:has(.page-mensajes [data-thread]) .chat-dock {
   display: none;
 }
@@ -1025,7 +1026,7 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   }
 }
 
-/* Portadas ROME Pro. Cada fondo y marco se comparte con la muestra del selector. */
+/* Portadas del perfil. Cada fondo y marco se comparte con la muestra del selector. */
 [data-cover='slate'] {
   --profile-cover: radial-gradient(ellipse at 49% 30%, #282d38, #1b1e26 88%);
 }
@@ -1116,7 +1117,7 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   inset: 3%;
 }
 .profile-name > div,
-.profile-pro,
+.profile-tools,
 .profile-name [data-profile-like],
 .theme-sheet > div,
 .theme-sheet > label,
@@ -1146,18 +1147,18 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
 .profile-name [data-profile-like][aria-pressed='true'] .ico {
   fill: currentColor;
 }
-.profile-pro {
+.profile-tools {
   width: fit-content;
   font-size: 11px;
   line-height: 1.45;
 }
-.profile-pro span {
+.profile-tools span {
   background: #1463a2;
   color: #fff;
   padding: 1px 8px;
   border-radius: 5px;
 }
-.profile-pro:hover span {
+.profile-tools:hover span {
   background: #1e72c0;
 }
 .profile-name .profile-mutual {
@@ -1567,6 +1568,20 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
     min-height: 24px;
     padding: 5px 9px;
   }
+  .page-perfil .profile-playing {
+    max-width: 248px;
+    padding-inline: 9px;
+  }
+  .profile-actions > div > .btn[data-profile-try] {
+    min-width: 121px;
+  }
+  .profile-name .profile-mutual {
+    margin-top: 17px;
+    font-weight: 550;
+  }
+  .profile-name .profile-mutual summary {
+    font-size: 11px;
+  }
   .profile-shelf .profile-track {
     gap: 13.5px;
   }
@@ -1701,7 +1716,7 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
     font-size: 11px;
   }
   #main > .page-mensajes {
-    gap: 16px;
+    gap: 15px;
   }
   #main > .page-mensajes > h1 {
     font-size: 20px;
@@ -1729,6 +1744,35 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   }
   .page-mensajes .mail-row time {
     font-size: 10px;
+  }
+  .page-mensajes .mail-row .rome-name :is(svg, img) {
+    width: 12px;
+    height: 12px;
+    border-radius: 0;
+  }
+  .page-mensajes .mail-row > a {
+    gap: 6px 14px;
+    line-height: 1.35;
+  }
+  .mail-controls label { gap: 9px; }
+  .mail-controls input,
+  .mail-row input {
+    appearance: none;
+    background: transparent;
+    border: 1px solid #ffffff50;
+    border-radius: 3px;
+    padding: 0;
+  }
+  .mail-controls input:is(:checked, :indeterminate),
+  .mail-row input:checked {
+    appearance: auto;
+    accent-color: var(--accent);
+  }
+  .mail-pages a, .mail-pages span {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    padding-inline: 5px;
   }
   .page-mensajes .mail-new {
     top: -2px;
@@ -1774,14 +1818,25 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   .theme-sheet .theme-actions small {
     flex-basis: 100%;
   }
-  .profile-pro {
+  .profile-tools {
     flex-wrap: wrap;
     gap: 4px;
   }
   .profile-name .profile-mutual > div {
+    left: 0;
+    width: min(232px, calc(100vw - 136px));
+    min-width: 0;
+  }
+  .profile-name .profile-mutual > div a { overflow-wrap: anywhere; }
+  .page-perfil .profile-actions {
+    position: relative;
+  }
+  .page-perfil .profile-more {
+    position: static;
+  }
+  .page-perfil .profile-more > div {
+    max-width: min(100%, 260px);
     right: 0;
-    left: auto;
-    transform: translateX(15%);
   }
   .profile-identity .profile-name,
   .profile-identity .profile-actions {
@@ -1797,4 +1852,7 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
     font-size: 11px;
     padding-inline: 7px;
   }
+}
+@media (forced-colors: active) {
+  .mail-controls input, .mail-row input { appearance: auto; }
 }

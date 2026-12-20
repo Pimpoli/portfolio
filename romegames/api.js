@@ -1,4 +1,8 @@
 const base = 'https://140-82-29-142.sslip.io/romegames-api/';
+export const objectImage = (sku, hash) =>
+  /^ugc[a-f0-9]{20}$/.test(sku) && /^[a-f0-9]{64}$/.test(hash)
+    ? `${base}media/objects/${sku}/${hash}.webp`
+    : '';
 export const application = '1233053218964111431';
 
 export async function request(path, body, token) {
@@ -22,6 +26,7 @@ async function fetchJson(path, body, headers, signal) {
     method: body ? 'POST' : 'GET',
     headers,
     body: body ? JSON.stringify(body) : undefined,
+    keepalive: path === 'play' && body?.op === 'pulse' && body.paused === true,
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     redirect: 'error',

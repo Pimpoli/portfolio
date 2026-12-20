@@ -1,6 +1,7 @@
-import { escapeHtml as esc } from './accounts.js?v=3';
-import { icon } from './icons.js?v=7';
-import { character, baseLook, items } from './appearance.js?v=5';
+import {applySkin} from './temas.js?v=1';
+import { escapeHtml as esc } from './accounts.js?v=4';
+import { icon } from './icons.js?v=8';
+import { character, baseLook, items } from './appearance.js?v=6';
 
 const labels = {
   time: 'Tus juegos más jugados',
@@ -29,112 +30,20 @@ export function storeLocal(key, value) {
   }
 }
 export const proEnabled = (k) => readLocal('options')[k] !== false;
-export const proMark = '<span class="pro-mark" aria-label="ROME Pro"><img src="./rome.svg" alt=""></span>';
 const line = (name, enabled) =>
   `<label class="cfg-row"><span>${labels[name]}</span><input type="checkbox" data-feature="${name}" role="switch" ${enabled ? 'checked' : ''}></label>`;
 
-const themes = {
-  rome: ['Órbita', 252, 54, 22],
-  marea: ['Marea', 193, 68, 20],
-  noche: ['Noche', 228, 33, 15],
-  ambar: ['Atardecer', 16, 51, 23],
-  bosque: ['Bosque', 152, 48, 17],
-  galaxia: ['Galaxia', 302, 54, 20],
-};
-function safeColors(v) {
-  const [h, s, l] = v || [];
-  return [h, s, l].every(Number.isInteger) && h >= 0 && h <= 359 && s >= 0 && s <= 90 && l >= 10 && l <= 30
-    ? [h, s, l]
-    : themes.rome.slice(1);
-}
-function colorize(values, style = 'rayos') {
-  const [h, s, l] = safeColors(values);
-  const root = document.documentElement;
-  root.style.setProperty('--pro-header', `hsl(${h} ${s}% ${l}%)`);
-  root.style.setProperty('--pro-sidebar', `hsl(${h} ${s * 0.8}% ${l * 0.76}%)`);
-  root.style.setProperty('--pro-glint', `hsl(${h} ${s}% ${l + 19}% / .38)`);
-  root.dataset.proSkin = ['rayos', 'liso', 'estrellas'].includes(style) ? style : 'rayos';
-}
 export function initPro() {
-  const v = readLocal('skin');
-  colorize(Array.isArray(v.colors) ? v.colors : [], v.pattern);
+  applySkin(readLocal('skin'));
   document.documentElement.toggleAttribute('data-slow-links', !proEnabled('quick'));
-}
-export function themePage({ main, hash, toast }) {
-  const saved = readLocal('skin');
-  const parts = /^(\d{1,3})-(\d\d?)-(\d\d)-(rayos|liso|estrellas)$/.exec(hash || '');
-  const colors = safeColors(
-    parts ? parts.slice(1, 4).map(Number) : Array.isArray(saved.colors) ? saved.colors : [],
-  );
-  const pattern = (parts ? parts[4] : saved.pattern) || 'rayos';
-  main.innerHTML = `<section class="rp-settings cfg"><h1>${proMark} Temas</h1><p>${parts ? 'Vista previa de un tema compartido. Guárdalo para usarlo en este navegador.' : 'Personaliza la cabecera y el menú de ROME Games.'}</p>
- <div class="rp-samples">${Object.entries(themes)
-   .map(
-     ([k, [title, h, s, l]]) =>
-       `<button data-skin="${k}" style="--sample:hsl(${h} ${s}% ${l}%)"><span></span>${title}</button>`,
-   )
-   .join('')}</div>
- <h2>Personalizar tema</h2>
- ${['Tono', 'Saturación', 'Luminosidad'].map((label, i) => `<label class="cfg-row">${label}<input type="range" min="${i === 2 ? 10 : 0}" max="${[359, 90, 30][i]}" value="${colors[i]}"><output>${colors[i]}</output></label>`).join('')}
- <label class="cfg-row">Fondo<select>${[
-   ['rayos', 'Rayos'],
-   ['liso', 'Liso'],
-   ['estrellas', 'Estrellas'],
- ]
-   .map(([k, n]) => `<option value="${k}" ${k === pattern ? 'selected' : ''}>${n}</option>`)
-   .join('')}</select></label>
- <div class="cluster"><button class="btn primary" data-save>Guardar tema</button><button data-copy>Compartir tema</button><button data-reset>Restablecer</button><a href="#pro">Ajustes de ROME Pro</a></div></section>`;
-  const root = main.querySelector('.rp-settings'),
-    sliders = [...root.querySelectorAll('input')],
-    select = root.querySelector('select');
-  function paint() {
-    sliders.forEach((el, i) => {
-      colors[i] = Number(el.value);
-      el.nextElementSibling.textContent = el.value;
-    });
-    colorize(colors, select.value);
-  }
-  root.oninput = paint;
-  root.onclick = async (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.skin || b.hasAttribute('data-reset')) {
-      themes[b.dataset.skin || 'rome'].slice(1).forEach((v, i) => (sliders[i].value = v));
-      if (!b.dataset.skin) select.value = 'rayos';
-      paint();
-    }
-    if (b.hasAttribute('data-save') || b.hasAttribute('data-reset'))
-      toast(
-        storeLocal('skin', { colors, pattern: select.value })
-          ? 'Tema guardado'
-          : 'El navegador no permite guardar el tema',
-      );
-    if (b.hasAttribute('data-copy')) {
-      const url = new URL('#temas/' + colors.join('-') + '-' + select.value, location.href).href;
-      try {
-        await navigator.clipboard.writeText(url);
-        toast('Enlace del tema copiado');
-      } catch {
-        let el = root.querySelector('input[readonly]');
-        if (!el) {
-          el = document.createElement('input');
-          el.readOnly = true;
-          root.append(el);
-        }
-        el.value = url;
-        el.select();
-      }
-    }
-  };
-  paint();
 }
 export function optionsPage({ main, toast, me }) {
   const cfg = readLocal('options');
-  main.innerHTML = `<section class="rp-settings cfg"><h1>${proMark} ROME Pro</h1>
- <p>Funciones incluidas en ROME. Estos ajustes se guardan en tu navegador.</p>
+  main.innerHTML = `<section class="rp-settings cfg"><h1>Herramientas</h1>
+ <p>Elige las funciones que quieres usar en este navegador.</p>
  <a href="#temas" class="cfg-go">Temas <span>›</span></a>
  <a href="#avatar/sandbox" class="cfg-go">Sandbox de avatar <span>›</span></a>
- <h2>Herramientas</h2>
+ <h2>Opciones del navegador</h2>
  ${Object.keys(labels)
    .map((k) => line(k, cfg[k] !== false))
    .join('')}
@@ -219,7 +128,7 @@ export function playtime(root, games, me, only) {
   let days = ranges.find(([d]) => saved[key] === d)?.[0] || (only ? 1 : 30),
     offset = 0;
   const all = readLocal(timeKey(me));
-  root.innerHTML = `<div class="rp-time-head">${only ? 'Jugado ' + icon('clock') : proMark + '<strong>Tus más jugados</strong>'}
+  root.innerHTML = `<div class="rp-time-head">${only ? 'Jugado ' + icon('clock') : '<strong>Tus más jugados</strong>'}
  ${only ? '<span class="rp-duration"></span>' : ''}
  <select aria-label="Periodo de juego">${ranges.map(([n, label]) => `<option value="${n}" ${days === n ? 'selected' : ''}>${label}</option>`).join('')}</select></div>
  ${only ? '' : '<div class="rp-carousel"><button data-step="-1" aria-label="Anteriores">‹</button><div class="rp-plays"></div><button data-step="1" aria-label="Siguientes">›</button></div>'}`;
@@ -264,7 +173,7 @@ export function playtime(root, games, me, only) {
 export function inventoryPrice(me) {
   return items.filter((i) => i.price > 0 && me?.owned?.includes(i.sku)).reduce((sum, i) => sum + i.price, 0);
 }
-export function bindChrome({ get }) {
+export function bindChrome() {
   const el = document.querySelector('#rp-gift');
   const santa = {
     ...baseLook,
@@ -279,27 +188,6 @@ export function bindChrome({ get }) {
     rig: 15,
   };
   el.innerHTML = `<small>ROME Games</small><strong>¡Fiesta de<br>regalos!</strong><span>${character(santa, true)}${character({ ...santa, face: 4, hair: 3, cap: 9, suit: 4 }, true)}${character({ ...santa, cap: 8, face: 0, hair: 1 }, true)}</span>`;
-  const b = document.querySelector('#rp-toggle'),
-    m = document.querySelector('#rp-tools');
-  function toggle(open) {
-    m.hidden = !open;
-    b.setAttribute('aria-expanded', String(open));
-    if (open)
-      m.querySelector('[data-user]').textContent = get().social.profile?.handle
-        ? '@' + get().social.profile.handle
-        : 'Invitado';
-  }
-  document.addEventListener('click', (e) => {
-    if (b.contains(e.target)) toggle(m.hidden);
-    else if (!m.hidden) toggle(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !m.hidden) {
-      toggle(false);
-      b.focus();
-    }
-  });
-  window.addEventListener('hashchange', () => toggle(false));
 }
 export function pressPage(main, games) {
   main.innerHTML = `<section class="rp-press cfg"><h1>Sala de prensa</h1><h2>Novedades de ROME Games</h2>
@@ -311,7 +199,7 @@ export function pressPage(main, games) {
        `<a class="rp-news" href="#juego/${g.gameId || g.id}"><img src="${g.cover}" alt=""><div><small>${esc(g.updated)} · Versión ${g.version}</small><h2>${esc(g.title)}</h2><p>${esc(g.notes || g.summary)}</p></div></a>`,
    )
    .join('')}
- <a class="cfg-go" href="#creador/rocket-meteor">Rocket Meteor <span>›</span></a><a class="cfg-go" href="../ROME-Studio/">ROME Studio <span>›</span></a></section>`;
+ <a class="cfg-go" href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor <span>›</span></a><a class="cfg-go" href="../ROME-Studio/">ROME Studio <span>›</span></a></section>`;
 }
 export function quickItems(q) {
   if (!proEnabled('search')) return '';
@@ -344,7 +232,7 @@ export function genreTools(root, games, { slug, genres, sortBy, search, active }
   if (!root) return;
   const all = [...new Set(games.map((g) => g.genre))];
   const opt = (v, k) => `<option value="${esc(v)}">${esc(k)}</option>`;
-  root.innerHTML = `<div>${proMark} Búsqueda por género de ROME Pro</div>
+  root.innerHTML = `<div>Búsqueda por género</div>
  <div><select aria-label="Género avanzado"><option value="">Todos los géneros</option>${all.map((g) => opt(genres[g] || '', g)).join('')}</select>
  <select aria-label="Subgénero"></select><select aria-label="Clasificación"><option value="activos">Más jugadores</option><option value="tendencia">Más visitas</option><option value="votos">Más me gusta</option><option value="nuevos">Más recientes</option><option value="peso">Más ligeros</option></select>
  <button type="button">Buscar</button></div>`;

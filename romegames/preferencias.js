@@ -1,10 +1,10 @@
-import { tradePanel, comparison } from './panel-pro.js?v=1';
-import { request } from './api.js?v=4';
-import { escapeHtml as esc, markedName } from './accounts.js?v=3';
-import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=5';
-import { icon } from './icons.js?v=7';
+import { tradePanel, comparison, starsText } from './panel-pro.js?v=2';
+import { request } from './api.js?v=5';
+import { escapeHtml as esc, markedName } from './accounts.js?v=4';
+import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=6';
+import { icon } from './icons.js?v=8';
 import { modes, preference } from './graphics.js?v=1';
-import { playtime, proEnabled, proMark } from './pro.js?v=1';
+import { playtime, proEnabled } from './pro.js?v=2';
 
 function read(key) {
   try {
@@ -53,9 +53,9 @@ const sections = {
   seguridad: 'Seguridad',
   privacidad: 'Restricciones de privacidad y contenido',
   notificaciones: 'Notificaciones',
-  pagos: 'Métodos de pago',
-  estrellas: 'Estrellas',
-  suscripciones: 'Suscripciones',
+  estrellas: 'Mis Stars',
+  pagos: 'Cómo ganar Stars',
+  herramientas: 'Herramientas',
   familia: 'Controles parentales',
   permisos: 'Permisos de la aplicación',
   navegador: 'Preferencias del navegador',
@@ -67,7 +67,7 @@ const subpages = {
   actividad: 'Visibilidad y servidores privados',
   amigos: 'Amigos y contactos',
   inventario: 'Intercambio e inventario',
-  anuncios: 'Preferencias de anuncios',
+  avisos: 'Avisos y notificaciones',
   bloqueados: 'Usuarios bloqueados',
   datos: 'Datos de la cuenta, desactivación y eliminación',
 };
@@ -77,6 +77,60 @@ const row = (k, v) => `<div class="cfg-row"><span>${k}</span><span>${v}</span></
 const toggle = (id, text, on) =>
   `<label class="cfg-row"><span>${text}</span><input type="checkbox" role="switch" data-pref="${id}" ${on ? 'checked' : ''}></label>`;
 
+const starBalance = () => `<div class="cfg-stars">
+  <div class="cfg-stars-summary">
+    <div class="cfg-star-orbit" aria-hidden="true">${icon('star')}${icon('star')}${icon('star')}</div>
+    <span>Saldo disponible</span>
+    <strong data-stars="balance" aria-live="polite">—</strong>
+    <a href="#mercado">Ir al mercado ${icon('arrow')}</a>
+    <div class="cfg-star-progress">
+      <div><span>Próxima Star jugando</span><span data-stars="time"></span></div>
+      <progress max="60" value="0" aria-label="Progreso hacia la próxima Star"></progress>
+    </div>
+  </div>
+  ${heading('Ganancias acumuladas')}
+  <div class="cfg-star-totals">
+    <a href="#descubrir">
+      <span>${icon('game')} Jugando</span>
+      <strong data-stars="player">—</strong>
+      <small>Ganas 1 Star por cada minuto que juegas en cualquier juego.</small>
+      <b>Descubrir juegos ${icon('arrow')}</b>
+    </a>
+    <a href="#crear">
+      <span>${icon('build')} Como creador</span>
+      <strong data-stars="creator">—</strong>
+      <small>Recibes 1 Star por cada minuto que cada jugador pasa en tus juegos.</small>
+      <b>Crear un juego ${icon('arrow')}</b>
+    </a>
+  </div>
+  <p>Las ganancias se cuentan por separado de las 20 Stars de bienvenida. Usar Stars en el mercado solo reduce el saldo disponible.</p>
+</div>`;
+
+export function updateStars(root, me) {
+  const panel = root?.querySelector('.cfg-stars');
+  if (!panel) return;
+  const stats = me?.starStats || {};
+  const set = (key, label) => {
+    const el = panel.querySelector(`[data-stars="${key}"]`);
+    if (el.textContent !== label) el.textContent = label;
+  };
+  set('balance', starsText(me?.stars));
+  set('player', starsText(stats.player));
+  set('creator', starsText(stats.creator));
+  const progress = panel.querySelector('progress');
+  const seconds = stats.seconds;
+  if (!Number.isInteger(seconds) || seconds < 0 || seconds >= 60) {
+    set('time', 'Sin datos');
+    progress.hidden = true;
+    return;
+  }
+  const remaining = 60 - seconds;
+  set('time', remaining === 1 ? 'Falta 1 segundo' : `Faltan ${remaining} segundos`);
+  progress.hidden = false;
+  progress.value = seconds;
+  progress.setAttribute('aria-valuetext', `${seconds} de 60 segundos`);
+}
+
 export async function portalAccount(ctx) {
   const { get, main, slug, page, key, login, valid, toast, route, loadState, refresh } = ctx;
   const { social, token, games } = get(),
@@ -84,7 +138,6 @@ export async function portalAccount(ctx) {
   const api = (op, extra = {}) => request('social', { op, ...extra }, token);
   if (page === 'regalos' || (page === 'intercambio' && slug === 'panel')) return tradePanel(ctx, api, me);
   if (page === 'intercambio') return tradePage(ctx, api, me);
-  if (page === 'plus') return benefits(main, me, social, games);
   const tab = Object.hasOwn(sections, slug) ? slug : 'cuenta';
   const nav = Object.entries(sections)
     .map(
@@ -214,7 +267,7 @@ export async function portalAccount(ctx) {
           ? '<div class="cfg-time" data-playtime></div>'
           : '<p>El registro de tiempo está desactivado.</p>') +
         sublink(
-          '#pro',
+          '#configuracion/herramientas',
           'Gestionar el registro de tiempo',
           'Activa el contador o borra los tiempos de este navegador.',
         ) +
@@ -258,9 +311,10 @@ export async function portalAccount(ctx) {
           'Mi inventario',
           'El perfil público solo muestra los artículos que llevas puestos.',
         ),
-      anuncios: () =>
-        card('Anuncios', 'ROME no muestra publicidad personalizada.') +
-        action('privacy', 'Ver qué información guardamos'),
+      avisos: () =>
+        sublink('#configuracion/notificaciones/dispositivo', 'Avisos del navegador') +
+        sublink('#configuracion/notificaciones/social', 'Avisos sociales') +
+        sublink('#configuracion/notificaciones/juegos', 'Avisos de juegos'),
       bloqueados: () => '<div data-blocked aria-live="polite">Consultando usuarios bloqueados…</div>',
       datos: () =>
         credential() +
@@ -308,7 +362,7 @@ export async function portalAccount(ctx) {
           sublink(
             '#comunidades/mias',
             'Mis comunidades',
-            'Entra en cada comunidad para consultar sus anuncios y publicaciones.',
+            'Entra en cada comunidad para consultar sus publicaciones.',
           ) + sublink('#comunidades', 'Buscar comunidades'),
       ],
       juegos: [
@@ -366,7 +420,10 @@ export async function portalAccount(ctx) {
       '<p>Elige qué notificaciones quieres recibir y dónde consultarlas.</p>' +
       Object.entries(groups)
         .map(([k, [title, desc]]) => sublink(home + '/' + k, title, desc))
-        .join('')
+        .join('') +
+      '<details class="cfg-notice-help"><summary>Más información sobre las notificaciones</summary>' +
+      '<p>La campana reúne los avisos de este navegador. Aunque la silencies, las solicitudes de amistad y los mensajes pendientes siguen apareciendo en sus secciones.</p>' +
+      '<p>En cuentas de Discord puedes gestionar los avisos de cada juego en su ficha. Silenciar la campana no cambia los avisos de Discord.</p></details>'
     );
   }
   const pages = {
@@ -396,6 +453,11 @@ export async function portalAccount(ctx) {
       card('Método de inicio de sesión', provider, action('account', 'Mi cuenta')) +
       (social.provider === 'rome'
         ? card(
+            'Verificación en dos pasos',
+            social.mfa ? 'Activada con tu aplicación autenticadora. Guarda tus códigos de respaldo en privado.' :
+              'Añade un código de tu aplicación autenticadora al iniciar sesión con tu contraseña.',
+            action('mfa',social.mfa?'Gestionar':'Activar'),
+          ) + card(
             'Recuperación de cuenta',
             'Guarda en privado el código que recibiste al crear tu cuenta. Puedes utilizarlo desde Recuperar cuenta.',
           ) + credential()
@@ -411,15 +473,17 @@ export async function portalAccount(ctx) {
     privacidad: privacy,
     notificaciones: announcements,
     pagos: () =>
-      card('Métodos de pago', 'ROME no guarda métodos de pago. Puedes conseguir estrellas jugando.') +
-      sublink('#configuracion/estrellas', 'Mi saldo'),
+      card('Al crear tu cuenta', 'Empiezas con 20 Stars de bienvenida para personalizar tu avatar.') +
+      sublink('#descubrir', 'Jugando', 'El tiempo que juegas se suma entre juegos. Cada minuto completo te da 1 Star.') +
+      sublink('#crear', 'Como creador', 'Cada minuto que un jugador pasa en uno de tus juegos te da 1 Star. También gana 1 Star por jugar.') +
+      sublink('#configuracion/estrellas', 'Ver mi saldo y progreso'),
     estrellas: () =>
-      card('Saldo disponible', `${icon('star')} ${Number(me.stars) || 0} estrellas`) +
-      sublink('#mercado', 'Ir al mercado') +
+      starBalance() +
       sublink('#inventario', 'Mi inventario') +
       sublink('#intercambio/completado', 'Intercambios completados'),
-    suscripciones: () =>
-      card('Suscripciones', 'ROME Games no tiene suscripciones de pago.') +
+    herramientas: () =>
+      sublink('#temas', 'Temas del sitio') +
+      sublink('#avatar/sandbox', 'Sandbox de avatares') +
       sublink('#biblioteca/siguiendo', 'Creadores que sigo'),
     familia: () =>
       '<p>Los ajustes se aplican a esta cuenta. El acceso con una cuenta parental independiente aún no está disponible.</p>' +
@@ -440,15 +504,17 @@ export async function portalAccount(ctx) {
       ${heading('Tema de la app')}<p>Elige un color para las acciones principales de ROME.</p>
       <div class="cfg-choices"><button data-theme="" aria-pressed="${!config.theme}"><i></i>Predeterminado</button></div>
       ${heading('Temas de ROME')}<div data-theme-list>${themeOptions()}</div>
-      ${sublink('#temas', proMark + ' Portada del sitio', 'Personaliza la cabecera y el menú de ROME Games.')}
+      ${sublink('#temas', 'Portada del sitio', 'Personaliza la cabecera y el menú de ROME Games.')}
       ${toggle('still', 'Reducir movimiento de la interfaz', config.still)}
       ${row('API gráfica', action('graphics', '<span data-api-label>' + modes[preference()] + '</span>'))}`,
   };
-  const guest = !me && !['navegador', 'permisos', 'pagos', 'suscripciones'].includes(tab);
+  const guest = !me && !['navegador', 'permisos', 'pagos', 'herramientas'].includes(tab);
   main.innerHTML = `<section class="cfg cfg-settings" data-tab="${tab}"><h1>Configuración</h1><div class="cfg-split">
    <nav aria-label="Configuración">${nav}</nav><section><h2>${sections[tab]}</h2>
+   ${guest && tab === 'estrellas' ? '<p>Crea una cuenta para recibir 20 Stars de bienvenida o inicia sesión para ver tu saldo. <a href="#configuracion/pagos">Cómo ganar Stars</a></p>' : ''}
    ${guest ? '<button class="btn primary" data-act="account">Iniciar sesión o crear cuenta</button>' : pages[tab]()}</section></div></section>`;
   const root = main.querySelector('.cfg');
+  if (tab === 'estrellas') updateStars(root, me);
   const scroller = root.querySelector('nav');
   const current = scroller.querySelector('[aria-current]');
   if (scroller.scrollWidth > scroller.clientWidth)
@@ -686,8 +752,8 @@ async function tradePage(ctx, api, me) {
   const tabs = { recibido: 'Recibido', enviado: 'Enviado', completado: 'Completado', cerrado: 'Cerrado' };
   const tab = Object.hasOwn(tabs, slug) ? slug : 'recibido';
   main.innerHTML = `<section class="trades">
-  ${proEnabled('trades')?`<a class="rp-trade-link" href="#intercambio/panel">${proMark} Panel de intercambios</a>`:''}
-  <div class="trade-help"><button data-hide-help aria-label="Ocultar consejo">${icon('close')}</button>Puedes consultar tus estrellas y tu inventario desde <a href="#configuracion/estrellas">Mi saldo</a>.</div>
+  ${proEnabled('trades')?`<a class="rp-trade-link" href="#intercambio/panel">Panel de intercambios</a>`:''}
+  <div class="trade-help"><button data-hide-help aria-label="Ocultar consejo">${icon('close')}</button>Consulta tus Stars y tus ganancias en <a href="#configuracion/estrellas">Mi saldo</a>.</div>
   <div class="trade-columns"><section><h1>Intercambio <a aria-label="Preferencias de intercambio" href="#configuracion/privacidad/inventario">${icon('settings')}</a></h1>
   <div class="cfg-pills">${Object.entries(tabs)
     .map(
@@ -736,7 +802,7 @@ async function tradePage(ctx, api, me) {
   const piece = (id, label) => {
     const i = items.find((i) => i.sku === id);
     return i
-      ? `<div>${label}<span>${character(equip(baseLook, i), false, i.slot)}</span><b>${esc(i.name)}</b><small>${i.price} estrellas</small></div>`
+      ? `<div>${label}<span>${character(equip(baseLook, i), false, i.slot)}</span><b>${esc(i.name)}</b><small>${starsText(i.price)}</small></div>`
       : '';
   };
   function pair(a, b) {
@@ -761,12 +827,12 @@ async function tradePage(ctx, api, me) {
     const problem = !friends.length
       ? 'Ningún amigo tiene los intercambios activos.'
       : !giving.length
-        ? 'Necesitas una pieza de pago que no esté en uso ni en conjuntos guardados.'
+        ? 'Necesitas una pieza adquirida con Stars que no esté en uso ni en conjuntos guardados.'
         : !asking.length
           ? 'Ya tienes todas las piezas intercambiables.'
           : '';
     pane.innerHTML =
-      `<h2>Nueva oferta</h2><p>Las ofertas duran siete días. Solo se intercambian artículos comprados con estrellas. Cada persona debe tener la pieza que entrega y no tener la que recibe.</p>` +
+      `<h2>Nueva oferta</h2><p>Las ofertas duran siete días. Solo se intercambian artículos comprados con Stars. Cada persona debe tener la pieza que entrega y no tener la que recibe.</p>` +
       (problem
         ? `<p>${problem}</p><a href="#inventario">Ver inventario</a>`
         : `<form><label>Amigo<select name="id">${friends.map((f) => `<option value="${f.id}">${esc(f.handle)}</option>`).join('')}</select></label>
@@ -832,101 +898,4 @@ async function tradePage(ctx, api, me) {
     else select(e.target.closest('[data-offer]')?.dataset.offer);
   };
   if (records.length) select(records[0].id);
-}
-
-function benefits(main, me, social, games) {
-  const member = !!(me || social.name);
-  const rewardGames = games.filter((g) => ['press-the-button', 'meteor-miner'].includes(g.id));
-  const gameNames = rewardGames.map((g) => esc(g.title)).join(' y ');
-  const ownProfile = me?.handle && (me.userId || me.id);
-  const format = (n) => (Number.isFinite(n) ? n.toLocaleString('es-MX') : '—');
-  const count = (list) => (Array.isArray(list) ? list.length : null);
-  const rows = me
-    ? [
-        ['Estrellas disponibles', me.stars, '#configuracion/estrellas'],
-        ['Artículos obtenidos', count(me.owned), '#inventario'],
-        ['Conjuntos de tu cuenta', count(me.looks), '#avatar'],
-        ['Juegos favoritos', games.filter((g) => social.prefs?.[g.id]?.favorite).length, '#biblioteca/favoritos'],
-      ]
-    : [
-        ['Juegos con premio diario', rewardGames.length, '#descubrir'],
-        ['Accesorios incluidos', items.filter((item) => item.included).length, '#inventario'],
-        [
-          'Artículos para obtener gratis',
-          items.filter((item) => item.price === 0 && !item.included).length,
-          '#mercado',
-        ],
-        ['Juegos disponibles', games.length, '#descubrir'],
-      ];
-  const features = [
-    ['store', '#mercado', 'Ropa y accesorios', 'Canjea estrellas por artículos para tu avatar.'],
-    ['build', '#avatar', 'Fondos y animaciones de avatar', 'Elige un fondo y prueba tus movimientos en 3D o en 2D.'],
-    [
-      'dice',
-      '#avatar/sandbox',
-      'Sandbox de avatares',
-      'Combina prendas sin comprarlas y guarda tus pruebas en este navegador.',
-    ],
-    ['orbit', '#temas', 'Temas de la aplicación', 'Cambia los colores y el fondo de ROME.'],
-    ['user', '#perfil', 'Marcos de perfil', 'Personaliza el marco de tu avatar y la portada de tu perfil.'],
-    [
-      'game',
-      '#configuracion/permisos',
-      'Partidas en la nube',
-      'Elige en qué juegos quieres guardar tu progreso en la cuenta.',
-    ],
-    ['inventory', '#regalos', 'Regalos para amigos', 'Regala una pieza de tu inventario que se pueda transferir.'],
-    ['share', '#intercambio', 'Intercambio de artículos', 'Revisa las ofertas o propón un intercambio a un amigo.'],
-    ['external', '#crear', 'Juegos y premios de creador', 'Prepara tu juego en ROME Studio y solicita su revisión.'],
-  ];
-  const promo = !member
-    ? `<h3>Únete a ROME</h3><p>Usa tu cuenta para conseguir estrellas, guardar conjuntos y jugar con amigos.</p>
-       <button type="button" data-act="account">Iniciar sesión</button>`
-    : ownProfile
-      ? `<h3>Invita a un amigo</h3><p>Comparte tu perfil para que tus amigos te encuentren en ROME y puedan agregarte.</p>
-         <button type="button" data-copy-profile>Copiar enlace</button>
-         <input aria-label="Enlace de tu perfil" readonly hidden><small role="status"></small>`
-      : `<h3>Elige tu nombre público</h3><p>Crea tu perfil para que tus amigos te encuentren y puedas guardar tus conjuntos.</p>
-         <a href="#editar">Crear perfil</a>`;
-  main.innerHTML = `<section class="rome-plus">
-    <header>
-      <h1><img src="./rome.svg" alt="">ROME Plus</h1>
-      <p>Incluido sin coste para los miembros <span>${member ? 'Activo' : 'Gratis'}</span></p>
-    </header>
-    <a class="plus-reward" href="#descubrir">
-      <div>${gameNames ? 'Premio diario en ' + gameNames : 'Premios diarios en juegos compatibles'}
-        <strong>${icon('star')} 20 estrellas por juego</strong>
-      </div>
-      <i aria-hidden="true">${icon('check')}</i>
-    </a>
-    <h2>Saca más provecho de Plus</h2>
-    <div class="plus-invite">${promo}</div>
-    <h2>${me ? 'Tu actividad en ROME' : 'Explora ROME'}</h2>
-    <div class="plus-stats">
-      ${rows.map(([label, n, href]) => `<a href="${href}">${label}<strong>${label === 'Estrellas disponibles' ? icon('star') : ''}${format(n)}</strong></a>`).join('')}
-    </div>
-    <small class="plus-note">${me ? 'Los conjuntos del Sandbox se guardan aparte en este navegador.' : 'Con tu perfil verás aquí tus estrellas, tus artículos y tus juegos favoritos.'}</small>
-    <h2>Beneficios de ROME Plus</h2>
-    <nav aria-label="Beneficios de ROME Plus">
-     ${features.map(([glyph, href, label, description]) => `<a href="${href}">${icon(glyph)}<span><b>${label}</b><small>${description}</small></span>${icon('next')}</a>`).join('')}
-    </nav>
-    ${member ? '<a class="plus-account" href="#configuracion/cuenta">Ver cuenta</a>' : '<button type="button" class="plus-account" data-act="account">Iniciar sesión o crear cuenta</button>'}
-  </section>`;
-  const copy = main.querySelector('[data-copy-profile]');
-  if (copy)
-    copy.onclick = async () => {
-      const url = new URL(location.pathname, location.origin);
-      url.hash = 'perfil/' + encodeURIComponent(ownProfile);
-      const note = copy.parentElement.querySelector('[role=status]');
-      try {
-        await navigator.clipboard.writeText(url.href);
-        note.textContent = 'Enlace copiado.';
-      } catch {
-        const input = copy.parentElement.querySelector('input');
-        input.value = url.href;
-        input.hidden = false;
-        input.select();
-        note.textContent = 'Copia este enlace para compartir tu perfil.';
-      }
-    };
 }

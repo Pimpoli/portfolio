@@ -1,17 +1,21 @@
-import { escapeHtml as esc } from './accounts.js?v=3';
-import { character, baseLook, equip, equippedItem, items } from './appearance.js?v=5';
-import { proMark } from './pro.js?v=1';
+import { escapeHtml as esc } from './accounts.js?v=4';
+import { character, baseLook, equip, equippedItem, items } from './appearance.js?v=6';
+
+export const starsText = (amount) =>
+  Number.isSafeInteger(amount)
+    ? `${amount.toLocaleString('es-MX')} ${Math.abs(amount) === 1 ? 'Star' : 'Stars'}`
+    : '—';
 
 const catalog = items.filter((i) => i.price > 0);
 const item = (id) => catalog.find((i) => i.sku === id);
 const name = (id) => esc(item(id)?.name || 'Pieza retirada');
 const option = (k, label, selected = false) =>
   `<option value="${esc(String(k))}" ${selected ? 'selected' : ''}>${esc(label)}</option>`;
-const options = (list) => list.map((i) => option(i.sku, i.name + ' · ' + i.price + ' ★')).join('');
+const options = (list) => list.map((i) => option(i.sku, i.name + ' · ' + starsText(i.price))).join('');
 const piece = (id) => {
   const i = item(id);
   return i
-    ? `<a class="rp-piece" href="#mercado/${encodeURIComponent(i.sku)}"><span>${character(equip(baseLook, i), false, i.slot)}</span>${name(id)} · ${i.price} ★</a>`
+    ? `<a class="rp-piece" href="#mercado/${encodeURIComponent(i.sku)}"><span>${character(equip(baseLook, i), false, i.slot)}</span>${name(id)} · ${starsText(i.price)}</a>`
     : name(id);
 };
 export function comparison(give, want) {
@@ -19,7 +23,7 @@ export function comparison(give, want) {
     b = item(want);
   if (!a || !b) return '';
   const diff = b.price - a.price;
-  return `<output class="rp-diff" data-outcome="${Math.sign(diff)}">${proMark} Diferencia de catálogo · ${diff > 0 ? '+' : ''}${diff} ★ (${Math.round((100 * b.price) / a.price)} % del valor que entregas)</output>`;
+  return `<output class="rp-diff" data-outcome="${Math.sign(diff)}">Diferencia de catálogo · ${diff > 0 ? '+' : ''}${starsText(diff)} (${Math.round((100 * b.price) / a.price)} % del valor que entregas)</output>`;
 }
 const minimum = (key, value) =>
   `<label class="cfg-row">${key === 'inbound' ? 'Al recibir' : 'Al enviar'}<select name="${key}">${option('', 'Sin mínimo')}${[50, 75, 100, 125, 150].map((n) => option(n, n + ' %', value === n)).join('')}</select></label>`;
@@ -28,7 +32,7 @@ export async function tradePanel(ctx, api, me) {
   const { main, valid, toast, dialog, route, loadState, get } = ctx;
   const giftPage = ctx.page === 'regalos',
     token = get().token;
-  main.innerHTML = `<section class="cfg rp-panel"><h1>${proMark} ${giftPage ? 'Tarjetas regalo' : 'Panel de intercambios'}</h1>
+  main.innerHTML = `<section class="cfg rp-panel"><h1>${giftPage ? 'Tarjetas regalo' : 'Panel de intercambios'}</h1>
  <div class="cfg-pills"><a href="#intercambio">Intercambio</a><a href="#intercambio/panel" ${giftPage ? '' : 'aria-current="page"'}>Panel</a><a href="#regalos" ${giftPage ? 'aria-current="page"' : ''}>Regalos</a><a href="#configuracion/privacidad/inventario">Permisos</a></div><div data-pro-content role="region">Cargando…</div></section>`;
   const root = main.querySelector('[data-pro-content]');
   if (!me) {
@@ -61,7 +65,7 @@ export async function tradePanel(ctx, api, me) {
   const problem = !enabled
     ? '<p><a href="#configuracion/privacidad/inventario">Permite los intercambios entre amigos</a> para participar.</p>'
     : !giving.length
-      ? '<p>Necesitas una pieza de pago que no lleves puesta ni uses en un conjunto. <a href="#inventario">Ver inventario</a></p>'
+      ? '<p>Necesitas una pieza adquirida con Stars que no lleves puesta ni uses en un conjunto. <a href="#inventario">Ver inventario</a></p>'
       : '';
   const date = (t) => new Date(t * 1000).toLocaleDateString('es');
   let busy = false;
@@ -168,7 +172,7 @@ export async function tradePanel(ctx, api, me) {
   const offers = trades.filter((t) => t.status === 'open');
   const mine = list.find((l) => l.pid === me.id || l.handle === me.handle);
   root.innerHTML = `<h2>Calculadora de valor</h2>
- <p>Compara los precios del catálogo en estrellas. Los mínimos de protección se aplican a las ofertas nuevas.</p>
+ <p>Compara los precios del catálogo en Stars. Los mínimos de protección se aplican a las ofertas nuevas.</p>
  <form data-calc>${field('Entrego', ['give', options(catalog)])}${field('Recibo', ['want', options(catalog)])}
  <div data-estimate></div><details><summary>Tu actividad por pieza</summary><p>Ofertas completadas, por día de envío. Hoy aparece a la derecha.</p><div data-charts></div></details></form>
  <details open><summary>Protección de intercambios</summary>

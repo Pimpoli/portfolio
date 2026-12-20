@@ -1,4 +1,4 @@
-import { normalize } from './appearance.js?v=5';
+import { normalize } from './appearance.js?v=6';
 
 export const stages = [
   'Estudio ROME',

@@ -1,6 +1,6 @@
-import { icon } from './icons.js?v=7';
-import { markedName } from './accounts.js?v=3';
-import { chat, face } from './friends.js?v=5';
+import { icon } from './icons.js?v=8';
+import { markedName } from './accounts.js?v=4';
+import { chat, face } from './friends.js?v=6';
 
 const folders = { inbox: 'Buzón', sent: 'Enviados', news: 'Noticias', archive: 'Archivo' };
 const stamp = (t) =>
@@ -27,7 +27,7 @@ export async function mailbox(root, { api, me, slug, key, esc, toast, get, refre
   const { games, social } = get();
   if (slug === 'chats' || /^[a-f0-9]{20}$/.test(slug)) {
     root.innerHTML = `<div class="mail-shortcuts"><a href="#mensajes">${icon('back')} Volver al buzón</a>
-      <a href="#editar">${icon('settings')} Privacidad</a></div><div data-thread></div>`;
+      <a href="#configuracion/privacidad/comunicacion">${icon('settings')} Privacidad</a></div><div data-thread></div>`;
     chat(root.querySelector('[data-thread]'), {
       api,
       me,
@@ -104,6 +104,7 @@ export async function mailbox(root, { api, me, slug, key, esc, toast, get, refre
       }</section>
       ${!news && me.chat ? '<small class="mail-policy">Los mensajes entre amigos se conservan 30 días, incluidos los archivados.</small>' : ''}`;
     root.removeAttribute('aria-busy');
+    root.onchange = null;
     if (!choose) return;
     const all = root.querySelector('[data-select-all]'),
       checks = [...root.querySelectorAll('[data-line]')];
@@ -190,7 +191,8 @@ export function desktopChat({ get, api, esc, toast, refresh, error }) {
     let panel = dock.querySelector(`[data-window="${id}"]`);
     if (!panel) {
       const other = dock.querySelectorAll('[data-window]');
-      if (other.length >= (innerWidth >= 1120 ? 2 : 1)) other[0].remove();
+      if (other.length >= (window.innerWidth >= 1120 ? 2 : 1))
+        (dock.querySelector('.is-minimized') || other[0]).remove();
       panel = document.createElement('section');
       panel.dataset.window = id;
       panel.className = 'dock-window';

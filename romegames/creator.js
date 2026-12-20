@@ -1,6 +1,7 @@
-import { request, uploadMedia, mediaUrl } from './api.js?v=3';
-import { icon } from './icons.js?v=7';
-import { escapeHtml as esc } from './accounts.js?v=2';
+import { request, uploadMedia, mediaUrl } from './api.js?v=5';
+import { icon } from './icons.js?v=8';
+import { escapeHtml as esc } from './accounts.js?v=4';
+import { previewProduct } from './items.js?v=3';
 
 const format = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
 const number = (value) => (Number.isFinite(value) ? format.format(value) : '—');
@@ -14,7 +15,8 @@ const clock = (n) => {
 };
 const date = (d) =>
   new Date(d + 'T00:00:00Z').toLocaleDateString('es-MX', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const button = (act, text, cls = '') => `<button type="button" data-manage="${act}" class="${cls}">${text}</button>`;
+const button = (act, text, cls = '') =>
+  `<button type="button" data-manage="${act}" class="${cls}">${text}</button>`;
 const errorText = (e) =>
   e.publicMessage ||
   {
@@ -86,15 +88,17 @@ async function checkVideo(file, url) {
   }
 }
 
-export function creator(root, { game, token, listing = {}, original, tab, back, reload, toast }) {
+export function creator(root, { game, token, listing = {}, original, catalog = [], tab, back, reload, toast }) {
   const stats = tab === 'estadisticas';
+  const thumbs = tab === 'miniaturas';
   const id = encodeURIComponent(game.gameId || game.id);
   const href = '#gestionar/' + id + '/';
   root.innerHTML = `<div class="creator-panel">
     <div class="cp-top">
       <a href="${esc(back || '#juego/' + id)}">${icon('back')}Ver juego</a>
       <div class="cp-tabs" role="navigation" aria-label="Panel del creador">
-        <a href="${href}ficha" ${stats ? '' : 'aria-current="page"'}>${icon('settings')}Ficha</a>
+        <a href="${href}ficha" ${stats || thumbs ? '' : 'aria-current="page"'}>${icon('settings')}Ficha</a>
+        <a href="${href}miniaturas" ${thumbs ? 'aria-current="page"' : ''}>${icon('build')}Miniaturas</a>
         <a href="${href}estadisticas" ${stats ? 'aria-current="page"' : ''}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></svg>Estadísticas
         </a>
@@ -107,7 +111,290 @@ export function creator(root, { game, token, listing = {}, original, tab, back, 
   </div>`;
   const panel = root.querySelector('.creator-panel');
   if (stats) return analytics(panel, game.id, token);
+  if (thumbs) return thumbnails(panel, { game, token, catalog, reload, toast });
   return editor(panel, { game, token, listing: listing || {}, original: original || game, reload, toast });
+}
+
+const itemSlots = {
+  cap: ['Cabeza', -20, 12],
+  back: ['Espalda', 160, 12],
+  jacket: ['Torso', -12, 8],
+  glasses: ['Rostro', -15, 8],
+};
+const cameraSettings = {
+  yaw: ['Giro', -180, 180, '°'],
+  pitch: ['Inclinación', -80, 80, '°'],
+  zoom: ['Zoom', 65, 140, '%'],
+};
+function viewFrom(item, image) {
+  const [, yaw, pitch] = Object.hasOwn(itemSlots, item.slot) ? itemSlots[item.slot] : itemSlots.cap;
+  const view = { yaw, pitch, zoom: 100 };
+  for (const [field, [, min, max]] of Object.entries(cameraSettings)) {
+    const n = image?.[field];
+    if (Number.isInteger(n) && n >= min && n <= max) view[field] = n;
+  }
+  return view;
+}
+
+function thumbnails(panel, { game, token, catalog, reload, toast }) {
+  const $ = (selector) => panel.querySelector(selector);
+  const products = (Array.isArray(catalog) ? catalog : [])
+    .filter((i) => i?.game === game.id && typeof i.sku === 'string' && /^ugc[a-f0-9]{20}$/.test(i.sku))
+    .map((item) => {
+      const saved = viewFrom(item, item.thumbnail);
+      const automatic = item.thumbnail?.auto !== false;
+      return { item, saved, automatic, auto: automatic, view: { ...saved } };
+    });
+  if (!products.length) {
+    $('.cp-content').innerHTML = `<section class="cp-card cp-no-products">${icon('build')}
+      <h2>Este juego aún no tiene artículos</h2>
+      <p>Publica ropa o accesorios con el juego. Aquí podrás elegir cómo se ve cada premio en el mercado y el inventario.</p>
+      <a href="#crear">Guía para creadores ${icon('arrow')}</a></section>`;
+    return;
+  }
+  const controls = Object.entries(cameraSettings)
+    .map(
+      ([field, [label, min, max]]) =>
+        `<div class="cp-dial"><label for="cp-${field}">${label}</label><output for="cp-${field}"></output>
+      <input id="cp-${field}" name="${field}" type="range" step="1" min="${min}" max="${max}"></div>`,
+    )
+    .join('');
+  $('.cp-content').innerHTML = `<form class="cp-thumbs"><fieldset>
+    <div class="cp-product">
+      <label for="cp-product">Artículo <small data-current></small></label>
+      <select id="cp-product" name="sku"></select>
+      <button type="button" data-step="-1" aria-label="Artículo anterior">${icon('prev')}</button>
+      <button type="button" data-step="1" aria-label="Artículo siguiente">${icon('next')}</button>
+    </div>
+    <section class="cp-card cp-live">
+      <div class="cp-row"><h2>Vista previa</h2><span data-mode></span></div>
+      <div class="cp-stage">
+        <canvas data-thumbnail-preview width="384" height="384" aria-label="Vista previa del artículo"></canvas>
+        <span data-loading role="status">Cargando modelo…</span>
+      </div>
+      <p data-instruction>${icon('orbit')} Arrastra para girar e inclinar el artículo.</p>
+      <div class="cp-fallback" hidden>
+        <p>La vista en directo no está disponible. Puedes ajustar los valores y guardar la miniatura para ver el resultado.</p>
+        <button type="button" data-retry>Reintentar</button>
+      </div>
+    </section>
+    <section class="cp-card cp-camera">
+      <div class="cp-sample"><canvas width="144" height="144" aria-hidden="true"></canvas>
+        <div><small data-slot></small><h2 data-product-name></h2><a data-market>Ver en el mercado ${icon('external')}</a></div>
+      </div>
+      <div class="cp-row"><h2>Encuadre</h2>
+        <button type="button" data-auto>${icon('resetView')} Restaurar automática</button>
+      </div>
+      <div class="cp-angles" role="group" aria-label="Vistas rápidas">
+        <button type="button" data-angle="0">Frente</button>
+        <button type="button" data-angle="90">Perfil</button>
+        <button type="button" data-angle="180">Espalda</button>
+      </div>
+      ${controls}
+      <div class="cp-thumb-footer">
+        <p role="status"></p><p role="alert" hidden></p>
+        <div class="cp-controls"><button type="button" data-undo>Descartar</button>
+          <button type="submit" class="cp-primary">${icon('check')} Guardar miniatura</button>
+        </div>
+      </div>
+    </section>
+  </fieldset></form>`;
+  const form = $('.cp-thumbs'),
+    picker = form.elements.sku;
+  const canvas = $('[data-thumbnail-preview]'),
+    sample = $('.cp-sample canvas');
+  const status = $('.cp-thumb-footer [role=status]'),
+    error = $('.cp-thumb-footer [role=alert]');
+  const fallback = $('.cp-fallback');
+  let current,
+    busy = false,
+    drag,
+    frame,
+    painting = false,
+    revision = 0;
+
+  // Cada artículo conserva su propio borrador mientras el panel siga abierto.
+  const changed = (entry) =>
+    entry.auto !== entry.automatic ||
+    Object.keys(cameraSettings).some((key) => entry.view[key] !== entry.saved[key]);
+  products.forEach(({ item }) => picker.add(new Option(item.name, item.sku)));
+  function sync(message = '') {
+    const { view, auto } = current;
+    const dirty = changed(current);
+    error.hidden = true;
+    const caption =
+      message ||
+      (dirty
+        ? auto
+          ? 'Guarda para volver a la miniatura automática.'
+          : 'Hay cambios sin guardar en este artículo.'
+        : 'La miniatura se muestra en el mercado y el inventario.');
+    if (status.textContent !== caption) status.textContent = caption;
+    const label = current.item.name + (dirty ? ' · Sin guardar' : '');
+    const option = picker.options[picker.selectedIndex];
+    if (option.textContent !== label) option.textContent = label;
+    $('[data-mode]').textContent = auto ? 'Automática' : 'Personalizada';
+    $('[data-mode]').dataset.mode = auto ? 'auto' : 'manual';
+    $('[data-auto]').disabled = auto;
+    $('[data-undo]').disabled = !dirty;
+    $('[type=submit]').disabled = !dirty;
+    for (const [key, [, min, max, suffix]] of Object.entries(cameraSettings)) {
+      const range = form.elements[key];
+      range.value = view[key];
+      range.style.setProperty('--position', ((view[key] - min) * 100) / (max - min) + '%');
+      range.setAttribute('aria-valuetext', view[key] + suffix);
+      $('output[for="cp-' + key + '"]').textContent = view[key] + suffix;
+    }
+    for (const option of form.querySelectorAll('[data-angle]'))
+      option.setAttribute('aria-pressed', String(view.yaw === Number(option.dataset.angle) && view.pitch === 0));
+  }
+
+  // Espera a que termine el dibujo anterior y agrupa los movimientos de cada fotograma.
+  function schedule() {
+    revision++;
+    if (!frame && !painting && fallback.hidden) frame = requestAnimationFrame(draw);
+  }
+  async function draw() {
+    frame = null;
+    if (!panel.isConnected) return;
+    painting = true;
+    const target = current,
+      version = revision;
+    try {
+      await previewProduct(canvas, target.item.sku, { ...target.view });
+    } catch {
+      if (panel.isConnected && target === current) {
+        fallback.hidden = false;
+        $('[data-instruction]').hidden = true;
+      }
+    } finally {
+      painting = false;
+      if (panel.isConnected) {
+        if (revision !== version && fallback.hidden) {
+          if (target !== current) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+          schedule();
+        } else {
+          $('[data-loading]').hidden = true;
+          const context = sample.getContext('2d');
+          context?.clearRect(0, 0, sample.width, sample.height);
+          context?.drawImage(canvas, 0, 0, sample.width, sample.height);
+        }
+      }
+    }
+  }
+  function select() {
+    drag = null;
+    const index = picker.selectedIndex;
+    current = products[index];
+    $('[data-current]').textContent = `${index + 1} de ${products.length}`;
+    $('[data-step="-1"]').disabled = index === 0;
+    $('[data-step="1"]').disabled = index === products.length - 1;
+    $('[data-product-name]').textContent = current.item.name;
+    $('[data-slot]').textContent = itemSlots[current.item.slot]?.[0] || 'Accesorio';
+    $('[data-market]').href = '#mercado/' + current.item.sku;
+    canvas.setAttribute('aria-label', 'Vista previa de ' + current.item.name);
+    canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    sample.getContext('2d')?.clearRect(0, 0, sample.width, sample.height);
+    $('[data-loading]').hidden = false;
+    $('[data-instruction]').hidden = false;
+    fallback.hidden = true;
+    sync();
+    schedule();
+  }
+  function change(view, auto = false) {
+    current.view = view;
+    current.auto = auto;
+    sync();
+    schedule();
+  }
+  picker.onchange = select;
+  for (const step of form.querySelectorAll('[data-step]'))
+    step.onclick = () => {
+      picker.selectedIndex += Number(step.dataset.step);
+      select();
+    };
+  for (const angle of form.querySelectorAll('[data-angle]'))
+    angle.onclick = () => change({ ...current.view, yaw: Number(angle.dataset.angle), pitch: 0 });
+  for (const key of Object.keys(cameraSettings))
+    form.elements[key].oninput = (e) => change({ ...current.view, [key]: Number(e.target.value) });
+  $('[data-auto]').onclick = () => change(viewFrom(current.item), true);
+  $('[data-undo]').onclick = () => change({ ...current.saved }, current.automatic);
+  $('[data-retry]').onclick = select;
+  canvas.onpointerdown = (event) => {
+    if (busy || drag || event.button !== 0 || !fallback.hidden) return;
+    canvas.setPointerCapture(event.pointerId);
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      view: current.view,
+      size: Math.max(1, canvas.getBoundingClientRect().width),
+    };
+  };
+  canvas.onpointermove = (event) => {
+    if (!drag || event.pointerId !== drag.id || busy) return;
+    let yaw = Math.round(drag.view.yaw + ((event.clientX - drag.x) * 360) / drag.size);
+    if (yaw < -180 || yaw > 180) yaw = ((((yaw + 180) % 360) + 360) % 360) - 180;
+    const pitch = Math.max(
+      -80,
+      Math.min(80, Math.round(drag.view.pitch + ((event.clientY - drag.y) * 160) / drag.size)),
+    );
+    if (yaw !== current.view.yaw || pitch !== current.view.pitch) change({ ...current.view, yaw, pitch });
+  };
+  canvas.onlostpointercapture =
+    canvas.onpointerup =
+    canvas.onpointercancel =
+      () => {
+        drag = null;
+      };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (busy || !changed(current)) return;
+    busy = true;
+    drag = null;
+    form.querySelector('fieldset').disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    error.hidden = true;
+    status.textContent = 'Guardando miniatura…';
+    try {
+      const view = current.auto ? null : { ...current.view };
+      const { thumbnail } = await request(
+        'play',
+        { op: 'thumbnail', game: game.id, sku: current.item.sku, view },
+        token,
+      );
+      current.saved = viewFrom(current.item, thumbnail);
+      current.automatic = thumbnail.auto;
+      current.view = { ...current.saved };
+      current.auto = current.automatic;
+      let message = current.auto ? 'Miniatura automática restaurada.' : 'Miniatura guardada.';
+      try {
+        await reload();
+      } catch {
+        message = 'Miniatura guardada. Recarga el juego para ver los cambios.';
+      }
+      if (panel.isConnected) {
+        if (fallback.hidden) schedule();
+        else select(); // Al recargar, la miniatura publicada ya tiene una URL nueva.
+        sync(message);
+        toast(message);
+      }
+    } catch (e) {
+      status.textContent = '';
+      error.hidden = false;
+      error.textContent =
+        {
+          400: 'Revisa los valores del encuadre.',
+          404: 'Este artículo ya no está disponible.',
+          503: 'No se pudo generar la miniatura. Inténtalo de nuevo más tarde.',
+        }[e.status] || errorText(e);
+    } finally {
+      busy = false;
+      form.querySelector('fieldset').disabled = false;
+      form.removeAttribute('aria-busy');
+    }
+  };
+  select();
 }
 
 function editor(panel, { game, token, listing, original, reload, toast }) {
@@ -482,9 +769,12 @@ function csv(slug, days, rows) {
   const lines = rows.map((r) =>
     [r.day, ...Object.keys(metrics).map((key) => (Number.isFinite(r[key]) ? r[key] : ''))].join(','),
   );
-  const blob = new Blob(['\uFEFFFecha UTC,Sesiones,Intentos de inicio,Segundos,Errores\r\n' + lines.join('\r\n')], {
-    type: 'text/csv;charset=utf-8',
-  });
+  const blob = new Blob(
+    ['\uFEFFFecha UTC,Sesiones,Intentos de inicio,Segundos,Errores\r\n' + lines.join('\r\n')],
+    {
+      type: 'text/csv;charset=utf-8',
+    },
+  );
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = slug + '-' + days + '-dias.csv';

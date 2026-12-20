@@ -854,6 +854,8 @@ form {
 }
 form input {
   flex: 1;
+}
+#code input {
   text-transform: uppercase;
 }
 .error,

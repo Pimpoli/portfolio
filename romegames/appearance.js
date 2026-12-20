@@ -283,9 +283,26 @@ export function faceArt(face, { oval, line, fill }) {
   }
 }
 
+// Miniaturas estáticas de las mallas de ROME Studio. Solo las ranuras del
+// catálogo local pueden elegir una ruta. Los UGC usan el visor de items.js.
+const rendered = new Set(['hat', 'hair', 'face', 'mark', 'cap', 'back', 'glasses', 'jacket', 'pants']);
+function productImage(v, part) {
+  if (!rendered.has(part) || v.custom?.[part]) return '';
+  const index = v[part];
+  if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
+  const src = `./objetos/${part}${index}.webp?v=1`;
+  const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
+  if (index === 0 && (part === 'jacket' || part === 'pants')) {
+    const color = part === 'jacket' ? v.suit : v.legs;
+    return `<span class="character rome-fabric" style="--tint:${color};--mask:url('${src}')">${img}</span>`;
+  }
+  return img;
+}
 let n = 0;
 export function character(avatar, crop = false, part = '') {
   const v = resolve(avatar);
+  const tile = part && productImage(v, part);
+  if (tile) return tile;
   if (part === 'hair') {
     crop = true;
     Object.assign(v, { cap: 0, hat: 0, glasses: 0, back: 0, custom: undefined });

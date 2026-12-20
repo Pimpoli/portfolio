@@ -1,4 +1,4 @@
-/* Barra, menú y herramientas de ROME Pro. */
+/* Barra, menú y herramientas de ROME Games. */
 :root[data-pro-skin] body > header:not(.hero) {
   background: var(--pro-header);
   color: white;
@@ -32,8 +32,6 @@
 :root[data-slow-links] .tile .quick {
   display: none;
 }
-#rp-toggle,
-.pro-mark,
 #rp-wallet,
 .rp-shortcuts,
 .rp-time-head,
@@ -52,48 +50,6 @@
   align-items: center;
   gap: 5px;
 }
-#rp-toggle,
-.pro-mark {
-  width: 20px;
-  height: 20px;
-  padding: 2px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, #8597bc6b, #c2c4ff26);
-  position: relative;
-  flex: none;
-}
-#rp-toggle img,
-.pro-mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-#rp-toggle sup {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  font-size: 11px;
-  font-weight: 700;
-}
-#rp-toggle:is(:hover, [aria-expanded='true']) {
-  background: #ffffff36;
-}
-.pro-mark {
-  display: inline-flex;
-  vertical-align: middle;
-  background: linear-gradient(40deg, #30394f, #2076b7);
-  border-radius: 50%;
-  width: 16px;
-  height: 16px;
-}
-#rp-tools {
-  width: 200px;
-}
-#rp-tools strong,
-#rp-tools small {
-  display: block;
-  padding: 3px 9px;
-}
 #rp-wallet b,
 .right #header-stars b {
   font-weight: 450;
@@ -104,11 +60,22 @@
   height: 17px;
 }
 .rp-shortcuts {
-  position: absolute;
-  right: calc(100% - 57px);
-  top: calc(100% - 5px);
-  gap: 4px;
-  filter: drop-shadow(0 1px 3px #151426);
+  flex: none;
+  align-self: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+}
+.rp-shortcuts a {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 27px;
+  padding: 0;
+  border-radius: 6px;
+}
+.rp-shortcuts a:is(:hover, :focus-visible, [aria-current]) {
+  background: #ffffff18;
 }
 .rp-shortcuts .ico {
   width: 19px;
@@ -310,10 +277,6 @@
   font-size: 12px;
   margin-block: -10px;
 }
-.rp-genres .pro-mark {
-  width: 19px;
-  height: 19px;
-}
 .rp-genres > div {
   flex-wrap: wrap;
   gap: 4px;
@@ -343,39 +306,6 @@
   border-color: var(--line);
   background: none;
   min-width: 90px;
-}
-.rp-settings h1 .pro-mark {
-  width: 25px;
-  height: 25px;
-}
-.rp-samples {
-  margin-block: 20px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
-  gap: 7px;
-}
-.rp-samples button {
-  height: auto;
-  padding: 3px 3px 6px;
-}
-.rp-samples span {
-  display: block;
-  background:
-    repeating-conic-gradient(from -4deg at 50% 108%, transparent 0deg 13deg, #ffffff25 13deg 26deg),
-    var(--sample);
-  aspect-ratio: 1.42;
-  border-radius: 6px;
-  margin-bottom: 7px;
-}
-.rp-settings input[type='range'] {
-  margin-left: auto;
-  max-width: 60%;
-  width: 260px;
-  accent-color: var(--accent);
-}
-.rp-settings output {
-  width: 3em;
-  text-align: right;
 }
 .rp-settings .cluster,
 .rp-panel .cluster {
@@ -495,9 +425,7 @@
   background: var(--slab);
   border-color: var(--line);
 }
-.rp-filterbar button .ico,
-.rp-filterbar .pro-mark,
-.rp-trade-link .pro-mark {
+.rp-filterbar button .ico {
   width: 13px;
   height: 13px;
 }
@@ -643,8 +571,10 @@
   #sidebar nav a {
     flex-shrink: 0;
   }
-  .right #notice-toggle {
-    margin-right: 46px;
+  header .right {
+    flex: none;
+    align-items: center;
+    gap: 7px;
   }
   .right #header-stars {
     background: none;
@@ -664,8 +594,7 @@
 }
 @media (max-width: 1099px) {
   .rp-shortcuts,
-  #rp-wallet,
-  #rp-toggle {
+  #rp-wallet {
     display: none;
   }
   .rp-home-top:has(.rp-playlist) {
@@ -829,7 +758,7 @@
   .right #settings {
     width: 152px;
     padding: 6px;
-    right: 25px;
+    right: 0;
     top: calc(100% + 3px);
   }
   .right #settings :is(button, a) {
@@ -866,9 +795,6 @@
   }
   .rp-playlist {
     margin-right: -9px;
-  }
-  .right .rp-shortcuts {
-    right: calc(100% - 73px);
   }
   header .top-links {
     width: 33vw;

@@ -1,7 +1,7 @@
-import { escapeHtml as esc } from './accounts.js?v=3';
-import { launch } from './launch.js?v=9';
-import { icon } from './icons.js?v=7';
-import { vigilar } from './informe.js?v=3';
+import { escapeHtml as esc } from './accounts.js?v=4';
+import { launch } from './launch.js?v=10';
+import { icon } from './icons.js?v=8';
+import { vigilar } from './informe.js?v=4';
 
 const Modos = {
   auto: 'Giro automático',
@@ -130,7 +130,7 @@ export async function mount(main, g, options) {
   document.addEventListener('fullscreenchange', update, { signal: life.signal });
   vertical.addEventListener('change', update, { signal: life.signal });
   frame.addEventListener('load', () => frame.focus(), { signal: life.signal });
-  launch(frame, g, informe, options, life.signal);
+  const settled = launch(frame, g, informe, options, life.signal);
   update();
   // El toque en Jugar todavia cuenta como gesto: se intenta llenar la pantalla y girar ya
   if (movil && Modo !== 'auto') bloquear();
@@ -145,5 +145,6 @@ export async function mount(main, g, options) {
     if (document.fullscreenElement === pantalla) document.exitFullscreen().catch(() => {});
     // Suelta la memoria del juego al salir
     frame.src = 'about:blank';
+    return settled();
   };
 }

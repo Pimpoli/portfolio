@@ -1,11 +1,12 @@
-import { markedName, nameError } from './accounts.js?v=3';
-import { colors, names, character } from './appearance.js?v=5';
-import { icon } from './icons.js?v=7';
-import { dressing, preview } from './dressing.js?v=6';
-import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=5';
-import { mailbox, desktopChat } from './bandeja.js?v=2';
-import { request } from './api.js?v=4';
-import { cloudKey, cloudOn } from './launch.js?v=9';
+import {launchPanel,setupLaunch} from './studio-link.js?v=1';
+import { markedName, nameError } from './accounts.js?v=4';
+import { colors, names, character } from './appearance.js?v=6';
+import { icon } from './icons.js?v=8';
+import { dressing, preview } from './dressing.js?v=7';
+import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=6';
+import { mailbox, desktopChat } from './bandeja.js?v=3';
+import { request } from './api.js?v=5';
+import { cloudKey, cloudOn } from './launch.js?v=10';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -85,13 +86,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
   const profile = (id,me,view)=>profilePage({id,me,view,get,api,editHelp,nav,rel,report,editPrompt,esc,badge});
   // Las comunidades se cargan al entrar para no retrasar el resto del portal.
   async function create(me) {
-    const instructions = `<div class="surface maker"><h2>Publica tu juego en ROME</h2><p>Prepara tu proyecto, prueba el juego en web y solicita una revisión.</p>
-    <div class="cluster"><a href="../ROME-Studio/" class="btn primary">Descargar ROME Studio</a>
-    <a href="./sdk/rome-avatar.zip" download class="btn">SDK de avatares y premios</a></div></div>
-    <div class="card-grid">${box('<h3>1 · Prepara tu juego</h3><p>Conserva el proyecto original en privado. Usa recursos propios o con permiso y prepara una portada horizontal.</p>')}
-    ${box('<h3>2 · Exporta para web</h3><p>Prueba controles de móvil y PC. Añade el script de avatar como autoload si tienes un personaje compatible.</p>')}
-    ${box('<h3>3 · Pide una revisión</h3><p>Indica el título, cómo se juega y tus derechos de uso. El equipo revisa la propuesta antes de instalar una versión en el servidor.</p>')}</div>
-    ${box(`<details><summary>Portadas, revisión y actualizaciones</summary>
+    const instructions = launchPanel(me)+`    ${box(`<details><summary>Portadas, revisión y actualizaciones</summary>
       <p>Cualquier jugador con perfil público puede presentar una propuesta. Para actualizar un juego, indica su título y resume los cambios. El equipo confirmará la autoría antes de activar una versión.</p>
       <p>Prepara una portada de formato horizontal 16:9 con texto legible, un icono cuadrado y capturas de la partida. Estos son dos ejemplos del catálogo.</p>
       <div class="card-grid guide-covers">${get()
@@ -116,7 +111,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       <div class="cluster"><a class="btn primary" href="#gestionar/${g.gameId || g.id}/ficha">Configurar juego</a><a class="btn" href="#gestionar/${g.gameId || g.id}/estadisticas">Estadísticas</a></div>
       <div class="cluster">${['public', 'invite', 'private'].map((mode, i) => btn('visibility', ['Público', 'Por invitación', 'Privado'][i], g.id, mode, mode === d.mode ? 'primary' : '')).join('')}</div>
       ${form('invite', field('handle', 'Nombre público del jugador', 24, 3), 'Invitar', g.id)}
-      ${d.guests.map((p) => `<div class="cluster">${person(p)}${btn('revoke', 'Quitar acceso', g.id, p.handle)}</div>`).join('')}
+      ${d.guests.map((p) => `<div class="cluster">${person(p)}${btn('revoke', 'Quitar acceso', g.id, p.id)}</div>`).join('')}
       <details><summary>Versiones y actividad</summary>${d.releases.map((r) => `<p>v${r.version} · ${esc(r.notes)}<br><small>${esc(r.license)} · SHA-256 <code>${r.sha}</code></small></p>`).join('')}
       ${d.traffic.map((t) => `<p>${t.day} · ${t.visits} visitas</p>`).join('')}</details>`);
         })
@@ -135,7 +130,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         : editHelp()) +
       dash.submissions
         .map((s) =>
-          box(`<h3>${esc(s.title)} · ${s.status}</h3><p>${esc(s.description)}</p><small>${esc(s.license)}</small>
+          box(`<h3>${esc(s.title)} · ${esc(s.status)}</h3>${s.packageBytes?`<p>ROME Studio · ${(s.packageBytes/1048576).toFixed(1)} MB · ${s.publisher?`Comunidad ${esc(s.groupName||"no disponible")}`:"Cuenta personal"}</p>`:""}<p>${esc(s.description)}</p><small>${esc(s.license)}</small>
     ${me.moderator && s.status === 'pendiente' ? btn('review', 'Aceptar', s.id, 'aceptada') + btn('review', 'Rechazar', s.id, 'rechazada') : ''}`),
         )
         .join('')
@@ -153,7 +148,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=2');
+      const { communityPage } = await import('./comunidades.js?v=4');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
@@ -221,6 +216,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     main.innerHTML = `<div class="social-page stack page-${page}"><h1>${pages[page]}</h1>${html}</div>`;
     const g = get().games.find((g) => g.id === slug);
     const root = main.querySelector('.social-page');
+    if(page==='crear')setupLaunch(root,get);
     const tab = root.querySelector('.subnav [aria-current]');
     if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - 20;
     // El módulo de comunidades instala sus controles después de crear el contenido.
@@ -313,7 +309,8 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         if (op === 'cloud') {
           localStorage.setItem(cloudKey(me, g), cloudOn(me, g) ? 'off' : 'on');
         } else if (['restore', 'review', 'visibility', 'revoke'].includes(op)) {
-          await game(op, { game: id, id, mode: value, handle: value, status: value, rev: Number(value) });
+          await game(op, op === 'revoke' ? { game: id, target: value } :
+            { game: id, id, mode: value, handle: value, status: value, rev: Number(value) });
         } else {
           const fields =
             op === 'seat'

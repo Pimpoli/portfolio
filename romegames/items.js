@@ -1,5 +1,5 @@
-import { request } from './api.js?v=3';
-import { creatorSku } from './appearance.js?v=5';
+import { request, objectImage } from './api.js?v=5';
+import { creatorSku } from './appearance.js?v=6';
 const engine = () => import('./three-core.js?v=2');
 const assets = new Map();
 const done = new WeakSet();
@@ -109,57 +109,114 @@ export function disposeItems(root) {
   });
   if (!root.parent) done.add(root);
 }
-// Todas las miniaturas comparten un solo contexto, sin mantener un visor 3D por casilla.
-let renderer,
-  queue = Promise.resolve();
-async function preview(canvas) {
-  const sku = canvas.dataset.pieceSku;
-  const [T, parts] = await Promise.all([engine(), data(sku)]);
-  if (!canvas.isConnected || !parts.length) return;
-  if (!renderer) {
-    renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-    renderer.setSize(212, 212);
+// En el catálogo solo se transfiere el WebP. Cada imagen lleva la huella
+// del encuadre publicado y se reutiliza entre mercado, inventario y perfil.
+const images = new Map();
+export function registerThumbnails(catalog) {
+  images.clear();
+  for (const item of catalog || []) {
+    const src = objectImage(item.sku, item.thumbnail?.hash);
+    if (src) images.set(item.sku, src);
   }
-  const scene = new T.Scene(),
-    camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 50),
-    model = new T.Group();
-  await attachCreator(model, sku, 3);
-  scene.add(model);
-  const key = new T.DirectionalLight(0xfff3dc, 2.25);
-  key.position.set(-2, 4, 5);
-  scene.add(key, new T.HemisphereLight(0xffffff, 0xadaacc, 1.95));
-  model.rotation.y = -0.32;
-  const bounds = new T.Box3().setFromObject(model);
-  const size = bounds.getSize(new T.Vector3());
-  model.position.sub(bounds.getCenter(new T.Vector3()));
-  camera.zoom = 1.73 / Math.max(size.x, size.y + size.z * 0.23, 0.01);
-  camera.position.set(0, 3, 15);
-  camera.lookAt(0, 0, 0);
-  camera.updateProjectionMatrix();
-  renderer.render(scene, camera);
-  canvas.width = canvas.height = 212;
-  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0);
-  disposeItems(model);
 }
+let renderer;
+let current;
+function disposePreview() {
+  if (!current) return;
+  disposeItems(current.model);
+  current = null;
+}
+function draw(canvas, source) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+}
+// Solo el editor y los artículos antiguos sin WebP usan el visor de mallas.
+export async function previewProduct(canvas, sku, view) {
+  if (!creatorSku(sku)) throw Error('Artículo inválido');
+  try {
+    const T = await engine();
+    if (!canvas.isConnected) return;
+    if (!renderer) {
+      renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+      renderer.setSize(320, 320);
+    }
+    if (current?.sku !== sku) {
+      const model = new T.Group();
+      await attachCreator(model, sku, 3);
+      if (!canvas.isConnected) {
+        disposeItems(model);
+        return;
+      }
+      const scene = new T.Scene();
+      const key = new T.DirectionalLight(0xfff3dc, 2.25);
+      key.position.set(-2, 4, 5);
+      scene.add(model, key, new T.HemisphereLight(0xffffff, 0xadaacc, 1.95));
+      disposePreview();
+      current = { sku, model, scene };
+    }
+    const { model, scene } = current;
+    model.position.set(0, 0, 0);
+    model.rotation.set((view.pitch * Math.PI) / 180, (view.yaw * Math.PI) / 180, 0, 'XYZ');
+    const bounds = new T.Box3().setFromObject(model, true);
+    const size = bounds.getSize(new T.Vector3());
+    model.position.sub(bounds.getCenter(new T.Vector3()));
+    const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 50);
+    camera.zoom = (1.72 * view.zoom) / (100 * Math.max(size.x, size.y, 0.00001));
+    camera.position.set(0, 0, 20);
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+    draw(canvas, renderer.domElement);
+  } catch (err) {
+    const src = images.get(sku);
+    if (src && canvas.isConnected) {
+      const saved = new Image();
+      saved.src = src;
+      await saved.decode();
+      if (canvas.isConnected) draw(canvas, saved);
+    }
+    throw err;
+  }
+}
+function unavailable(target) {
+  const note = document.createElement('small');
+  note.textContent = 'Vista previa no disponible';
+  target.replaceWith(note);
+}
+let queue = Promise.resolve();
 const watching = new WeakMap();
 export function paintItems(root) {
   watching.get(root)?.disconnect();
   const observer = new IntersectionObserver(
     (entries) => {
-      for (const { target, isIntersecting } of entries)
-        if (isIntersecting) {
-          observer.unobserve(target);
-          queue = queue
-            .then(() => preview(target))
-            .catch(() => {
-              const note = document.createElement('small');
-              note.textContent = 'Vista previa no disponible';
-              target.replaceWith(note);
-            });
-        }
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        queue = queue
+          .then(() => {
+            if (!target.isConnected) return;
+            target.width = target.height = 320;
+            return previewProduct(target, target.dataset.pieceSku, { yaw: -20, pitch: 12, zoom: 100 });
+          })
+          .catch(() => unavailable(target));
+      }
     },
     { rootMargin: '180px' },
   );
   watching.set(root, observer);
-  for (const canvas of root.querySelectorAll('canvas[data-piece-sku]')) observer.observe(canvas);
+  for (const canvas of root.querySelectorAll('canvas[data-piece-sku]')) {
+    const src = images.get(canvas.dataset.pieceSku);
+    if (!src) {
+      observer.observe(canvas);
+      continue;
+    }
+    const image = new Image(320, 320);
+    image.className = 'character rome-product';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.alt = '';
+    image.addEventListener('error', () => unavailable(image), { once: true });
+    image.src = src;
+    canvas.replaceWith(image);
+  }
 }

@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; frame-src 'self' https://rome-press-the-button.140-82-29-142.sslip.io https://rome-meteor-miner.140-82-29-142.sslip.io https://accounts.google.com/gsi/; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://accounts.google.com/gsi/ https://140-82-29-142.sslip.io/romegames-api/; style-src 'self' https://accounts.google.com/gsi/ 'unsafe-inline'; img-src 'self' data: blob: https://140-82-29-142.sslip.io/romegames-api/media/; media-src 'self' blob: https://140-82-29-142.sslip.io/romegames-api/media/; object-src 'none'; base-uri 'none'; form-action 'self'"
+      content="default-src 'self'; frame-src 'self' https://rome-press-the-button.140-82-29-142.sslip.io https://rome-meteor-miner.140-82-29-142.sslip.io https://accounts.google.com/gsi/; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://accounts.google.com/gsi/ https://140-82-29-142.sslip.io/romegames-api/; style-src 'self' https://accounts.google.com/gsi/ 'unsafe-inline'; img-src 'self' data: blob: https://140-82-29-142.sslip.io/romegames-api/media/; media-src 'self' blob: https://140-82-29-142.sslip.io/romegames-api/media/; script-src-attr 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
     />
     <title>ROME Games · Juega desde el navegador</title>
     <meta
@@ -24,23 +24,27 @@
     <meta property="og:image:alt" content="Captura de Meteor Miner: un asteroide con vetas brillantes junto a la tienda de mejoras." />
     <link rel="icon" href="./rome.svg" />
     <link rel="preload" as="font" type="font/woff2" href="outfit.woff2" crossorigin />
-    <link rel="stylesheet" href="./site.css?v=11" />
+    <link rel="stylesheet" href="./site.css?v=12" />
     <link rel="stylesheet" href="./pages.css?v=6" />
     <link rel="stylesheet" href="./community.css?v=4" />
     <link rel="stylesheet" href="./nova.css?v=1" />
     <link rel="stylesheet" href="./rig.css?v=3" />
-    <link rel="stylesheet" href="./creator.css?v=1" />
+    <link rel="stylesheet" href="./creator.css?v=2" />
     <link rel="stylesheet" href="./badges.css?v=1" />
     <link rel="stylesheet" href="./inicio.css?v=1" />
     <link rel="stylesheet" href="./portal.css?v=1" />
-    <link rel="stylesheet" href="./perfiles.css?v=2" />
-    <link rel="stylesheet" href="./vestidor.css?v=2" />
-    <link rel="stylesheet" href="./comunidades.css?v=2" />
-    <link rel="stylesheet" href="./plus.css?v=1" />
-    <link rel="stylesheet" href="./pro.css?v=2" />
-    <link rel="stylesheet" href="./ajustes-pro.css?v=1" />
+    <link rel="stylesheet" href="./perfiles.css?v=3" />
+    <link rel="stylesheet" href="./vestidor.css?v=3" />
+    <link rel="stylesheet" href="./comunidades.css?v=4" />
+    <link rel="stylesheet" href="./pro.css?v=3" />
+    <link rel="stylesheet" href="./ajustes-pro.css?v=2" />
+    <link rel="stylesheet" href="./temas.css?v=1" />
+    <link rel="stylesheet" href="./auth-wall.css?v=1" />
+    <link rel="stylesheet" href="./acceso.css?v=1" />
+    <link rel="stylesheet" href="./mfa-ui.css?v=1" />
+    <link rel="stylesheet" href="./studio-link.css?v=1" />
     <script defer src="./inicio-seguro.js?v=1"></script>
-    <script type="module" src="./app.js?v=36"></script>
+    <script type="module" src="./app.js?v=38"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -118,25 +122,21 @@
           <a href="#mensajes"><i data-icon="message"></i>Mensajes<span data-unread hidden></span></a>
           <a href="#biblioteca/avisos"><i data-icon="bell"></i>Avisos de juegos</a>
         </div>
-        <a href="#configuracion/estrellas" id="header-stars" title="Estrellas disponibles" hidden>
+        <nav class="rp-shortcuts" aria-label="Social">
+          <a href="#amigos" aria-label="Mis amistades" title="Amigos"><i data-icon="group"></i></a>
+          <a href="#mensajes/chats" aria-label="Abrir chats" title="Mensajes"><i data-icon="message"></i></a>
+        </nav>
+        <a href="#configuracion/estrellas" id="header-stars" title="Stars disponibles" hidden>
           <i data-icon="star"></i><b></b>
         </a>
-        <a href="#inventario" id="rp-wallet" title="Valor de las piezas adquiridas en estrellas" hidden><i data-icon="inventory"></i><b></b></a>
-        <nav class="rp-shortcuts" aria-label="Social"><a href="#amigos" aria-label="Mis amistades"><i data-icon="group"></i></a><a href="#mensajes/chats" aria-label="Abrir chats"><i data-icon="message"></i></a></nav>
+        <a href="#inventario" id="rp-wallet" title="Valor de las piezas adquiridas en Stars" hidden><i data-icon="inventory"></i><b></b></a>
+        <a id="start-registration" href="#registro" hidden>Registro</a>
         <button class="discord" id="account" data-act="account">
           <i data-icon="user"></i><span>Entrar</span>
         </button>
         <button class="square" data-act="settings" aria-label="Ajustes" aria-expanded="false" aria-controls="settings">
           <i data-icon="settings"></i>
         </button>
-        <button id="rp-toggle" aria-label="ROME Pro" aria-controls="rp-tools" aria-expanded="false"><img src="./rome.svg" alt=""><sup>+</sup></button>
-        <div class="popmenu" id="rp-tools" hidden>
-          <strong>ROME Pro</strong><small data-user></small>
-          <a href="#pro">Ajustes de ROME Pro</a><button data-act="graphics">API gráfica</button>
-          <a href="#denuncias" id="reports-link" hidden>Denuncias</a><a href="#temas">Temas</a>
-          <a href="#avatar/sandbox">Sandbox</a><a href="#intercambio/panel">Panel de intercambios</a>
-          <a href="#biblioteca">Mis juegos</a><a href="#prensa">Novedades</a>
-        </div>
         <div id="settings" class="popmenu" hidden>
           <a href="#configuracion">Configuración</a>
           <button data-act="pair">Inicio de sesión rápido</button>
@@ -163,7 +163,6 @@
           Destacados
         </a>
         <a href="#perfil"><i data-icon="user"></i>Perfil</a>
-        <a href="#plus"><i data-icon="star"></i>ROME Plus</a>
         <a href="#mensajes" class="chat-link"><i data-icon="message"></i>Mensajes <span data-unread hidden></span></a>
         <a href="#amigos"><i data-icon="group"></i>Amigos <span id="requests" hidden></span></a>
         <a href="#avatar"><i data-icon="build"></i>Avatar</a>
@@ -179,8 +178,8 @@
       <a href="#mercado/buscar/Navidad" id="rp-gift" aria-label="Navidad en el mercado"></a>
       <details class="rp-expand"><summary>Más de ROME</summary>
       <nav class="rp-more" aria-label="Más de ROME">
-        <a href="#pro"><i data-icon="settings"></i>ROME Pro</a>
-        <a href="#denuncias"><i data-icon="info"></i>Denuncias</a>
+        <a href="#configuracion/herramientas"><i data-icon="settings"></i>Herramientas</a>
+        <a href="#denuncias" id="reports-link" hidden><i data-icon="info"></i>Denuncias</a>
         <a href="#crear"><i data-icon="game"></i>Crear</a>
         <a href="#biblioteca/avisos">
           <i data-icon="bell"></i>
@@ -204,7 +203,7 @@
         </a>
       </nav>
       <nav class="community" aria-label="Comunidad">
-        <a href="#creador/rocket-meteor">
+        <a href="#creador/rocket-meteor" data-rocket-link>
           <img src="../img/RocketMeteor.webp" alt="" width="20" height="20" />
           Rocket Meteor
         </a>
@@ -232,7 +231,7 @@
       </div>
     </main>
     <footer id="portal-footer">
-      <nav aria-label="Pie de página"><a href="../">Quiénes somos</a><a href="#creador/rocket-meteor">Rocket Meteor</a>
+      <nav aria-label="Pie de página"><a href="../">Quiénes somos</a><a href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor</a>
         <a href="../ROME-Studio/">ROME Studio</a><a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
         <a href="#configuracion/seguridad">Seguridad</a><button data-act="privacy">Privacidad</button>
         <a href="#configuracion/navegador">Preferencias del navegador</a></nav>
