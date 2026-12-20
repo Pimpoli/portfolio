@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0a12" />
+    <meta name="theme-color" content="#0e1018" />
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -12,7 +12,7 @@
     <title>ROME Games · Juega desde el navegador</title>
     <meta
       name="description"
-      content="Juegos de Rocket Meteor para un jugador. Entra y juega gratis en tu navegador, sin cuenta ni descargas."
+      content="Juega gratis en tu navegador, personaliza tu avatar en 3D o 2D, consigue accesorios y encuentra comunidades en ROME Games."
     />
     <link rel="canonical" href="https://pimpolidev.com/romegames/" />
     <meta property="og:title" content="ROME Games" />
@@ -27,7 +27,8 @@
     <link rel="stylesheet" href="./site.css?v=11" />
     <link rel="stylesheet" href="./pages.css?v=5" />
     <link rel="stylesheet" href="./community.css?v=4" />
-    <script type="module" src="./app.js?v=25"></script>
+    <link rel="stylesheet" href="./nova.css?v=1" />
+    <script type="module" src="./app.js?v=26"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -77,6 +78,7 @@
       <strong class="head-title"></strong>
       <nav class="top-links" aria-label="Portal">
         <a href="#descubrir">Descubrir</a>
+        <a href="#mercado">Mercado</a>
         <a href="#crear">Crear</a>
         <a href="#comunidades">Comunidades</a>
       </nav>
@@ -84,18 +86,18 @@
         <i data-icon="search"></i>
         <input
           type="search"
-          placeholder="Buscar juegos"
-          aria-label="Buscar juegos"
+          placeholder="Buscar"
+          aria-label="Buscar en ROME"
           maxlength="55"
           autocomplete="off"
         />
         <button data-act="clear" aria-label="Borrar búsqueda"><i data-icon="close"></i></button>
         <kbd>/</kbd>
       </div>
-      <a class="square find" href="#descubrir" data-act="find" aria-label="Buscar juegos"><i data-icon="search"></i></a>
+      <a class="square find" href="#descubrir" data-act="find" aria-label="Buscar en ROME"><i data-icon="search"></i></a>
       <div class="right">
-        <a class="square" href="#biblioteca/avisos" title="Mis avisos" aria-label="Mis avisos">
-          <i data-icon="bell"></i>
+        <a class="square chat-icon" href="#mensajes" title="Mensajes" aria-label="Mensajes">
+          <i data-icon="message"></i><span data-unread hidden></span>
         </a>
         <button class="discord" id="account" data-act="account">
           <i data-icon="user"></i><span>Entrar</span>
@@ -130,10 +132,14 @@
           <i data-icon="compass"></i>
           Descubrir
         </a>
-        <a href="#avatar"><i data-icon="user"></i>Avatar</a>
+        <a href="#perfil"><i data-icon="user"></i>Perfil</a>
+        <a href="#mensajes" class="chat-link"><i data-icon="message"></i>Mensajes <span data-unread hidden></span></a>
         <a href="#amigos"><i data-icon="group"></i>Amigos <span id="requests" hidden></span></a>
         <a href="#comunidades"><i data-icon="follow"></i>Comunidades</a>
-        <a href="#crear"><i data-icon="build"></i>Crear</a>
+        <a href="#avatar"><i data-icon="build"></i>Avatar</a>
+        <a href="#inventario"><i data-icon="inventory"></i>Inventario</a>
+        <a href="#mercado"><i data-icon="store"></i>Mercado</a>
+        <a href="#crear"><i data-icon="game"></i>Crear</a>
         <a href="#biblioteca/avisos">
           <i data-icon="bell"></i>
           Avisos
@@ -190,6 +196,7 @@
         <i data-icon="favorite"></i>
         Mis juegos
       </a>
+      <a href="#mensajes" class="chat-icon"><i data-icon="message"></i>Chat<span data-unread hidden></span></a>
       <button data-act="menu" aria-controls="sidebar">
         <i data-icon="menu"></i>
         Más

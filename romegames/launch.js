@@ -1,6 +1,6 @@
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
 import { request } from './api.js';
-import { gameAvatar } from './appearance.js?v=1';
+import { gameAvatar, items } from './appearance.js?v=2';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
@@ -145,8 +145,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     timeout = setTimeout(
       () => {
         if (document.hidden) return watch();
-        if (game.gpuBytes && renderer === 'WebGPU' && !retried)
-          return start(renderer === 'WebGPU', true);
+        if (game.gpuBytes && renderer === 'WebGPU' && !retried) return start(renderer === 'WebGPU', true);
         fail('El juego tardó demasiado en mostrar la primera imagen.');
       },
       phase === 'download' ? 60000 : 45000,
@@ -155,7 +154,19 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
   function heartbeat() {
     if (!document.hidden && active && readyOnce) {
       if (performance.now() - lastFrame > 55000) return fail('La imagen dejó de responder.');
-      play('pulse', { ticket }).catch(() => {});
+      play('pulse', { ticket })
+        .then(({ reward }) => {
+          if (!reward || signal.aborted) return;
+          const item = items.find((i) => i.sku === reward.sku);
+          const message = document.createElement('div');
+          message.className = 'game-gift';
+          message.setAttribute('role', 'status');
+          message.textContent =
+            '★ +' + reward.stars + ' estrellas' + (item ? ' · ' + item.name + ' en tu inventario' : '');
+          frame.after(message);
+          setTimeout(() => message.remove(), 4600);
+        })
+        .catch(() => {});
     }
   }
   async function write(entries) {
@@ -270,8 +281,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     if (data.type === 'warning') info.report('aviso');
     if (data.type === 'failed' && exitTimer) return;
     if (data.type === 'failed') {
-      if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple)
-        return start(!!data.gpu, true);
+      if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple) return start(!!data.gpu, true);
       return fail('El motor del juego no pudo continuar.');
     }
     if (readyOnce) {

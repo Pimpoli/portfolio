@@ -1,5 +1,5 @@
-import { launch } from './launch.js?v=2';
-import { icon } from './icons.js?v=4';
+import { launch } from './launch.js?v=3';
+import { icon } from './icons.js?v=7';
 import { vigilar } from './informe.js?v=2';
 
 const Modos = {
