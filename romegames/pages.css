@@ -1139,3 +1139,15 @@
     gap: 16px 12px;
   }
 }
+
+.game-heading { display: flex; align-items: flex-start; gap: 12px; justify-content: space-between }
+.game-heading h1, .desc-title + p { overflow-wrap: anywhere }
+.desc-title + p { white-space: pre-line }
+.manage-game { position: relative; flex: none; z-index: 5 }
+.manage-game summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; cursor: pointer; list-style: none; color: #eaeafa }
+.manage-game summary::-webkit-details-marker { display: none }
+.manage-game[open] summary, .manage-game summary:hover, .manage-game a:is(:focus-visible,:hover) { background: #353852 }
+.manage-game > div { position: absolute; top: calc(100% + 6px); right: 0; display: grid; gap: 3px; padding: 6px; border-radius: 14px; background: #202334; border: 1px solid #3c4056; box-shadow: 0 10px 36px #0006; width: min(226px,80vw) }
+.manage-game:not([open]) > div { display: none }
+.manage-game a { display: flex; align-items: center; gap: 10px; border-radius: 9px; padding: 12px; color: #f7f8ff; font-weight: 600; font-size: 15px }
+.manage-game a svg { width: 19px; height: 19px; color: #bbb0ff }

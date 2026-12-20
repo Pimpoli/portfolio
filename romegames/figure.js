@@ -1,8 +1,9 @@
+import { costume } from './winter.js?v=1';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=3';
-import { fabrics } from './appearance.js?v=4';
+import { fabrics, faceArt } from './appearance.js?v=5';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=1';
+import { attachCreator, disposeItems } from './items.js?v=2';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -459,30 +460,53 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     studioPart(ankle, prefix + 'Foot', v.accent, x, 0.262);
   }
 
-  function studioFace(face) {
+  function drawFace(face) {
     const ink = '#171621';
-    // Los trazos se adaptan al cilindro de la cabeza. La deformación se guarda una vez por gesto.
+    const gesture = face >= 4 && face <= 11;
+    // La adaptación a la superficie se guarda una vez por gesto y estilo.
     const bend = (obj, key) => {
       if (!meshes.has(key)) {
         obj.updateMatrix();
         const shape = obj.geometry.clone().applyMatrix4(obj.matrix);
+        if (gesture) {
+          const unit = classic ? 0.008 : 0.01;
+          shape.scale(unit, unit, unit).translate(0, classic ? 0.666 : 0.625, 0);
+        }
         const { position, normal } = shape.attributes;
         const n = new T.Vector3();
         for (let i = 0; i < position.count; i++) {
           const x = position.getX(i),
-            depth = Math.sqrt(0.36 - x * x);
+            depth = classic ? Math.sqrt(0.36 - x * x) : 0.6;
           position.setZ(i, position.getZ(i) + depth + 0.004);
+          if (!classic) continue;
           n.fromBufferAttribute(normal, i);
           n.x += (n.z * x) / depth;
           n.normalize();
           normal.setXYZ(i, n.x, n.y, n.z);
         }
+        shape.computeBoundingSphere();
         meshes.set(key, shape);
       }
       obj.geometry = meshes.get(key);
       obj.position.setScalar(0);
       obj.scale.setScalar(1);
     };
+    if (gesture) {
+      let index = 0;
+      const paint = (obj) => bend(obj, `face:${classic}:${face}:${index++}`);
+      const pairs = (points) => Array.from({ length: points.length / 2 }, (_, i) => [points[2 * i], points[2 * i + 1]]);
+      faceArt(face, {
+        oval(color, x, y, rx, ry, layer = 0) {
+          paint(orb(head, color, x, y, 0.65 + layer * 1.55, rx, ry, 1.35));
+        },
+        line: (color, points, radius, layer = 0) =>
+          paint(line(head, color, 0, 0, 0.35 + layer * 1.55, pairs(points), radius)),
+        fill(color, points, layer = 0) {
+          paint(cut(head, color, pairs(points), 0, 0, -0.5 + layer * 1.55, 2.3));
+        },
+      });
+      return;
+    }
     for (const side of [-1, 1]) {
       const x = 0.165 * side;
       if (face === 2 || (face === 1 && side === 1))
@@ -595,6 +619,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     base = origin * scale;
     edge = v.hat === 3 ? 3.37 : classic ? 2.8 : 2.57;
     top = v.cap === 4 || v.hat === 3 ? 5.31 : 5.12;
+    if (v.cap >= 7 || v.hair === 5) top = Math.max(top, classic ? 5.39 : 5.67);
     bottom = -0.453;
     // Conservamos solo un margen Z para ordenar la superficie visible (ojos, lentes y ropa).
     resize(v.width, v.height);
@@ -753,12 +778,14 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       const neck = studio[skeleton].Head.center[1] - 0.632;
       head = group(spine, 0, neck - origin);
       studioPart(head, 'Head', k, 0, neck);
-      studioFace(face);
+      drawFace(face);
     } else {
       head = group(spine, 0, 1.253, 0);
       box(head, k, 0, 0.632, 0, 1.404, 1.259, 1.2, block ? 0.136 : 0.31);
+      const gesture = face >= 4 && face <= 11;
       for (const side of [-1, 1]) {
         orb(head, k, side * 0.704, 0.537, 0, 0.121, 0.149, 0.115);
+        if (gesture) continue;
         if (face === 2 || (face === 1 && side === 1)) {
           line(
             head,
@@ -778,7 +805,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
           orb(head, snow, side * 0.285 - 0.017, 0.661, 0.642, 0.024);
         }
       }
-      if (face === 2) {
+      if (gesture) drawFace(face);
+      else if (face === 2) {
         cut(
           head,
           headColor,
@@ -812,11 +840,17 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
           0.026,
         );
     }
-    if (g || (face === 3 && !v.custom?.glasses)) {
-      for (const i of [-1, 1]) box(head, headColor, 0.69 * i, 0.67, 0.29, 0.042, 0.067, 0.79, 0.02);
+    if ((g && g !== 4) || (face === 3 && !v.custom?.glasses)) {
+      const y = g === 1 ? (classic ? 0.686 : 0.648) : 0.67;
+      const temple = classic && g === 1 ? 0.59 : 0.69;
+      for (const i of [-1, 1]) box(head, headColor, temple * i, y, 0.29, 0.042, 0.067, 0.79, 0.02);
       if (g === 1) {
-        for (const i of [-1, 1]) ring(head, headColor, i * 0.316, 0.593, 0.689, 0.247, 0.028);
-        box(head, headColor, 0, 0.609, 0.69, 0.15, 0.051, 0.05);
+        const x = classic ? 0.224 : 0.266, radius = classic ? 0.19 : 0.226, span = temple - x - radius;
+        for (const i of [-1, 1]) {
+          ring(head, headColor, i * x, y, 0.689, radius, classic ? 0.021 : 0.024);
+          box(head, headColor, i * (temple - span / 2), y, 0.68, span + 0.024, 0.042, 0.047, 0.017);
+        }
+        box(head, headColor, 0, y + 0.035, 0.69, 0.092, 0.041, 0.046, 0.019);
       } else if (g === 3) {
         box(head, headColor, 0, 0.696, 0.675, 1.39, 0.115, 0.067, 0.024);
         for (const i of [-1, 1]) {
@@ -829,6 +863,21 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
         box(head, g ? a : '#423e63', 0, 0.606, 0.747, 1.205, 0.249, 0.031, 0.023, true);
         for (const i of [-0.43, -0.32])
           box(head, snow, i, 0.61, 0.775, 0.041, 0.205, 0.027, 0.014).rotation.z = -0.53;
+      }
+    }
+    const layers = costume(v);
+    for (const [target, parts] of [[head, layers.head], [outfit, layers.back]]) {
+      for (const part of parts || []) {
+        const geom = new T.BufferGeometry();
+        geom.setAttribute('position', new T.Float32BufferAttribute(part.v, 3));
+        geom.setAttribute('normal', new T.Float32BufferAttribute(part.n, 3));
+        geom.setIndex(part.i);
+        const props = { color: part.color };
+        const obj = new T.Mesh(geom, flat ? new T.MeshBasicMaterial(props) :
+          new T.MeshStandardMaterial({ ...props, roughness: 0.69 }));
+        // Liberar geometría y material al cambiar de peinado o de tono.
+        obj.userData.romeItem = true;
+        target.add(obj);
       }
     }
     if (hat === 1) {

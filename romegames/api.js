@@ -37,3 +37,23 @@ export function authorize() {
   });
   location.assign('https://discord.com/oauth2/authorize?' + params);
 }
+
+// Solo aceptamos rutas de medios emitidas para este juego por el servicio.
+export function mediaUrl(value, slug) {
+  const prefix = base + 'media/' + slug + '/';
+  return typeof value === 'string' && /^[a-z0-9-]{1,64}$/.test(slug) && value.startsWith(prefix)
+    && /^[a-f0-9]{64}\.(?:webp|mp4)$/.test(value.slice(prefix.length)) ? value : '';
+}
+
+export async function uploadMedia(slug, kind, file, token) {
+  if (!token || !/^[a-z0-9-]{1,64}$/.test(slug) || !['icon','cover','video'].includes(kind))
+    throw Object.assign(new Error('API'), { status: 403 });
+  const response = await fetch(base + 'media/' + slug + '/' + kind, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': file.type },
+    body: file, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+    signal: AbortSignal.timeout(85000),
+  });
+  if (!response.ok) throw Object.assign(new Error('API'), { status: response.status });
+  return response.json();
+}

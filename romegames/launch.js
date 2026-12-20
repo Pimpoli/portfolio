@@ -1,7 +1,9 @@
+import { escapeHtml as esc } from './accounts.js?v=2';
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
-import { request } from './api.js?v=2';
-import { garments } from './items.js?v=1';
-import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=4';
+import { request } from './api.js?v=3';
+import { costume } from './winter.js?v=1';
+import { garments } from './items.js?v=2';
+import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=5';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
@@ -82,7 +84,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
   const play = (op, extra = {}) => request('play', { op, game: game.id, ...extra }, token);
   const overlay = document.createElement('div');
   overlay.className = 'boot';
-  overlay.innerHTML = `<div class="boot-body"><img alt="" src="${game.icon}"><h2>${game.title}</h2>
+  overlay.innerHTML = `<div class="boot-body"><img alt="" src="${game.icon}"><h2>${esc(game.title)}</h2>
     <p role="status"></p><progress aria-label="Carga del juego" max="100"></progress><small></small>
     <div class="boot-buttons" hidden><button class="btn primary" data-boot="retry">Reintentar</button>
     <button class="btn" data-boot="safe">Usar WebGL 2</button><a class="btn" href="#juego/${game.gameId || game.id}">Salir</a></div>
@@ -129,7 +131,11 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     clearTimeout(slow);
     clearInterval(pulse);
   }
+  function reportBootFailure() {
+    if (active && ticket && !readyOnce) play('error', {ticket}).catch(() => {});
+  }
   function fail(message) {
+    reportBootFailure();
     active = false;
     clear();
     overlay.hidden = false;
@@ -153,6 +159,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     );
   }
   const avatar = game.avatar ? gameAvatar(profile) || resolve(baseLook) : null;
+  if (avatar) avatar.costume = costume(avatar);
   const model =
     avatar && avatar.style !== 1 ? import('./studio.js?v=1').then(({ studio }) => studio[avatar.rig || 15]) : null;
   let wearables = {},
@@ -247,6 +254,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
   async function start(compat = false, fallback = false) {
     pulsed = false;
     awards.clear();
+    if (fallback) reportBootFailure();
     retried = fallback;
     const run = ++serial;
     clear();

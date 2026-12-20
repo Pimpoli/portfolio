@@ -1,9 +1,9 @@
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=4';
-import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=4';
+import {socialPages} from './social-ui.js?v=5';
+import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=5';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=2';
-import {cloudOn} from './launch.js?v=4';
-import { request, authorize } from './api.js?v=2';
+import {cloudOn} from './launch.js?v=5';
+import { request, authorize, mediaUrl } from './api.js?v=3';
 import { icon } from './icons.js?v=7';
 
 const $ = (s) => document.querySelector(s);
@@ -107,10 +107,10 @@ function art(g, square = false) {
 const covers = (g) => (g.covers?.length ? g.covers : [g.cover]);
 // Portadas y video de la ficha. El video va segundo y no baja nada hasta que se ve su hoja
 function gallery(g) {
-  const list = covers(g).map((c, i) => `<div class="slide"><img src="${c}" alt="${g.title}, imagen ${i + 1}"${i ? ' loading="lazy"' : ''}></div>`);
+  const list = covers(g).map((c, i) => `<div class="slide"><img src="${c}" alt="${escape(g.title)}, imagen ${i + 1}"${i ? ' loading="lazy"' : ''}></div>`);
   if (g.video)
-    list.splice(1, 0, `<div class="slide"><video src="${g.video}" poster="${covers(g)[1] || g.cover}" muted loop playsinline preload="none" aria-label="Video de ${g.title}"></video></div>`);
-  if (list.length < 2) return `<a class="shot" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${g.title}">${art(g)}</a>`;
+    list.splice(1, 0, `<div class="slide"><video src="${g.video}" poster="${covers(g)[1] || g.cover}" muted loop playsinline preload="none" aria-label="Video de ${escape(g.title)}"></video></div>`);
+  if (list.length < 2) return `<a class="shot" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${escape(g.title)}">${art(g)}</a>`;
   return `<div class="shot gallery">
       <div class="slides">${list.join('')}</div>
       <button class="slide-arrow" data-act="slide-prev" aria-label="Imagen anterior">‹</button>
@@ -145,10 +145,10 @@ function tile(g, kind = '') {
   return `<article class="tile ${kind}">
       <a class="tile-link" href="${link(g)}">
         <div class="thumb">${art(g, kind !== 'wide')}${kind === 'size' ? `<span class="mb">${size(g)}</span>` : ''}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
-        <h3>${g.title}</h3>
+        <h3>${escape(g.title)}</h3>
         ${kind === 'simple' ? '' : `<div class="meta" data-stats="${g.id}">${cardStats(g)}</div>`}
       </a>
-      <a href="#jugar/${g.gameId || g.id}" class="quick" aria-label="Jugar a ${g.title}" title="Jugar a ${g.title}">${icon('play')}</a>
+      <a href="#jugar/${g.gameId || g.id}" class="quick" aria-label="Jugar a ${escape(g.title)}" title="Jugar a ${escape(g.title)}">${icon('play')}</a>
     </article>`;
 }
 function grid(list, kind = '') {
@@ -408,7 +408,7 @@ function library(key) {
         ? `<p>Rocket Meteor te avisará por Discord de las actualizaciones y eventos de estos juegos.</p>${list
             .map(
               (g) => `<div class="author">
-       <a href="${link(g)}"><div class="mini-cover">${art(g, true)}</div>${g.title}</a>
+       <a href="${link(g)}"><div class="mini-cover">${art(g, true)}</div>${escape(g.title)}</a>
        <button class="btn" data-act="alerts" data-game="${g.id}">Silenciar</button></div>`
             )
             .join('')}`
@@ -521,6 +521,87 @@ function detailPanel(g, key) {
   $('#panel').innerHTML = `${tabs(list, key, (id) => link(g) + (id === 'info' ? '' : '/' + id), 'panel-tabs')}
     <div class="about">${content[key]()}</div>`;
 }
+// Los permisos y la ficha pública proceden del servidor. La descarga y el ID
+// conservan siempre los datos del catálogo publicado.
+const originals = new Map();
+const canEdit = (g) => logged() && social.plays?.[g.id]?.canManage === true;
+function applyListings() {
+  let changed = false;
+  for (const g of games) {
+    const base = originals.get(g.id);
+    const state = social.plays?.[g.id];
+    if (!base || !state) continue;
+    if (Number.isSafeInteger(state.gameId) && state.gameId > 0) g.gameId = state.gameId;
+    const listing = state.listing || {};
+    const photos = Array.isArray(listing.covers)
+      ? listing.covers.slice(0, 5).map((url) => mediaUrl(url, g.id)).filter((url) => url.endsWith('.webp'))
+      : [];
+    const next = {
+      title: typeof listing.title === 'string' && listing.title || base.title,
+      description: typeof listing.description === 'string' && listing.description || base.description,
+      icon: mediaUrl(listing.icon, g.id) || base.icon,
+      video: mediaUrl(listing.video, g.id) || base.video,
+      cover: photos[0] || base.cover,
+      covers: photos.length ? photos : base.covers,
+    };
+    if (Object.keys(next).some((k) => String(g[k]) !== String(next[k]))) changed = true;
+    Object.assign(g, next);
+  }
+  return changed;
+}
+function gameMenu(g) {
+  if (!canEdit(g)) return '';
+  const path = '#gestionar/' + (g.gameId || g.id) + '/';
+  return `<details class="manage-game">
+    <summary aria-label="Opciones del creador" title="Opciones del creador"><svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary>
+    <div><a href="${path}ficha">${icon('settings')}Configurar juego</a>
+    <a href="${path}estadisticas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4v16h16M9 15v-4m5 4V5m5 10V9"/></svg>Estadísticas</a></div>
+  </details>`;
+}
+function syncGameMenu() {
+  const slot = document.querySelector('.game-heading');
+  if (!slot || !current) return;
+  const menu = slot.querySelector('.manage-game');
+  if (!canEdit(current)) menu?.remove();
+  else if (!menu) slot.insertAdjacentHTML('beforeend', gameMenu(current));
+}
+document.addEventListener('click', (e) => {
+  const menu = document.querySelector('.manage-game[open]');
+  if (menu && !menu.contains(e.target)) menu.open = false;
+});
+document.addEventListener('keydown', (e) => {
+  const menu = document.querySelector('.manage-game[open]');
+  if (e.key === 'Escape' && menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});
+async function manage(g, tab, id) {
+  main.innerHTML = '<div class="loading">Abriendo el panel del creador…</div>';
+  await initialState;
+  if (id !== routeId) return;
+  if (!g || !canEdit(g)) {
+    main.innerHTML = `<section class="blank-state"><h1>Panel del creador</h1><p>${logged() ? 'Solo el equipo autorizado puede gestionar este juego.' : 'Entra con la cuenta que gestiona este juego.'}</p><a class="btn" href="${g ? link(g) : '#descubrir'}">Volver</a></section>`;
+    return;
+  }
+  try {
+    const { creator } = await import('./creator.js?v=1');
+    if (id !== routeId || !canEdit(g)) return;
+    const tokenAtOpen = token;
+    creator(main, {
+      game: g, original: originals.get(g.id), tab, token,
+      listing: social.plays[g.id].listing || { revision: 0 }, back: link(g), toast,
+      reload: async () => {
+        if (token !== tokenAtOpen) throw Error('Sesión cambiada');
+        await loadState();
+        if (!canEdit(g)) throw Error('Sin acceso');
+        return social.plays[g.id].listing;
+      },
+    });
+  } catch {
+    if (id === routeId) main.innerHTML = `<p>No se pudo cargar el panel.</p><a href="${link(g)}">Volver al juego</a>`;
+  }
+}
 function details(g, key) {
   const score = best(g);
   const turn = g.orientation === 'any' ? 'Gira solo' : screens[g.orientation];
@@ -531,7 +612,7 @@ function details(g, key) {
     <section class="game-top">
       ${gallery(g)}
       <div class="game-side">
-        <h1>${g.title}</h1>
+        <div class="game-heading"><h1>${escape(g.title)}</h1>${gameMenu(g)}</div>
         <div class="by">De <a href="${origin(g)}">${authorImg}${g.author}</a><span data-follow>${followButton(g)}</span></div>
         <div class="tags">
           <span>${g.subgenre}</span>
@@ -539,7 +620,7 @@ function details(g, key) {
           <span>${devices(g)}</span>
           ${turn ? `<span title="Se juega en ${screens[g.orientation].toLowerCase()}">${turn}</span>` : ''}
         </div>
-        <a class="play-btn" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${g.title}">${icon('play')}</a>
+        <a class="play-btn" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${escape(g.title)}">${icon('play')}</a>
         <span class="note">Descarga inicial ${size(g)}${g.gpuBytes?' a '+size({bytes:g.gpuBytes}):''} · sin cuenta</span>
         ${g.gpuBytes?`<button class="graphics-current" data-act="graphics">${icon('settings')} API gráfica · <span data-api-label>${modes[preference()]}</span></button><a class="launch-safe" href="#jugar/${g.gameId || g.id}/webgl2">Jugar con WebGL 2</a><a class="launch-safe" href="#jugar/${g.gameId || g.id}/webgpu">Jugar con WebGPU</a>`:''}
         ${score ? `<div class="record" title="Tu récord en este dispositivo">${icon('trophy')}Tu récord: ${num(score)} pts</div>` : ''}
@@ -551,7 +632,7 @@ function details(g, key) {
     ${others.length ? `<section class="more-games"><h2>Te puede gustar</h2>${grid(others, 'simple')}</section>` : ''}
   </div>
   <div class="playbar">
-    <div><strong>${g.title}</strong><span>${size(g)} · se guarda solo</span></div>
+    <div><strong>${escape(g.title)}</strong><span>${size(g)} · se guarda solo</span></div>
     <a class="play-btn" href="#jugar/${g.gameId || g.id}">${icon('play')}Jugar</a>
   </div>`;
   detailPanel(g, key);
@@ -608,6 +689,7 @@ async function updateCounts(){
 }
 setInterval(updateCounts,30000);
 function refresh() {
+  syncGameMenu();
   const display = logged() ? markedName(social.profile?.handle || social.name, social.profile) : 'Invitado';
   account.innerHTML = logged()
     ? `<span class="avatar">${face()}</span>`
@@ -641,9 +723,14 @@ async function loadState() {
     const data = await request('state', null, token);
     if (v !== revision) return;
     social = data;
-    for(const g of games) {
-      const n=data.plays?.[g.id]?.gameId;
-      if(Number.isSafeInteger(n)&&n>0)g.gameId=n;
+    if (applyListings()) {
+      const [page, , tab] = location.hash.slice(1).split('/');
+      if (page === 'juego' && current && $('#panel')) {
+        document.title = current.title + ' · ROME Games';
+        $('.head-title').textContent = current.title;
+        details(current, tab);
+      } else if ($('#friends-home')) home();
+      else if (page === 'creador' && current) creator(current);
     }
   } catch (error) {
     if (v !== revision) return;
@@ -728,7 +815,7 @@ function action(g, field, value, confirmed = false) {
   if (value && (alert || follow) && !confirmed && social.provider==='discord') {
     dialog(
       alert ? 'Avisos del juego' : 'Seguir a ' + g.author,
-      `<p>Rocket Meteor te enviará un mensaje privado por Discord ${alert ? 'cuando haya actualizaciones o eventos de ' + g.title : 'cuando ' + g.author + ' publique otro juego'}.</p>
+      `<p>Rocket Meteor te enviará un mensaje privado por Discord ${alert ? 'cuando haya actualizaciones o eventos de ' + escape(g.title) : 'cuando ' + g.author + ' publique otro juego'}.</p>
       <p>Para recibirlos, permite los mensajes privados del bot en <a target="_blank" rel="noopener" href="https://discord.gg/SgjguUvTwE">Rocket Meteor</a>. Puedes desactivarlos en Mis juegos.</p>
       <button class="btn primary wide" data-act="confirm" data-game="${g.id}" data-field="${field}">${icon('bell')}Activar avisos</button>`
     );
@@ -1124,6 +1211,10 @@ async function route(typing = false) {
     return;
   }
   wantSearch = false;
+  if (page === 'gestionar') {
+    document.title = 'Panel del creador · ROME Games';
+    return manage(find(slug), key, id);
+  }
   if (page === 'biblioteca') return library(slug);
   if (page === 'creador' && current) return creator(current);
   if (page === 'registro') {
@@ -1149,7 +1240,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=11');
+    const { mount } = await import('./rome-player.js?v=12');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
@@ -1182,12 +1273,10 @@ let initialState=loadState();
 const recovery=location.hash.match(/^#(verificar|restablecer)\/([a-zA-Z0-9_-]{43})$/);
 if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
-  const response = await fetch('./catalog.json?v=22');
+  const response = await fetch('./catalog.json?v=23');
   games = await response.json();
-  for(const g of games) {
-    const n=social.plays?.[g.id]?.gameId;
-    if(Number.isSafeInteger(n)&&n>0)g.gameId=n;
-  }
+  for (const g of games) originals.set(g.id, { ...g });
+  applyListings();
   await route();
   if(recovery)login(recovery[1]==='verificar'?'verify':'reset',recovery[2]);
 } catch {

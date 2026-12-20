@@ -1,10 +1,10 @@
 import { markedName, nameError } from './accounts.js?v=2';
-import { colors, names, character } from './appearance.js?v=4';
+import { colors, names, character } from './appearance.js?v=5';
 import { icon } from './icons.js?v=7';
-import { dressing, preview } from './dressing.js?v=3';
-import { friends, chat, strip } from './friends.js?v=2';
-import { request } from './api.js?v=2';
-import { cloudKey, cloudOn } from './launch.js?v=4';
+import { dressing, preview } from './dressing.js?v=4';
+import { friends, chat, strip } from './friends.js?v=3';
+import { request } from './api.js?v=3';
+import { cloudKey, cloudOn } from './launch.js?v=5';
 
 const pages = {
   amigos: 'Amigos',
@@ -245,7 +245,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         .join('')}</div>
       <p>En la propuesta describe los controles, plataformas y permisos sobre los recursos. El equipo revisa el arranque, el guardado y el paquete de distribución antes de publicarlo. Conserva en privado el proyecto editable y las credenciales.</p>
     </details>`)}
-    ${box('<details><summary>Cómo usar el avatar en tu juego</summary><p>Guarda ambos archivos .gd del SDK en la misma carpeta. En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.</p><p>En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes los colores en hexadecimal, la vista <code>dim</code> (2 o 3), <code>motion</code> (0 a 3), la expresión y el emblema. Los campos <code>cap</code>, <code>back</code>, <code>glasses</code> y <code>jacket</code> corresponden a artículos del inventario. Cero indica una ranura vacía. El SDK monta la ropa y los accesorios en los cuerpos R6 y R15, incluida la proyección plana. En JavaScript, getWearables() entrega las mallas de creador indicadas por custom. Para premiar a un jugador usa <code>JugadorROME.conceder("res://premios/visera.glb")</code>. El recolector del SDK prepara los modelos referenciados y su manifiesto para revisión junto al juego. El campo <code>hat</code> mantiene la compatibilidad con los accesorios básicos. El juego no recibe los datos de tu cuenta.</p></details>')}`;
+    ${box('<details><summary>Cómo usar el avatar en tu juego</summary><p>Guarda ambos archivos .gd del SDK en la misma carpeta. En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.</p><p>En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes los colores en hexadecimal, la vista <code>dim</code> (2 o 3), <code>motion</code> (0 a 3), la expresión y el emblema. Los campos <code>cap</code>, <code>back</code>, <code>glasses</code> y <code>jacket</code> corresponden a artículos del inventario. Cero indica una ranura vacía. El SDK monta la ropa y los accesorios en los cuerpos R6 y R15, incluida la proyección plana. En JavaScript, getWearables() entrega las mallas de creador indicadas por custom. Para premiar a un jugador usa <code>JugadorROME.conceder("res://premios/visera.glb")</code>. El recolector del SDK prepara los modelos referenciados y su manifiesto para revisión junto al juego. El pelo <code>hair</code> y su tinte <code>hairColor</code> se pueden combinar con gorros. Conserva <code>costume</code> para montar las piezas incluidas. El campo <code>hat</code> mantiene la compatibilidad con los accesorios básicos. El juego no recibe los datos de tu cuenta.</p></details>')}`;
     if (!me) return instructions + invite;
     const dash = await game('dashboard');
     return (
@@ -255,6 +255,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
           const g = get().games.find((g) => g.id === d.game);
           if (!g) return '';
           return box(`<h2>${esc(g.title)}</h2><p>${d.visits} visitas · ${d.live} jugando ahora · ${d.traffic.reduce((n, x) => n + x.visits, 0)} visitas en los últimos ${d.traffic.length} días con actividad</p>
+      <div class="cluster"><a class="btn primary" href="#gestionar/${g.gameId || g.id}/ficha">Configurar juego</a><a class="btn" href="#gestionar/${g.gameId || g.id}/estadisticas">Estadísticas</a></div>
       <div class="cluster">${['public', 'invite', 'private'].map((mode, i) => btn('visibility', ['Público', 'Por invitación', 'Privado'][i], g.id, mode, mode === d.mode ? 'primary' : '')).join('')}</div>
       ${form('invite', field('handle', 'Nombre público del jugador', 24, 3), 'Invitar', g.id)}
       ${d.guests.map((p) => `<div class="cluster">${person(p)}${btn('revoke', 'Quitar acceso', g.id, p.handle)}</div>`).join('')}

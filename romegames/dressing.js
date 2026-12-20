@@ -10,28 +10,46 @@ import {
   names,
   slots,
   colors,
+  hairColors,
+  hairNames,
+  hairStyles,
   skins,
   equip,
-} from './appearance.js?v=4';
+} from './appearance.js?v=5';
 import { pose, mixPose } from './motion.js?v=3';
-import { paintItems } from './items.js?v=1';
+import { paintItems } from './items.js?v=2';
 import { icon } from './icons.js?v=7';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
 const tags = { all: 'Todo', ...slots };
 const options = {
-  hat: ['Sin accesorio', 'Corona', 'Cabello', 'Báculo'],
-  face: ['Sonrisa', 'Guiño', 'Alegre', 'Sombra'],
+  hat: ['Sin accesorio', 'Corona', 'Cabello clásico', 'Báculo'],
+  hair: hairStyles,
+  face: [
+    'Sonrisa',
+    'Guiño',
+    'Alegre',
+    'Sombra',
+    'Estrellitas',
+    'Carcajada',
+    'Asombro',
+    'Sonrojo',
+    'Decisión',
+    'Somnolencia',
+    'Corazones',
+    'Reno de Navidad',
+  ],
   mark: ['Rayo', 'Estrella', 'Órbita', 'Sin emblema'],
 };
 const categories = {
+  body: 'Cuerpo y cara',
+  hair: 'Pelo',
   top: 'Accesorios',
   clothes: 'Ropa',
-  body: 'Cuerpo y cara',
   moves: 'Animaciones',
   saved: 'Conjuntos',
 };
-const palette = { suit: 'Camiseta', legs: 'Pantalón', accent: 'Detalles', skin: 'Tono de piel' };
+const palette = { suit: 'Camiseta', legs: 'Pantalón', accent: 'Detalles', skin: 'Tono de piel', hairColor: 'Tinte' };
 const star = `<span class="star-coin" aria-hidden="true">${icon('star')}</span>`;
 const button = (k, label, extra = '', pressed = null) =>
   `<button type="button" data-fit="${k}" class="${extra}" ${pressed === null ? '' : 'aria-pressed="' + pressed + '"'}>${label}</button>`;
@@ -165,6 +183,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
           : 'Vista plana';
     canvas.hidden = !rig || lost;
     flat.hidden = !canvas.hidden;
+    flat.style.transformOrigin = zoom > 1 ? '50% 26%' : 'center';
     flat.style.transform = `scale(${zoom})`;
   }
   function fallback() {
@@ -180,7 +199,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=3');
+      const { figure } = await import('./figure.js?v=4');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,
@@ -288,9 +307,13 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     set,
     dispose,
     reveal(item) {
-      yaw = item.slot === 'back' ? Math.PI + (v.dim === 2 ? 0 : 0.48) : v.dim === 2 ? 0 : -0.34;
+      const portrait = ['hair', 'hairColor', 'face', 'glasses', 'cap'].includes(item.slot);
+      const angle = v.dim === 2 ? 0 : portrait ? (item.slot === 'face' ? 0 : -0.18) : -0.34;
+      yaw = item.slot === 'back' ? Math.PI + (v.dim === 2 ? 0 : 0.48) : angle;
       spinning = false;
-      zoom = 1;
+      const headroom = v.cap >= 7 || v.hair === 5;
+      const closeUp = headroom ? (v.style === 1 ? 1.24 : 1.34) : item.slot === 'cap' ? 1.36 : item.slot === 'face' ? 1.78 : 1.6;
+      zoom = portrait ? Math.max(1.12, closeUp - Math.max(0, v.height - 100) * 0.018) : 1;
       controls();
     },
     animate() {
@@ -307,9 +330,12 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const catalog = (get().social.creatorItems || []).filter(
     (i) => creatorSku(i.sku) && i.slot !== 'pants' && Object.hasOwn(slots, i.slot) && typeof i.name === 'string',
   );
-  const items = [...builtins, ...catalog];
+  const holiday = builtins.filter((i) => i.included === true);
+  const festiveHat = holiday.find((i) => i.sku === 'cap7');
+  const items = [...holiday, ...builtins.filter((i) => !i.included), ...catalog];
+  const previous = new Map();
   const gameName = (id) => esc(games.get(id)?.title || 'Premio de juego');
-  const owned = (item) => me?.owned?.includes(item.sku);
+  const owned = (item) => holiday.includes(item) || me?.owned?.includes(item.sku);
   const unlocked = (item) => !item || item.index === 0 || !Object.hasOwn(slots, item.slot) || owned(item);
   const initial = normalize(currentAvatar(me));
   let v = { ...initial },
@@ -322,7 +348,15 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const equipped = (i) => equippedItem(v, i);
   const worn = () => items.filter(equipped);
   const price = (i) =>
-    owned(i) ? 'En inventario' : i.game ? gameName(i.game) : i.price ? star + ' ' + i.price : 'Gratis';
+    holiday.includes(i)
+      ? 'Incluido'
+      : owned(i)
+        ? 'En inventario'
+        : i.game
+          ? gameName(i.game)
+          : i.price
+            ? star + ' ' + i.price
+            : 'Gratis';
   root.innerHTML = `<div class="style-head"><div class="subnav">
  ${[
    ['avatar', 'Personalizar'],
@@ -335,15 +369,17 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
  <div class="dressing-room ${market ? 'shopping' : ''}"><section class="avatar-column"><div class="preview-root"></div><div class="poses"></div>
  <div class="model-actions">${button('undo', icon('resetView') + ' Deshacer', 'btn')}${button('random', icon('dice') + ' Azar', 'btn')}${button('apply', 'Guardar avatar', 'btn primary')}</div>
  <div class="fit-info" role="status"></div></section>
- <section class="pieces"><div class="piece-tabs"></div><div class="piece-search" ${!market && !inventory ? 'hidden' : ''}>
+ <section class="pieces"><div class="piece-tabs" role="group" aria-label="Categorías"></div><div class="piece-search" ${!market && !inventory ? 'hidden' : ''}>
   <label>${icon('search')}<input type="search" placeholder="Buscar artículos" aria-label="Buscar artículos" maxlength="40"></label>
   <select aria-label="Filtrar objetos">${(inventory
     ? [
         ['all', 'Todos'],
+        ['holiday', 'Navidad'],
         ['equipped', 'Equipados'],
       ]
     : [
         ['all', 'Todos'],
+        ['holiday', 'Navidad'],
         ['free', 'Gratis'],
         ['star', 'Con estrellas'],
         ['game', 'En juegos'],
@@ -404,29 +440,50 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       .join('')}</div>`;
   }
   function swatch(key) {
-    return `<div class="swatch-row"><h3>${palette[key]}</h3><div>${(key === 'skin' ? skins : colors).map((color, i) => `<button type="button" data-fit="${key}-${i}" class="dot-color" style="--tint:${color}" aria-label="${palette[key]} · ${key === 'skin' ? i + 1 : names[i]}" aria-pressed="${v[key] === i}">${v[key] === i ? icon('check') : ''}</button>`).join('')}</div></div>`;
+    const swatches = key === 'skin' ? skins : key === 'hairColor' ? hairColors : colors;
+    const labels = key === 'hairColor' ? hairNames : names;
+    const tint = key === 'hairColor' ? ` <small>${esc(hairNames[v.hairColor])}</small>` : '';
+    return `<div class="swatch-row ${key === 'hairColor' ? 'hair-colors' : ''}"><h3>${palette[key]}${tint}</h3><div role="group" aria-label="${palette[key]}">${swatches
+      .map((color, i) => {
+        const label = key === 'skin' ? palette[key] + ' ' + (i + 1) : palette[key] + ' · ' + esc(labels[i]);
+        return `<button type="button" data-fit="${key}-${i}" class="dot-color" style="--tint:${color}" aria-label="${label}" title="${label}" aria-pressed="${v[key] === i}">${v[key] === i ? icon('check') : ''}</button>`;
+      })
+      .join('')}</div></div>`;
   }
   function tile(i) {
     const active = equipped(i);
-    return `<button type="button" class="piece" data-fit="try-${i.sku}" aria-pressed="${active}"><span class="piece-art">${article(i, v)}${active ? '<i>' + icon('check') + '</i>' : ''}</span>
+    return `<button type="button" class="piece${holiday.includes(i) ? ' holiday-piece' : ''}" data-fit="try-${i.sku}" aria-pressed="${active}"><span class="piece-art" aria-hidden="true">${article(i, v)}${active ? '<i>' + icon('check') + '</i>' : ''}</span>
      <strong>${esc(i.name)}</strong><small>${price(i)}</small></button>`;
   }
-  const grid = (html) => `<div class="piece-grid">${html}</div>`;
+  const grid = (html, extra = '') => `<div class="piece-grid ${extra}">${html}</div>`;
+  function christmasShortcut(forHair = false) {
+    if (!festiveHat) return '';
+    const wearing = equipped(festiveHat);
+    const title = forHair ? (wearing ? 'Quitar gorro navideño' : 'Probar gorro navideño') : 'Accesorios de Navidad';
+    return `<button type="button" class="holiday-link" data-fit="${forHair ? 'try-cap7' : 'tab-top'}" ${forHair ? 'aria-pressed="' + wearing + '"' : ''}>
+      <span aria-hidden="true">${article(festiveHat, v)}</span>
+      <strong>${title}</strong>${forHair ? (wearing ? icon('check') : '<b aria-hidden="true">+</b>') : '<small>Incluidos</small>' + icon('arrow')}
+    </button>`;
+  }
   function choices(key) {
     return grid(
       options[key]
         .map((label, index) => {
-          const d = equip(v, { slot: key, index });
-          if (key === 'mark') {
-            d.jacket = 0;
+          const look = equip(v, { slot: key, index });
+          if (key === 'mark') look.jacket = 0;
+          if (key === 'face' || key === 'hair') {
+            // Aislamos el rostro o el peinado solo en la miniatura del selector.
+            Object.assign(look, { width: 100, height: 100, cap: 0, hat: 0, glasses: 0, back: 0, custom: undefined });
+            if (key === 'face') look.hair = 0;
+            else look.face = 0;
           }
-          if (key === 'face') {
-            d.glasses = 0;
-          }
-          return `<button type="button" class="piece" data-fit="${key}-${index}" aria-pressed="${d[key] === v[key] && !(key === 'hat' && (v.cap || v.custom?.cap))}">
-       <span class="piece-art">${character(d, key !== 'mark', key)}</span><strong>${label}</strong></button>`;
+          const active =
+            index === v[key] && !(key === 'hat' && (v.cap || v.custom?.cap)) && !(key === 'hair' && v.hat === 2);
+          return `<button type="button" class="piece" data-fit="${key}-${index}" aria-pressed="${active}" aria-label="${esc(label)}">
+            <span class="piece-art" aria-hidden="true">${character(look, key !== 'mark', key)}${active ? '<i>' + icon('check') + '</i>' : ''}</span><strong>${esc(label)}</strong></button>`;
         })
         .join(''),
+      key === 'hair' || key === 'face' ? 'portraits' : '',
     );
   }
   function card() {
@@ -471,6 +528,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     info();
   });
   function draw() {
+    const focused = root.querySelector('[data-fit]:focus')?.dataset?.fit;
     $('.piece-tabs').innerHTML = Object.entries(market || inventory ? tags : categories)
       .map(([k, name]) => button('tab-' + k, name, '', cat === k))
       .join('');
@@ -480,12 +538,20 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         (i) =>
           (!inventory || owned(i)) &&
           (cat === 'all' || i.slot === cat) &&
-          (i.name + ' ' + slots[i.slot] + ' ' + (games.get(i.game)?.title || ''))
+          (
+            i.name +
+            ' ' +
+            slots[i.slot] +
+            ' ' +
+            (holiday.includes(i) ? 'Navidad incluido ' : '') +
+            (games.get(i.game)?.title || '')
+          )
             .toLocaleLowerCase()
             .normalize('NFD')
             .replace(/\p{M}/gu, '')
             .includes(q) &&
           (filter === 'all' ||
+            (filter === 'holiday' && holiday.includes(i)) ||
             (filter === 'free' && i.price === 0) ||
             (filter === 'star' && i.price > 0) ||
             (filter === 'game' && i.game) ||
@@ -500,10 +566,21 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       const extra = items.filter(
         (i) =>
           owned(i) &&
+          !(cat === 'top' && holiday.includes(i)) &&
           ({ top: ['cap', 'back'], clothes: ['jacket', 'pants'], body: ['glasses'] }[cat] || []).includes(i.slot),
       );
-      if (cat === 'top') html += '<h3>Accesorios básicos</h3>' + choices('hat');
-      if (cat === 'body') html += proportions() + swatch('skin') + '<h3>Expresión</h3>' + choices('face');
+      if (cat === 'top')
+        html +=
+          (holiday.length
+            ? '<div class="holiday-title"><h3>Navidad</h3><small>Incluidos para todos</small></div>' +
+              grid(holiday.map(tile).join(''))
+            : '') +
+          '<h3>Accesorios básicos</h3>' +
+          choices('hat');
+      if (cat === 'body')
+        html += christmasShortcut() + proportions() + swatch('skin') + '<h3>Expresión</h3>' + choices('face');
+      if (cat === 'hair')
+        html += christmasShortcut(true) + swatch('hairColor') + '<h3>Peinado</h3>' + choices('hair');
       if (cat === 'clothes') {
         const garment = (slot) => {
           const item = items.find((i) => i.slot === slot && equipped(i));
@@ -537,7 +614,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
        <p>Guarda hasta 16 conjuntos y cambia de estilo en un toque.</p>`
           : button('login', 'Inicia sesión para guardar conjuntos', 'btn primary');
       if (extra.length) html += '<h3>Tu inventario</h3>' + grid(extra.map(tile).join(''));
-      if (!['saved', 'moves'].includes(cat))
+      if (!['saved', 'moves', 'hair'].includes(cat))
         html += `<div class="split-head"><h3>Para probar</h3><a href="#mercado">Ver todo ›</a></div>${grid(
           items
             .filter(
@@ -556,13 +633,15 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     }
     $('.pieces-list').innerHTML = html;
     if (cat === 'moves')
-      for (const [i, t] of [0.5, 0.16, 1.4, 0.5].entries()) paint2(segments($('.action-' + i)), pose(i, t));
+      for (const [i, t] of [0.5, 0.16, 1.4, 0.5].entries()) paint2(segments($('.action-' + i)), pose(i, t), v.style);
     const current = $('.piece-tabs [aria-pressed=true]');
     if (current)
       current.parentElement.scrollLeft = Math.max(0, current.offsetLeft - current.parentElement.clientWidth / 3);
     info();
     rewards();
     if (catalog.length) paintItems(root);
+    if (focused && /^[a-zA-Z0-9-]+$/.test(focused))
+      root.querySelector(`[data-fit="${focused}"]`)?.focus({ preventScroll: true });
   }
   function change(next, item) {
     v = normalize(next);
@@ -576,12 +655,30 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     selected = null;
     temp = null;
   }
-  function tryItem(i) {
+  function chooseIncluded(item, toggle) {
+    const { slot } = item;
+    // Cambiar de gorro varias veces conserva la primera prenda, incluso si era de un creador.
+    if (!holiday.some((i) => i.slot === slot && equipped(i)))
+      previous.set(slot, { slot, index: v[slot], sku: v.custom?.[slot], hat: v.hat, face: v.face });
+    if (!toggle || !equipped(item)) return equip(v, item);
+    const before = previous.get(slot);
+    previous.delete(slot);
+    const restored = equip(v, before || { slot, index: 0 });
+    if (slot === 'cap' && before?.hat) restored.hat = before.hat;
+    if (slot === 'glasses' && before?.face === 3 && !v.face) restored.face = 3;
+    return restored;
+  }
+  function tryItem(i, toggle = false) {
     if (!i) return;
     finishTry();
-    selected = i;
-    if (!owned(i)) temp = { ...v };
-    change(equip(v, i), i);
+    if (holiday.includes(i)) {
+      change(chooseIncluded(i, toggle), i);
+      info(esc(i.name) + (equipped(i) ? ' · Equipado' : ' · Retirado'));
+    } else {
+      selected = i;
+      if (!owned(i)) temp = { ...v };
+      change(equip(v, i), i);
+    }
     if (matchMedia('(max-width:840px)').matches) root.scrollIntoView({ behavior: 'instant', block: 'start' });
   }
   root.querySelector('.piece-search input').oninput = (e) => {
@@ -626,10 +723,14 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (op === 'tab') {
       cat = val;
       finishTry();
-      viewport.reveal({});
+      viewport.reveal({ slot: cat === 'hair' ? 'hair' : '' });
       return change(v);
     }
-    if (op === 'try') return tryItem(items.find((i) => i.sku === val));
+    if (op === 'try')
+      return tryItem(
+        items.find((i) => i.sku === val),
+        true,
+      );
     if (op === 'pose') {
       v.motion = Number(val);
       viewport.animate();
@@ -672,6 +773,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     finishTry();
     if (op === 'end') return change(v);
     if (op === 'basic' && (val === 'jacket' || val === 'pants')) return change(equip(v, { slot: val, index: 0 }));
+    if (['undo', 'outfit', 'random'].includes(op)) previous.clear();
     if (op === 'undo') {
       viewport.reveal({});
       return change(saved);
@@ -692,14 +794,25 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         height: v.height,
         motion: v.motion,
       };
-      for (const key of ['suit', 'accent', 'legs', 'face', 'mark', 'skin', 'hat'])
-        d[key] = Math.floor(Math.random() * (options[key]?.length || (key === 'skin' ? 6 : 12)));
-      for (const item of items.filter(owned)) if (Math.random() < 0.33) d = equip(d, item);
+      for (const key of ['suit', 'accent', 'legs', 'face', 'mark', 'skin', 'hat', 'hair', 'hairColor']) {
+        const max =
+          options[key]?.length || (key === 'skin' ? skins : key === 'hairColor' ? hairColors : colors).length;
+        d = equip(d, { slot: key, index: Math.floor(Math.random() * max) });
+      }
+      for (const slot of Object.keys(slots)) {
+        const available = items.filter((i) => i.slot === slot && owned(i));
+        if (available.length && Math.random() < 0.5)
+          d = equip(d, available[Math.floor(Math.random() * available.length)]);
+      }
       return change(d);
     }
     if (Object.hasOwn(options, op) || Object.hasOwn(palette, op)) {
-      if (op === 'face') v = equip(v, { slot: 'glasses', index: 0 });
-      return change(equip(v, { slot: op, index: Number(val) }));
+      const item = { slot: op, index: Number(val) };
+      const portrait = ['hair', 'hairColor', 'face'].includes(op);
+      change(equip(v, item), portrait ? item : null);
+      if (portrait && matchMedia('(max-width:840px)').matches && $('.preview-root').getBoundingClientRect().top < 24)
+        root.scrollIntoView({ behavior: 'instant', block: 'start' });
+      return;
     }
   });
   const activeLink = $('.style-head .subnav [aria-current]');

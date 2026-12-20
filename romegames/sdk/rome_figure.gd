@@ -343,11 +343,14 @@ func construir(aspecto: Dictionary) -> void:
 		_extremidades(1, ropa)
 		_rostro(cara)
 	if pantalon in PANTALONES: _vestir_piernas(pantalon)
-	_gafas(cara, gafas)
+	var extras: Dictionary = aspecto.get("costume", {})
+	_adornos(_cabeza, extras.get("head", []))
+	if gafas != 4: _gafas(cara, gafas)
 	_tocado(clasico, gorra)
 	var inicio := _torso.xyz.size()
 	_vestir(emblema, ropa)
 	_mochila(int(aspecto.get("back", 0)))
+	_adornos(_torso, extras.get("back", []))
 	if _studio:
 		# Adaptar la ropa de ROME al pecho de Studio sin deformar los huesos.
 		_torso.entallar(inicio, talla)
@@ -360,6 +363,18 @@ func construir(aspecto: Dictionary) -> void:
 	_anclar(_torso, "jacket", Vector3(0, .60, 0), talla)
 	for segmento in _piezas: segmento.sellar()
 	animar(0.0)
+
+# El portal envía únicamente las prendas seleccionadas, en el espacio de la articulación.
+func _adornos(segmento: Pieza, lotes: Array) -> void:
+	var presupuesto := 49152
+	for lote in lotes:
+		if not lote is Dictionary or not lote.has_all(["center", "v", "n", "i", "color"]): return
+		if lote.center.size() != 3 or lote.v.size() != lote.n.size() or lote.v.size() % 3 or lote.i.size() % 3: return
+		presupuesto -= lote.v.size()
+		if presupuesto < 0 or lote.i.size() > lote.v.size() * 3: return
+		for indice in lote.i:
+			if indice < 0 or indice * 3 >= lote.v.size(): return
+		segmento.importar(lote, Vector3.ZERO, Color.from_string(str(lote.color), NIEVE))
 
 # Un juego con el SDK antiguo aún puede dibujar el estilo ROME sin el paquete
 # del modelo clásico. Nunca se combinan las piezas de dos rigs diferentes.
@@ -437,7 +452,103 @@ func _modelo_studio(mallas: Dictionary, ropa: int, cara: int) -> void:
 		_piernas.append(rodilla)
 		_pies.append(pie)
 
+# Coordenadas locales compartidas con faceArt. Todos los trazos siguen a Head.
+func _ovalo(color: Color, x: float, y: float, rx: float, ry: float, capa := 0) -> void:
+	_cabeza.esfera(color, x, y, .65 + capa * 1.55, rx, ry, 1.35)
+
+func _linea_facial(color: Color, contorno: Array, radio: float, capa := 0) -> void:
+	_cabeza.trazo(color, 0, 0, .35 + capa * 1.55, contorno, radio)
+
+func _silueta(color: Color, contorno: Array, capa := 0) -> void:
+	_cabeza.recorte(color, contorno, 0, 0, -.5 + capa * 1.55, 2.3)
+
+func _destello(color: Color, x: float, y: float, r: float, capa: int) -> void:
+	var contorno := []
+	for j in 10:
+		var radio := r if j % 2 == 0 else r * .51
+		contorno.append(x + radio * sin(j * PI / 5))
+		contorno.append(y + radio * cos(j * PI / 5))
+	_silueta(color, contorno, capa)
+
+func _expresion(cara: int) -> void:
+	var p := _cabeza
+	var inicio := p.xyz.size()
+	match cara:
+		4: # Estrellitas
+			for lado in [-1, 1]:
+				_destello(Color("#211930"), lado * 23, 4, 14, 0)
+				_destello(Color("#ffcd3d"), lado * 23, 4, 10, 1)
+				_ovalo(Color("#fffafb"), lado * 23 - 2, 7, 2.1, 2.1, 2)
+			_silueta(Color("#211930"), [-17, -14, 0, -16, 17, -14, 13, -25, 6, -31, -6, -31, -13, -25])
+			_ovalo(Color("#f57b9c"), 0, -26, 8, 3.4, 1)
+		5: # Carcajada
+			for lado in [-1, 1]:
+				_linea_facial(Color("#211930"), [lado * 31, 12, lado * 16, 4, lado * 31, -2], 2.8)
+				_silueta(Color("#52caff"), [lado * 34, -5, lado * 29, -12, lado * 30, -16, lado * 35, -18, lado * 39, -14, lado * 38, -11])
+				_ovalo(Color("#fffafb"), lado * 35, -13, 1.6, 2.3, 1)
+			_silueta(Color("#211930"), [-21, -10, 0, -12, 21, -10, 17, -22, 9, -30, 0, -32, -9, -30, -17, -22])
+			_silueta(Color("#fffafb"), [-17, -13, 0, -15, 17, -13, 14, -18, 0, -19, -14, -18], 1)
+			_ovalo(Color("#f57b9c"), 0, -26, 10, 4, 1)
+		6: # Asombro
+			for lado in [-1, 1]:
+				_linea_facial(Color("#211930"), [lado * 12, 19, lado * 22, 23, lado * 29, 22], 1.9)
+				_ovalo(Color("#211930"), lado * 22, 3, 12.5, 13.5)
+				_ovalo(Color("#fffafb"), lado * 22, 3, 10, 11, 1)
+				_ovalo(Color("#211930"), lado * 20, 3, 5.5, 7.5, 2)
+				_ovalo(Color("#fffafb"), lado * 20 - 1.8, 6, 1.7, 2, 3)
+			_ovalo(Color("#211930"), 0, -22, 7.5, 10.5)
+			_ovalo(Color("#f57b9c"), 0, -27, 3.5, 2.4, 1)
+		7: # Sonrojo
+			for lado in [-1, 1]:
+				_linea_facial(Color("#211930"), [lado * 13, 1, lado * 21, 7, lado * 29, 1], 2.5)
+				_ovalo(Color("#ff8490"), lado * 29, -10, 10.5, 5.7)
+				_linea_facial(Color("#a8244b"), [lado * 29 - 5, -12, lado * 29 - 2, -8], 1.1, 1)
+				_linea_facial(Color("#a8244b"), [lado * 29 + 1, -12, lado * 29 + 4, -8], 1.1, 1)
+			_linea_facial(Color("#211930"), [-13, -17, -8, -21, 0, -18, 8, -21, 13, -17], 2.2)
+		8: # Decisión
+			for lado in [-1, 1]:
+				_linea_facial(Color("#211930"), [lado * 10, 6, lado * 21, 12, lado * 33, 17], 3.1)
+				_ovalo(Color("#211930"), lado * 22, 2, 5.5, 9)
+				_ovalo(Color("#fffafb"), lado * 22 - 1.5, 5, 1.6, 1.8, 1)
+				_linea_facial(Color("#a8244b"), [lado * 22, -15, lado * 30, -10], 1.7)
+			_linea_facial(Color("#211930"), [-13, -21, -3, -22, 10, -19, 16, -15], 2.5)
+		9: # Somnolencia
+			for lado in [-1, 1]:
+				_linea_facial(Color("#211930"), [lado * 12, 3, lado * 21, -1, lado * 30, 1, lado * 34, 4], 2.4)
+				_linea_facial(Color("#211930"), [lado * 13, 14, lado * 18, 16, lado * 25, 15], 1.55)
+			_ovalo(Color("#211930"), 0, -21, 6.4, 7.5)
+			_linea_facial(Color("#7056df"), [25, 28, 37, 28, 26, 17, 38, 17], 1.8)
+		10: # Corazones
+			for lado in [-1, 1]:
+				_silueta(Color("#a8244b"), [lado * 23, 12, lado * 29, 17, lado * 35, 15, lado * 38, 10, lado * 37, 3, lado * 23, -11, lado * 9, 3, lado * 8, 10, lado * 11, 15, lado * 17, 17])
+				_silueta(Color("#ff3f67"), [lado * 23, 8, lado * 29, 14, lado * 34, 12, lado * 35, 7, lado * 33, 3, lado * 23, -7, lado * 13, 3, lado * 11, 8, lado * 14, 13, lado * 17, 14], 1)
+				_ovalo(Color("#fffafb"), lado * 23 - 6, 10, 2.6, 2.1, 2)
+			_linea_facial(Color("#211930"), [-14, -15, -9, -21, 0, -24, 9, -21, 14, -15], 2.5)
+		11: # Reno de Navidad
+			for lado in [-1, 1]:
+				_ovalo(Color("#211930"), lado * 22, 5, 5.5, 9.7)
+				_ovalo(Color("#fffafb"), lado * 22 - 1.5, 9, 2.2, 2.5, 1)
+				_ovalo(Color("#fffafb"), lado * 24, -11, 1.9, 1.9)
+				_ovalo(Color("#fffafb"), lado * 31, -8, 2.2, 2.2)
+				_ovalo(Color("#fffafb"), lado * 34, -14, 1.6, 1.6)
+			_ovalo(Color("#a8244b"), 0, -7, 11, 9)
+			_ovalo(Color("#fc3441"), 0, -6, 10, 7.5, 1)
+			_ovalo(Color("#fffafb"), -3.5, -3, 3, 2.1, 2)
+			_linea_facial(Color("#211930"), [-17, -18, -10, -23, 0, -25, 10, -23, 17, -18], 2.2)
+	var unidad := .008 if _studio else .01
+	var altura := .666 if _studio else .625
+	for i in range(inicio, p.xyz.size()):
+		var v := p.xyz[i] * unidad
+		var fondo := sqrt(.36 - v.x * v.x) if _studio else .60
+		p.xyz[i] = v + Vector3(0, altura, fondo + .004)
+		if _studio:
+			var n := p.normales[i]
+			p.normales[i] = Vector3(n.x + n.z * v.x / fondo, n.y, n.z).normalized()
+
 func _cara_studio(cara: int) -> void:
+	if cara >= 4 and cara <= 11:
+		_expresion(cara)
+		return
 	var p := _cabeza
 	var inicio := p.xyz.size()
 	var tinta := Color("#171621")
@@ -670,6 +781,10 @@ func _rostro(cara: int) -> void:
 	p.caja(_piel, 0, .632, 0, 1.404, 1.259, 1.2, .136 if _rig == 6 else .31)
 	for lado in [-1, 1]:
 		p.esfera(_piel, lado * .704, .537, 0, .121, .149, .115)
+	if cara >= 4 and cara <= 11:
+		_expresion(cara)
+		return
+	for lado in [-1, 1]:
 		if cara == 2 or (cara == 1 and lado == 1):
 			p.trazo(TINTA, lado * .292, .57, .615, [-.11, 0, 0, .071, .11, 0], .029)
 		else:
@@ -684,13 +799,19 @@ func _rostro(cara: int) -> void:
 func _gafas(cara: int, gafas: int) -> void:
 	if not gafas and cara != 3: return
 	var p := _cabeza
+	var alto := (.686 if _studio else .648) if gafas == 1 else .67
+	var patilla := .59 if _studio and gafas == 1 else .69
 	for lado in [-1, 1]:
-		p.caja(TINTA, .69 * lado, .67, .29, .042, .067, .79, .02)
+		p.caja(TINTA, patilla * lado, alto, .29, .042, .067, .79, .02)
 	match gafas:
 		1:
+			var x := .224 if _studio else .266
+			var radio := .19 if _studio else .226
+			var ancho := patilla - x - radio
 			for lado in [-1, 1]:
-				p.aro(TINTA, lado * .316, .593, .689, .247, .028)
-			p.caja(TINTA, 0, .609, .69, .15, .051, .05)
+				p.aro(TINTA, lado * x, alto, .689, radio, .021 if _studio else .024)
+				p.caja(TINTA, lado * (patilla - ancho*.5), alto, .68, ancho+.024, .042, .047, .017)
+			p.caja(TINTA, 0, alto+.035, .69, .092, .041, .046, .019)
 		3:
 			p.caja(TINTA, 0, .696, .675, 1.39, .115, .067, .024)
 			for lado in [-1, 1]:

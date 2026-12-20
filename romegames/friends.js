@@ -1,5 +1,5 @@
 import { markedName } from './accounts.js?v=2';
-import { character } from './appearance.js?v=4';
+import { character } from './appearance.js?v=5';
 import { icon } from './icons.js?v=7';
 const face = (p) =>
   `<span class="face-ball ${p.online || p.playing ? 'here' : ''}">${character(p.avatar, true)}</span>`;

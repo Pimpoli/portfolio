@@ -75,3 +75,9 @@ python collect_items.py . ../premios-v1 ronda.gd
 Enumera todos los scripts de objetivos después del destino. El recolector busca referencias literales a conceder o awardItem, incluyendo las que estén en comentarios. Revisa el manifiesto y elimina referencias obsoletas. Usa nombres de archivo de 1 a 48 caracteres, en minúsculas con dígitos, guiones o guion bajo, y empieza por una letra o dígito. Máximo 32 premios por versión.
 
 Entrega la carpeta nueva junto con la versión para revisión del publicador. Excluye los originales de Blender y la carpeta de premios del paquete web. Tras la aprobación, el operador publica el manifiesto y las mallas en el servicio de ROME. La pieza se almacena una vez y cada dueño recibe su referencia en el inventario. Usa una clave nueva si cambias el modelo. Incluye en cada lanzamiento todos los premios que se puedan seguir obteniendo. Las mallas finales se descargan en el cliente para poder dibujarlas.
+
+## Peinados y expresiones
+
+El avatar de la web incluye el peinado `hair` (0 a 8), su color `hairColor` (0 a 11) y la expresión `face` (0 a 11). El peinado admite gorra y accesorios al mismo tiempo. El peinado anterior conserva el valor `hat = 2` y se sustituye al elegir un peinado nuevo.
+
+Usa la versión actual de `rome_figure.gd` para que se vean las piezas incluidas. Los lotes de `costume.head` y `costume.back` se unen a las articulaciones durante la construcción. El portal genera esas mallas con los mismos parámetros del probador. Mantén `costume` y `studio` al pasar `getAvatar()` a tu renderizador. Guarda solo los campos de personalización en el perfil.
