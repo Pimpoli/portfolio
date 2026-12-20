@@ -21,7 +21,6 @@ import { paintItems } from './items.js?v=2';
 import { icon } from './icons.js?v=7';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
-const tags = { all: 'Todo', ...slots };
 const options = {
   hat: ['Sin accesorio', 'Corona', 'Cabello clásico', 'Báculo'],
   hair: hairStyles,
@@ -40,14 +39,6 @@ const options = {
     'Reno de Navidad',
   ],
   mark: ['Rayo', 'Estrella', 'Órbita', 'Sin emblema'],
-};
-const categories = {
-  body: 'Cuerpo y cara',
-  hair: 'Pelo',
-  top: 'Accesorios',
-  clothes: 'Ropa',
-  moves: 'Animaciones',
-  saved: 'Conjuntos',
 };
 const palette = { suit: 'Camiseta', legs: 'Pantalón', accent: 'Detalles', skin: 'Tono de piel', hairColor: 'Tinte' };
 const star = `<span class="star-coin" aria-hidden="true">${icon('star')}</span>`;
@@ -174,6 +165,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     at('pause').title = paused ? 'Reproducir animación' : 'Pausar animación';
     at('pause').setAttribute('aria-label', at('pause').title);
     $('.view-instruction').removeAttribute('title');
+    $('.view-instruction').dataset.error = String(lost);
     $('.view-instruction').textContent = lost
       ? 'Vista básica · WebGL no disponible'
       : !rig
@@ -312,7 +304,15 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       yaw = item.slot === 'back' ? Math.PI + (v.dim === 2 ? 0 : 0.48) : angle;
       spinning = false;
       const headroom = v.cap >= 7 || v.hair === 5;
-      const closeUp = headroom ? (v.style === 1 ? 1.24 : 1.34) : item.slot === 'cap' ? 1.36 : item.slot === 'face' ? 1.78 : 1.6;
+      const closeUp = headroom
+        ? v.style === 1
+          ? 1.24
+          : 1.34
+        : item.slot === 'cap'
+          ? 1.36
+          : item.slot === 'face'
+            ? 1.78
+            : 1.6;
       zoom = portrait ? Math.max(1.12, closeUp - Math.max(0, v.height - 100) * 0.018) : 1;
       controls();
     },
@@ -322,110 +322,251 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     },
   };
 }
+// Las opciones básicas también forman parte del inventario, sin crear compras ni registros.
+const basics = Object.entries(options).flatMap(([slot, labels]) =>
+  labels
+    .map((name, index) => ({ slot, index, name, sku: slot + index, basic: true, price: 0 }))
+    .filter(({ index }) => slot === 'face' || (slot === 'mark' ? index !== 3 : index !== 0)),
+);
+const groupNames = { ...slots, hat: 'Complementos', hair: 'Pelo', mark: 'Emblemas', face: 'Expresiones' };
+const categoryNames = {
+  recent: 'Añadido recientemente',
+  all: 'Todos',
+  equipped: 'Equipados',
+  holiday: 'Navidad',
+  body: 'Tipos de cuerpo',
+  skin: 'Tono de piel',
+  size: 'Escala',
+  saved: 'Mis conjuntos',
+  moves: 'Animaciones',
+  hairColor: 'Tinte',
+  suit: 'Color de camiseta',
+  legs: 'Color de pantalón',
+  accent: 'Detalles',
+  classic: 'Ropa clásica',
+  layers: 'Ropa 3D',
+  game: 'Premios de juegos',
+  ...groupNames,
+};
+const editorMenus = [
+  ['Recientes', [['recent', 'equipped', 'holiday', 'game']]],
+  ['Avatares', [['saved', 'body']]],
+  ['Cuerpo', [['skin', 'face', 'size', 'body']]],
+  ['Pelo', [['hair', 'hairColor']]],
+  [
+    'Ropa',
+    [
+      ['Camisas y similares', 'jacket', 'suit'],
+      ['Pantalones y similares', 'pants', 'legs'],
+      ['Estilos', 'classic', 'layers'],
+      ['Personalización', 'mark', 'accent'],
+    ],
+  ],
+  ['Accesorios', [['cap', 'glasses', 'back', 'hat', 'holiday']]],
+  ['Animaciones', [['moves']]],
+];
+const inventoryMenus = [
+  ['Accesorios', ['cap', 'glasses', 'back', 'hat']],
+  ['Animaciones', ['moves']],
+  ['Camisas y similares', ['jacket', 'layers']],
+  ['Conjuntos', ['saved']],
+  ['Emblemas', ['mark']],
+  ['Equipados', ['equipped']],
+  ['Expresiones', ['face']],
+  ['Navidad', ['holiday']],
+  ['Pantalones', ['pants']],
+  ['Pelo', ['hair']],
+  ['Premios de juegos', ['game']],
+  ['Ropa clásica', ['classic']],
+  ['Todos', ['all']],
+];
+const clean = (text) => text.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '');
+const plainIcon = (id, label, action) =>
+  `<button type="button" aria-label="${label}" title="${label}" data-fit="${action}">${icon(id)}</button>`;
+const crumbs = (first, second) =>
+  `<span class="wd-path">${first} ${first !== second ? icon('next') + second : ''}</span>`;
+const tick = `<i class="wd-tick">${icon('check')}</i>`;
+const marketLink = `<div class="wd-more"><span>Explora el <a href="#mercado">Mercado</a> para encontrar más ropa.</span><a href="#mercado" class="wd-cta">Obtener más</a></div>`;
+const searchBox = `<label class="wd-search">${icon('search')}<input type="search" placeholder="Buscar" autocomplete="off" maxlength="60" aria-label="Buscar artículos"></label>`;
+const avatarButton = `<a class="wd-cta" href="#avatar">Editar avatar</a>`;
+const defaultSlot = (slot) => ({ slot, index: slot === 'mark' ? 3 : 0 });
+const marketTags = [
+  'Navidad',
+  'Gorro',
+  'Pelo',
+  'Camisetas',
+  'Gafas',
+  'Espalda',
+  'Expresiones',
+  'Pantalones',
+  'Auriculares',
+  'Sudadera',
+  'Reno',
+  'Halo',
+  'Estrella',
+  'Mochila',
+  'Órbita',
+  '3D',
+  '2D',
+  'Alas',
+  'Gorra',
+  'Corona',
+  'Báculo',
+  'Rizos',
+  'Visor',
+  'Chaleco',
+];
+function crop(i, v) {
+  if (!i.basic) return article(i, v);
+  const look = equip(
+    {
+      ...v,
+      width: 100,
+      height: 100,
+      cap: 0,
+      hat: 0,
+      hair: 0,
+      glasses: 0,
+      face: 0,
+      back: 0,
+      jacket: 0,
+      custom: undefined,
+    },
+    i,
+  );
+  return character(look, i.slot !== 'mark', i.slot);
+}
+function editView() {
+  return `<div class="wd-heading"><h1>Editor de avatares</h1>${marketLink}</div>
+  <div class="wd-studio">
+    <aside class="wd-model"><div class="preview-root"></div>
+      <div class="wd-row wd-actions">${button('apply', 'Guardar avatar', 'wd-cta')}${plainIcon('resetView', 'Deshacer cambios', 'undo')}${plainIcon('dice', 'Estilo al azar', 'random')}</div>
+      <div class="wd-status" role="status"></div>
+      <div class="wd-worn"></div>
+      <div class="wd-motion"><label>Animación<select aria-label="Animación">${actions.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select></label></div>
+    </aside>
+    <div class="wd-library">
+      <div class="wd-nav">
+        <div class="wd-tabs">${editorMenus.map(([name], i) => `<button type="button" data-expand="${i}" aria-expanded="false" aria-controls="wd-options">${name}${icon('downchev')}</button>`).join('')}</div>
+        <div class="wd-options" id="wd-options" hidden></div>
+      </div>
+      <div class="wd-browse"></div>
+    </div>
+  </div>`;
+}
+function inventoryView() {
+  return `<div class="wd-heading"><h1>Mi inventario</h1><div class="wd-row">${searchBox}${avatarButton}</div></div>
+  <div class="wd-storage"><aside><h2>Categoría</h2><div class="wd-nav">
+    <div class="wd-tabs">${inventoryMenus.map(([name, keys], i) => (keys.length === 1 ? button('tab-' + keys[0], name) : `<button type="button" data-expand="${i}" aria-expanded="false" aria-controls="wd-options">${name}${icon('next')}</button>`)).join('')}</div>
+    <div class="wd-options" id="wd-options" hidden></div>
+  </div></aside><div class="wd-browse"></div></div>`;
+}
+function marketView() {
+  return `<div class="wd-shopbar">
+    <div class="wd-heading"><h1>Mercado</h1>
+    <div class="wd-row">${searchBox}
+       <select aria-label="Categoría del mercado" data-search-type>${['all', ...Object.keys(groupNames)].map((k) => `<option value="${k}">${categoryNames[k]}</option>`).join('')}</select>
+       ${button('stars', 'Ganar estrellas', 'wd-cta')}
+       <a class="wd-bag" title="Mi inventario" aria-label="Mi inventario" href="#inventario">${icon('inventory')}</a>
+    </div></div>
+    <div class="wd-filters"><div class="wd-filterrow"></div><div class="wd-pop" hidden></div></div>
+    <div class="wd-strip">${plainIcon('prev', 'Ver etiquetas anteriores', 'prev')}
+    <div class="wd-tags"></div>${plainIcon('next', 'Ver más etiquetas', 'next')}</div>
+  </div>
+  <div class="wd-browse"></div>`;
+}
+function bodySample(color) {
+  return `<svg aria-hidden="true" viewBox="0 0 180 224" fill="${color}"><rect x="69" y="1" width="42" height="42" rx="10"/>
+  <path d="M1 46h42v87H1zm45 0h88v87H46zm91 0h42v87h-42zM46 136h42v87H46zm46 0h42v87H92z"/></svg>`;
+}
 export function dressing(root, { get, api, login, refresh, toast, esc, handle }, page, slug, query = '') {
   const me = get().social.profile,
     market = page === 'mercado',
-    inventory = page === 'inventario';
+    inventory = page === 'inventario',
+    editor = !market && !inventory;
   const games = new Map(get().games.map((g) => [g.id, g]));
   const catalog = (get().social.creatorItems || []).filter(
     (i) => creatorSku(i.sku) && i.slot !== 'pants' && Object.hasOwn(slots, i.slot) && typeof i.name === 'string',
   );
   const holiday = builtins.filter((i) => i.included === true);
-  const festiveHat = holiday.find((i) => i.sku === 'cap7');
-  const items = [...holiday, ...builtins.filter((i) => !i.included), ...catalog];
-  const previous = new Map();
-  const gameName = (id) => esc(games.get(id)?.title || 'Premio de juego');
-  const owned = (item) => holiday.includes(item) || me?.owned?.includes(item.sku);
-  const unlocked = (item) => !item || item.index === 0 || !Object.hasOwn(slots, item.slot) || owned(item);
-  const initial = normalize(currentAvatar(me));
-  let v = { ...initial },
-    saved = { ...initial },
-    cat = market || inventory ? 'all' : 'body',
-    filter = 'all',
-    q = '',
-    selected = items.find((i) => i.sku === slug),
-    temp = null;
-  const equipped = (i) => equippedItem(v, i);
-  const worn = () => items.filter(equipped);
+  const items = [...holiday, ...builtins.filter((i) => !i.included), ...catalog, ...basics];
+  const bySku = (sku) => items.find((i) => i.sku === sku);
+  const owned = (i) => basics.includes(i) || holiday.includes(i) || !!me?.owned?.includes(i.sku);
+  const author = (i) => games.get(i.game)?.author || (creatorSku(i.sku) ? 'Creador del juego' : 'ROME');
+  const included = (i) => basics.includes(i) || holiday.includes(i);
   const price = (i) =>
-    holiday.includes(i)
+    included(i)
       ? 'Incluido'
       : owned(i)
         ? 'En inventario'
         : i.game
-          ? gameName(i.game)
+          ? 'Premio del juego'
           : i.price
             ? star + ' ' + i.price
             : 'Gratis';
-  root.innerHTML = `<div class="style-head"><div class="subnav">
- ${[
-   ['avatar', 'Personalizar'],
-   ['mercado', 'Mercado'],
-   ['inventario', 'Inventario'],
- ]
-   .map(([p, name]) => `<a href="#${p}" ${page === p ? 'aria-current="page"' : ''}>${name}</a>`)
-   .join('')}</div>
- <button class="balance" data-fit="stars" title="Cómo conseguir estrellas">${star}<b>${me?.stars || 0}</b><span>Estrellas</span></button></div>
- <div class="dressing-room ${market ? 'shopping' : ''}"><section class="avatar-column"><div class="preview-root"></div><div class="poses"></div>
- <div class="model-actions">${button('undo', icon('resetView') + ' Deshacer', 'btn')}${button('random', icon('dice') + ' Azar', 'btn')}${button('apply', 'Guardar avatar', 'btn primary')}</div>
- <div class="fit-info" role="status"></div></section>
- <section class="pieces"><div class="piece-tabs" role="group" aria-label="Categorías"></div><div class="piece-search" ${!market && !inventory ? 'hidden' : ''}>
-  <label>${icon('search')}<input type="search" placeholder="Buscar artículos" aria-label="Buscar artículos" maxlength="40"></label>
-  <select aria-label="Filtrar objetos">${(inventory
-    ? [
-        ['all', 'Todos'],
-        ['holiday', 'Navidad'],
-        ['equipped', 'Equipados'],
-      ]
-    : [
-        ['all', 'Todos'],
-        ['holiday', 'Navidad'],
-        ['free', 'Gratis'],
-        ['star', 'Con estrellas'],
-        ['game', 'En juegos'],
-        ['creator', 'De creadores'],
-        ['new', 'Sin obtener'],
-      ]
-  )
-    .map(([k, n]) => `<option value="${k}">${n}</option>`)
-    .join('')}</select></div>
-  <div class="pieces-list"></div></section></div>
-  <section class="more-rewards"></section>`;
+  const previous = new Map();
+  let saved = normalize(currentAvatar(me)),
+    v = { ...saved },
+    cat = inventory ? 'cap' : market ? 'all' : 'recent',
+    q = clean(query),
+    selected = null,
+    temp = null,
+    viewport = null,
+    folder = 0,
+    expanded = null,
+    pinned = false,
+    activeFilter = null,
+    pendingFilter = null,
+    pageNo = 1;
+  const equipped = (i) => equippedItem(v, i);
+  const worn = () => items.filter((i) => equipped(i) && !(i.slot === 'mark' && v.jacket >= 5));
+  const locked = () => worn().some((i) => !owned(i));
   const $ = (s) => root.querySelector(s);
-  const viewport = preview(
-    $('.preview-root'),
-    v,
-    (mode, skeleton, style) => {
-      const redraw = v.rig !== skeleton || v.style !== style;
-      v.dim = mode;
-      v.rig = skeleton;
-      v.style = style;
-      if (redraw) draw();
-      else info();
-    },
-    toast,
-  );
-  function info(msg = '') {
-    const locked = worn().filter((i) => !owned(i));
-    const apply = $('[data-fit=apply]');
-    apply.textContent = locked.length ? 'Solo prueba' : 'Guardar avatar';
-    apply.disabled = !!locked.length;
-    $('.fit-info').innerHTML =
-      msg ||
-      (locked.length
-        ? 'Prueba en curso. Consigue el artículo para guardar este estilo.'
-        : me
-          ? 'El avatar se guarda en tu cuenta.'
-          : 'Como invitado, tu avatar se guarda en este navegador.');
-    $('.balance b').textContent = me?.stars || 0;
-    $('.poses').innerHTML = actions.map((label, i) => button('pose-' + i, label, '', i === v.motion)).join('');
+  const $$ = (s) => [...root.querySelectorAll(s)];
+  const currentTitle = () => categoryNames[cat];
+  root.innerHTML = `<div class="wd wd-${market ? 'market' : inventory ? 'inventory' : 'avatar'}">
+     ${editor ? editView() : inventory ? inventoryView() : marketView()}
+     <section class="wd-rewards"></section>
+     ${
+       editor
+         ? ''
+         : `<dialog aria-labelledby="wd-product"><div class="wd-row wd-dtop"><h2 id="wd-product">Probador</h2>${plainIcon('close', 'Cerrar probador', 'end')}</div>
+       <div class="wd-dialog-content"><div class="preview-root"></div><div class="wd-details"></div></div>
+       <div role="status" class="wd-status"></div></dialog>`
+     }
+    </div>`;
+  const dialog = $('dialog');
+  function openPreview() {
+    viewport = preview(
+      $('.preview-root'),
+      v,
+      (dim, rig, style) => {
+        v = { ...v, dim, rig, style };
+        draw();
+      },
+      toast,
+    );
+  }
+  function status(message = '') {
+    if (!$('.wd-status')) return;
+    const trial = locked();
+    $('.wd-status').textContent =
+      message ||
+      (trial ? 'Consigue la pieza para guardar el avatar.' : me ? '' : 'Como invitado, guardas en este navegador.');
+    const apply = $('[data-fit="apply"]');
+    if (apply) apply.disabled = trial;
+    if (editor) $('.wd-motion select').value = v.motion;
+  }
+  function wornPanel() {
+    const wornItems = worn().filter((i) => i.sku !== 'face0');
+    $('.wd-worn').innerHTML =
+      `<div class="wd-row"><h2>Equipado</h2><a href="#inventario">Inventario ${icon('next')}</a></div>
+      <div class="wd-equipped">${wornItems.map((i) => `<button type="button" data-fit="off-${i.sku}" aria-label="Quitar ${esc(i.name)}" title="Quitar ${esc(i.name)}">${crop(i, v)}${icon('close')}</button>`).join('')}
+      <a href="#mercado" aria-label="Añadir artículos" title="Añadir artículos">+</a></div>`;
   }
   function rewards() {
-    $('.more-rewards').innerHTML =
-      `<div class="split-head"><h2>Premios de los juegos</h2><a href="#mercado">Ir al mercado ›</a></div>
-    <p>Tu cuenta empieza con 20 estrellas. En Press the Button y Meteor Miner, juega unos 40 segundos seguidos para ganar 20 más al día por juego y su accesorio la primera vez. El día cambia a medianoche UTC.${catalog.length ? ' Los premios de creadores tienen sus propios requisitos.' : ''}</p>
-    <div class="rewards-list">${items
-      .filter((i) => i.game)
+    const cards = items
+      .filter((i) => games.has(i.game))
       .map((i) => {
         const g = games.get(i.game);
         const label = owned(i)
@@ -433,218 +574,381 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
           : creatorSku(i.sku)
             ? esc(i.hint || 'Ver juego')
             : star + ' +20 · Jugar';
-        return g
-          ? `<a class="prize" href="#juego/${g.gameId || g.id}"><img src="${esc(g.icon)}" alt=""><div><small>${esc(g.title)}</small><strong>${esc(i.name)}</strong><span>${label}</span></div>${article(i, v)}</a>`
-          : '';
-      })
-      .join('')}</div>`;
+        return `<a href="#juego/${esc(g.gameId || g.id)}"><img alt="" src="${esc(g.icon)}"><span>${esc(g.title)}<strong>${esc(i.name)}</strong>${label}</span></a>`;
+      });
+    $('.wd-rewards').innerHTML =
+      `<div class="wd-row"><h2>Premios de los juegos</h2><span>${star} ${me?.stars || 0} estrellas</span></div>
+      <p>En Press the Button y Meteor Miner, juega unos 40 segundos seguidos para ganar 20 estrellas al día por juego y su accesorio la primera vez. El día cambia a medianoche UTC.${catalog.length ? ' Los premios de creadores tienen sus propios requisitos.' : ''}</p>
+      <div>${cards.join('')}</div>`;
   }
   function swatch(key) {
     const swatches = key === 'skin' ? skins : key === 'hairColor' ? hairColors : colors;
     const labels = key === 'hairColor' ? hairNames : names;
-    const tint = key === 'hairColor' ? ` <small>${esc(hairNames[v.hairColor])}</small>` : '';
-    return `<div class="swatch-row ${key === 'hairColor' ? 'hair-colors' : ''}"><h3>${palette[key]}${tint}</h3><div role="group" aria-label="${palette[key]}">${swatches
-      .map((color, i) => {
-        const label = key === 'skin' ? palette[key] + ' ' + (i + 1) : palette[key] + ' · ' + esc(labels[i]);
-        return `<button type="button" data-fit="${key}-${i}" class="dot-color" style="--tint:${color}" aria-label="${label}" title="${label}" aria-pressed="${v[key] === i}">${v[key] === i ? icon('check') : ''}</button>`;
-      })
-      .join('')}</div></div>`;
+    return `<div class="wd-colors wd-${key}">${key === 'skin' ? bodySample(skins[v.skin]) : `<h2>${palette[key]} · ${esc(labels[v[key]])}</h2>`}
+      <div role="group" aria-label="${palette[key]}">${swatches
+        .map((color, index) => {
+          const label = palette[key] + ' ' + (key === 'skin' ? index + 1 : esc(labels[index]));
+          return `<button type="button" data-fit="${key}-${index}" aria-label="${label}" title="${label}" aria-pressed="${v[key] === index}" style="background:${color}"></button>`;
+        })
+        .join('')}</div></div>`;
   }
-  function tile(i) {
+  function grid(html, extra = '') {
+    return `<div class="wd-grid ${extra}">${html}</div>`;
+  }
+  function tile(i, showPrice = !editor) {
     const active = equipped(i);
-    return `<button type="button" class="piece${holiday.includes(i) ? ' holiday-piece' : ''}" data-fit="try-${i.sku}" aria-pressed="${active}"><span class="piece-art" aria-hidden="true">${article(i, v)}${active ? '<i>' + icon('check') + '</i>' : ''}</span>
-     <strong>${esc(i.name)}</strong><small>${price(i)}</small></button>`;
-  }
-  const grid = (html, extra = '') => `<div class="piece-grid ${extra}">${html}</div>`;
-  function christmasShortcut(forHair = false) {
-    if (!festiveHat) return '';
-    const wearing = equipped(festiveHat);
-    const title = forHair ? (wearing ? 'Quitar gorro navideño' : 'Probar gorro navideño') : 'Accesorios de Navidad';
-    return `<button type="button" class="holiday-link" data-fit="${forHair ? 'try-cap7' : 'tab-top'}" ${forHair ? 'aria-pressed="' + wearing + '"' : ''}>
-      <span aria-hidden="true">${article(festiveHat, v)}</span>
-      <strong>${title}</strong>${forHair ? (wearing ? icon('check') : '<b aria-hidden="true">+</b>') : '<small>Incluidos</small>' + icon('arrow')}
-    </button>`;
+    return `<button type="button" class="wd-piece" data-fit="try-${i.sku}" aria-pressed="${active}" title="${esc(i.name)}">
+      <span class="wd-art" aria-hidden="true">${crop(i, v)}${active ? tick : ''}${market ? '<span class="wd-try">Probar</span>' : ''}</span>
+      <strong>${esc(i.name)}</strong>
+      ${showPrice ? `<small>De ${esc(author(i))}</small><span>${price(i)}</span>` : ''}
+      </button>`;
   }
   function choices(key) {
     return grid(
       options[key]
-        .map((label, index) => {
-          const look = equip(v, { slot: key, index });
-          if (key === 'mark') look.jacket = 0;
-          if (key === 'face' || key === 'hair') {
-            // Aislamos el rostro o el peinado solo en la miniatura del selector.
-            Object.assign(look, { width: 100, height: 100, cap: 0, hat: 0, glasses: 0, back: 0, custom: undefined });
-            if (key === 'face') look.hair = 0;
-            else look.face = 0;
-          }
+        .map((name, index) => {
+          const i = { slot: key, index, basic: true };
           const active =
             index === v[key] && !(key === 'hat' && (v.cap || v.custom?.cap)) && !(key === 'hair' && v.hat === 2);
-          return `<button type="button" class="piece" data-fit="${key}-${index}" aria-pressed="${active}" aria-label="${esc(label)}">
-            <span class="piece-art" aria-hidden="true">${character(look, key !== 'mark', key)}${active ? '<i>' + icon('check') + '</i>' : ''}</span><strong>${esc(label)}</strong></button>`;
+          return `<button type="button" class="wd-piece" data-fit="${key}-${index}" aria-pressed="${active}">
+         <span class="wd-art" aria-hidden="true">${crop(i, v)}${active ? tick : ''}</span><strong>${esc(name)}</strong></button>`;
         })
         .join(''),
-      key === 'hair' || key === 'face' ? 'portraits' : '',
     );
   }
-  function card() {
-    if (!selected) return '';
-    const i = selected;
-    const action = owned(i)
-      ? button('toggle', equipped(i) ? 'Quitar' : 'Equipar', 'btn primary')
-      : !me
-        ? button('login', 'Inicia sesión para obtenerlo', 'btn primary')
-        : i.game || creatorSku(i.sku)
-          ? games.has(i.game)
-            ? `<a class="btn primary" href="#juego/${games.get(i.game)?.gameId ?? esc(i.game)}">Ir al juego</a>`
-            : '<small>Juego no disponible</small>'
-          : me.stars < i.price
-            ? button('stars', 'Ganar estrellas', 'btn')
-            : button('get', i.price ? 'Canjear por ' + i.price + ' ★' : 'Obtener gratis', 'btn primary');
-    const requirement =
-      creatorSku(i.sku) && !owned(i)
-        ? `<small class="fit-requirement">${esc(i.hint || 'Consigue este artículo en su juego.')}</small>`
-        : '';
-    return `<div class="fit-card"><div><small>${slots[i.slot]} · ${price(i)}</small><h3>${esc(i.name)}</h3>${requirement}</div>
-    ${action}${button('end', icon('close') + '<span class="sr-fit">Cerrar vista previa</span>', 'square')}</div>`;
-  }
   function proportions() {
-    const control = (key, label, min, max) => `<label>
-      <span>${label}</span>
-      <input type="range" data-size="${key}" aria-label="${label}" value="${v[key] ?? 100}" step="1" min="${min}" max="${max}" aria-valuetext="${v[key] ?? 100} %">
-      <output>${v[key] ?? 100} %</output></label>`;
-    return `<div class="body-scale"><div><h3>Proporciones</h3>
-      ${button('restoreSize', 'Restablecer', 'text-link')}</div>
-      ${control('height', 'Altura', 85, 115)}${control('width', 'Ancho', 80, 120)}</div>`;
+    return `<div class="wd-scale"><div class="wd-row"><h2>Tipo de cuerpo</h2>${button('restoreSize', 'Restablecer')}</div>
+    <div class="wd-rigs">${[6, 15].map((n) => button('rig-' + n, 'R' + n, '', v.rig === n)).join('')}</div>
+    ${[
+      ['height', 'Altura', 85, 115],
+      ['width', 'Anchura', 80, 120],
+    ]
+      .map(
+        ([key, label, min, max]) => `<label>${label}<output>${v[key]} %</output>
+       <input type="range" data-size="${key}" aria-label="${label}" value="${v[key]}" min="${min}" max="${max}" step="1" aria-valuetext="${v[key]} %"></label>`,
+      )
+      .join('')}</div>`;
   }
-  root.addEventListener('input', (e) => {
-    const slider = e.target.closest('[data-size]');
-    if (!slider) return;
-    const key = slider.dataset.size;
-    if (!['height', 'width'].includes(key)) return;
-    v = { ...v, [key]: slider.valueAsNumber };
-    slider.nextElementSibling.textContent = slider.value + ' %';
-    slider.setAttribute('aria-valuetext', slider.value + ' %');
-    viewport.set(v);
-    info();
-  });
-  function draw() {
-    const focused = root.querySelector('[data-fit]:focus')?.dataset?.fit;
-    $('.piece-tabs').innerHTML = Object.entries(market || inventory ? tags : categories)
-      .map(([k, name]) => button('tab-' + k, name, '', cat === k))
-      .join('');
-    let html = card();
-    if (market || inventory) {
-      const list = items.filter(
-        (i) =>
-          (!inventory || owned(i)) &&
-          (cat === 'all' || i.slot === cat) &&
-          (
-            i.name +
-            ' ' +
-            slots[i.slot] +
-            ' ' +
-            (holiday.includes(i) ? 'Navidad incluido ' : '') +
-            (games.get(i.game)?.title || '')
+  function bodyTypes() {
+    return grid(
+      [0, 1]
+        .flatMap((style) =>
+          [6, 15].map((rig) => {
+            const label = (style === 0 ? 'Clásico' : 'ROME') + ' R' + rig,
+              active = v.rig === rig && v.style === style;
+            return `<button type="button" class="wd-piece" data-fit="type-${style}-${rig}" aria-pressed="${active}">
+       <span class="wd-art" aria-hidden="true">${character({ ...v, style, rig })}${active ? tick : ''}</span><strong>${label}</strong></button>`;
+          }),
+        )
+        .join(''),
+    );
+  }
+  function motions() {
+    return grid(
+      actions
+        .map(
+          (name, i) => `<button class="wd-piece" data-fit="pose-${i}" aria-pressed="${i === v.motion}">
+    <span class="wd-art wd-action-${i}" aria-hidden="true">${character(v)}${v.motion === i ? tick : ''}</span><strong>${name}</strong></button>`,
+        )
+        .join(''),
+    );
+  }
+  function outfits() {
+    if (!me) return button('login', 'Inicia sesión para guardar conjuntos', 'wd-cta');
+    return (
+      (editor
+        ? `<form data-outfit><input name="title" maxlength="26" required placeholder="Nombre del conjunto" aria-label="Nombre del conjunto"><button class="wd-cta">Guardar conjunto</button></form>`
+        : '') +
+      grid(
+        (me.looks || [])
+          .filter((l) => clean(l.name).includes(q))
+          .map(
+            (
+              l,
+            ) => `<div><button type="button" class="wd-piece" data-fit="outfit-${esc(l.id)}"><span class="wd-art">${character(l.avatar)}</span>
+      <strong>${esc(l.name)}</strong></button>${button('remove-' + esc(l.id), 'Eliminar')}</div>`,
           )
-            .toLocaleLowerCase()
-            .normalize('NFD')
-            .replace(/\p{M}/gu, '')
-            .includes(q) &&
-          (filter === 'all' ||
-            (filter === 'holiday' && holiday.includes(i)) ||
-            (filter === 'free' && i.price === 0) ||
-            (filter === 'star' && i.price > 0) ||
-            (filter === 'game' && i.game) ||
-            (filter === 'creator' && creatorSku(i.sku)) ||
-            (filter === 'new' && !owned(i)) ||
-            (filter === 'equipped' && equipped(i))),
+          .join(''),
+      ) +
+      '<p>Guarda hasta 16 conjuntos en el editor de avatares.</p>'
+    );
+  }
+  const filters = { category: 'all', creator: 'all', price: 'all', sort: 'relevance', sale: 'all', state: 'all' };
+  const defaults = { ...filters };
+  const vendors = [...new Set(items.map(author))];
+  const filterOptions = {
+    category: ['Categoría', { all: 'Todos', ...groupNames }],
+    creator: ['Creador', { all: 'Todos los creadores', ...Object.fromEntries(vendors.map((n, i) => ['v' + i, n])) }],
+    price: [
+      'Precio',
+      {
+        all: 'Cualquier precio',
+        free: 'Gratis',
+        paid: 'Con estrellas',
+        low: 'Hasta 10 estrellas',
+        high: 'Más de 10 estrellas',
+      },
+    ],
+    sort: [
+      'Ordenar por',
+      {
+        relevance: 'Relevancia',
+        cheap: 'Precio (de menor a mayor)',
+        expensive: 'Precio (de mayor a menor)',
+        name: 'Nombre (A a Z)',
+      },
+    ],
+    sale: [
+      'Tipo de venta',
+      {
+        all: 'Tipo de venta',
+        included: 'Incluidos',
+        store: 'En el mercado',
+        game: 'En juegos',
+        creator: 'De creadores',
+      },
+    ],
+    state: [
+      'Inventario',
+      { all: 'Todos los objetos', new: 'Sin obtener', owned: 'En inventario', equipped: 'Equipados' },
+    ],
+  };
+  function renderFilters() {
+    if (!market) return;
+    $('.wd-filterrow').innerHTML = Object.entries(filterOptions)
+      .map(
+        ([k, [title, list]]) =>
+          `<button type="button" aria-expanded="false" data-filter="${k}">${k === 'sort' ? title + ' ' : ''}${esc(list[filters[k]])}${icon('downchev')}</button>`,
+      )
+      .join('');
+    $('[data-search-type]').value = filters.category;
+    $('.wd-tags').innerHTML = marketTags.map((tag, i) => button('tag-' + i, tag, '', q === clean(tag))).join('');
+  }
+  function openFilter(b) {
+    const k = b.dataset.filter;
+    if (activeFilter === k) return closeMenu();
+    closeMenu();
+    activeFilter = k;
+    pendingFilter = filters[k];
+    const [title, values] = filterOptions[k];
+    const pop = $('.wd-pop');
+    b.setAttribute('aria-expanded', 'true');
+    pop.hidden = false;
+    pop.innerHTML = `<div class="wd-row"><h2>${title}</h2>${plainIcon('close', 'Cerrar filtro', 'close')}</div><div class="wd-options-list">${Object.entries(
+      values,
+    )
+      .map(
+        ([key, label]) =>
+          `<label>${esc(label)}<input name="wd-option" type="radio" value="${key}" ${pendingFilter === key ? 'checked' : ''}></label>`,
+      )
+      .join('')}</div><button type="button" class="wd-cta" data-fit="filter" disabled>Aplicar</button>`;
+    const bounds = $('.wd-filters').getBoundingClientRect(),
+      target = b.getBoundingClientRect();
+    pop.style.left = Math.max(0, Math.min(target.left - bounds.left, bounds.width - pop.offsetWidth)) + 'px';
+    pop.style.top = target.bottom - bounds.top + 4 + 'px';
+  }
+  const searchable = (i) =>
+    clean(
+      [
+        i.name,
+        groupNames[i.slot],
+        holiday.includes(i) ? 'Navidad' : '',
+        author(i),
+        games.get(i.game)?.title || '',
+      ].join(' '),
+    );
+  function shopList() {
+    const { category, creator, price, sort, sale, state } = filters;
+    const list = items.filter(
+      (i) =>
+        (category === 'all' || category === i.slot) &&
+        (creator === 'all' || vendors[Number(creator.slice(1))] === author(i)) &&
+        searchable(i).includes(q) &&
+        (price === 'all' ||
+          (price === 'free' && i.price === 0) ||
+          (price === 'paid' && i.price > 0) ||
+          (price === 'low' && i.price > 0 && i.price <= 10) ||
+          (price === 'high' && i.price > 10)) &&
+        (sale === 'all' ||
+          (sale === 'included' && included(i)) ||
+          (sale === 'game' && i.game) ||
+          (sale === 'store' && !i.game && !included(i)) ||
+          (sale === 'creator' && creatorSku(i.sku))) &&
+        (state === 'all' ||
+          (state === 'new' && !owned(i)) ||
+          (state === 'owned' && owned(i)) ||
+          (state === 'equipped' && equipped(i))),
+    );
+    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    if (sort === 'cheap' || sort === 'expensive')
+      list.sort((a, b) =>
+        a.price == null
+          ? Number(b.price != null)
+          : b.price == null
+            ? -1
+            : (a.price - b.price) * (sort === 'cheap' ? 1 : -1),
       );
-      html += list.length
-        ? grid(list.map(tile).join(''))
-        : `<div class="blank-state"><h3>${inventory ? 'Sin artículos en esta selección' : 'No hay coincidencias'}</h3><p>${inventory ? 'Explora el mercado para ampliar tu inventario.' : 'Prueba otra categoría o cambia el filtro.'}</p>${inventory ? '<a class="btn" href="#mercado">Explorar mercado</a>' : button('all', 'Restablecer filtros', 'btn')}</div>`;
-    } else {
-      const extra = items.filter(
-        (i) =>
-          owned(i) &&
-          !(cat === 'top' && holiday.includes(i)) &&
-          ({ top: ['cap', 'back'], clothes: ['jacket', 'pants'], body: ['glasses'] }[cat] || []).includes(i.slot),
-      );
-      if (cat === 'top')
-        html +=
-          (holiday.length
-            ? '<div class="holiday-title"><h3>Navidad</h3><small>Incluidos para todos</small></div>' +
-              grid(holiday.map(tile).join(''))
-            : '') +
-          '<h3>Accesorios básicos</h3>' +
-          choices('hat');
-      if (cat === 'body')
-        html += christmasShortcut() + proportions() + swatch('skin') + '<h3>Expresión</h3>' + choices('face');
-      if (cat === 'hair')
-        html += christmasShortcut(true) + swatch('hairColor') + '<h3>Peinado</h3>' + choices('hair');
-      if (cat === 'clothes') {
-        const garment = (slot) => {
-          const item = items.find((i) => i.slot === slot && equipped(i));
-          if (!item) return '';
-          return `<div class="split-head"><h3>${esc(item.name)}</h3>${
-            selected === item && temp
-              ? button('end', 'Cerrar prueba', 'text-link')
-              : button('basic-' + slot, 'Quitar', 'text-link')
-          }</div>`;
-        };
-        html +=
-          (v.jacket >= 5 ? garment('jacket') : swatch('suit')) +
-          (v.pants ? garment('pants') : swatch('legs')) +
-          swatch('accent');
-        if (v.jacket < 5) html += '<h3>Emblema</h3>' + choices('mark');
-      }
-      if (cat === 'moves')
-        html +=
-          grid(
-            actions
-              .map(
-                (n, i) =>
-                  `<button class="piece" data-fit="pose-${i}" aria-pressed="${v.motion === i}"><span class="piece-art action-${i}">${character(v)}<i>${icon('play')}</i></span><strong>${n}</strong></button>`,
+    return list;
+  }
+  function inCategory(i) {
+    if (!searchable(i).includes(q)) return false;
+    if (cat === 'equipped') return equipped(i);
+    if (cat === 'holiday') return holiday.includes(i);
+    if (cat === 'game') return !!i.game;
+    if (cat === 'classic') return ['jacket5', 'jacket6', 'pants1'].includes(i.sku);
+    if (cat === 'layers')
+      return ['jacket7', 'jacket8', 'pants2'].includes(i.sku) || (creatorSku(i.sku) && i.slot === 'jacket');
+    return cat === 'all' || cat === 'recent' || cat === i.slot;
+  }
+  function listing(list) {
+    const count = inventory ? 24 : market ? 60 : 42;
+    const max = Math.max(1, Math.ceil(list.length / count));
+    pageNo = Math.min(max, Math.max(pageNo, 1));
+    const cards = list.slice((pageNo - 1) * count, pageNo * count);
+    return (
+      (cards.length
+        ? grid(cards.map((i) => tile(i)).join(''))
+        : `<div class="wd-empty"><p>${market ? 'No hay coincidencias.' : 'No tienes artículos en esta categoría.'}</p>${market ? button('all', 'Restablecer filtros', 'wd-cta') : '<a class="wd-cta" href="#mercado">Explorar mercado</a>'}</div>`) +
+      ((max > 1 || inventory) && cards.length
+        ? `<div class="wd-pager">
+        <button type="button" aria-label="Anterior" data-fit="page-prev" ${pageNo === 1 ? 'disabled' : ''}>${icon('prev')}</button>
+        Página ${pageNo}<button type="button" aria-label="Siguiente" data-fit="page-next" ${pageNo === max ? 'disabled' : ''}>${icon('next')}</button>
+      </div>`
+        : '')
+    );
+  }
+  function section() {
+    if (market) return listing(shopList());
+    if (cat === 'moves') return motions();
+    if (cat === 'saved') return outfits();
+    if (editor) {
+      if (cat === 'size') return proportions();
+      if (cat === 'body') return bodyTypes();
+      if (cat === 'hair' || cat === 'hairColor') {
+        const hat = bySku('cap7');
+        return (
+          choices('hair') +
+          swatch('hairColor') +
+          (hat
+            ? button(
+                'try-cap7',
+                equipped(hat) ? 'Quitar gorro navideño' : 'Probar gorro navideño',
+                'wd-cta',
+                equipped(hat),
               )
-              .join(''),
-          ) + '<p>Guarda un movimiento para mostrarlo en tu perfil, tanto en 3D como en 2D.</p>';
-      if (cat === 'saved')
-        html += me
-          ? `<form class="finder" data-outfit><input name="title" maxlength="26" required placeholder="Nombre del conjunto" aria-label="Nombre del conjunto"><button class="btn primary">Guardar conjunto</button></form>
-       ${grid(me.looks.map((l) => `<div><button type="button" data-fit="outfit-${l.id}" class="piece"><span class="piece-art">${character(l.avatar)}</span><strong>${esc(l.name)}</strong></button>${button('remove-' + l.id, 'Eliminar', 'text-link')}</div>`).join(''))}
-       <p>Guarda hasta 16 conjuntos y cambia de estilo en un toque.</p>`
-          : button('login', 'Inicia sesión para guardar conjuntos', 'btn primary');
-      if (extra.length) html += '<h3>Tu inventario</h3>' + grid(extra.map(tile).join(''));
-      if (!['saved', 'moves', 'hair'].includes(cat))
-        html += `<div class="split-head"><h3>Para probar</h3><a href="#mercado">Ver todo ›</a></div>${grid(
-          items
-            .filter(
-              (i) =>
-                !owned(i) &&
-                (cat === 'top'
-                  ? ['cap', 'back'].includes(i.slot)
-                  : cat === 'body'
-                    ? i.slot === 'glasses'
-                    : ['jacket', 'pants'].includes(i.slot)),
-            )
-            .slice(0, cat === 'clothes' ? 10 : 4)
-            .map(tile)
-            .join(''),
-        )}`;
+            : '')
+        );
+      }
+      if (Object.hasOwn(palette, cat)) {
+        const slot = { suit: 'jacket', legs: 'pants' }[cat];
+        const garment = slot && worn().find((i) => i.slot === slot);
+        return (garment ? button('off-' + garment.sku, 'Quitar ' + esc(garment.name), 'wd-cta') : '') + swatch(cat);
+      }
+      if (Object.hasOwn(options, cat)) return choices(cat);
     }
-    $('.pieces-list').innerHTML = html;
-    if (cat === 'moves')
-      for (const [i, t] of [0.5, 0.16, 1.4, 0.5].entries()) paint2(segments($('.action-' + i)), pose(i, t), v.style);
-    const current = $('.piece-tabs [aria-pressed=true]');
-    if (current)
-      current.parentElement.scrollLeft = Math.max(0, current.offsetLeft - current.parentElement.clientWidth / 3);
-    info();
-    rewards();
+    const all = items.filter(inCategory);
+    const list = all.filter(owned);
+    if (cat === 'recent' && me?.owned?.length) {
+      // Las prendas de la cuenta ya vienen ordenadas por fecha de obtención.
+      const rank = new Map(me.owned.map((sku, n) => [sku, n]));
+      list.sort((a, b) => (rank.get(a.sku) ?? rank.size) - (rank.get(b.sku) ?? rank.size));
+    }
+    const recommended = cat === 'equipped' || q ? [] : all.filter((i) => !owned(i)).slice(0, inventory ? 6 : 7);
+    const html = listing(list);
+    return (
+      html +
+      (recommended.length
+        ? `<div class="wd-recommended"><div class="wd-row"><h2>Recomendado</h2><a href="#mercado">Ver todo ${icon('next')}</a></div>
+      ${grid(recommended.map((i) => tile(i, true)).join(''))}</div>`
+        : '')
+    );
+  }
+  function details() {
+    if (!selected) return '';
+    const i = selected,
+      g = games.get(i.game);
+    const action = owned(i)
+      ? button('apply', equipped(i) ? 'Guardar avatar' : 'Guardar sin esta pieza', 'wd-cta')
+      : !me
+        ? button('login', 'Inicia sesión para obtenerlo', 'wd-cta')
+        : i.game || creatorSku(i.sku)
+          ? g
+            ? `<a class="wd-cta" href="#juego/${esc(g.gameId || g.id)}">Ir al juego</a>`
+            : 'Juego no disponible'
+          : me.stars < i.price
+            ? button('stars', 'Ganar estrellas', 'wd-cta')
+            : button('get', i.price ? 'Canjear por ' + i.price + ' ★' : 'Obtener gratis', 'wd-cta');
+    const hint = creatorSku(i.sku) && !owned(i) ? esc(i.hint || 'Consigue el artículo en el juego.') : '';
+    return `<div class="wd-panel">${editor ? plainIcon('close', 'Cerrar prueba', 'end') : ''}<div><small>${groupNames[i.slot]} · ${price(i)}</small>
+      <h2>${esc(i.name)}</h2><small>De ${esc(author(i))}</small>
+      ${g ? `<p>${esc(g.title)}</p>` : ''}${hint ? `<p>${hint}</p>` : ''}</div>
+      ${owned(i) && i.sku !== 'face0' ? button('toggle', equipped(i) ? 'Quitar' : 'Equipar') : ''}${action}
+      ${!editor && me ? `<span>${star} ${me.stars} estrellas</span>` : ''}</div>`;
+  }
+  function draw() {
+    const focus = $('[data-fit]:focus')?.dataset.fit;
+    const title = editor ? editorMenus[folder][0] : inventory ? inventoryMenus[folder][0] : '';
+    const header = market
+      ? ''
+      : `<div class="wd-row wd-btitle">${crumbs(title, currentTitle())}${inventory ? marketLink : ''}</div>`;
+    const modal = dialog?.open;
+    if (!modal) {
+      $('.wd-browse').innerHTML = header + (editor ? details() : '') + section();
+      if (cat === 'moves')
+        for (const [index, time] of [0.5, 0.16, 1.4, 0.5].entries())
+          paint2(segments($('.wd-action-' + index)), pose(index, time), v.style);
+      if (editor) wornPanel();
+      if (!market)
+        for (const [index, b] of $$('.wd-tabs>button').entries())
+          b.setAttribute('aria-current', index === folder ? 'true' : 'false');
+      if (focus && /^[a-zA-Z0-9-]+$/.test(focus)) $('[data-fit="' + focus + '"]')?.focus({ preventScroll: true });
+    } else {
+      $('.wd-details').innerHTML = selected ? details() : button('apply', 'Guardar avatar', 'wd-cta');
+    }
+    status();
     if (catalog.length) paintItems(root);
-    if (focused && /^[a-zA-Z0-9-]+$/.test(focused))
-      root.querySelector(`[data-fit="${focused}"]`)?.focus({ preventScroll: true });
+  }
+  function closeMenu() {
+    const b = $('[aria-expanded=true]');
+    if (b) b.setAttribute('aria-expanded', 'false');
+    const popup = market ? $('.wd-pop') : $('.wd-options');
+    popup.hidden = true;
+    popup.innerHTML = '';
+    expanded = activeFilter = null;
+    pinned = false;
+  }
+  function expand(b) {
+    const index = Number(b.dataset.expand);
+    if (expanded === index) return;
+    closeMenu();
+    expanded = index;
+    b.setAttribute('aria-expanded', 'true');
+    const popup = $('.wd-options');
+    const rows = inventory ? [inventoryMenus[index][1]] : editorMenus[index][1];
+    popup.innerHTML = rows
+      .map(
+        (row) =>
+          `<div>${row
+            .map((k) =>
+              Object.hasOwn(categoryNames, k)
+                ? button('tab-' + k, categoryNames[k], '', k === cat)
+                : `<strong>${k}</strong>`,
+            )
+            .join('')}</div>`,
+      )
+      .join('');
+    popup.hidden = false;
+    if (inventory) {
+      const offset = b.getBoundingClientRect().top - $('.wd-nav').getBoundingClientRect().top;
+      popup.style.top = matchMedia('(max-width:670px)').matches ? '100%' : offset + 'px';
+    }
   }
   function change(next, item) {
     v = normalize(next);
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      openPreview();
+    }
     viewport.set(v);
     if (item) viewport.reveal(item);
     draw();
@@ -652,12 +956,20 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function finishTry() {
     if (temp)
       v = { ...temp, width: v.width, height: v.height, dim: v.dim, rig: v.rig, style: v.style, motion: v.motion };
-    selected = null;
-    temp = null;
+    selected = temp = null;
+  }
+  function closeDialog() {
+    dialog?.close();
+    if (!dialog) return;
+    viewport?.dispose();
+    viewport = null;
+    selected = temp = null;
+    v = { ...saved };
+    $('.preview-root').replaceChildren();
+    draw();
   }
   function chooseIncluded(item, toggle) {
     const { slot } = item;
-    // Cambiar de gorro varias veces conserva la primera prenda, incluso si era de un creador.
     if (!holiday.some((i) => i.slot === slot && equipped(i)))
       previous.set(slot, { slot, index: v[slot], sku: v.custom?.[slot], hat: v.hat, face: v.face });
     if (!toggle || !equipped(item)) return equip(v, item);
@@ -671,29 +983,118 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function tryItem(i, toggle = false) {
     if (!i) return;
     finishTry();
-    if (holiday.includes(i)) {
-      change(chooseIncluded(i, toggle), i);
-      info(esc(i.name) + (equipped(i) ? ' · Equipado' : ' · Retirado'));
-    } else {
-      selected = i;
-      if (!owned(i)) temp = { ...v };
-      change(equip(v, i), i);
-    }
-    if (matchMedia('(max-width:840px)').matches) root.scrollIntoView({ behavior: 'instant', block: 'start' });
+    if (!editor || !owned(i)) selected = i;
+    if (!owned(i)) temp = { ...v };
+    const remove = editor && toggle && equipped(i);
+    const next = holiday.includes(i) ? chooseIncluded(i, remove) : equip(v, remove ? defaultSlot(i.slot) : i);
+    change(next, i);
+    if (editor && matchMedia('(max-width:670px)').matches) root.scrollIntoView({ block: 'start' });
   }
-  root.querySelector('.piece-search input').oninput = (e) => {
-    q = e.target.value.trim().toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-    draw();
+  function switchCategory(key, folderId) {
+    const menus = inventory ? inventoryMenus : editorMenus;
+    folder = folderId ?? menus.findIndex(([, keys]) => keys.flat().includes(key));
+    cat = key;
+    pageNo = 1;
+    closeMenu();
+    finishTry();
+    if (editor) change(v, { slot: ['hair', 'hairColor', 'face', 'glasses'].includes(cat) ? cat : '' });
+    else draw();
+  }
+  if (editor) openPreview();
+  else {
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeDialog();
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== dialog) return;
+      const b = dialog.getBoundingClientRect();
+      if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) closeDialog();
+    });
+    $('.wd-search input').value = query;
+  }
+  if (!market) {
+    const nav = $('.wd-nav');
+    nav.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch') return;
+      const b = e.target.closest('[data-expand]');
+      if (b) expand(b);
+      else if (e.target.closest('.wd-tabs [data-fit]')) closeMenu();
+    });
+    nav.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'touch') closeMenu();
+    });
+  }
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('[aria-expanded=true]')) {
+      e.preventDefault();
+      $('[aria-expanded=true]').focus();
+      closeMenu();
+    }
+    const b = e.target.closest('[data-expand],[data-filter]');
+    if (b && ['ArrowDown', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      if (market) {
+        if (activeFilter !== b.dataset.filter) openFilter(b);
+        $('.wd-pop input:checked')?.focus();
+      } else {
+        expand(b);
+        $('.wd-options button')?.focus();
+      }
+    }
+  });
+  const outside = (e) => {
+    if (!root.isConnected || !$('[aria-expanded=true]')) return;
+    if (!root.contains(e.target) || !e.target.closest('.wd-nav,.wd-filters')) closeMenu();
   };
-  root.querySelector('.piece-search select').onchange = (e) => {
-    filter = e.target.value;
-    draw();
-  };
+  document.addEventListener('pointerdown', outside);
+  document.addEventListener('focusin', outside);
+  const observer = new MutationObserver(() => {
+    if (root.isConnected) return;
+    document.removeEventListener('pointerdown', outside);
+    document.removeEventListener('focusin', outside);
+    observer.disconnect();
+  });
+  observer.observe(root.closest('main') || document.body, { childList: true, subtree: true });
+  root.addEventListener('input', (e) => {
+    if (e.target.matches('.wd-search input')) {
+      q = clean(e.target.value);
+      pageNo = 1;
+      renderFilters();
+      draw();
+      return;
+    }
+    const slider = e.target.closest('[data-size]');
+    if (!slider) return;
+    const key = slider.dataset.size;
+    if (!['height', 'width'].includes(key)) return;
+    v = { ...v, [key]: slider.valueAsNumber };
+    slider.previousElementSibling.textContent = slider.value + ' %';
+    slider.setAttribute('aria-valuetext', slider.value + ' %');
+    viewport.set(v);
+    status();
+  });
+  root.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.matches('[data-search-type]')) {
+      filters.category = t.value;
+      pageNo = 1;
+      closeMenu();
+      renderFilters();
+      draw();
+    } else if (t.matches('.wd-pop input')) {
+      pendingFilter = t.value;
+      $('[data-fit=filter]').disabled = pendingFilter === filters[activeFilter];
+    } else if (t.matches('.wd-motion select')) {
+      viewport.animate();
+      change({ ...v, motion: Number(t.value) });
+    }
+  });
   root.addEventListener('submit', (e) => {
     if (!e.target.matches('[data-outfit]')) return;
     e.preventDefault();
     e.stopPropagation();
-    if (temp) return toast('Consigue primero el artículo que estás probando.');
+    if (locked()) return toast('Consigue primero el artículo que estás probando.');
     const name = new FormData(e.target).get('title');
     handle(async () => {
       Object.assign(me, await api('look', { name, avatar: v }));
@@ -702,46 +1103,62 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     });
   });
   root.addEventListener('click', (e) => {
+    const menu = e.target.closest('[data-expand]');
+    if (menu) {
+      if (pinned && expanded === Number(menu.dataset.expand)) return closeMenu();
+      expand(menu);
+      pinned = true;
+      return;
+    }
+    const filter = e.target.closest('[data-filter]');
+    if (filter) return openFilter(filter);
     const k = e.target.closest('[data-fit]')?.dataset.fit;
     if (!k) return;
-    const [op, val] = k.split('-');
-    if (op === 'restoreSize') {
-      change({ ...v, width: 100, height: 100 });
-      $('[data-fit=restoreSize]')?.focus({ preventScroll: true });
+    const [op, val, extra] = k.split('-');
+    if (op === 'close') return closeMenu();
+    if (op === 'tab') return switchCategory(val, e.target.closest('.wd-options') ? expanded : null);
+    if (op === 'page') {
+      pageNo += val === 'next' ? 1 : -1;
+      draw();
+      root.scrollIntoView({ block: 'start' });
       return;
     }
-    if (op === 'stars') return $('.more-rewards').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (op === 'login') return login();
-    if (op === 'all') {
-      q = '';
-      filter = 'all';
-      cat = 'all';
-      $('.piece-search input').value = '';
-      $('.piece-search select').value = 'all';
-      return draw();
+    if (op === 'prev' || op === 'next') {
+      const track = $('.wd-tags');
+      return track.scrollBy({ left: track.clientWidth * (op === 'next' ? 0.72 : -0.72), behavior: 'smooth' });
     }
-    if (op === 'tab') {
-      cat = val;
-      finishTry();
-      viewport.reveal({ slot: cat === 'hair' ? 'hair' : '' });
-      return change(v);
-    }
-    if (op === 'try')
-      return tryItem(
-        items.find((i) => i.sku === val),
-        true,
-      );
-    if (op === 'pose') {
-      v.motion = Number(val);
-      viewport.animate();
-      change(v);
-      if (e.target.closest('.piece') && matchMedia('(max-width:840px)').matches)
-        root.scrollIntoView({ block: 'start' });
+    if (['tag', 'all', 'filter'].includes(op)) {
+      if (op === 'filter' && activeFilter) filters[activeFilter] = pendingFilter;
+      if (op === 'all') Object.assign(filters, defaults);
+      if (op !== 'filter') {
+        const tag = op === 'tag' ? marketTags[Number(val)] : '';
+        $('.wd-search input').value = q === clean(tag) ? '' : tag;
+        q = clean($('.wd-search input').value);
+      }
+      closeMenu();
+      renderFilters();
+      pageNo = 1;
+      draw();
+      root.scrollIntoView({ block: 'start' });
       return;
     }
-    if (op === 'toggle' && selected)
-      return change(equipped(selected) ? equip(v, { slot: selected.slot, index: 0 }) : equip(v, selected), selected);
-    if (op === 'get' && selected && !creatorSku(selected.sku)) {
+    if (op === 'stars') {
+      if (dialog?.open) closeDialog();
+      return $('.wd-rewards').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (op === 'login') {
+      if (dialog?.open) closeDialog();
+      return login();
+    }
+    if (op === 'try') return tryItem(bySku(val), true);
+    if (op === 'toggle' && selected) {
+      const remove = equipped(selected);
+      const next = holiday.includes(selected)
+        ? chooseIncluded(selected, remove)
+        : equip(v, remove ? defaultSlot(selected.slot) : selected);
+      return change(next, selected);
+    }
+    if (op === 'get' && selected && !creatorSku(selected.sku) && me && !owned(selected) && !selected.game) {
       const item = selected;
       if (
         item.price &&
@@ -751,14 +1168,20 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       return handle(async () => {
         Object.assign(me, await api('getItem', { sku: item.sku, expectedPrice: item.price }));
         refresh();
-        if (selected === item) temp = null;
+        if (selected === item) {
+          temp = null;
+          if (editor) selected = null;
+        }
         draw();
-        toast('Artículo añadido al inventario. Guarda el avatar para llevarlo puesto.');
+        rewards();
+        const msg = 'Artículo añadido al inventario. Guarda el avatar para llevarlo puesto.';
+        status(msg);
+        toast(msg);
       });
     }
     if (op === 'apply') {
+      if (locked()) return;
       const data = { ...v };
-      if (worn().some((i) => !unlocked(i))) return;
       return handle(async () => {
         if (me) {
           await api('avatar', { avatar: data });
@@ -766,22 +1189,38 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         } else localStorage.setItem('rg.look', JSON.stringify(data));
         saved = data;
         refresh();
-        info('Avatar guardado');
+        if (dialog?.open) closeDialog();
+        status('Avatar guardado');
         toast('Avatar guardado');
       });
     }
+    if (op === 'end' && dialog) return closeDialog();
+    if (op === 'pose') {
+      change({ ...v, motion: Number(val) });
+      viewport.animate();
+      return;
+    }
+    if (op === 'restoreSize') return change({ ...v, width: 100, height: 100 });
+    if (op === 'rig') return change({ ...v, rig: Number(val) });
+    if (op === 'type') return change({ ...v, style: Number(val), rig: Number(extra) });
+    if (op === 'off') {
+      const item = bySku(val);
+      if (!item) return;
+      if (temp && selected === item) {
+        finishTry();
+        return change(v);
+      }
+      finishTry();
+      return change(holiday.includes(item) ? chooseIncluded(item, true) : equip(v, defaultSlot(item.slot)));
+    }
     finishTry();
     if (op === 'end') return change(v);
-    if (op === 'basic' && (val === 'jacket' || val === 'pants')) return change(equip(v, { slot: val, index: 0 }));
     if (['undo', 'outfit', 'random'].includes(op)) previous.clear();
-    if (op === 'undo') {
-      viewport.reveal({});
-      return change(saved);
-    }
-    if (op === 'outfit') return change(me.looks.find((l) => l.id === val)?.avatar);
+    if (op === 'undo') return change(saved, {});
+    if (op === 'outfit') return change(me.looks.find((l) => String(l.id) === k.slice(7))?.avatar);
     if (op === 'remove' && confirm('¿Eliminar este conjunto?'))
       return handle(async () => {
-        Object.assign(me, await api('forgetLook', { id: val }));
+        Object.assign(me, await api('forgetLook', { id: k.slice(7) }));
         draw();
       });
     if (op === 'random') {
@@ -804,22 +1243,17 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         if (available.length && Math.random() < 0.5)
           d = equip(d, available[Math.floor(Math.random() * available.length)]);
       }
-      return change(d);
+      return change(d, {});
     }
     if (Object.hasOwn(options, op) || Object.hasOwn(palette, op)) {
       const item = { slot: op, index: Number(val) };
       const portrait = ['hair', 'hairColor', 'face'].includes(op);
       change(equip(v, item), portrait ? item : null);
-      if (portrait && matchMedia('(max-width:840px)').matches && $('.preview-root').getBoundingClientRect().top < 24)
-        root.scrollIntoView({ behavior: 'instant', block: 'start' });
-      return;
+      if (portrait && matchMedia('(max-width:670px)').matches) root.scrollIntoView({ block: 'start' });
     }
   });
-  const activeLink = $('.style-head .subnav [aria-current]');
-  if (activeLink) activeLink.parentElement.scrollLeft = activeLink.offsetLeft - 16;
-  if (market && query) {
-    $('.piece-search input').value = query;
-    $('.piece-search input').dispatchEvent(new Event('input'));
-  } else if (selected) tryItem(selected);
-  else draw();
+  renderFilters();
+  draw();
+  rewards();
+  if (slug && bySku(slug) && !query) tryItem(bySku(slug));
 }

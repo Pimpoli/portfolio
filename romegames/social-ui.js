@@ -1,13 +1,14 @@
 import { markedName, nameError } from './accounts.js?v=2';
 import { colors, names, character } from './appearance.js?v=5';
 import { icon } from './icons.js?v=7';
-import { dressing, preview } from './dressing.js?v=4';
-import { friends, chat, strip } from './friends.js?v=3';
-import { request } from './api.js?v=3';
+import { dressing, preview } from './dressing.js?v=5';
+import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=4';
+import { mailbox, desktopChat } from './bandeja.js?v=1';
+import { request } from './api.js?v=4';
 import { cloudKey, cloudOn } from './launch.js?v=7-meteor4';
 
 const pages = {
-  amigos: 'Amigos',
+  amigos: 'Mis amistades',
   mensajes: 'Mensajes',
   mercado: 'Mercado',
   inventario: 'Inventario',
@@ -26,21 +27,13 @@ const pages = {
 const relations = {
   ask: 'Añadir amigo',
   accept: 'Aceptar',
-  decline: 'Rechazar',
+  decline: 'Ignorar',
   cancel: 'Cancelar solicitud',
   remove: 'Eliminar amistad',
   follow: 'Seguir',
   unfollow: 'Dejar de seguir',
   block: 'Bloquear',
   unblock: 'Desbloquear',
-};
-const tabs = {
-  friends: 'Amigos',
-  received: 'Solicitudes',
-  sent: 'Enviadas',
-  followers: 'Seguidores',
-  following: 'Siguiendo',
-  blocked: 'Bloqueados',
 };
 const roles = { owner: 'Fundador', mod: 'Moderador', member: 'Miembro', request: 'Solicitud', banned: 'Expulsado' };
 const when = (stamp) => new Date(stamp * 1000).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
@@ -88,144 +81,9 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     box(
       `<h2>Tu perfil de jugador</h2><p>Con un nombre público puedes hacer amigos, seguir a otros jugadores y participar en comunidades.</p>${editPrompt()}`,
     );
-  const actionsFor = (p, key) =>
-    (
-      ({ received: ['accept', 'decline'], sent: ['cancel'], blocked: ['unblock'], following: ['unfollow'] })[key] ||
-      []
-    )
-      .map((a) => rel(p.id, a))
-      .join('');
-  const profile = async (id, me, view) => {
-    if (!id && !me?.handle) return editHelp();
-    const p = await api('profile', { id: id || me.id });
-    const own = p.id === me?.id;
-    id = p.id;
-    view.look = p.avatar;
-    const playing = get().games.find((g) => g.id === p.playing);
-    const friends = p.friend
-      ? nav('mensajes/' + id, icon('message') + ' Mensaje', 'primary') + rel(p.id, 'remove')
-      : p.received
-        ? actionsFor(p, 'received')
-        : p.sent
-          ? rel(p.id, 'cancel')
-          : p.accepts
-            ? rel(p.id, 'ask')
-            : '';
-    return `<section class="surface profile-banner"><div class="profile-view"></div>
-      <div><h2>${markedName('@' + p.handle, p)}</h2>${p.userId ? `<small>ID de usuario · ${Number(p.userId)}</small>` : ''}${playing ? nav('juego/' + (playing.gameId || playing.id), 'Jugando a ' + esc(playing.title)) : p.online ? '<span class="online-tag">En línea</span>' : ''}<p>${esc(p.bio)}</p>
-      <div class="cluster counters">${['friends', 'followers', 'following'].map((k) => `<span><b>${p[k]}</b> ${tabs[k]}</span>`).join('')}</div>
-      <div class="cluster">${own ? nav('editar', 'Editar perfil', 'primary') + nav('avatar', 'Personalizar avatar') + nav('perfil/' + (p.userId || p.id), 'Enlace público') : me?.handle ? friends + rel(id, p.follows ? 'unfollow' : 'follow') + rel(id, 'block') + report('person', id) : editPrompt()}</div></div></section>`;
-  };
-  const symbols = ['game', 'bolt', 'trophy', 'group', 'build', 'heart', 'compass', 'star'];
-  const symbolNames = ['Mando', 'Rayo', 'Trofeo', 'Equipo', 'Cubo', 'Corazón', 'Brújula', 'Estrella'];
-  const badge = (c = {}) =>
-    `<span class="club-emblem" style="--ink:${colors[c.color || 0]}">${icon(symbols[c.emblem || 0])}</span>`;
-  const clubNav = (tab) =>
-    `<div class="subnav club-tabs">${[
-      ['comunidades', 'Descubrir'],
-      ['comunidades/mias', 'Mis comunidades'],
-      ['nueva', '+ Crear comunidad'],
-    ]
-      .map(([k, v]) => `<a href="#${k}" ${tab === k ? 'aria-current="page"' : ''}>${v}</a>`)
-      .join('')}</div>`;
-  const clubCard = (c, me) => `<article class="club-tile">
-    <a href="#comunidad/${c.id}"><div class="club-art" style="--ink:${colors[c.color]}">${badge(c)}</div>
-    <h2>${markedName(c.name, c, true)}</h2><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'} · ${c.private ? 'Con aprobación' : 'Abierta'}</small><p>${esc(c.about)}</p></a>
-    ${me?.handle && !c.role ? btn('join', c.private ? 'Solicitar acceso' : 'Unirme', c.id, '', 'primary') : nav('comunidad/' + c.id, c.role === 'request' ? 'Solicitud enviada' : c.role ? roles[c.role] + ' · Ver grupo' : 'Ver comunidad')}</article>`;
-  const aboutClub = (c = {}) =>
-    field('about', 'Descripción', 240, 2, esc(c.about || ''), true) +
-    `<fieldset class="emblem-picker"><legend>Insignia</legend>${symbols.map((s, i) => `<label title="${symbolNames[i]}"><input type="radio" name="emblem" value="${i}" aria-label="${symbolNames[i]}" ${(c.emblem || 0) === i ? 'checked' : ''}>${icon(s)}</label>`).join('')}</fieldset>
-    ${c.id ? '' : `<fieldset class="emblem-picker colors"><legend>Color de la comunidad</legend>${colors.map((s, i) => `<label style="--tint:${s}"><input type="radio" name="color" value="${i}" aria-label="${names[i]}" ${i === 0 ? 'checked' : ''}><span></span></label>`).join('')}</fieldset>`}
-    <label>Juego destacado<select name="game"><option value="">Ninguno</option>${get()
-      .games.map((g) => `<option value="${g.id}" ${c.game === g.id ? 'selected' : ''}>${esc(g.title)}</option>`)
-      .join('')}</select></label>` +
-    checkbox('private', 'Solicitar aprobación para entrar y reservar el muro a miembros', c.private);
-  const newClub = (me) =>
-    clubNav('nueva') +
-    (me?.handle
-      ? `<div class="club-create"><section class="surface">${form('newClub', field('name', 'Nombre de la comunidad', 40, 3) + aboutClub(), 'Crear comunidad')}</section>
-  <aside class="club-sample"><h2>Vista previa</h2><div data-sample></div><p>El nombre y el color se conservan al crear tu comunidad. Después podrás cambiar el emblema, la descripción, el juego y el acceso.</p></aside></div>`
-      : editHelp());
-  async function clubs(slug, key, me, q) {
-    const mine = slug === 'mias',
-      game = slug === 'juego' && get().games.find((g) => g.id === key);
-    const all = (await api('clubs', { query: q, mine, game: game?.id || '' })).list;
-    return (
-      clubNav(mine ? 'comunidades/mias' : 'comunidades') +
-      (mine && !me?.handle
-        ? editHelp()
-        : `<div class="club-search">${searchBox('Buscar comunidades', esc(q))}</div>
-   ${
-     mine
-       ? ''
-       : `<div class="by-game">${nav('comunidades', 'Todas', game ? '' : 'active')}${get()
-           .games.map((g) =>
-             nav(
-               'comunidades/juego/' + g.id,
-               `<img src="${esc(g.icon)}" alt="">${esc(g.title)}`,
-               g === game ? 'active' : '',
-             ),
-           )
-           .join('')}</div>`
-   }
-   ${
-     all.length
-       ? `<section class="club-grid">${all.map((c) => clubCard(c, me)).join('')}</section>`
-       : `<section class="blank-state">${icon('group')}<h2>${q || game ? 'Sin coincidencias' : mine ? 'Todavía no formas parte de una comunidad' : 'Crea la primera comunidad'}</h2>
-   <p>${q || game ? 'Prueba otro nombre o revisa todas las comunidades.' : 'Encuentra compañeros de juego, comparte estrategias y organiza partidas en el muro.'}</p>
-   ${mine || q || game ? nav('comunidades', 'Explorar comunidades', 'primary') : nav('nueva', 'Crear comunidad', 'primary')}</section>`
-   }`)
-    );
-  }
-  const member = (p, c, me) => {
-    const set = (role, label) => btn('seat', label, p.id, role);
-    const can = c.role === 'owner' || (c.role === 'mod' && p.role !== 'mod');
-    let tools = '';
-    if (can && p.id !== me.id && p.role !== 'owner') {
-      if (p.role === 'banned') tools = set('remove', 'Quitar bloqueo');
-      else if (p.role === 'request') tools = set('member', 'Aceptar') + set('remove', 'Rechazar');
-      else {
-        if (c.role === 'owner')
-          tools += p.role === 'mod' ? set('member', 'Quitar rol') : set('mod', 'Hacer moderador');
-        tools += set('remove', 'Expulsar') + set('banned', 'Bloquear');
-      }
-    }
-    return `<div class="member-row">${person(p)}<div class="cluster">${tools}</div></div>`;
-  };
-  const club = async (id, me) => {
-    const c = await api('club', { id }),
-      manage = c.role === 'owner' || c.role === 'mod',
-      inside = manage || c.role === 'member';
-    id = c.id;
-    const featured = get().games.find((g) => g.id === c.game);
-    const tools =
-      c.role === 'owner'
-        ? '<button class="btn" data-config>Administrar</button>'
-        : c.role
-          ? btn('leave', inside ? 'Salir del grupo' : 'Cancelar solicitud', id)
-          : btn('join', c.private ? 'Solicitar acceso' : 'Unirme', id, '', 'primary');
-    return `${clubNav('comunidades')}
-    <div class="club-hero" style="--ink:${colors[c.color]}">${badge(c)}<div><h2>${markedName(c.name, c, true)}</h2><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'} · ${c.private ? 'Con aprobación' : 'Abierta'} ${c.role ? ' · ' + roles[c.role] : ''}</small><p>${esc(c.about)}</p></div>
-    <div class="cluster">${me?.handle ? tools : editPrompt()}${c.role === 'owner' ? '' : report('club', id)}</div></div>
-    ${featured ? `<a href="#juego/${featured.gameId || featured.id}" class="featured-game"><img src="${esc(featured.icon)}" alt=""><div><small>Juego destacado</small><b>${esc(featured.title)}</b></div>${icon('play')}</a>` : ''}
-    ${c.role === 'owner' ? box('<details><summary>Ajustes de la comunidad</summary>' + form('editClub', aboutClub(c), 'Guardar cambios', id) + btn('deleteClub', 'Eliminar comunidad', id, '', 'minor') + '</details>') : ''}
-    ${
-      !inside && c.private
-        ? box('<p>Solo los miembros pueden ver el muro y la lista de participantes.</p>')
-        : `<div class="split">
-    <section class="stack"><h2>Muro</h2>
-    ${inside ? box(form('post', field('body', 'Comparte algo con la comunidad', 440, 1, '', true), 'Publicar', id)) : ''}
-    ${
-      c.posts
-        .map((post) =>
-          box(`<div class="cluster spread">${person(post.person)}<small>${when(post.stamp)}</small></div><p>${esc(post.body)}</p>
-    <div class="cluster">${manage || post.person.id === me?.id ? btn('erasePost', 'Borrar', post.id) : ''}${report('post', post.id)}</div>`),
-        )
-        .join('') || box('<p>Aún no hay publicaciones.</p>')
-    }</section>
-    <section class="stack"><h2>Miembros · ${c.members}</h2>${box(c.people.map((p) => member(p, c, me)).join(''))}</section></div>`
-    }`;
-  };
+  const badge = c => `<span class="club-emblem" style="--ink:${colors[c.color]}">${icon(['game','bolt','trophy','group','build','heart','compass','star'][c.emblem] || 'group')}</span>`;
+  const profile = (id,me,view)=>profilePage({id,me,view,get,api,editHelp,nav,rel,report,editPrompt,esc,badge});
+  // Las comunidades se cargan al entrar para no retrasar el resto del portal.
   async function create(me) {
     const instructions = `<div class="surface maker"><h2>Publica tu juego en ROME</h2><p>Prepara tu proyecto, prueba el juego en web y solicita una revisión.</p>
     <div class="cluster"><a href="../ROME-Studio/" class="btn primary">Descargar ROME Studio</a>
@@ -294,9 +152,11 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         : `<section class="blank-state">${icon('message')}<h2>Conversa con tus amigos</h2><p>Crea un perfil y añade amigos para compartir juegos y mensajes. El chat se activa solo si los dos lo permiten.</p>${editPrompt()}</section>`;
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
-    if (page === 'comunidades') return clubs(slug, key, me, q);
-    if (page === 'nueva') return newClub(me);
-    if (page === 'comunidad') return club(slug, me);
+    if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
+      const { communityPage } = await import('./comunidades.js?v=1');
+      return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
+        markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
+    }
     if (!me)
       return page === 'partida'
         ? box(
@@ -307,7 +167,13 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'editar')
       return (
         box(`<h2>Perfil público</h2><p>Los jugadores verán tu nombre, descripción y avatar. Evita compartir tu nombre real o datos de contacto.</p>
-        ${form('edit', field('handle', 'Nombre público · 3 a 24 letras, números o _', 24, 3, esc(me.handle || '')) + field('bio', 'Sobre mí', 160, 0, esc(me.bio), true) + checkbox('invites', 'Aceptar solicitudes de amistad', me.invites) + checkbox('chat', 'Activar mensajes privados con amigos', me.chat) + checkbox('online', 'Mostrar a mis amigos cuándo estoy en línea y en qué juego público estoy', me.showOnline) + '<small>El chat requiere que ambos lo activen. Los mensajes se guardan 30 días. Puedes bloquear o denunciar a alguien desde su perfil.</small>', 'Guardar perfil')}`) +
+        ${form('edit', field('handle', 'Nombre público · 3 a 24 letras, números o _', 24, 3, esc(me.handle || '')) + field('bio', 'Sobre mí', 160, 0, esc(me.bio), true) + checkbox('invites', 'Aceptar solicitudes de amistad', me.invites) + checkbox('chat', 'Activar mensajes privados con amigos', me.chat) + checkbox('online', 'Mostrar a mis amigos cuándo estoy en línea y en qué juego público estoy', me.showOnline) +
+          '<fieldset class="profile-visibility"><legend>Mostrar en mi perfil público</legend>' +
+          checkbox('showFriends', 'Amigos que también muestren su lista', me.showFriends) +
+          checkbox('showFavorites', 'Mis juegos públicos favoritos', me.showFavorites) +
+          checkbox('showGroups', 'Mis comunidades abiertas', me.showGroups) +
+          checkbox('showGames', 'Juegos públicos que administro', me.showGames) + '</fieldset>' +
+          '<small>El chat requiere que ambos lo activen. Los mensajes se guardan 30 días. Puedes bloquear o denunciar a alguien desde su perfil.</small>', 'Guardar perfil')}`) +
         nav('denuncias', 'Mis denuncias')
       );
     if (page === 'partida' && g) {
@@ -357,13 +223,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     const root = main.querySelector('.social-page');
     const tab = root.querySelector('.subnav [aria-current]');
     if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - 20;
-    const config = root.querySelector('[data-config]');
-    if (config)
-      config.onclick = () => {
-        const options = root.querySelector('details');
-        options.open = true;
-        options.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      };
+    // El módulo de comunidades instala sus controles después de crear el contenido.
     let busy = false;
     const again = () => show(page, slug, key, valid, q);
     const handle = async (fn) => {
@@ -384,27 +244,14 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (node('[data-editor]'))
       return dressing(node('[data-editor]'), { get, api, login, refresh, toast, esc, handle }, page, slug, q);
     if (node('[data-chat]'))
-      return chat(node('[data-chat]'), { api, me, slug, esc, toast, games: get().games, refresh, handle });
-    if (node('.profile-view')) preview(node('.profile-view'), view.look);
-    if (node('[data-sample]')) {
-      const f = node('[data-op="newClub"]');
-      const draw = () => {
-        const d = Object.fromEntries(new FormData(f));
-        node('[data-sample]').innerHTML = clubCard(
-          { ...d, id: '', members: 1, name: d.name || 'Tu comunidad', about: d.about || 'Escribe una descripción.' },
-          null,
-        );
-      };
-      f.addEventListener('input', draw);
-      node('[data-sample]').inert = true;
-      draw();
+      return mailbox(node('[data-chat]'), {api, me, slug, key, esc, toast, get, refresh, handle});
+    if (node('.profile-view')) {
+      preview(node('.profile-view'),view.look);
+      wireProfile(root,toast);
     }
-    root.addEventListener('input', (e) => {
-      if (!e.target.matches('[data-filter-friends]')) return;
-      const q = e.target.value.trim().toLowerCase().replace(/^@/, '');
-      for (const card of root.querySelectorAll('[data-who]')) card.hidden = !card.dataset.who.includes(q);
-      if (node('[data-no-friends]')) node('[data-no-friends]').hidden = !!node('[data-who]:not([hidden])');
-    });
+    if (page === 'amigos' || page === 'personas')
+      wirePeople(root,{api,reload,handle,again,valid,toast});
+    if (view.bindCommunity) view.bindCommunity(root, { handle, again, valid });
     root.addEventListener('submit', (e) => {
       e.preventDefault();
       const form = e.target,
@@ -425,7 +272,9 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       }
       handle(async () => {
         if (id) d.id = id;
-        if (op === 'edit') d.invites = !!d.invites;
+        if (op === 'edit') {
+          for (const name of ['invites','showFriends','showGroups','showFavorites','showGames']) d[name]=!!d[name];
+        }
         if (op === 'editClub' || op === 'newClub') {
           d.private = !!d.private;
           d.emblem = Number(d.emblem);
@@ -498,6 +347,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     });
   }
   return {
+    dock: desktopChat({ get, api, esc, toast, refresh, error }),
     home: (el) => strip(el, get(), esc, api),
     match: (page) => (Object.hasOwn(pages, page) ? pages[page] : null),
     show,

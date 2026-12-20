@@ -1,0 +1,1026 @@
+/* Inicio y perfiles */
+#friends-home {
+  position: relative;
+}
+#friends-home .faces-track {
+  gap: 7px;
+  padding: 10px 0 3px;
+}
+#friends-home .faces-track > :is(a, button) {
+  flex: 0 0 76px;
+  font-size: 12px;
+  gap: 5px;
+  text-align: center;
+}
+#friends-home .faces-track .face-ball {
+  width: 68px;
+  border: 0;
+}
+#friends-home .faces-track b {
+  font-size: 12px;
+  font-weight: 500;
+}
+#friends-home .faces-track small {
+  font-size: 11px;
+  line-height: 1.25;
+}
+#friends-home .faces-track .add-ball {
+  font-size: 44px;
+  font-weight: 230;
+  line-height: 1;
+}
+.face-ball.here:not(.in-game)::after {
+  background: #548bff;
+}
+.face-ball.here.in-game::after {
+  background: #4be8aa;
+}
+.friend-pop,
+.profile-more > div {
+  position: absolute;
+  z-index: 16;
+  min-width: 165px;
+  max-width: min(100%, 230px);
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--chrome);
+  box-shadow: 0 7px 22px #0006;
+  display: flex;
+  flex-direction: column;
+}
+.friend-pop a {
+  display: flex;
+  align-items: center;
+  padding: 9px;
+  gap: 9px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.friend-pop span,
+.profile-name h2,
+.profile-item b,
+.profile-friends :is(b, small),
+.person-id :is(small, strong, .who-game),
+.mail-row a > :is(span, small),
+.chat-dock .id-card b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.friend-pop .ico,
+.person-cell .ico,
+.people-filters .ico {
+  width: 17px;
+  height: 17px;
+}
+.friend-pop a:hover,
+.friend-pop a:focus-visible {
+  background: var(--hover);
+}
+#main > :is(.page-amigos, .page-personas, .page-perfil, .page-mensajes) {
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+  gap: 13px;
+  font-size: 13px;
+}
+#main > :is(.page-amigos, .page-personas, .page-mensajes) > h1 {
+  font-size: 23px;
+}
+#main > .page-perfil {
+  gap: 23px;
+}
+#main > .page-perfil:has(.profile-top) > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.page-perfil .profile-view .turntable {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 4;
+  min-height: 200px;
+  border-radius: 8px;
+  background: radial-gradient(ellipse 56% 140% at 50% 45%, #34384f, #1c2030);
+  box-shadow: none;
+}
+.page-perfil
+  .profile-view
+  :is(.floor-halo, .view-instruction, .rig-row, .view-tools, .switch-flat [aria-pressed='true']),
+.page-perfil .turntable::before {
+  display: none;
+}
+.page-perfil .profile-view .view-top {
+  display: flex;
+  flex-direction: row-reverse;
+  inset: 9px 9px auto auto;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.page-perfil .view-top .switch-flat,
+.page-perfil .view-top .viewport-btn {
+  background: #ffffff14;
+  border-radius: 6px;
+  padding: 0;
+  border: none;
+  color: var(--ink);
+}
+.page-perfil .view-top :is(.switch-flat button, .viewport-btn) {
+  width: 34px;
+  height: 34px;
+  min-width: 0;
+  padding: 0;
+  justify-content: center;
+  font-size: 12px;
+}
+.page-perfil .view-top :is(.switch-flat button, .viewport-btn):hover {
+  background: #ffffff28;
+}
+.page-perfil .view-top .ico {
+  width: 14px;
+  height: 14px;
+}
+.profile-identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px 10px;
+}
+.profile-identity > .face-ball {
+  width: 96px;
+  margin-top: -16px;
+  border: 2px solid var(--line);
+}
+.profile-name {
+  min-width: 0;
+  padding-top: 2px;
+}
+.page-perfil .profile-name h2 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+.profile-name small {
+  font-size: 12px;
+}
+.profile-name p {
+  margin-top: 4px;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+.profile-numbers,
+.profile-actions,
+.profile-actions > div,
+.profile-playing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.profile-actions {
+  grid-column: 3;
+  grid-row: 1/3;
+  flex-direction: column;
+  align-items: end;
+  margin-top: 14px;
+}
+.profile-actions > div {
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.profile-actions .btn,
+.page-perfil .profile-more summary,
+.profile-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 11px;
+  margin: 0;
+  line-height: 1.25;
+}
+.page-perfil .profile-more summary,
+.profile-status {
+  background: var(--panel);
+  padding: 7px;
+  list-style: none;
+  cursor: pointer;
+}
+.page-perfil .profile-more summary::-webkit-details-marker {
+  display: none;
+}
+.page-perfil .profile-more[open] summary {
+  margin: 0;
+  background: var(--hover);
+}
+.profile-more {
+  position: relative;
+}
+.profile-more > div {
+  top: calc(100% + 4px);
+  right: 0;
+  gap: 0;
+}
+.profile-more > div :is(.btn:not(.primary), .btn.primary, button, small) {
+  text-align: left;
+  padding: 8px 10px;
+  background: transparent;
+  font-size: 12px;
+  border-radius: 5px;
+  color: var(--ink);
+  justify-content: start;
+  font-weight: 450;
+}
+.profile-more > div :is(button, .btn):hover {
+  background: var(--hover);
+}
+.profile-more > div small {
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.profile-playing {
+  max-width: 245px;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--chrome);
+}
+.profile-playing img {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+}
+.profile-playing .ico {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}
+.profile-numbers {
+  grid-column: 1/3;
+  flex-wrap: wrap;
+}
+.profile-numbers > *,
+.people-filters > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--panel);
+  border-radius: 99px;
+  padding: 5px 10px;
+  line-height: 1.25;
+  font-size: 12px;
+}
+.profile-numbers a:hover,
+.people-filters a:hover,
+.people-filters button:hover,
+.people-header a:hover {
+  background: var(--hover);
+}
+.profile-shelf {
+  min-width: 0;
+}
+.page-perfil .profile-shelf h2,
+#main .people-header h2 {
+  font-size: 16px;
+  font-weight: 590;
+}
+.profile-shelf h2 a:hover {
+  color: var(--accent-text);
+}
+.profile-swipe {
+  position: relative;
+}
+.profile-swipe button {
+  position: absolute;
+  z-index: 2;
+  top: 47px;
+  background: #131728d9;
+  border: 1px solid var(--line);
+  width: 30px;
+  height: 30px;
+  line-height: 1;
+  font-size: 23px;
+  color: var(--ink);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.profile-swipe button:hover {
+  background: var(--hover);
+}
+.profile-swipe button:first-child {
+  left: -10px;
+}
+.profile-swipe button:last-child {
+  right: -10px;
+}
+.profile-track {
+  overflow-x: auto;
+  display: flex;
+  gap: 13px;
+  margin-top: 10px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.profile-track > a {
+  min-width: 0;
+  flex: 0 0 117px;
+  scroll-snap-align: start;
+}
+.profile-track > a:focus-visible {
+  outline-offset: -2px;
+}
+.profile-item > span {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background: #31354a;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.profile-item > span :is(img, canvas, .character, .club-emblem) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-item b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 12px;
+  white-space: normal;
+  font-weight: 520;
+  line-height: 1.3;
+}
+.profile-item small {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 11px;
+}
+.profile-item small .ico {
+  width: 12px;
+  height: 12px;
+}
+.profile-item small .ico.star {
+  color: #ffd264;
+}
+.profile-item:hover > span {
+  background: var(--hover);
+  filter: brightness(1.1);
+}
+.profile-friends .profile-track {
+  gap: 6px;
+}
+.profile-friends .profile-track > a {
+  flex: 0 0 84px;
+  text-align: center;
+}
+.profile-friends .face-ball {
+  width: 68px;
+  margin: 2px auto 6px;
+}
+.profile-friends :is(b, small) {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+.profile-friends .profile-swipe button {
+  top: 21px;
+}
+.profile-visibility {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+}
+.profile-visibility legend {
+  padding: 0 5px;
+  font-weight: 600;
+}
+
+/* Amistades y búsqueda de jugadores */
+.people-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--panel);
+}
+.people-nav a {
+  text-align: center;
+  justify-content: center;
+  padding: 7px 1px;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 460;
+  border-bottom: 2px solid transparent;
+  overflow-wrap: normal;
+}
+.people-nav a:hover {
+  border-color: var(--muted);
+}
+.people-nav a[aria-current='page'] {
+  border-color: var(--ink);
+  font-weight: 550;
+}
+.people-header,
+.people-filters,
+.person-actions,
+.mail-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.people-header {
+  padding-inline: 5px;
+  min-height: 29px;
+}
+.people-header h2 {
+  margin-right: auto;
+}
+.people-header :is(button, a) {
+  font-size: 12px;
+  background: var(--panel);
+  border-radius: 5px;
+  padding: 4px 7px;
+}
+.people-header button:hover {
+  background: var(--hover);
+}
+.people-header .inline-search {
+  margin-left: auto;
+  max-width: 225px;
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 4px 7px;
+  min-height: 29px;
+}
+.people-header .inline-search :is(input, .ico) {
+  font-size: 13px;
+  min-height: 0;
+  padding: 0;
+  height: 18px;
+}
+.people-header .inline-search .ico {
+  width: 15px;
+}
+.people-filters {
+  padding-inline: 5px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.people-filters a:first-of-type {
+  margin-left: auto;
+}
+.people-filters [aria-pressed='true'],
+.person-actions .btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(255px, 100%), 1fr));
+  gap: 9px 7px;
+  padding-inline: 4px;
+}
+.person-cell {
+  padding: 9px;
+  background: var(--panel);
+  display: grid;
+  gap: 0 9px;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-content: start;
+  min-height: 90px;
+}
+.person-cell .face-ball {
+  width: 72px;
+}
+.person-id {
+  min-width: 0;
+  align-self: start;
+}
+.person-id :is(small, strong, .who-game) {
+  display: block;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.person-id strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.person-id a:hover strong {
+  text-decoration: underline;
+}
+.person-id .who-game .ico {
+  width: 10px;
+  height: 10px;
+}
+.person-chat {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+}
+.person-chat span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.person-chat:hover {
+  background: var(--hover);
+}
+.person-actions {
+  grid-column: 1/-1;
+  margin: 16px 4px 0;
+}
+.person-actions .btn {
+  font-size: 12px;
+  padding: 5px 4px;
+  min-height: 29px;
+  line-height: 1.2;
+  border-radius: 6px;
+  font-weight: 480;
+  flex: 1;
+}
+.person-actions .btn:not(.primary) {
+  background: transparent;
+  border: 1px solid var(--muted);
+}
+.person-actions .btn.primary:hover {
+  background: #e2dffa;
+}
+
+/* Buzón, conversaciones y ventanas de escritorio */
+#main > .page-mensajes {
+  max-width: 710px;
+  position: relative;
+}
+#main > .page-mensajes:not(:has([data-thread])) > h1 {
+  display: block;
+}
+#main > .page-mensajes:has([data-thread]) {
+  max-width: 900px;
+}
+#main > .page-mensajes {
+  gap: 9px;
+}
+#main > .page-mensajes .people-nav {
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  gap: 8px;
+}
+.page-mensajes .people-nav a {
+  padding-block: 10px;
+}
+.page-mensajes .mail-new {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 13px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+.page-mensajes .mail-new .ico,
+.mail-shortcuts .ico {
+  width: 16px;
+  height: 16px;
+}
+.mail-controls,
+.mail-controls label,
+.mail-pages,
+.mail-row,
+.mail-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mail-controls {
+  padding: 17px 12px;
+  flex-wrap: wrap;
+}
+.mail-controls:empty {
+  padding: 8px;
+}
+.mail-controls label {
+  margin-right: 6px;
+  cursor: pointer;
+}
+.mail-controls input,
+.mail-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+.mail-controls button,
+.mail-pages > * {
+  background: var(--panel);
+  padding: 7px 8px;
+  line-height: 1.3;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.mail-controls button:enabled:hover,
+.mail-pages a:hover {
+  background: var(--hover);
+}
+.mail-pages {
+  margin-left: auto;
+  gap: 2px;
+}
+.mail-pages > * {
+  background: transparent;
+}
+.mail-pages span {
+  color: var(--muted);
+}
+.mail-pages [aria-current] {
+  background: #423d8f;
+  color: var(--ink);
+}
+.mail-list {
+  background: var(--chrome);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.mail-row {
+  padding: 0 13px;
+  min-height: 63px;
+  gap: 17px;
+}
+.mail-row:hover,
+.mail-row:focus-within,
+.mail-row:has(input:checked) {
+  background: var(--panel);
+}
+.mail-row > a {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 15px;
+  padding-block: 10px;
+  min-width: 0;
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mail-row :is(.face-ball, img) {
+  grid-row: 1/3;
+  width: 28px;
+}
+.mail-row img {
+  height: 28px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.mail-row a > span:last-child {
+  grid-column: 2/-1;
+}
+.mail-row a > small {
+  max-width: 115px;
+}
+.mail-row time {
+  font-size: 11px;
+}
+.mail-row.is-unread a {
+  color: var(--ink);
+  font-weight: 550;
+}
+.mail-row.is-unread {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.mail-policy {
+  display: block;
+  padding-top: 10px;
+  text-align: center;
+}
+.mail-shortcuts {
+  margin-bottom: 10px;
+  justify-content: space-between;
+}
+.mail-shortcuts a:hover {
+  color: var(--accent-text);
+}
+
+.chat-dock {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  position: fixed;
+  z-index: 28;
+  right: 16px;
+  bottom: 0;
+  max-width: calc(100vw - 32px);
+  font-size: 13px;
+  pointer-events: none;
+}
+body.playing .chat-dock,
+body[data-page='mensajes'] .chat-dock {
+  display: none;
+}
+.dock-overview,
+.dock-window {
+  border-radius: 11px 11px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--chrome);
+  box-shadow: 0 4px 20px #0005;
+  pointer-events: auto;
+}
+.dock-overview {
+  flex: none;
+  width: 214px;
+}
+.dock-overview:has(.dock-picker:not([hidden])) {
+  width: 270px;
+}
+.dock-bar,
+.dock-bar button,
+.dock-controls {
+  display: flex;
+  align-items: center;
+}
+.dock-bar button {
+  height: 36px;
+  padding-inline: 11px;
+  gap: 7px;
+}
+.dock-bar button:first-child {
+  flex: 1;
+  font-weight: 600;
+}
+.dock-bar button:hover,
+.dock-controls :is(a, button):hover {
+  background: var(--hover);
+}
+.dock-bar .ico,
+.dock-controls .ico,
+.chat-dock .chat-empty .ico {
+  width: 16px;
+  height: 16px;
+}
+.dock-bar [data-unread] {
+  position: static;
+}
+.dock-picker .talk,
+.dock-window .threads,
+.dock-window .chat-top .text-link,
+.dock-picker .threads .split-head {
+  display: none;
+}
+.chat-dock .messenger {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: min(430px, calc(100dvh - 116px));
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.chat-dock .threads,
+.chat-dock .talk {
+  display: flex;
+  flex: 1;
+}
+.chat-dock .dock-picker .talk,
+.chat-dock .dock-window .threads {
+  display: none;
+}
+.chat-dock .threads {
+  padding: 7px;
+  border: 0;
+}
+.chat-dock .threads-list a {
+  padding: 8px;
+}
+.chat-dock .threads-list :is(small, strong) {
+  font-size: 12px;
+}
+.chat-dock .threads-list .face-ball {
+  width: 38px;
+}
+.chat-dock .inline-search {
+  height: 32px;
+  min-height: 0;
+  padding: 0 7px;
+}
+.chat-dock .inline-search input {
+  font-size: 13px;
+}
+.dock-window {
+  position: relative;
+  width: 318px;
+  min-width: 269px;
+}
+.dock-controls {
+  position: absolute;
+  right: 6px;
+  top: 7px;
+}
+.dock-controls :is(button, a) {
+  padding: 6px;
+  display: flex;
+  border-radius: 5px;
+}
+.dock-window .chat-top {
+  min-height: 43px;
+  padding: 5px 74px 5px 8px;
+}
+.dock-window .chat-top .face-ball {
+  width: 31px;
+}
+.dock-window .chat-top .id-card {
+  display: flex;
+  gap: 8px;
+}
+.dock-window .chat-lines {
+  padding: 10px;
+  gap: 10px;
+}
+.dock-window .line {
+  max-width: 89%;
+}
+.dock-window .bubble {
+  padding: 8px 11px;
+}
+.dock-window small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.dock-window .chat-empty {
+  padding: 8px;
+}
+.dock-window .chat-empty h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.dock-window .composer {
+  gap: 5px;
+  padding: 8px;
+}
+.dock-window .composer :is(input, select, button) {
+  height: 35px;
+  min-height: 0;
+  padding: 6px;
+  font-size: 13px;
+  min-width: 0;
+}
+.dock-window .composer select {
+  width: 74px;
+}
+.dock-window .composer .btn {
+  padding: 6px 10px;
+}
+.dock-window .composer .ico {
+  width: 16px;
+  height: 16px;
+}
+@media (min-width: 900px) and (hover: hover) {
+  .person-cell:not(:hover, :focus-within) .person-chat {
+    opacity: 0;
+  }
+  .profile-view:not(:hover, :focus-within) [data-view='pause'] {
+    opacity: 0;
+  }
+}
+@media (max-width: 899px) {
+  .chat-dock {
+    display: none;
+  }
+  .profile-identity > .face-ball {
+    width: 82px;
+  }
+}
+@media (max-width: 670px) {
+  .profile-identity {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .profile-name {
+    padding-top: 7px;
+  }
+  .profile-actions {
+    grid-row: auto;
+    grid-column: 1/-1;
+    margin: 0;
+    align-items: stretch;
+  }
+  .profile-actions > div {
+    justify-content: start;
+  }
+  .profile-actions .btn {
+    flex: auto;
+  }
+  .profile-playing {
+    max-width: none;
+  }
+  .profile-track > a {
+    flex-basis: 98px;
+  }
+  .profile-friends .profile-track > a {
+    flex-basis: 74px;
+  }
+  .profile-swipe button {
+    top: 34px;
+  }
+  #friends-home .faces-track {
+    gap: 6px;
+  }
+  #friends-home .faces-track > :is(a, button) {
+    flex-basis: 72px;
+  }
+  #friends-home .faces-track .face-ball {
+    width: 62px;
+  }
+  .mail-controls {
+    padding: 12px 3px;
+    gap: 5px;
+  }
+  .mail-controls button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .mail-row {
+    padding: 0 9px;
+    gap: 9px;
+  }
+  .mail-row > a {
+    gap: 4px 8px;
+  }
+  .mail-row a > span small {
+    display: none;
+  }
+  .people-filters a:first-of-type {
+    margin-left: 0;
+  }
+}
+@media (max-width: 510px) {
+  #main > .page-amigos h1,
+  #main > .page-personas h1 {
+    font-size: 21px;
+  }
+  #main .people-header h2 {
+    font-size: 14px;
+  }
+  .people-header .inline-search {
+    max-width: 52%;
+  }
+  .people-header {
+    padding-inline: 0;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .people-nav a {
+    font-size: clamp(10px, 2.9vw, 13px);
+    padding-block: 10px;
+  }
+  .people-grid,
+  .people-filters {
+    padding: 0;
+  }
+  .people-filters > *,
+  .profile-numbers > * {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .people-filters button {
+    min-height: 28px;
+  }
+  .person-actions .btn {
+    min-height: 34px;
+  }
+  .mail-pages {
+    flex-basis: 100%;
+    justify-content: end;
+  }
+  .mail-controls label {
+    flex-basis: 100%;
+  }
+  .mail-controls button {
+    flex: auto;
+  }
+  .page-perfil .profile-name h2 {
+    font-size: 18px;
+  }
+  .profile-actions .btn {
+    min-height: 36px;
+  }
+}

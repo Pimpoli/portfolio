@@ -32,7 +32,11 @@
     <link rel="stylesheet" href="./creator.css?v=1" />
     <link rel="stylesheet" href="./badges.css?v=1" />
     <link rel="stylesheet" href="./inicio.css?v=1" />
-    <script type="module" src="./app.js?v=32-meteor4"></script>
+    <link rel="stylesheet" href="./portal.css?v=1" />
+    <link rel="stylesheet" href="./perfiles.css?v=1" />
+    <link rel="stylesheet" href="./vestidor.css?v=1" />
+    <link rel="stylesheet" href="./comunidades.css?v=1" />
+    <script type="module" src="./app.js?v=33"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -96,7 +100,7 @@
           autocomplete="off"
         />
         <button data-act="clear" aria-label="Borrar búsqueda"><i data-icon="close"></i></button>
-        <kbd>/</kbd>
+        <kbd>/</kbd><div id="query-list" class="popmenu" hidden></div>
       </div>
       <a class="square find" href="#descubrir" data-act="find" aria-label="Buscar en ROME"><i data-icon="search"></i></a>
       <div class="right">
@@ -104,12 +108,13 @@
           <i data-icon="bell"></i><span class="count-dot" hidden></span>
         </button>
         <div id="notices" class="popmenu" aria-label="Notificaciones" role="group" hidden>
-          <strong>Notificaciones</strong>
+          <div class="notice-title"><strong>Notificaciones</strong><a href="#configuracion/notificaciones" aria-label="Configurar notificaciones"><i data-icon="settings"></i></a></div>
+          <div id="notice-feed"></div>
           <a href="#amigos/received"><i data-icon="follow"></i>Solicitudes de amistad<span class="count-dot" hidden></span></a>
           <a href="#mensajes"><i data-icon="message"></i>Mensajes<span data-unread hidden></span></a>
           <a href="#biblioteca/avisos"><i data-icon="bell"></i>Avisos de juegos</a>
         </div>
-        <a href="#mercado" id="header-stars" title="Estrellas disponibles · Ir al mercado" hidden>
+        <a href="#configuracion/estrellas" id="header-stars" title="Estrellas disponibles" hidden>
           <i data-icon="star"></i><b></b>
         </a>
         <button class="discord" id="account" data-act="account">
@@ -119,12 +124,12 @@
           <i data-icon="settings"></i>
         </button>
         <div id="settings" class="popmenu" hidden>
+          <a href="#configuracion">Configuración</a>
           <button data-act="account">Mi cuenta</button>
-          <a href="#perfil">Mi perfil</a>
-          <a href="#denuncias">Denuncias</a>
+          <a href="#configuracion/seguridad">Ayuda y seguridad</a>
           <button data-act="graphics">API gráfica</button>
-          <button data-act="privacy">Privacidad</button>
-          <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
+          <a href="#denuncias" id="reports-link" hidden>Denuncias</a>
+          <button data-act="switch" class="only-logged">Cambiar de cuenta</button>
           <button data-act="logout" class="only-logged">Cerrar sesión</button>
         </div>
       </div>
@@ -134,7 +139,7 @@
     <aside id="sidebar" aria-label="Menú">
       <button class="identity" data-act="account">
         <span class="avatar" data-face><i data-icon="user"></i></span>
-        <strong>Invitado</strong>
+        <span class="side-name"><strong>Invitado</strong><small></small></span><i data-icon="downchev"></i>
       </button>
       <nav aria-label="Principal">
         <a href="#inicio">
@@ -146,11 +151,13 @@
           Destacados
         </a>
         <a href="#perfil"><i data-icon="user"></i>Perfil</a>
+        <a href="#plus"><i data-icon="star"></i>ROME Plus</a>
         <a href="#mensajes" class="chat-link"><i data-icon="message"></i>Mensajes <span data-unread hidden></span></a>
         <a href="#amigos"><i data-icon="group"></i>Amigos <span id="requests" hidden></span></a>
-        <a href="#comunidades"><i data-icon="follow"></i>Comunidades</a>
         <a href="#avatar"><i data-icon="build"></i>Avatar</a>
         <a href="#inventario"><i data-icon="inventory"></i>Inventario</a>
+        <a href="#intercambio"><i data-icon="share"></i>Intercambiar</a>
+        <a href="#comunidades"><i data-icon="follow"></i>Comunidades</a>
         <a href="#mercado"><i data-icon="store"></i>Mercado</a>
         <a href="#crear"><i data-icon="game"></i>Crear</a>
         <a href="#biblioteca/avisos">
@@ -189,12 +196,20 @@
         </a>
       </nav>
       <div class="sidefoot">
+        <a href="#configuracion">Configuración</a>
         <button data-act="graphics">API gráfica</button>
           <button data-act="privacy">Privacidad</button>
         <a href="../">PimpoliDev</a>
       </div>
     </aside>
     <main id="main" tabindex="-1"><div class="loading">Cargando juegos…</div></main>
+    <footer id="portal-footer">
+      <nav aria-label="Pie de página"><a href="../">Quiénes somos</a><a href="#creador/rocket-meteor">Rocket Meteor</a>
+        <a href="../ROME-Studio/">ROME Studio</a><a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
+        <a href="#configuracion/seguridad">Seguridad</a><button data-act="privacy">Privacidad</button>
+        <a href="#configuracion/navegador">Preferencias del navegador</a></nav>
+      <div><span>Español</span> © Rocket Meteor · ROME Games</div>
+    </footer>
     <noscript>Activa JavaScript en tu navegador para jugar.</noscript>
     <nav class="mobile-links" aria-label="Accesos rápidos">
       <a href="#inicio">

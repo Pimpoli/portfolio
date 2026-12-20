@@ -1,11 +1,14 @@
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=7-meteor4';
+import {socialPages} from './social-ui.js?v=8';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=5';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=2';
 import {cloudOn} from './launch.js?v=7-meteor4';
 import { request, authorize, mediaUrl } from './api.js?v=4';
+import { portalAccount, browserTheme, inboxSettings } from './preferencias.js?v=1';
+import { paintItems } from './items.js?v=2';
 import { icon } from './icons.js?v=7';
 
+browserTheme();
 const $ = (s) => document.querySelector(s);
 const main = $('#main'),
   search = $('input[type=search]'),
@@ -128,17 +131,12 @@ function slideShown(slides) {
     else v.pause();
   });
 }
-function cardStats(g) {
-  const s = likes(g);
-  const score = best(g);
-  const record = score
-    ? `<span class="high-score" title="Tu récord en este dispositivo">${icon('trophy')}${num(score)} pts</span>`
-    : '';
-  const rating =
-    !social.offline && s.up + s.down
-      ? `<span title="${s.up} a favor, ${s.down} en contra">${icon('up')}${rate(g)}</span>`
-      : '';
-  return `${record}${rating}<span class="weight" title="Descarga">${icon('download')}${size(g)}</span>`;
+function cardStats(g, wide = false) {
+  const {up, down} = likes(g);
+  const visits = social.plays?.[g.id];
+  const value = rate(g).replace(' %','%');
+  const rating = `<span title="${up} a favor, ${down} en contra">${icon('up')}${wide && up + down ? 'Valoración de ' : ''}${value}</span>`;
+  return wide || !visits ? rating : rating + `<span title="Jugando ahora">${icon('user')}${num(visits.live)}</span>`;
 }
 // kind: '' normal, 'size' con el peso encima de la portada, 'simple' solo portada y nombre
 function tile(g, kind = '') {
@@ -146,7 +144,7 @@ function tile(g, kind = '') {
       <a class="tile-link" href="${link(g)}">
         <div class="thumb">${art(g, kind !== 'wide')}${kind === 'size' ? `<span class="mb">${size(g)}</span>` : ''}<span data-saved="${g.id}" ${pref(g).favorite ? '' : 'hidden'}>${icon('star')}</span></div>
         <h3>${escape(g.title)}</h3>
-        ${kind === 'simple' ? '' : `<div class="meta" data-stats="${g.id}">${cardStats(g)}</div>`}
+        ${kind === 'simple' ? '' : `<div class="meta" data-stats="${g.id}">${cardStats(g, kind === 'wide')}</div>`}
       </a>
       <a href="#jugar/${g.gameId || g.id}" class="quick" aria-label="Jugar a ${escape(g.title)}" title="Jugar a ${escape(g.title)}">${icon('play')}</a>
     </article>`;
@@ -176,6 +174,10 @@ function arrows() {
 }
 function sorted(list, by) {
   list = [...list];
+  if (by === 'tendencia' || by === 'activos') {
+    const field = by === 'activos' ? 'live' : 'visits';
+    list.sort((a,b)=>(social.plays?.[b.id]?.[field]||0)-(social.plays?.[a.id]?.[field]||0));
+  }
   if (by === 'nombre') list.sort((a, b) => a.title.localeCompare(b.title, 'es'));
   if (by === 'votos') list.sort((a, b) => likes(b).up - likes(a).up);
   if (by === 'peso') list.sort((a, b) => a.bytes - b.bytes);
@@ -193,35 +195,38 @@ function home() {
     <h1>Inicio</h1>
     <section id="friends-home" aria-label="Amigos"></section>
     <section class="recs">
-      <div class="shelf-head"><h2>Recomendados para ti</h2>${more('#descubrir')}</div>
-      <div class="grid wide-grid">${picks.map((g) => tile(g, 'wide')).join('')}</div>
+      <div class="shelf-head"><h2>Recomendadas para ti</h2></div>
+      <div class="grid wide-grid">${picks.slice(0,12).map((g) => tile(g, 'wide')).join('')}</div>
     </section>
-    ${shelf('Continuar', history, more('#biblioteca'), { kind: 'simple', cls: 'squares' })}
-    <details id="home-chat" hidden>
-      <summary>${icon('message')} Chat <span data-unread hidden></span>${icon('downchev')}</summary>
-      <div class="chat-shortcuts"></div>
-      <a href="#mensajes">Abrir mensajes <span aria-hidden="true">›</span></a>
-    </details>
+    ${shelf('Continuar', history, more('#biblioteca'), { cls: 'squares' })}
+    <div id="personal-rows"></div>
+    ${picks.length>12?`<section class="recs"><h2>Recomendadas para ti</h2><div class="grid wide-grid">${picks.slice(12).map(g=>tile(g,'wide')).join('')}</div></section>`:''}
   </div>`;
   const el = $('#friends-home');
-  const chat = $('#home-chat');
-  chat.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      chat.open = false;
-      chat.querySelector('summary').focus();
-    }
-  });
   initialState.then(() => {
     if (!el.isConnected) return;
     counts();
     community.home(el);
+    homeRows();
   });
   arrows();
 }
 
+function homeRows() {
+  const rows = $('#personal-rows');
+  if (!rows) return;
+  const favorites = games.filter(g => pref(g).favorite);
+  const followed = games.filter(follows);
+  const playing = games.filter(g => social.plays?.[g.id]?.live).sort((a,b)=>social.plays[b.id].live-social.plays[a.id].live);
+  rows.innerHTML = shelf('Favoritas',favorites,more('#biblioteca/favoritos'),{cls:'squares'})
+    + shelf('Más jugadas ahora',playing,more('#descubrir'),{cls:'squares'})
+    + shelf('De creadores que sigues',followed,more('#biblioteca/siguiendo'),{cls:'squares'});
+  rows.hidden = !rows.children.length;
+  arrows();
+}
 const deviceNames = { todos: 'Todos', pc: 'PC', movil: 'Móvil' };
 const saveNames = { todos: 'Cualquiera', guarda: 'Se guarda sola' };
-const sorts = { orden: 'Sugeridos', nombre: 'Nombre', votos: 'Más me gusta', peso: 'Menor tamaño', nuevos: 'Más nuevos' };
+const sorts = { orden: 'Sugeridos', tendencia:'Visitas', activos:'En línea', nombre: 'Nombre', votos: 'Más me gusta', peso: 'Menor tamaño', nuevos: 'Más nuevos' };
 // Solo los pesos que dejan algun juego
 const weights = () => [10, 30, 50, 100].filter((n) => games.some((g) => g.bytes <= n * MB));
 function fits(g) {
@@ -271,26 +276,27 @@ function discover(category = '') {
   const genreOptions = { '': 'Todos', ...Object.fromEntries(tags.map((t) => [categories[t], t])) };
   const weightOptions = { 0: 'cualquiera', ...Object.fromEntries(weights().map((n) => [n, 'hasta ' + n + ' MB'])) };
   const active = [filters.device !== 'todos', !!filters.weight, filters.save !== 'todos', !!genre].filter(Boolean).length;
-  if(games.length<5)view='rejilla';
-  const viewButton = games.length<5?'':`<button class="pill view" data-act="view">${view === 'filas' ? 'Ver en rejilla' : 'Ver en filas'}</button>`;
+  const viewButton = `<button class="pill view" data-act="view">${view === 'filas' ? 'Ver en rejilla' : 'Ver en filas'}</button>`;
   const seeAll = (by) => `<button class="more" data-act="grid" data-sort="${by}">Ver todo</button>`;
   let body = '';
   if (!list.length)
     body = empty('search', 'Sin juegos con estos filtros', 'Prueba con otro dispositivo, género o peso.', '<button class="btn" data-act="reset">Quitar filtros</button>');
   else if (view === 'rejilla') body = grid(sorted(list, sortBy), 'size');
   else {
-    // Solo las listas que salen de los datos que hay: votos, fecha, peso y genero
-    const voted = list.filter((g) => likes(g).up);
-    if (!social.offline && voted.length)
-      body += shelf('Más me gusta', sorted(voted, 'votos'), seeAll('votos'), { hint: 'Los que tienen más votos a favor', kind: 'size' });
-    body += shelf('Nuevos en ROME Games', sorted(list, 'nuevos'), seeAll('nuevos'), { hint: 'Los últimos juegos en llegar', kind: 'size' });
-    body += shelf('Más ligeros', sorted(list, 'peso'), seeAll('peso'), { hint: 'Los de menor descarga, para jugar con datos', kind: 'size' });
-    if (!genre)
+    const visited = list.filter(g=>social.plays?.[g.id]?.visits);
+    const activeNow = list.filter(g=>social.plays?.[g.id]?.live);
+    const voted = list.filter(g=>likes(g).up);
+    if (visited.length) body += shelf('Que marcan tendencia', sorted(visited,'tendencia'), seeAll('tendencia'), {hint:'Ordenadas por visitas registradas en ROME'});
+    body += shelf('Prometedoras', sorted(list,'nuevos'), seeAll('nuevos'), {hint:'Los lanzamientos más recientes'});
+    body += shelf('Más jugadas ahora', sorted(activeNow,'activos'),seeAll('activos'),{hint:'Sesiones activas en este momento'});
+    body += shelf('Mejor valoradas',sorted(voted,'votos'),seeAll('votos'),{hint:'Juegos con más votos a favor'});
+    if (list.length > 4) body += shelf('Más ligeras', sorted(list,'peso'),seeAll('peso'),{hint:'Juegos de menor descarga'});
+    if (!genre && tags.length > 1)
       for (const name of tags)
-        body += shelf(name, list.filter((g) => g.genre === name), more('#descubrir/' + categories[name], ' data-act="grid"'), { hint: 'Juegos de ' + name, kind: 'size' });
+        body += shelf(name, list.filter(g=>g.genre===name), more('#descubrir/'+categories[name], ' data-act="grid"'), {hint:'Juegos de '+name});
   }
   main.innerHTML = `<div class="discover">
-    <div class="discover-top"><h1>Descubrir</h1>
+    <div class="discover-top"><h1>Destacadas</h1>
       <div class="pills desk">
         ${pill('Dispositivo', 'device', deviceNames, filters.device)}
         ${pill('Género', 'genre', genreOptions, slug)}
@@ -387,6 +393,11 @@ function library(key) {
         'La comunidad no está disponible en este momento.',
         '<button class="btn" data-act="reload">Reintentar</button>'
       );
+    if (key==='avisos' && social.provider!=='discord') {
+      const enabled=games.filter(g=>localAlert(g));
+      if(!enabled.length)return empty('bell','Sin avisos activos','Pulsa Notificar en un juego para recibir sus novedades en la campana de este navegador.',toGames);
+      return `<p>Juegos con avisos en este navegador</p>${enabled.map(g=>`<div class="author"><a href="${link(g)}"><div class="mini-cover">${art(g,true)}</div>${escape(g.title)}</a><button class="btn" data-act="local-alerts" data-game="${g.id}">Silenciar</button></div>`).join('')}`;
+    }
     if (!logged()) return empty(...gate[key], loginButton);
     if (key === 'siguiendo') {
       const authors = games.filter(
@@ -402,7 +413,6 @@ function library(key) {
           );
     }
     if (key === 'avisos') {
-      if (social.provider!=='discord')return empty('bell','Avisos de Discord','Para recibir avisos por mensaje privado necesitas entrar con Discord. Puedes seguir a creadores y guardar favoritos con tu cuenta actual.',toGames);
       const list = games.filter((g) => pref(g).alerts);
       return list.length
         ? `<p>Rocket Meteor te avisará por Discord de las actualizaciones y eventos de estos juegos.</p>${list
@@ -459,6 +469,10 @@ function badges(list) {
       )
       .join('')}</div>`;
 }
+function localAlert(g) {
+  try { return Number(localStorage.getItem('rome.alert.'+(social.profile?.id||'guest')+'.'+g.id))||0; }
+  catch {return 0;}
+}
 function actions(g) {
   const share = `<button class="ghost share-btn" data-act="share" aria-label="Compartir juego" title="Compartir">${icon('share')}</button>`;
   if (social.offline)
@@ -466,60 +480,82 @@ function actions(g) {
   const { up, down, favorites } = likes(g),
     total = up + down,
     s = pref(g);
+  const local = social.provider!=='discord';
+  const alerts = local?!!localAlert(g):!!s.alerts;
   return `<div class="ghosts">
     <button class="ghost" data-act="favorite" aria-pressed="${!!s.favorite}" title="${s.favorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}">${icon('favorite')}<span class="count" title="${num(favorites)} favoritos">${num(favorites)}</span><span class="label">${s.favorite ? 'En favoritos' : 'Favorito'}</span></button>
-    <button class="ghost" ${logged()&&social.provider!=='discord'?'hidden':''} data-act="alerts"  aria-pressed="${!!s.alerts}">${icon('bell')}${s.alerts ? 'Avisos activos' : 'Avisarme'}</button>
+    <button class="ghost" data-act="${local?'local-alerts':'alerts'}" aria-pressed="${alerts}" title="${local?'Avisos en este navegador':'Avisos en Discord'}">${icon('bell')}${alerts?'Notificando':'Notificar'}</button>
     ${share}
   </div>
   <div class="votes">
-    <button class="ghost" data-act="up" aria-label="Me gusta" aria-pressed="${s.vote === 1}">${icon('up')}${num(up)}</button>
+    <button class="ghost" data-act="up" aria-label="Me gusta" aria-pressed="${s.vote === 1}">${icon('up')}<span class="count">${num(up)}</span></button>
     <div class="ratio" title="${total ? num(total) + ' votos' : 'Todavía no hay votos'}">
       <div class="bar"><i style="width:${total ? (100 * up) / total : 0}%"></i></div>
-      <span>${total ? rate(g) + ' me gusta' : 'Sin votos'}</span>
+      <span>${total ? rate(g).replace(' %','%') : 'Sin votos'}</span>
     </div>
-    <button class="ghost" data-act="down" aria-label="No me gusta" aria-pressed="${s.vote === -1}">${icon('down')}${num(down)}</button>
+    <button class="ghost" data-act="down" aria-label="No me gusta" aria-pressed="${s.vote === -1}">${icon('down')}<span class="count">${num(down)}</span></button>
   </div>`;
 }
 function facts(g) {
+  const activity=social.plays?.[g.id];
   const rows = [
-    ['Favoritos', social.offline ? '' : num(likes(g).favorites)],
-    ['ID de juego', g.gameId ? String(g.gameId) : ''],
-    ['Creado', date(g.created)],
-    ['Actualizado', date(g.updated)],
-    ['Género', `<a href="#descubrir/${categories[g.genre]}">${g.genre}</a>`],
-    ['Descarga', size(g)+(g.gpuBytes?' · '+size({bytes:g.gpuBytes})+' con WebGPU':'')],
-    ['Jugando ahora',social.plays?.[g.id]?num(social.plays[g.id].live):''],
-    ['Visitas',social.plays?.[g.id]?num(social.plays[g.id].visits):''],
-    ['Acceso',({public:'Público',private:'Privado',invite:'Por invitación',suspended:'En revisión'})[social.plays?.[g.id]?.mode]],
-    ['Dispositivos', devices(g)],
-    ['Pantalla', screens[g.orientation] || ''],
-    ['Premio de avatar',[...items,...(social.creatorItems || [])].filter(i=>i.game===g.id).map(i=>`<a href="#mercado/${encodeURIComponent(i.sku)}">${escape(i.name)} · Ver en el mercado</a>`).join('<br>')],
-    ['Partida guardada', `<a href="#partida/${g.id}">${cloudOn(social.profile,g)?'Nube y dispositivo':'Configurar la nube'}</a>`],
+    ['Activos',activity?num(activity.live):'—'],
+    ['Visitas',activity?num(activity.visits):'—'],
+    ['Favoritos',social.offline?'—':num(likes(g).favorites)],
+    ['Creado',date(g.created)],
+    ['Actualizado',date(g.updated)],
+    ['Descarga',size(g)],
+    ['Dispositivos',devices(g)],
+    ['Género',`<a href="#descubrir/${categories[g.genre]}">${escape(g.genre)}</a>`],
+    ['Subgénero',escape(g.subgenre)],
   ];
-  return rows
-    .filter(([, value]) => value)
-    .map(([title, value]) => `<div><dt>${title}</dt><dd>${value}</dd></div>`)
-    .join('');
+  return rows.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join('');
 }
-const panels = { info: 'Información', insignias: 'Insignias', controles: 'Controles' };
+const panels = { info: 'Info.', tienda: 'Tienda', servidores: 'Servidores' };
+function gameShop(g){
+  const rewards = [...items,...(social.creatorItems||[])].filter(i=>i.game===g.id);
+  return `<h2>Artículos del juego</h2><div class="reward-shelf">${rewards.map(i=>
+    `<a href="#mercado/${encodeURIComponent(i.sku)}">
+      <span>${/^ugc[a-f0-9]{20}$/.test(i.sku)?`<canvas data-piece-sku="${i.sku}" width="212" height="212"></canvas>`:character(equip(baseLook,i),false,i.slot)}</span>
+      <strong>${escape(i.name)}</strong><small>${social.profile?.owned?.includes(i.sku)?'En tu inventario':'Se consigue al jugar'}</small>
+      <b>Ver artículo</b></a>`).join('')||'<p>No hay artículos disponibles.</p>'}</div>`;
+}
 function detailPanel(g, key) {
-  // La pestaña de Insignias solo sale si el juego tiene alguna
-  const list = { ...panels };
-  if (!g.badges?.length) delete list.insignias;
-  if (!Object.hasOwn(list, key)) key = 'info';
+  if (!Object.hasOwn(panels,key)) key='info';
+  const activity=social.plays?.[g.id];
+  const solo = g.web==='isolated';
+  const access=({public:'Público',private:'Privado',invite:'Por invitación',suspended:'En revisión'})[activity?.mode];
   const content = {
-    info: () => `<h2 class="desc-title">Descripción</h2><p>${escape(g.description)}</p>
-      <h3>Versión ${g.version}</h3><p>${escape(g.notes||'')}</p>
-      <div class="cluster">${g.avatar?'<a class="btn" href="#avatar">Editar mi avatar</a>':''}<a class="btn" href="#partida/${g.id}">Mi partida</a><a class="btn" href="#comunidades/juego/${g.id}">Comunidades del juego</a>
-      <a class="btn minor" href="#reportar/game/${g.id}">Denunciar una copia o problema</a></div>`,
-    controles: () => `<h2>Cómo jugar</h2>
-      <div class="instructions"><div>${icon('keyboard')}<div><h3>Teclado</h3><p>${g.keyboard}</p></div></div>
-      <div>${icon('mobile')}<div><h3>Pantalla táctil</h3><p>${g.touch}</p></div></div></div>
-      <p><strong>Consejo</strong> ${g.tip}</p>`,
-    insignias: () => badges([g]),
+    info: () => `<h2 class="desc-title">Descripción</h2><p class="game-copy">${escape(g.description)}</p>
+      <p><strong>Versión ${g.version}</strong> ${escape(g.notes||'')}</p>
+      <div class="game-links">
+        <a href="#partida/${g.id}">${cloudOn(social.profile,g)?'Partida en la nube':'Mi partida'}</a>
+        ${g.avatar?'<a href="#avatar">Editar mi avatar</a>':''}
+        <a href="#comunidades/juego/${g.id}">Comunidades</a>
+        <button data-act="share">${icon('share')}Compartir</button>
+      </div>
+      <dl id="facts" class="facts">${facts(g)}</dl>
+      <div class="game-report"><span>ID de juego ${g.gameId||g.id} ${access?' · '+access:''}</span><a href="#reportar/game/${g.id}">Denunciar abuso</a></div>
+      <details class="instructions-panel"><summary>Cómo jugar</summary>
+        <p>${escape(g.keyboard||'')}</p><p>${escape(g.touch||'')}</p><p>${escape(g.tip||'')}</p>
+        <p>Pantalla ${screens[g.orientation]?.toLowerCase()||'automática'}${g.gpuBytes?' · '+size({bytes:g.gpuBytes})+' con WebGPU':''}</p>
+      </details>
+      ${g.badges?.length?badges([g]):''}
+      ${g.creator==='rocket-meteor'?`<h2>Enlaces sociales</h2><a class="game-social" href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">
+        <img src="../img/discord.webp" alt="" width="40" height="40">Únete al Discord de Rocket Meteor</a>`:''}`,
+    tienda: () => gameShop(g),
+    servidores: () => `<div class="servers">
+      <h2>Servidores privados</h2><p>Este juego no admite servidores privados.</p>
+      <h2>Servidores en los que están mis amigos</h2><p>${solo?'Cada partida se ejecuta en el navegador del jugador.':'No hay partidas compartidas disponibles.'}</p>
+      <h2>Otros servidores <button data-act="reload">Actualizar ${icon('restart')}</button></h2>
+      <p>${activity?`${num(activity.live)} en línea · `:''}Sin servidores públicos a los que unirse.</p>
+      </div>`,
   };
-  $('#panel').innerHTML = `${tabs(list, key, (id) => link(g) + (id === 'info' ? '' : '/' + id), 'panel-tabs')}
+  $('#panel').innerHTML = `${tabs(panels, key, id=>link(g)+(id==='info'?'':'/'+id),'panel-tabs')}
     <div class="about">${content[key]()}</div>`;
+  const rest = main.querySelector('.more-games');
+  if(rest)rest.hidden=key!=='info';
+  if(key==='tienda')paintItems($('#panel'));
 }
 // Los permisos y la ficha pública proceden del servidor. La descarga y el ID
 // conservan siempre los datos del catálogo publicado.
@@ -603,6 +639,10 @@ async function manage(g, tab, id) {
   }
 }
 function details(g, key) {
+  if(localAlert(g) && localAlert(g)<g.version) {
+    try {localStorage.setItem('rome.alert.'+(social.profile?.id||'guest')+'.'+g.id,String(g.version));} catch {}
+    counts();
+  }
   const score = best(g);
   const turn = g.orientation === 'any' ? 'Gira solo' : screens[g.orientation];
   const others = games
@@ -613,23 +653,18 @@ function details(g, key) {
       ${gallery(g)}
       <div class="game-side">
         <div class="game-heading"><h1>${escape(g.title)}</h1>${gameMenu(g)}</div>
-        <div class="by">De <a href="${origin(g)}">${authorImg}${g.author}</a><span data-follow>${followButton(g)}</span></div>
-        <div class="tags">
-          <span>${g.subgenre}</span>
-          <span class="phone-only">${size(g)}</span>
-          <span>${devices(g)}</span>
-          ${turn ? `<span title="Se juega en ${screens[g.orientation].toLowerCase()}">${turn}</span>` : ''}
+        <div class="by">De <a href="${origin(g)}">@${escape(g.author)}</a><span data-follow>${followButton(g)}</span></div>
+        <div class="tags">${devices(g)} ${turn?' · '+turn:''} · ${size(g)}</div>
+        ${score?`<div class="record">${icon('trophy')}${num(score)} pts</div>`:''}
+        <div class="launch-pair">
+          <a class="play-btn" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${escape(g.title)}" title="Jugar">${icon('play')}</a>
+          <button data-act="play-options" aria-label="Opciones para jugar" title="Opciones para jugar">${icon('build')}</button>
         </div>
-        <a class="play-btn" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${escape(g.title)}">${icon('play')}</a>
-        <span class="note">Descarga inicial ${size(g)}${g.gpuBytes?' a '+size({bytes:g.gpuBytes}):''} · sin cuenta</span>
-        ${g.gpuBytes?`<button class="graphics-current" data-act="graphics">${icon('settings')} API gráfica · <span data-api-label>${modes[preference()]}</span></button><a class="launch-safe" href="#jugar/${g.gameId || g.id}/webgl2">Jugar con WebGL 2</a><a class="launch-safe" href="#jugar/${g.gameId || g.id}/webgpu">Jugar con WebGPU</a>`:''}
-        ${score ? `<div class="record" title="Tu récord en este dispositivo">${icon('trophy')}Tu récord: ${num(score)} pts</div>` : ''}
         <div id="social">${actions(g)}</div>
       </div>
     </section>
     <div id="panel"></div>
-    <dl id="facts" class="facts">${facts(g)}</dl>
-    ${others.length ? `<section class="more-games"><h2>Te puede gustar</h2>${grid(others, 'simple')}</section>` : ''}
+    ${others.length ? `<section class="more-games"><h2>Las personas también se unen a</h2>${grid(others)}</section>` : ''}
   </div>
   <div class="playbar">
     <div><strong>${escape(g.title)}</strong><span>${size(g)} · se guarda solo</span></div>
@@ -644,8 +679,6 @@ function showNotices(open) {
   noticeButton.setAttribute('aria-expanded', String(open));
 }
 document.addEventListener('click', (event) => {
-  const chat = $('#home-chat[open]');
-  if (chat && !chat.contains(event.target)) chat.open = false;
   if (noticeButton.contains(event.target)) showNotices(notices.hidden);
   else if (!notices.hidden && (!notices.contains(event.target) || event.target.closest('a'))) showNotices(false);
 });
@@ -659,6 +692,7 @@ window.addEventListener('hashchange', () => showNotices(false));
 
 function counts() {
   const me = logged() ? social.profile : null;
+  const prefs = inboxSettings(me);
   const invitations = me?.requests || 0;
   const unread = me?.unread || 0;
   const count = (el, value) => {
@@ -667,13 +701,24 @@ function counts() {
   };
   count($('#requests'), invitations);
   count($('#notices .count-dot'), invitations);
-  count($('#notice-toggle .count-dot'), invitations + unread);
-  noticeButton.setAttribute('aria-label', invitations + unread ? `Notificaciones (${invitations + unread})` : 'Notificaciones');
+  const updates = games.filter(g=>localAlert(g)>0 && localAlert(g)<g.version);
+  const total = updates.length + (prefs.friends ? invitations : 0)
+    + (prefs.messages ? unread : 0) + (prefs.trades ? me?.offers || 0 : 0);
+  count($('#notice-toggle .count-dot'), total);
+  noticeButton.setAttribute('aria-label',total ? `Notificaciones (${total})` : 'Notificaciones');
+  $('#notice-feed').innerHTML = [
+    ...updates.map(g=>`<a href="${link(g)}">${icon('bell')}Nueva versión de ${escape(g.title)}</a>`),
+    prefs.friends && invitations ? `<a href="#amigos/received">${icon('group')}Solicitudes pendientes (${invitations})</a>` : '',
+    prefs.messages && unread ? `<a href="#mensajes">${icon('message')}Mensajes sin leer (${unread})</a>` : '',
+    prefs.trades && me?.offers ? `<a href="#intercambio">${icon('share')}Ofertas recibidas (${me.offers})</a>` : ''
+  ].join('') || '<p>Estás al día</p>';
+  $('#reports-link').hidden = !me?.handle;
+  community.dock?.();
   document.querySelectorAll('[data-unread]').forEach((el) => count(el, unread));
   const balance = $('#header-stars');
   balance.hidden = !Number.isSafeInteger(me?.stars);
   balance.querySelector('b').textContent = balance.hidden ? '' : num(me.stars);
-  balance.setAttribute('aria-label', balance.hidden ? 'Estrellas' : `${num(me.stars)} estrellas disponibles. Ir al mercado`);
+  balance.setAttribute('aria-label', balance.hidden ? 'Estrellas' : `${num(me.stars)} estrellas disponibles. Ver mi saldo`);
 }
 async function updateCounts(){
   const me=social.profile;
@@ -699,16 +744,19 @@ function refresh() {
   account.title = logged() ? social.name : '';
   account.classList.toggle('signed-in', logged());
   $('.identity strong').innerHTML = display;
+  $('.side-name small').textContent = social.profile?.handle ? '@'+social.profile.handle : logged() ? 'Mi cuenta' : 'Iniciar sesión';
+  homeRows();
   document.querySelectorAll('[data-face]').forEach((el) => (el.innerHTML = face()));
   document
     .querySelectorAll('[data-stats]')
-    .forEach((el) => (el.innerHTML = cardStats(find(el.dataset.stats))));
+    .forEach((el) => (el.innerHTML = cardStats(find(el.dataset.stats), !!el.closest('.wide'))));
   document
     .querySelectorAll('[data-saved]')
     .forEach((el) => (el.hidden = !pref(find(el.dataset.saved)).favorite));
   if ($('#social') && current) {
     $('#social').innerHTML = actions(current);
-    $('#facts').innerHTML = facts(current);
+    if($('#facts'))$('#facts').innerHTML = facts(current);
+    else if($('.game #panel'))detailPanel(current, location.hash.split('/')[2]);
   }
   if ($('[data-follow]') && current) $('[data-follow]').innerHTML = followButton(current);
   if (location.hash.startsWith('#biblioteca') && !search.value && games.length)
@@ -931,6 +979,13 @@ function handle(button) {
     case 'confirm':
       action(g, field, true, true);
       break;
+    case 'play-options':
+      dialog('Opciones para jugar', `<p>${escape(g.title)} · ${size(g)}</p><div class="graphics-options">
+        ${g.gpuBytes?`<a class="btn primary" href="#jugar/${g.gameId || g.id}/webgpu">Jugar con WebGPU</a>`:''}
+        <a class="btn primary" href="#jugar/${g.gameId || g.id}/webgl2">Jugar con WebGL 2</a>
+        <button data-act="graphics">API gráfica · ${modes[preference()]}</button>
+        <a class="btn" href="#partida/${g.id}">Mi partida</a></div>`);
+      break;
     case 'graphics':
       graphics();
       break;
@@ -941,13 +996,25 @@ function handle(button) {
       toast(stored ? modes[preference()] + ' se usará al jugar.' : 'Selección guardada solo en esta pestaña.');
       break;
     }
+    case 'local-alerts': {
+      let active;
+      try {
+        const id = 'rome.alert.' + (social.profile?.id || 'guest') + '.' + g.id;
+        active = !localStorage.getItem(id);
+        if(active)localStorage.setItem(id,String(g.version));
+        else localStorage.removeItem(id);
+      } catch {return toast('No se pudo guardar el aviso en este navegador.')}
+      refresh();
+      toast(active?'Te avisaremos en la campana de este navegador.':'Avisos desactivados');
+      break;
+    }
     case 'privacy':
       privacy();
       break;
     case 'settings':
       $('#settings').hidden = !$('#settings').hidden;
       button.setAttribute('aria-expanded', String(!$('#settings').hidden));
-      $('#settings .only-logged').hidden = !logged();
+      for (const option of document.querySelectorAll('#settings .only-logged')) option.hidden = !logged();
       break;
     case 'history':
       try {
@@ -961,6 +1028,9 @@ function handle(button) {
       }
       break;
     case 'email':login('email');break;
+    case 'switch':
+      if (logged()) dialog('Cambiar de cuenta', '<p>Se cerrará esta sesión y podrás entrar con otra cuenta.</p><button class="btn primary" data-act="logout" data-switch="yes">Continuar</button>');
+      break;
     case 'account':
       if (!logged()) login();
       else
@@ -1005,7 +1075,8 @@ function handle(button) {
         modal.close();
         await loadState();
         if (!stop) route();
-        toast(act === 'delete' ? 'Datos eliminados' : 'Sesión cerrada');
+        if (button.dataset.switch) login();
+        else toast(act === 'delete' ? 'Datos eliminados' : 'Sesión cerrada');
       });
       break;
   }
@@ -1078,7 +1149,11 @@ document.addEventListener('click', (event) => {
   if (el.dataset.act) handle(el);
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') $('#settings').hidden = true;
+  if (event.key === 'Escape' && !$('#settings').hidden) {
+    $('#settings').hidden=true;
+    $('[data-act=settings]').setAttribute('aria-expanded','false');
+    $('[data-act=settings]').focus();
+  }
   if (modal.open || document.body.classList.contains('playing')) return;
   if (sheet && event.key === 'Escape') return openSheet(false);
   if (small.matches && !sidebar.inert) {
@@ -1087,7 +1162,7 @@ document.addEventListener('keydown', (event) => {
       hamburger.focus();
     }
     if (event.key === 'Tab') {
-      const last = $('.sidefoot a');
+      const last = $('.sidefoot a:last-child');
       if (event.shiftKey && document.activeElement === $('.identity')) {
         event.preventDefault();
         last.focus();
@@ -1105,6 +1180,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.key === 'Escape' && document.activeElement === search) clearSearch();
   if (event.key === 'Enter' && document.activeElement === search && search.value.trim()) {
+    searchChanged();
     const first = $('.tile-link');
     if (first) first.focus();
     else search.blur();
@@ -1112,6 +1188,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 function clearSearch() {
+  queryList.hidden = true;
   search.value = '';
   if (location.hash.startsWith('#buscar/')) {
     history.replaceState(null, '', searchOrigin);
@@ -1120,8 +1197,9 @@ function clearSearch() {
   search.blur();
 }
 function searchChanged() {
+  queryList.hidden = true;
   if (!search.value.trim()) return clearSearch();
-  const result = '#buscar/' + encodeURIComponent(search.value);
+  const result = '#buscar/' + encodeURIComponent(search.value.replace(/[\uD800-\uDFFF]/gu,'�'));
   if (!location.hash.startsWith('#buscar/')) {
     searchOrigin = location.hash || '#inicio';
     history.pushState(null, '', result);
@@ -1159,6 +1237,7 @@ async function route(typing = false) {
   stop = null;
   modal.close();
   if (!typing) {
+    if ($('#query-list')) $('#query-list').hidden = true;
     search.value = '';
     if (page === 'buscar' && slug)
       try {
@@ -1177,6 +1256,7 @@ async function route(typing = false) {
   document.body.classList.toggle('playing', playing);
   // La barra de arriba del movil cambia segun la pagina
   document.body.dataset.page = page === 'buscar' ? 'descubrir' : page;
+  community.dock?.();
   $('.head-title').textContent = page === 'juego' && current ? current.title : '';
   if (page !== 'descubrir' && page !== 'buscar') {
     view = 'filas';
@@ -1211,6 +1291,12 @@ async function route(typing = false) {
     return;
   }
   wantSearch = false;
+  if (page === 'plus' || page === 'configuracion' || page === 'intercambio') {
+    document.title=(page==='plus'?'ROME Plus':page==='configuracion'?'Configuración':'Intercambio')+' · ROME Games';
+    await initialState;
+    if(id===routeId) return portalAccount({page,slug,key,main,get,login,toast,dialog,refresh,route,loadState,valid:()=>id===routeId});
+    return;
+  }
   if (page === 'gestionar') {
     document.title = 'Panel del creador · ROME Games';
     return manage(find(slug), key, id);
@@ -1256,7 +1342,28 @@ async function route(typing = false) {
     main.innerHTML = `<p>No se pudo abrir el juego. Comprueba tu conexión y vuelve a intentarlo.</p><a class="btn" href="${link(current)}">Volver a la ficha</a>`;
   }
 }
-search.addEventListener('input', searchChanged);
+const queryList=$('#query-list');
+function suggest(){
+  const q=search.value.trim().replace(/[\uD800-\uDFFF]/gu,'�');
+  queryList.hidden=!q;
+  if(!q)return;
+  const categories=[['buscar/','Experiencias'],['personas/','Personas'],['mercado/buscar/','Mercado'],['comunidades/buscar/','Comunidades']];
+  queryList.innerHTML=categories.map(([route,type])=>`<a href="#${route}${encodeURIComponent(q)}">${icon('search')}<span><b>${escape(q)}</b> en ${type}</span></a>`).join('')
+    + games.filter(g=>plain(g.title).includes(plain(q))).slice(0,4).map(g=>`<a href="${link(g)}"><img src="${g.icon||g.cover}" alt="">${escape(g.title)}</a>`).join('');
+}
+search.addEventListener('input',suggest);
+search.addEventListener('focus',suggest);
+document.addEventListener('click',e=>{if(e.target!==search)queryList.hidden=true;});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.searchbox'))queryList.hidden=true;});
+$('.searchbox').addEventListener('keydown', e=>{
+  if(queryList.hidden)return;
+  if(e.key==='Escape'){queryList.hidden=true;search.focus();queryList.hidden=true;return;}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const links=[search,...queryList.querySelectorAll('a')];
+    links[(links.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1)+links.length)%links.length].focus();
+  }
+});
 window.addEventListener('hashchange', () => route());
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload();
