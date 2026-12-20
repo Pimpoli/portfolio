@@ -1,8 +1,8 @@
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=6';
+import {socialPages} from './social-ui.js?v=7-meteor4';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=5';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=2';
-import {cloudOn} from './launch.js?v=6';
+import {cloudOn} from './launch.js?v=7-meteor4';
 import { request, authorize, mediaUrl } from './api.js?v=4';
 import { icon } from './icons.js?v=7';
 
@@ -1240,7 +1240,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=13');
+    const { mount } = await import('./rome-player.js?v=14-meteor4');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
@@ -1273,7 +1273,7 @@ let initialState=loadState();
 const recovery=location.hash.match(/^#(verificar|restablecer)\/([a-zA-Z0-9_-]{43})$/);
 if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
-  const response = await fetch('./catalog.json?v=23');
+  const response = await fetch('./catalog.json?v=24-meteor4');
   games = await response.json();
   for (const g of games) originals.set(g.id, { ...g });
   applyListings();

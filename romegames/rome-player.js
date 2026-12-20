@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from './accounts.js?v=2';
-import { launch } from './launch.js?v=6';
+import { launch } from './launch.js?v=7-meteor4';
 import { icon } from './icons.js?v=7';
 import { vigilar } from './informe.js?v=3';
 
@@ -57,7 +57,7 @@ export async function mount(main, g, options) {
   if (!document.querySelector('link[data-player]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './player.css?v=4';
+    css.href = './player.css?v=5-meteor4';
     css.dataset.player = '';
     document.head.append(css);
   }

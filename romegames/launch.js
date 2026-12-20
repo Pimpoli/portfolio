@@ -118,6 +118,24 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     phase = '',
     lastProgress = 0;
   const tell = (type, data = {}) => frame.contentWindow?.postMessage({ rome: 1, type, ...data }, origin);
+  // En Chrome algunos toques se entregan al iframe en vez de entrar en el lienzo.
+  // Un evento recibido dentro del juego nunca burbujea al documento exterior.
+  let frameTouch = false;
+  function passFrameTouch(event) {
+    if (!frameTouch || !active || !readyOnce || !event.isTrusted || event.target !== frame) return;
+    const rect = frame.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const rotated = frame.parentElement.classList.contains('sideways');
+    const points = Array.from(event.changedTouches, (t) => {
+      const x = (t.clientX - rect.left) / rect.width;
+      const y = (t.clientY - rect.top) / rect.height;
+      return [t.identifier, rotated ? y : x, rotated ? 1 - x : y];
+    });
+    if (event.cancelable) event.preventDefault();
+    tell('frameTouch', { event: event.type, points });
+  }
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'])
+    frame.addEventListener(type, passFrameTouch, { signal, passive: false });
   function backToGame() {
     if (!active || signal.aborted) return;
     active = false;
@@ -350,6 +368,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode }
     if (!active || e.origin !== origin || e.source !== frame.contentWindow || data?.rome !== 1) return;
     if (data.type === 'hello' && !initialized) {
       initialized = true;
+      frameTouch = data.frameTouch === true;
       tell('init', {
         simple,
         mode,

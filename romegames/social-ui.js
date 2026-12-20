@@ -4,7 +4,7 @@ import { icon } from './icons.js?v=7';
 import { dressing, preview } from './dressing.js?v=4';
 import { friends, chat, strip } from './friends.js?v=3';
 import { request } from './api.js?v=3';
-import { cloudKey, cloudOn } from './launch.js?v=6';
+import { cloudKey, cloudOn } from './launch.js?v=7-meteor4';
 
 const pages = {
   amigos: 'Amigos',
