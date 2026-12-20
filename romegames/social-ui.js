@@ -165,6 +165,18 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     <div class="card-grid">${box('<h3>1 · Prepara tu juego</h3><p>Conserva el proyecto original en privado. Usa recursos propios o con permiso y prepara una portada horizontal.</p>')}
     ${box('<h3>2 · Exporta para web</h3><p>Prueba controles de móvil y PC. Añade el script de avatar como autoload si tienes un personaje compatible.</p>')}
     ${box('<h3>3 · Pide una revisión</h3><p>Indica el título, cómo se juega y tus derechos de uso. El equipo revisa la propuesta antes de instalar una versión en el servidor.</p>')}</div>
+    ${box(`<details><summary>Portadas, revisión y actualizaciones</summary>
+      <p>Cualquier jugador con perfil público puede presentar una propuesta. Para actualizar un juego, indica su título y resume los cambios. El equipo confirmará la autoría antes de activar una versión.</p>
+      <p>Prepara una portada de formato horizontal 16:9 con texto legible, un icono cuadrado y capturas de la partida. Estos son dos ejemplos del catálogo.</p>
+      <div class="card-grid guide-covers">${get()
+        .games.slice(0, 2)
+        .map(
+          (g) =>
+            `<a href="#juego/${g.id}"><img loading="lazy" alt="Portada de ${esc(g.title)}" src="${esc(g.cover)}"><strong>${esc(g.title)}</strong></a>`,
+        )
+        .join('')}</div>
+      <p>En la propuesta describe los controles, plataformas y permisos sobre los recursos. El equipo revisa el arranque, el guardado y el paquete de distribución antes de publicarlo. Conserva en privado el proyecto editable y las credenciales.</p>
+    </details>`)}
     ${box('<details><summary>Cómo usar el avatar en tu juego</summary><p>En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.</p><p>En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes colores en formato hexadecimal y los índices de accesorio, expresión y emblema. El juego no recibe los datos de tu cuenta.</p></details>')}`;
     if (!me) return instructions + invite;
     const dash = await game('dashboard');

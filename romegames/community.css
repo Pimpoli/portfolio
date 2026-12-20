@@ -509,3 +509,36 @@ dialog:has(.auth-box) {
   display: inline-block;
   margin-right: 10px;
 }
+.guide-covers {
+  margin-block: 16px;
+}
+.guide-covers img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 7px;
+}
+.narrow-game {
+  display: none;
+}
+@media (max-width: 670px) and (orientation: portrait) {
+  .narrow-game {
+    display: grid;
+    text-align: center;
+    justify-items: center;
+    gap: 10px;
+    color: var(--muted);
+    max-width: 310px;
+    font-size: 15px;
+  }
+  .narrow-game p {
+    margin: 18px 0 0;
+  }
+  .stage.rome:not(.phone):not(.full):not(:fullscreen):has(.boot:not([hidden])) {
+    min-height: min(380px, 75dvh);
+  }
+  .stage.rome .boot {
+    padding: 14px;
+  }
+}

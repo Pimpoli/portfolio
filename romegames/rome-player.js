@@ -28,7 +28,8 @@ export async function mount(main, g, options) {
   ${movil && libre ? `<button data-player="orient" class="square" aria-label="${Modos[Modo]}" title="${Modos[Modo]}">${icon('rotate')}</button>` : ''}
   <button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
   <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
-  <p class="hint">${g.controls}</p>`;
+  <p class="hint">${g.controls}</p>
+  ${!movil && g.orientation === 'landscape' ? `<div class="narrow-game"><p>Para ver mejor los controles, gira la pantalla o amplía el juego.</p><button class="btn primary" data-player="expand">${icon('expand')}Ampliar juego</button></div>` : ''}`;
   const stage = main.querySelector('.stage'),
     // El navegador anula los giros CSS en el propio elemento a pantalla completa.
     // En móvil, ampliar el contenedor deja que la partida siga girando con los toques.

@@ -1,4 +1,4 @@
-import {socialPages} from './social-ui.js?v=1';
+import {socialPages} from './social-ui.js?v=2';
 import {character,currentAvatar} from './appearance.js?v=1';
 import {access} from './accounts.js?v=1';
 import {cloudOn} from './launch.js?v=1';
@@ -196,7 +196,7 @@ function home() {
     (a, b) => history.includes(a) - history.includes(b) || (b.genre === genre) - (a.genre === genre)
   );
   const nuevo = sorted(games, 'nuevos')[0];
-  // La fila de amigos de Roblox: los creadores que sigues, o todos si no sigues a nadie
+  // Prioriza a los creadores seguidos.
   const sigues = logged() ? games.filter((g, i) => follows(g) && games.findIndex((x) => x.creator === g.creator) === i) : [];
   const gente = sigues.length ? sigues : games.filter((g, i) => games.findIndex((x) => x.creator === g.creator) === i);
   main.innerHTML = `<div class="inicio">
@@ -417,6 +417,7 @@ function library(key) {
           );
     }
     if (key === 'avisos') {
+      if (social.provider!=='discord')return empty('bell','Avisos de Discord','Para recibir avisos por mensaje privado necesitas entrar con Discord. Puedes seguir a creadores y guardar favoritos con tu cuenta actual.',toGames);
       const list = games.filter((g) => pref(g).alerts);
       return list.length
         ? `<p>Rocket Meteor te avisará por Discord de las actualizaciones y eventos de estos juegos.</p>${list
@@ -1071,7 +1072,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=7');
+    const { mount } = await import('./rome-player.js?v=8');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
