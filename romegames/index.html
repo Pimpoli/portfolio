@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://140-82-29-142.sslip.io/romegames-api/; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"
+      content="default-src 'self'; frame-src 'self' https://rome-press-the-button.140-82-29-142.sslip.io https://rome-meteor-miner.140-82-29-142.sslip.io https://accounts.google.com/gsi/; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://accounts.google.com/gsi/ https://140-82-29-142.sslip.io/romegames-api/; style-src 'self' https://accounts.google.com/gsi/ 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"
     />
     <title>ROME Games · Juega desde el navegador</title>
     <meta
@@ -25,8 +25,9 @@
     <link rel="icon" href="./rome.svg" />
     <link rel="preload" as="font" type="font/woff2" href="outfit.woff2" crossorigin />
     <link rel="stylesheet" href="./site.css?v=11" />
-    <link rel="stylesheet" href="./pages.css?v=4" />
-    <script type="module" src="./app.js?v=17"></script>
+    <link rel="stylesheet" href="./pages.css?v=5" />
+    <link rel="stylesheet" href="./community.css?v=1" />
+    <script type="module" src="./app.js?v=23"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -76,8 +77,8 @@
       <strong class="head-title"></strong>
       <nav class="top-links" aria-label="Portal">
         <a href="#descubrir">Descubrir</a>
-        <a href="../ROME-Studio/" title="Descargar ROME Studio">Crear</a>
-        <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Comunidad</a>
+        <a href="#crear">Crear</a>
+        <a href="#comunidades">Comunidades</a>
       </nav>
       <div class="searchbox" role="search">
         <i data-icon="search"></i>
@@ -97,17 +98,15 @@
           <i data-icon="bell"></i>
         </a>
         <button class="discord" id="account" data-act="account">
-          <img src="../img/discord.webp" alt="" />
-          <span>
-            Entrar
-            <em>con Discord</em>
-          </span>
+          <i data-icon="user"></i><span>Entrar</span>
         </button>
         <button class="square" data-act="settings" aria-label="Ajustes" aria-expanded="false" aria-controls="settings">
           <i data-icon="settings"></i>
         </button>
         <div id="settings" class="popmenu" hidden>
           <button data-act="account">Mi cuenta</button>
+          <a href="#perfil">Mi perfil</a>
+          <a href="#denuncias">Denuncias</a>
           <button data-act="privacy">Privacidad</button>
           <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
           <button data-act="logout" class="only-logged">Cerrar sesión</button>
@@ -130,6 +129,10 @@
           <i data-icon="compass"></i>
           Descubrir
         </a>
+        <a href="#avatar"><i data-icon="user"></i>Avatar</a>
+        <a href="#amigos"><i data-icon="group"></i>Amigos <span id="requests" hidden></span></a>
+        <a href="#comunidades"><i data-icon="follow"></i>Comunidades</a>
+        <a href="#crear"><i data-icon="build"></i>Crear</a>
         <a href="#biblioteca/avisos">
           <i data-icon="bell"></i>
           Avisos

@@ -1,5 +1,6 @@
+import { launch } from './launch.js?v=1';
 import { icon } from './icons.js?v=4';
-import { vigilar } from './informe.js?v=1';
+import { vigilar } from './informe.js?v=2';
 
 const Modos = {
   auto: 'Giro automático',
@@ -7,9 +8,9 @@ const Modos = {
   portrait: 'Vertical',
 };
 
-// Juegos hechos con ROME: la exportacion web va en un iframe del propio sitio
+// Juegos hechos con ROME: la exportacion web va en un iframe de un origen exclusivo de cada juego
 // En el movil la partida llena la pantalla y se gira como diga el juego (como ScreenOrientation en Roblox)
-export async function mount(main, g) {
+export async function mount(main, g, options) {
   const movil = matchMedia('(pointer: coarse)').matches,
     vertical = matchMedia('(orientation: portrait)'),
     libre = !g.orientation || g.orientation === 'any';
@@ -21,7 +22,7 @@ export async function mount(main, g) {
   main.innerHTML = `<div class="hud"><a href="#juego/${g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a><h1>${g.title}</h1>
   <div class="actions"><button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
   <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
-  <div class="stage rome${movil ? ' phone' : ''}"><iframe src="${g.web}" title="${g.title}" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
+  <div class="stage rome${movil ? ' phone' : ''}"><iframe title="${g.title}" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
   <div class="actions"><button data-player="more" class="square handle" aria-label="Opciones del reproductor" aria-expanded="false" title="Opciones">${icon('menu')}</button>
   <a href="#juego/${g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a>
   ${movil && libre ? `<button data-player="orient" class="square" aria-label="${Modos[Modo]}" title="${Modos[Modo]}">${icon('rotate')}</button>` : ''}
@@ -46,15 +47,15 @@ export async function mount(main, g) {
         plegar(false);
         informe.abrir();
       },
-      { signal: life.signal }
-    )
+      { signal: life.signal },
+    ),
   );
 
   // Los estilos del reproductor van aparte para no tocar los de la pagina
   if (!document.querySelector('link[data-player]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './player.css?v=2';
+    css.href = './player.css?v=4';
     css.dataset.player = '';
     document.head.append(css);
   }
@@ -67,7 +68,9 @@ export async function mount(main, g) {
     if (abrir) Cerrar = setTimeout(() => plegar(false), 4000);
   }
   mas.addEventListener('click', () => plegar(!barra.classList.contains('open')), { signal: life.signal });
-  barra.addEventListener('click', (e) => e.target.closest('[data-player=orient]') && plegar(true), { signal: life.signal });
+  barra.addEventListener('click', (e) => e.target.closest('[data-player=orient]') && plegar(true), {
+    signal: life.signal,
+  });
 
   // Revisar si hay que girar la partida con CSS porque el navegador no deja bloquear el giro (iPhone)
   function update() {
@@ -106,8 +109,8 @@ export async function mount(main, g) {
           }
         frame.focus();
       },
-      { signal: life.signal }
-    )
+      { signal: life.signal },
+    ),
   );
   girar?.addEventListener(
     'click',
@@ -120,11 +123,12 @@ export async function mount(main, g) {
       bloquear();
       frame.focus();
     },
-    { signal: life.signal }
+    { signal: life.signal },
   );
   document.addEventListener('fullscreenchange', update, { signal: life.signal });
   vertical.addEventListener('change', update, { signal: life.signal });
   frame.addEventListener('load', () => frame.focus(), { signal: life.signal });
+  launch(frame, g, informe, options, life.signal);
   update();
   // El toque en Jugar todavia cuenta como gesto: se intenta llenar la pantalla y girar ya
   if (movil && Modo !== 'auto') bloquear();

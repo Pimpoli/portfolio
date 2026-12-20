@@ -1,4 +1,8 @@
-import { request, authorize, application } from './api.js';
+import {socialPages} from './social-ui.js?v=1';
+import {character,currentAvatar} from './appearance.js?v=1';
+import {access} from './accounts.js?v=1';
+import {cloudOn} from './launch.js?v=1';
+import { request, authorize } from './api.js';
 import { icon } from './icons.js?v=6';
 
 const $ = (s) => document.querySelector(s);
@@ -6,7 +10,6 @@ const main = $('#main'),
   search = $('input[type=search]'),
   account = $('#account'),
   modal = $('dialog');
-const discord = '<img src="../img/discord.webp" alt="">';
 document.querySelectorAll('[data-icon]').forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
 const escape = (s) =>
   String(s)
@@ -87,9 +90,9 @@ const origin = (g) => '#creador/' + g.creator;
 const authorImg = '<img width="26" height="26" src="../img/RocketMeteor.webp" alt="">';
 const genreNames = () => Object.keys(categories).filter((name) => games.some((g) => g.genre === name));
 const more = (href, extra = '') => `<a class="more" href="${href}"${extra}>Ver todo</a>`;
-const loginButton = `<button class="btn discord" data-act="account">${discord}Entrar con Discord</button>`;
+const loginButton = `<button class="btn primary" data-act="account">Iniciar sesión</button>`;
 const categories = { Arcade: 'arcade', Carreras: 'carreras', Puzles: 'puzles', Habilidad: 'habilidad', Idle: 'idle' };
-const MB = 1048576;
+const MB = 1000000;
 const size = (g) =>
   g.bytes >= 10 * MB
     ? Math.round(g.bytes / MB) + ' MB'
@@ -99,7 +102,7 @@ const size = (g) =>
 const devices = (g) => (g.keyboard && g.touch ? 'PC y móvil' : g.touch ? 'Móvil' : 'PC');
 const screens = { landscape: 'Horizontal', portrait: 'Vertical', any: 'Vertical u horizontal' };
 // La inicial de Discord si hay sesion, si no el icono
-const face = () => (logged() ? escape(Array.from(social.name)[0] || '?').toUpperCase() : icon('user'));
+const face = () => currentAvatar(social.profile)?character(currentAvatar(social.profile),true):(logged() ? escape(Array.from(social.name)[0] || '?').toUpperCase() : icon('user'));
 
 // En los cuadrados va el icono como en Roblox; si el juego no trae, la portada recortada al centro
 function art(g, square = false) {
@@ -198,13 +201,7 @@ function home() {
   const gente = sigues.length ? sigues : games.filter((g, i) => games.findIndex((x) => x.creator === g.creator) === i);
   main.innerHTML = `<div class="inicio">
     <h1>Inicio</h1>
-    <section class="people">
-      <h2><a href="#biblioteca/siguiendo">${sigues.length ? `Siguiendo (${sigues.length})` : 'Creadores'} <span aria-hidden="true">›</span></a></h2>
-      <div class="people-row">
-        <a class="person" href="#descubrir"><span class="circle">${icon('follow')}</span>Seguir creadores</a>
-        ${gente.map((g) => `<a class="person" href="${origin(g)}"><span class="circle">${authorImg}</span>${g.author}</a>`).join('')}
-      </div>
-    </section>
+    ${shelf('Continuar', history, more('#biblioteca'), { kind: 'simple', cls: 'squares' })}
     ${
       nuevo
         ? `<section class="hero">
@@ -220,11 +217,18 @@ function home() {
     </section>`
         : ''
     }
-    ${shelf('Continuar', history, more('#biblioteca'), { kind: 'simple', cls: 'squares' })}
+
     <section class="recs">
       <div class="shelf-head"><h2>Recomendados para ti</h2>${more('#descubrir')}</div>
       <div class="grid wide-grid">${picks.map((g) => tile(g, 'wide')).join('')}
-        <a class="tile studio-tile" href="../ROME-Studio/"><span class="thumb">${icon('build')}</span><h3>Crea tu juego con ROME Studio</h3><span class="meta">Gratis · Windows</span></a>
+        <a class="tile studio-tile" href="#crear"><span class="thumb">${icon('build')}</span><h3>Crea tu juego con ROME Studio</h3><span class="meta">Gratis · Windows</span></a>
+      </div>
+    </section>
+    <section class="people">
+      <h2><a href="#biblioteca/siguiendo">${sigues.length ? `Siguiendo (${sigues.length})` : 'Creadores'} <span aria-hidden="true">›</span></a></h2>
+      <div class="people-row">
+        <a class="person" href="#descubrir"><span class="circle">${icon('follow')}</span>Seguir creadores</a>
+        ${gente.map((g) => `<a class="person" href="${origin(g)}"><span class="circle">${authorImg}</span>${g.author}</a>`).join('')}
       </div>
     </section>
   </div>`;
@@ -282,7 +286,8 @@ function discover(category = '') {
   const genreOptions = { '': 'Todos', ...Object.fromEntries(tags.map((t) => [categories[t], t])) };
   const weightOptions = { 0: 'cualquiera', ...Object.fromEntries(weights().map((n) => [n, 'hasta ' + n + ' MB'])) };
   const active = [filters.device !== 'todos', !!filters.weight, filters.save !== 'todos', !!genre].filter(Boolean).length;
-  const viewButton = `<button class="pill view" data-act="view">${view === 'filas' ? 'Ver en rejilla' : 'Ver en filas'}</button>`;
+  if(games.length<5)view='rejilla';
+  const viewButton = games.length<5?'':`<button class="pill view" data-act="view">${view === 'filas' ? 'Ver en rejilla' : 'Ver en filas'}</button>`;
   const seeAll = (by) => `<button class="more" data-act="grid" data-sort="${by}">Ver todo</button>`;
   let body = '';
   if (!list.length)
@@ -366,7 +371,7 @@ function library(key) {
     favoritos: [
       'favorite',
       'Guarda tus favoritos',
-      'Entra con Discord para guardar juegos y encontrarlos en otros dispositivos.',
+      'Inicia sesión para guardar juegos y encontrarlos en otros dispositivos.',
     ],
     avisos: [
       'bell',
@@ -403,7 +408,7 @@ function library(key) {
         (g, i) => follows(g) && games.findIndex((x) => x.creator === g.creator) === i
       );
       return authors.length
-        ? `<p>Recibirás un mensaje en Discord cuando estos creadores publiquen un juego nuevo.</p>${authors.map(author).join('')}`
+        ? `${social.provider==='discord'?'<p>Recibirás un mensaje en Discord cuando estos creadores publiquen un juego nuevo.</p>':''}${authors.map(author).join('')}`
         : empty(
             'group',
             'Todavía no sigues a nadie',
@@ -477,7 +482,7 @@ function actions(g) {
     s = pref(g);
   return `<div class="ghosts">
     <button class="ghost" data-act="favorite" aria-pressed="${!!s.favorite}" title="${s.favorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}">${icon('favorite')}<span class="count" title="${num(favorites)} favoritos">${num(favorites)}</span><span class="label">${s.favorite ? 'En favoritos' : 'Favorito'}</span></button>
-    <button class="ghost" data-act="alerts" aria-pressed="${!!s.alerts}">${icon('bell')}${s.alerts ? 'Avisos activos' : 'Avisarme'}</button>
+    <button class="ghost" ${logged()&&social.provider!=='discord'?'hidden':''} data-act="alerts"  aria-pressed="${!!s.alerts}">${icon('bell')}${s.alerts ? 'Avisos activos' : 'Avisarme'}</button>
     ${share}
   </div>
   <div class="votes">
@@ -495,10 +500,13 @@ function facts(g) {
     ['Creado', date(g.created)],
     ['Actualizado', date(g.updated)],
     ['Género', `<a href="#descubrir/${categories[g.genre]}">${g.genre}</a>`],
-    ['Descarga', size(g)],
+    ['Descarga', size(g)+(g.gpuBytes?' · '+size({bytes:g.gpuBytes})+' con WebGPU':'')],
+    ['Jugando ahora',social.plays?.[g.id]?num(social.plays[g.id].live):''],
+    ['Visitas',social.plays?.[g.id]?num(social.plays[g.id].visits):''],
+    ['Acceso',({public:'Público',private:'Privado',invite:'Por invitación',suspended:'En revisión'})[social.plays?.[g.id]?.mode]],
     ['Dispositivos', devices(g)],
     ['Pantalla', screens[g.orientation] || ''],
-    ['Partida guardada', 'En este navegador'],
+    ['Partida guardada', `<a href="#partida/${g.id}">${cloudOn(social.profile,g)?'Nube y dispositivo':'Configurar la nube'}</a>`],
   ];
   return rows
     .filter(([, value]) => value)
@@ -512,7 +520,10 @@ function detailPanel(g, key) {
   if (!g.badges?.length) delete list.insignias;
   if (!Object.hasOwn(list, key)) key = 'info';
   const content = {
-    info: () => `<h2 class="desc-title">Descripción</h2><p>${g.description}</p>`,
+    info: () => `<h2 class="desc-title">Descripción</h2><p>${g.description}</p>
+      <h3>Versión ${g.version}</h3><p>${escape(g.notes||'')}</p>
+      <div class="cluster">${g.avatar?'<a class="btn" href="#avatar">Editar mi avatar</a>':''}<a class="btn" href="#partida/${g.id}">Mi partida</a>
+      <a class="btn minor" href="#reportar/game/${g.id}">Denunciar una copia o problema</a></div>`,
     controles: () => `<h2>Cómo jugar</h2>
       <div class="instructions"><div>${icon('keyboard')}<div><h3>Teclado</h3><p>${g.keyboard}</p></div></div>
       <div>${icon('mobile')}<div><h3>Pantalla táctil</h3><p>${g.touch}</p></div></div></div>
@@ -541,7 +552,8 @@ function details(g, key) {
           ${turn ? `<span title="Se juega en ${screens[g.orientation].toLowerCase()}">${turn}</span>` : ''}
         </div>
         <a class="play-btn" href="#jugar/${g.id}" aria-label="Jugar a ${g.title}">${icon('play')}</a>
-        <span class="note">Descarga de ${size(g)} la primera vez · sin cuenta</span>
+        <span class="note">Descarga inicial ${size(g)}${g.gpuBytes?' a '+size({bytes:g.gpuBytes}):''} · sin cuenta</span>
+        ${g.gpuBytes?`<a class="launch-safe" href="#jugar/${g.id}/webgl2">Jugar con WebGL 2</a><a class="launch-safe" href="#jugar/${g.id}/webgpu">Probar WebGPU</a>`:''}
         ${score ? `<div class="record" title="Tu récord en este dispositivo">${icon('trophy')}Tu récord: ${num(score)} pts</div>` : ''}
         <div id="social">${actions(g)}</div>
       </div>
@@ -557,11 +569,14 @@ function details(g, key) {
   detailPanel(g, key);
 }
 function refresh() {
-  const display = logged() ? escape(social.name) : 'Invitado';
+  const display = logged() ? escape(social.profile?.handle||social.name) : 'Invitado';
   account.innerHTML = logged()
     ? `<span class="avatar">${face()}</span>`
-    : discord + '<span>Entrar<em> con Discord</em></span>';
-  account.setAttribute('aria-label', logged() ? social.name : 'Entrar con Discord');
+    : icon('user') + '<span>Entrar</span>';
+  const invitations=social.profile?.requests||0;
+  $('#requests').hidden=!invitations;
+  $('#requests').textContent=invitations;
+  account.setAttribute('aria-label', logged() ? social.name : 'Iniciar sesión o crear cuenta');
   account.title = logged() ? social.name : '';
   account.classList.toggle('signed-in', logged());
   $('.identity strong').innerHTML = display;
@@ -606,31 +621,23 @@ function clearSession() {
     sessionStorage.removeItem('rg.session');
   } catch {}
 }
-function login() {
-  dialog(
-    'Entrar con Discord',
-    `<p>Puedes jugar sin cuenta. Con Discord podrás votar, guardar favoritos y seguir a tus creadores.</p>
-  ${
-    social.offline
-      ? '<p class="error">El servicio de comunidad no está disponible en este momento.</p><button class="btn wide" data-act="retry">Reintentar</button>'
-      : `
-    ${social.oauth !== false ? `<button class="btn wide discord" data-act="authorize">${discord}Continuar con Discord</button>` : ''}
-    <details ${social.oauth === false ? 'open' : ''}><summary>Usar un código por mensaje privado</summary>
-      <p>Envía <b>rome</b> por privado a <a target="_blank" rel="noopener" href="https://discord.com/users/${application}">Rocket Meteor</a> y escribe aquí el código que recibas. Caduca en 5 minutos.</p>
-      <p>Si Discord no te permite escribir al bot, entra en <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">la comunidad</a> y permite mensajes directos.</p>
-      <form id="code"><input aria-label="Código de acceso" autocomplete="one-time-code" placeholder="Código de 10 caracteres" required maxlength="14"><button class="btn">Entrar</button></form>
-    </details>`
-  }
-    <p class="small">Solo pedimos tu identidad de Discord. Elige qué avisos quieres recibir en cada ficha. <button data-act="privacy">Privacidad</button></p>`
-  );
-}
+const get=()=>({token,social,games});
+const login=access({modal,dialog,get,toast,enter:async value=>{
+  token=value;
+  try{sessionStorage.setItem('rg.session',token)}catch{}
+  modal.close();
+  await loadState();
+  if(!stop)await route();
+  if(logged())toast('Sesión iniciada');
+}});
+const community=socialPages({main,get,login,toast,reload:loadState,refresh,escape,route});
 function privacy() {
   dialog(
     'Tus datos',
     `<p>Los récords, las insignias y los juegos recientes se guardan en este dispositivo. Jugar no requiere cuenta.</p>
-    <p>Al entrar guardamos tu ID y nombre de usuario de Discord, tus votos, favoritos, avisos y creadores seguidos. La sesión dura hasta 7 días o hasta cerrar la pestaña.</p>
+    <p>Guardamos el identificador y nombre de tu cuenta, tu perfil, relaciones, actividad en grupos y preferencias. Las cuentas de ROME guardan una huella de la contraseña y, si lo vinculas, un correo verificado. La copia de tu partida en la nube es opcional por juego. La sesión dura hasta 7 días o hasta cerrar la pestaña.</p>
     <p>Al jugar un rato se envía una sola vez, sin cuenta ni IP: el juego, los FPS medios y los más bajos, la resolución de la pantalla y si es un móvil. Sirve para saber en qué aparatos va lento. No se envía nada si tu navegador pide no ser rastreado. El botón Informe del reproductor solo copia el texto: tú decides si lo mandas.</p>
-    <p>Solo se publican los totales. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
+    <p>El nombre público, la biografía, el avatar y los recuentos se muestran en tu perfil si lo creas. Los juegos compatibles reciben tu aspecto. Las publicaciones en grupos abiertos son públicas. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
     <button class="btn" data-act="history">Borrar historial y récords locales</button>`
   );
 }
@@ -663,7 +670,7 @@ function action(g, field, value, confirmed = false) {
   if (!logged()) return login();
   const alert = field === 'alerts',
     follow = field === 'follow';
-  if (value && (alert || follow) && !confirmed) {
+  if (value && (alert || follow) && !confirmed && social.provider==='discord') {
     dialog(
       alert ? 'Avisos del juego' : 'Seguir a ' + g.author,
       `<p>Rocket Meteor te enviará un mensaje privado por Discord ${alert ? 'cuando haya actualizaciones o eventos de ' + g.title : 'cuando ' + g.author + ' publique otro juego'}.</p>
@@ -678,7 +685,8 @@ function action(g, field, value, confirmed = false) {
     social = { ...social, ...state };
     modal.close();
     refresh();
-    if (alert || follow) toast(value ? 'Avisos activados' : 'Avisos desactivados');
+    if(follow&&social.provider!=='discord')toast(value?'Siguiendo':'Ya no sigues a este creador');
+    else if (alert || follow) toast(value ? 'Avisos activados' : 'Avisos desactivados');
     if (field === 'favorite') toast(value ? 'Guardado en favoritos' : 'Eliminado de favoritos');
   });
 }
@@ -800,12 +808,15 @@ function handle(button) {
         toast('El almacenamiento está bloqueado');
       }
       break;
+    case 'email':login('email');break;
     case 'account':
       if (!logged()) login();
       else
         dialog(
           escape(social.name),
-          `<p>Sesión de Discord en ROME Games</p>
+          `<p>Cuenta de ${({rome:'ROME',google:'Google',discord:'Discord'})[social.provider]||'ROME'}</p>
+        <div class="cluster"><a class="btn" href="#perfil" data-act="close">Mi perfil</a><a class="btn" href="#avatar" data-act="close">Editar avatar</a>
+        ${social.provider==='rome'&&social.mail?`<button class="btn" data-act="email">${social.verified?'Cambiar correo':'Vincular correo'}</button>`:''}</div>
         <div class="row"><a href="#biblioteca" class="btn" data-act="close">Mis juegos</a>
         <button class="btn" data-act="logout">Cerrar sesión</button></div>
         <p><button class="danger" data-act="remove">Eliminar mis datos de ROME Games</button></p>`
@@ -830,7 +841,7 @@ function handle(button) {
     case 'remove':
       dialog(
         '¿Eliminar tus datos?',
-        `<p>Se borrarán tus votos, favoritos y suscripciones de ROME Games en todos tus dispositivos. Esta acción es irreversible.</p>
+        `<p>Se borrarán tu cuenta, perfil, amistades, publicaciones, comunidades que fundaste, partidas en la nube, votos y favoritos. Las partidas locales permanecerán en este navegador. Esta acción es irreversible.</p>
         <button class="btn danger" data-act="delete">Confirmar eliminación</button>`
       );
       break;
@@ -848,6 +859,7 @@ function handle(button) {
   }
 }
 modal.addEventListener('submit', (event) => {
+  if(event.target.id!=='code')return;
   event.preventDefault();
   const code = $('#code input').value.trim();
   perform(async () => {
@@ -858,6 +870,7 @@ modal.addEventListener('submit', (event) => {
     } catch {}
     modal.close();
     await loadState();
+    if(!stop)await route();
     if (logged()) toast('Sesión iniciada con Discord');
   });
 });
@@ -933,6 +946,7 @@ document.addEventListener('keydown', (event) => {
     }
     return;
   }
+  if(event.target.matches('input:not([type=search]),textarea,select,[contenteditable=true]')||event.target.type==='search'&&event.target!==search)return;
   if (event.key === '/' && document.activeElement !== search && !event.ctrlKey && !event.metaKey) {
     event.preventDefault();
     search.focus();
@@ -985,7 +999,7 @@ async function route(typing = false) {
   const id = ++routeId;
   const [page = 'inicio', slug, key] = (location.hash.slice(1) || 'inicio').split('/');
   if (small.matches) setMenu(false);
-  if (page === 'juego' && current && current.id === slug && $('#panel')) {
+  if (page === 'juego' && current && current.id === slug && $('#panel') && !modal.open) {
     detailPanel(current, key);
     return;
   }
@@ -1048,23 +1062,25 @@ async function route(typing = false) {
   if (page === 'biblioteca') return library(slug);
   if (page === 'creador' && current) return creator(current);
   if (page === 'juego' && current) return details(current, key);
+  if(community.match(page)){
+    document.title=community.match(page)+' · ROME Games';
+    await initialState;
+    if(id===routeId)return community.show(page,slug,key,()=>id===routeId);
+    return;
+  }
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=6');
-    if (id !== routeId) return;
-    const dispose = await mount(main, current, () => id === routeId);
-    if (id !== routeId) {
-      dispose?.();
-      return;
-    }
-    stop = dispose;
-    try {
-      localStorage.setItem(
-        'rg.recent',
-        JSON.stringify([...new Set([current.id, ...recent().map((g) => g.id)])].slice(0, 6))
-      );
-    } catch {}
+    const { mount } = await import('./rome-player.js?v=7');
+    if(token)await initialState;
+    if(id!==routeId)return;
+    const game=current;
+    const dispose=await mount(main,game,{compat:key!=="webgpu",token,profile:social.profile,toast,ready:()=>{
+      if(id!==routeId)return;
+      try{localStorage.setItem('rg.recent',JSON.stringify([...new Set([game.id,...recent().map(g=>g.id)])].slice(0,6)))}catch{}
+    }});
+    if(id!==routeId){dispose?.();return}
+    stop=()=>{dispose();loadState()};
   } catch (e) {
     if (id !== routeId) return;
     console.error(e);
@@ -1084,11 +1100,14 @@ try {
     sessionStorage.removeItem('rg.message');
   }
 } catch {}
-loadState();
+const initialState=loadState();
+const recovery=location.hash.match(/^#(verificar|restablecer)\/([a-zA-Z0-9_-]{43})$/);
+if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
-  const response = await fetch('./catalog.json?v=12');
+  const response = await fetch('./catalog.json?v=19');
   games = await response.json();
-  route();
+  await route();
+  if(recovery)login(recovery[1]==='verificar'?'verify':'reset',recovery[2]);
 } catch {
   main.innerHTML = '<p>No se pudo cargar el catálogo.</p><a class="btn" href="./">Reintentar</a>';
 }

@@ -1,0 +1,355 @@
+import { request } from './api.js';
+import { gameAvatar } from './appearance.js?v=1';
+
+export function cloudKey(profile, game) {
+  return 'rg.cloud.' + profile?.id + '.' + game.id;
+}
+export function cloudOn(profile, game) {
+  try {
+    return Boolean(profile?.id && localStorage.getItem(cloudKey(profile, game)) === 'on');
+  } catch {
+    return false;
+  }
+}
+
+// Copia únicamente los JSON del juego antiguo. La base original se conserva intacta.
+async function previous(id) {
+  const pattern =
+    id === 'meteor-miner'
+      ? /^ds_MeteorMiner(?:%5F|_)v1_{1,2}[\w%-]{1,110}\.json$/
+      : id === 'press-the-button'
+        ? /^ds_PlayerData(?:%5F|_)V[26](?:(?:%5F|_)Studio)?_{1,2}[\w%-]{1,110}\.json$/
+        : null;
+  if (!pattern || !window.indexedDB) return {};
+  const folder = id === 'meteor-miner' ? 'Meteor Miner' : 'PressTheButton';
+  const roots = ['rome', 'godot'].map((engine) => '/userfs/' + engine + '/app_userdata/' + folder + '/');
+  const stamps = {};
+  return new Promise((resolve) => {
+    const open = indexedDB.open('/userfs');
+    open.onerror = open.onblocked = () => resolve({});
+    open.onupgradeneeded = () => open.transaction.abort();
+    open.onsuccess = () => {
+      const db = open.result;
+      if (!db.objectStoreNames.contains('FILE_DATA')) {
+        db.close();
+        resolve({});
+        return;
+      }
+      const tx = db.transaction('FILE_DATA'),
+        cursor = tx.objectStore('FILE_DATA').openCursor(),
+        result = {};
+      let size = 0;
+      cursor.onsuccess = () => {
+        const row = cursor.result;
+        if (!row) return;
+        const path = String(row.key),
+          root = roots.find((prefix) => path.startsWith(prefix));
+        const name = root ? path.slice(root.length) : '';
+        const stamp = Number(row.value.timestamp) || 0;
+        if (pattern.test(name) && row.value.contents && (!(name in stamps) || stamps[name] < stamp)) {
+          stamps[name] = stamp;
+          try {
+            const bytes = new Uint8Array(row.value.contents);
+            if ((size += bytes.length) > 380000 || Object.keys(result).length >= 32) {
+              tx.abort();
+              return;
+            }
+            JSON.parse(new TextDecoder().decode(bytes));
+            let str = '';
+            for (let i = 0; i < bytes.length; i += 8000) str += String.fromCharCode(...bytes.subarray(i, i + 8000));
+            result[name] = btoa(str);
+          } catch {}
+        }
+        row.continue();
+      };
+      tx.oncomplete = () => {
+        db.close();
+        resolve(result);
+      };
+      tx.onabort = () => {
+        db.close();
+        resolve({});
+      };
+    };
+    setTimeout(() => resolve({}), 3500);
+  });
+}
+
+export function launch(frame, game, info, { token, profile, toast, ready, compat }, signal) {
+  const origin = 'https://rome-' + game.id + '.140-82-29-142.sslip.io';
+  const play = (op, extra = {}) => request('play', { op, game: game.id, ...extra }, token);
+  const overlay = document.createElement('div');
+  overlay.className = 'boot';
+  overlay.innerHTML = `<div class="boot-body"><img alt="" src="${game.icon}"><h2>${game.title}</h2>
+    <p role="status"></p><progress aria-label="Carga del juego" max="100"></progress><small></small>
+    <div class="boot-buttons" hidden><button class="btn primary" data-boot="retry">Reintentar</button>
+    <button class="btn" data-boot="safe">Usar WebGL 2</button><a class="btn" href="#juego/${game.id}">Salir</a></div>
+    <div class="boot-choice" hidden><button class="btn primary" data-boot="cloud">Restaurar la nube</button>
+    <button class="btn" data-boot="device">Jugar solo en este dispositivo</button></div></div>`;
+  frame.after(overlay);
+  const $ = (s) => overlay.querySelector(s),
+    title = $('p'),
+    note = $('small'),
+    bar = $('progress'),
+    buttons = $('.boot-buttons'),
+    choice = $('.boot-choice');
+  let lastFrame = 0,
+    hasOutfit = false,
+    serial = 0,
+    pulse,
+    timeout,
+    slow,
+    ticket,
+    active = false,
+    renderer = '',
+    simple = false,
+    cloud = false,
+    rev = 0,
+    initialized = false,
+    save = {},
+    writing = false,
+    pending = null,
+    readyOnce = false,
+    phase = '',
+    lastProgress = 0;
+  const tell = (type, data = {}) => frame.contentWindow?.postMessage({ rome: 1, type, ...data }, origin);
+  function clear() {
+    clearTimeout(timeout);
+    clearTimeout(slow);
+    clearInterval(pulse);
+  }
+  function fail(message) {
+    active = false;
+    clear();
+    overlay.hidden = false;
+    bar.hidden = true;
+    choice.hidden = true;
+    buttons.hidden = false;
+    title.textContent = message;
+    note.textContent = 'Puedes reintentar o volver a la ficha del juego.';
+    info.report('fallo');
+    frame.src = 'about:blank';
+  }
+  function watch() {
+    clearTimeout(timeout);
+    timeout = setTimeout(
+      () => {
+        if (document.hidden) return watch();
+        if (game.gpuBytes && renderer && !retried && (renderer === 'WebGPU' || navigator.gpu))
+          return start(renderer === 'WebGPU', true);
+        fail('El juego tardó demasiado en mostrar la primera imagen.');
+      },
+      phase === 'download' ? 60000 : 45000,
+    );
+  }
+  function heartbeat() {
+    if (!document.hidden && active && readyOnce) {
+      if (performance.now() - lastFrame > 55000) return fail('La imagen dejó de responder.');
+      play('pulse', { ticket }).catch(() => {});
+    }
+  }
+  async function write(entries) {
+    if (!cloud) return;
+    pending = entries;
+    if (writing) return;
+    writing = true;
+    try {
+      while (pending) {
+        const data = pending;
+        pending = null;
+        const result = await play('save', { data, rev });
+        rev = result.rev;
+      }
+    } catch (e) {
+      pending = null;
+      if (e.status === 409) {
+        cloud = false;
+        toast('Hay una partida más reciente en la nube. Vuelve a entrar para elegir cuál conservar.');
+      } else {
+        toast('No se sincronizó la última partida. Se conserva la copia del dispositivo.');
+        setTimeout(() => {
+          if (!signal.aborted) tell('retrySync');
+        }, 20000);
+      }
+    } finally {
+      writing = false;
+    }
+  }
+  let retried = false;
+  async function start(compat = false, fallback = false) {
+    retried = fallback;
+    const run = ++serial;
+    clear();
+    active = false;
+    initialized = false;
+    readyOnce = false;
+    renderer = '';
+    phase = '';
+    lastProgress = 0;
+    simple = compat;
+    overlay.hidden = false;
+    bar.hidden = false;
+    bar.removeAttribute('value');
+    buttons.hidden = true;
+    choice.hidden = true;
+    $('[data-boot=safe]').hidden = !game.gpuBytes || (compat && !navigator.gpu);
+    $('[data-boot=safe]').textContent = compat ? 'Probar WebGPU' : 'Usar WebGL 2';
+    title.textContent = fallback ? 'Probando otro motor gráfico…' : 'Preparando la partida…';
+    note.textContent = 'Comprobando acceso';
+    frame.src = 'about:blank';
+    cloud = cloudOn(profile, game);
+    try {
+      const [access, copy, legacy] = await Promise.all([
+        play('launch'),
+        cloud ? play('read').catch(() => null) : null,
+        previous(game.id),
+      ]);
+      if (run !== serial || signal.aborted) return;
+      if (cloud && !copy) {
+        cloud = false;
+        toast('La nube no está disponible. Esta sesión usará el guardado local.');
+      }
+      save = copy?.rev ? copy.data : legacy;
+      rev = copy?.rev || 0;
+      ticket = access.ticket;
+      if (!/^[\w-]{32}$/.test(ticket)) throw Error();
+      active = true;
+      note.textContent = 'Iniciando el motor';
+      watch();
+      slow = setTimeout(() => {
+        if (!readyOnce && choice.hidden) buttons.hidden = false;
+      }, 11000);
+      frame.src = origin + '/run/' + game.id + '/' + ticket + '/index.html';
+    } catch (e) {
+      if (run !== serial || signal.aborted) return;
+      fail(
+        e.status === 403
+          ? 'Solo las cuentas autorizadas pueden entrar en este juego.'
+          : e.status === 401
+            ? 'Tu sesión caducó. Vuelve a iniciar sesión.'
+            : 'No se pudo conectar al juego.',
+      );
+    }
+  }
+  function handle(e) {
+    const data = e.data;
+    if (!active || e.origin !== origin || e.source !== frame.contentWindow || data?.rome !== 1) return;
+    if (data.type === 'hello' && !initialized) {
+      initialized = true;
+      tell('init', { simple, save, cloud, avatar: gameAvatar(profile) });
+      return;
+    }
+    if (!initialized) return;
+    if (data.type === 'storageError') {
+      cloud = false;
+      toast('El navegador no permite guardar esta partida. Revisa el almacenamiento del sitio.');
+    }
+    if (data.type === 'warning') info.report('aviso');
+    if (data.type === 'failed') {
+      if (!readyOnce && !retried && game.gpuBytes && (data.gpu || (navigator.gpu && simple)))
+        return start(!!data.gpu, true);
+      return fail('El motor del juego no pudo continuar.');
+    }
+    if (readyOnce) {
+      if (data.type === 'fps') {
+        lastFrame = performance.now();
+        info.fps(data.value);
+      }
+      if (data.type === 'dressed' && data.count > 0 && !hasOutfit) {
+        hasOutfit = true;
+        info.report('avatar');
+      }
+      if (data.type === 'save' && cloud && data.entries && typeof data.entries === 'object') write(data.entries);
+      return;
+    }
+    if (data.type === 'choose') {
+      clear();
+      title.textContent = 'Hay dos partidas distintas';
+      note.textContent =
+        'Restaurar la nube reemplaza el guardado de este dispositivo. Puedes seguir con la copia local sin sincronizar.';
+      bar.hidden = true;
+      buttons.hidden = true;
+      choice.hidden = false;
+      return;
+    }
+    if (data.type === 'engine') {
+      renderer = data.name === 'WebGPU' ? 'WebGPU' : 'WebGL 2';
+      info.report(renderer);
+      note.textContent = renderer;
+    }
+    if (data.type === 'phase') {
+      if (!['engine', 'download', 'scene'].includes(data.phase)) return;
+      const part = Number.isFinite(data.part) ? Math.min(99, Math.max(0, Math.floor(data.part))) : 0;
+      if (phase !== data.phase || part > lastProgress) watch();
+      phase = data.phase;
+      lastProgress = part;
+      if (phase === 'download') {
+        bar.value = part;
+        title.textContent = 'Descargando el juego · ' + part + ' %';
+      } else {
+        bar.removeAttribute('value');
+        title.textContent = phase === 'scene' ? 'Abriendo la escena…' : 'Iniciando el motor…';
+      }
+      note.textContent = renderer + (phase === 'scene' ? ' · Esperando la primera imagen' : '');
+    }
+    if (data.type === 'ready') {
+      clear();
+      readyOnce = true;
+      overlay.hidden = true;
+      bar.value = 100;
+      save = {};
+      info.report('imagen');
+      if (data.dressed > 0) {
+        hasOutfit = true;
+        info.report('avatar');
+      }
+      lastFrame = performance.now();
+      heartbeat();
+      pulse = setInterval(heartbeat, 40000);
+      ready();
+      frame.focus();
+    }
+  }
+  overlay.addEventListener(
+    'click',
+    (e) => {
+      const a = e.target.closest('[data-boot]')?.dataset.boot;
+      if (!a) return;
+      if (a === 'retry' || a === 'safe') return start(a === 'safe' ? !simple : simple);
+      if (a === 'device') cloud = false;
+      tell('choice', { cloud: a === 'cloud' });
+      choice.hidden = true;
+      bar.hidden = false;
+      watch();
+      title.textContent = 'Cargando la partida…';
+      note.textContent = '';
+      slow = setTimeout(() => {
+        if (!readyOnce) buttons.hidden = false;
+      }, 11000);
+    },
+    { signal },
+  );
+  window.addEventListener('message', handle, { signal });
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) tell('flush');
+      else {
+        lastFrame = performance.now();
+        heartbeat();
+      }
+    },
+    { signal },
+  );
+  signal.addEventListener(
+    'abort',
+    () => {
+      serial++;
+      clear();
+      active = false;
+      tell('stop');
+    },
+    { once: true },
+  );
+  start(compat);
+}

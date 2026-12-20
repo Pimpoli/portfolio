@@ -1,38 +1,7 @@
 <!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>Press the Button · ROME Games</title>
-  <link rel="icon" href="../icon.webp">
-  <link rel="apple-touch-icon" href="index.apple-touch-icon.png">
-  <style>
-    @font-face { font-family: Outfit; src: url(../../../outfit.woff2) format("woff2"); font-display: swap }
-    * { box-sizing: border-box }
-    html, body, #canvas { margin: 0; width: 100%; height: 100%; background: #060810; overflow: hidden; touch-action: none }
-    #canvas { display: block; outline: none }
-    #status {
-      position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #21213c, #0c0e19 75%);
-      color: #fafaff; font: 16px Outfit, system-ui, sans-serif; text-align: center;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 2.5vh, 18px);
-    }
-    img { width: min(25vh, 28vw, 126px); aspect-ratio: 1; border-radius: 22%; object-fit: cover }
-    h1 { font: 650 clamp(22px, 6vh, 34px) Outfit, system-ui, sans-serif; margin: 0 }
-    p { margin: 0 16px; max-width: 35em; color: #cdcbdf }
-    progress { width: min(60vw, 320px); height: 10px; accent-color: #aa90ff }
-    a { color: #d7caff; padding: 10px; touch-action: manipulation }
-  </style>
-</head>
-<body>
-  <canvas id="canvas" tabindex="0" aria-label="Press the Button"></canvas>
-  <div id="status" role="status">
-    <img src="../icon.webp" alt="">
-    <h1>Press the Button</h1>
-    <progress id="progress" aria-label="Carga del juego"></progress>
-    <p id="message">Preparando el juego…</p>
-    <a id="retry" href="?api=webgl2" hidden>Probar con WebGL 2</a>
-    <noscript>Activa JavaScript para jugar.</noscript>
-  </div>
-  <script src="boot.js"></script>
-</body>
-</html>
+<html lang="es"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<title>ROME Games</title><body style="background:#17161f;color:white;font-family:system-ui">
+<a href="/romegames/#jugar/press-the-button" style="color:white" target="_top">Abrir la nueva versión del juego</a>
+<script>
+if (window === window.top) location.replace('/romegames/#jugar/press-the-button'+(new URLSearchParams(location.search).get('api')==='webgpu'?'/webgpu':''));
+</script></body></html>

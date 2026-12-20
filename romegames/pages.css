@@ -1014,7 +1014,7 @@
   align-items: flex-start;
   gap: 8px;
 }
-.pill {
+.hero .pill {
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--ink);

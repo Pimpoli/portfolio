@@ -4,16 +4,12 @@ import { request } from './api.js';
 const Maximo = 80; // Lineas de consola que se guardan
 const Discord = 'https://discord.gg/SgjguUvTwE';
 
-// Lo que sale en la consola del juego y a cuantos FPS va, para el informe que copia el jugador
+// Eventos aprobados del juego y a cuantos FPS va, para el informe que copia el jugador
 // Y una sola vez por partida se manda FPS y pantalla, sin cuenta ni nada que diga quien es
 export function vigilar(frame, g) {
   const Lineas = [],
     Fps = [];
-  let cuadros = 0,
-    inicio = 0,
-    raf = 0,
-    Juego = null,
-    Enviado = false;
+  let Enviado = false;
 
   function apuntar(tipo, args) {
     const texto = args
@@ -61,53 +57,12 @@ export function vigilar(frame, g) {
     }).catch(() => {});
   }
 
-  function enganchar() {
-    let w;
-    try {
-      w = frame.contentWindow;
-      if (!w || w.location.href === 'about:blank') return;
-    } catch {
-      return;
-    }
-    Juego = w;
-    for (const tipo of ['error', 'warn']) {
-      const original = w.console[tipo].bind(w.console);
-      w.console[tipo] = (...args) => {
-        apuntar(tipo === 'error' ? 'ERROR' : 'AVISO', args);
-        original(...args);
-      };
-    }
-    w.addEventListener('error', (e) => apuntar('FALLO', [e.message + ' (' + e.filename + ':' + e.lineno + ')']));
-    w.addEventListener('unhandledrejection', (e) => apuntar('FALLO', [e.reason]));
-
-    // Godot dibuja en cada requestAnimationFrame del iframe: contarlos da sus FPS
-    inicio = performance.now();
-    cuadros = 0;
-    const paso = (t) => {
-      cuadros++;
-      if (t - inicio >= 1000) {
-        // Mientras sale la carga de Godot no se cuenta, que baja la media sin ser del juego
-        const carga = w.document.getElementById('status');
-        const cargando = carga && carga.isConnected && w.getComputedStyle(carga).visibility !== 'hidden' && w.getComputedStyle(carga).display !== 'none';
-        if (document.visibilityState === 'visible' && !cargando) {
-          Fps.push(Math.round((cuadros * 1000) / (t - inicio)));
-          if (Fps.length > 300) Fps.shift();
-        }
-        cuadros = 0;
-        inicio = t;
-        if (!Enviado && Fps.length >= 65) enviar();
-      }
-      raf = w.requestAnimationFrame(paso);
-    };
-    raf = w.requestAnimationFrame(paso);
-  }
-  frame.addEventListener('load', enganchar);
-
   function texto() {
     const r = resumen();
     let gpu = 'Desconocida';
     try {
-      const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+      const gl =
+        document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
       const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
       if (info) gpu = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
     } catch {}
@@ -116,12 +71,22 @@ export function vigilar(frame, g) {
       'Juego: ' + g.title + ' (' + g.id + ', versión ' + (g.version || 0) + ')',
       'Fecha: ' + new Date().toISOString(),
       'Navegador: ' + navigator.userAgent,
-      'Pantalla: ' + screen.width + 'x' + screen.height + ' a ' + devicePixelRatio + 'x, ventana ' + innerWidth + 'x' + innerHeight,
+      'Pantalla: ' +
+        screen.width +
+        'x' +
+        screen.height +
+        ' a ' +
+        devicePixelRatio +
+        'x, ventana ' +
+        innerWidth +
+        'x' +
+        innerHeight,
       'Táctil: ' + (matchMedia('(pointer: coarse)').matches ? 'sí' : 'no'),
       'Gráfica: ' + gpu,
-      'FPS: ' + (r ? 'media ' + r.media + ', los más bajos ' + r.bajo + ' (' + Fps.length + ' s)' : 'sin medir todavía'),
+      'FPS: ' +
+        (r ? 'media ' + r.media + ', los más bajos ' + r.bajo + ' (' + Fps.length + ' s)' : 'sin medir todavía'),
       '',
-      'Consola (últimas ' + Lineas.length + ' líneas de error y aviso):',
+      'Actividad (últimos ' + Lineas.length + ' eventos):',
       ...(Lineas.length ? Lineas : ['(nada)']),
     ].join('\n');
   }
@@ -158,11 +123,24 @@ export function vigilar(frame, g) {
 
   return {
     abrir,
+    report(kind) {
+      const labels = {
+        imagen: 'Primer fotograma',
+        avatar: 'Avatar aplicado',
+        aviso: 'Aviso del motor',
+        fallo: 'Error de inicio',
+        'WebGL 2': 'WebGL 2',
+        WebGPU: 'WebGPU',
+      };
+      if (Object.hasOwn(labels, kind)) apuntar('ROME', [labels[kind]]);
+    },
+    fps(value) {
+      if (!Number.isInteger(value) || value < 0 || value > 500) return;
+      Fps.push(value);
+      if (Fps.length > 300) Fps.shift();
+      if (!Enviado && Fps.length >= 22) enviar();
+    },
     parar() {
-      frame.removeEventListener('load', enganchar);
-      try {
-        if (Juego) Juego.cancelAnimationFrame(raf);
-      } catch {}
       document.querySelector('dialog.informe')?.close();
     },
   };

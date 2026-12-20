@@ -13,9 +13,9 @@
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
     "created": "2026-12-16",
-    "updated": "2026-12-16",
-    "version": 2,
-    "bytes": 77845774,
+    "updated": "2026-12-20",
+    "version": 3,
+    "bytes": 29013759,
     "badges": [],
     "shortcut": {
       "keys": "Espacio 1-5",
@@ -23,11 +23,21 @@
       "tap": "Toca el asteroide"
     },
     "orientation": "any",
-    "web": "games-web/meteor-miner/index.html?v=2",
+    "web": "isolated",
     "cover": "games-web/meteor-miner/cover.webp",
-    "covers": ["games-web/meteor-miner/cover.webp", "games-web/meteor-miner/covers/2.webp", "games-web/meteor-miner/covers/3.webp"],
+    "covers": [
+      "games-web/meteor-miner/cover.webp",
+      "games-web/meteor-miner/covers/2.webp",
+      "games-web/meteor-miner/covers/3.webp"
+    ],
     "icon": "games-web/meteor-miner/icon.webp",
-    "video": "games-web/meteor-miner/video.mp4"
+    "video": "games-web/meteor-miner/video.mp4",
+    "silentVersion": 3,
+    "assetHash": "0f36ca3d01a82563daa39a298387bd65dcde3ca76c071b982fc74037ece11322",
+    "gpuBytes": 0,
+    "avatar": false,
+    "notes": "Arranque con confirmación de imagen, partidas en la nube opcionales y juego aislado del portal.",
+    "license": "Rocket Meteor · Todos los derechos reservados"
   },
   {
     "id": "press-the-button",
@@ -39,19 +49,29 @@
     "controls": "Usa el ratón o toca la pantalla.",
     "keyboard": "Mueve el ratón y haz clic en los botones y en el botón rojo.",
     "touch": "Toca el botón rojo y los menús.",
-    "tip": "En móvil, juega en horizontal. Se usa WebGPU si está disponible y WebGL 2 en los demás dispositivos. La primera carga descarga unos 59 MB.",
+    "tip": "En móvil, juega en horizontal. Si el juego tarda en abrir, usa el modo compatible WebGL 2.",
     "author": "Rocket Meteor",
     "creator": "rocket-meteor",
     "created": "2026-12-16",
     "updated": "2026-12-20",
-    "version": 3,
-    "bytes": 61911172,
+    "version": 4,
+    "bytes": 35087837,
     "badges": [],
     "orientation": "landscape",
-    "web": "games-web/press-the-button/v3/index.html",
+    "web": "isolated",
     "cover": "games-web/press-the-button/cover.webp?v=2",
-    "covers": ["games-web/press-the-button/cover.webp?v=2", "games-web/press-the-button/covers/2.webp", "games-web/press-the-button/covers/3.webp"],
+    "covers": [
+      "games-web/press-the-button/cover.webp?v=2",
+      "games-web/press-the-button/covers/2.webp",
+      "games-web/press-the-button/covers/3.webp"
+    ],
     "icon": "games-web/press-the-button/icon.webp",
-    "video": "games-web/press-the-button/video.mp4"
+    "video": "games-web/press-the-button/video.mp4",
+    "silentVersion": 4,
+    "assetHash": "6e71483d313b89e608e0aed25ee863c910880c881ec89f29e1c86005aca94548",
+    "gpuBytes": 37816491,
+    "avatar": true,
+    "notes": "Tu avatar llega al juego. Descarga optimizada, arranque verificado y modo compatible WebGL 2.",
+    "license": "Rocket Meteor · Todos los derechos reservados"
   }
 ]
