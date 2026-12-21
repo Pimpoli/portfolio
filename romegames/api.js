@@ -58,6 +58,18 @@ export function authorize() {
   location.assign('https://discord.com/oauth2/authorize?' + params);
 }
 
+// Reconstruir el destino a partir del ID. No conservar códigos de servidor
+// privado, parámetros de seguimiento ni el resto del enlace compartido.
+export function robloxGameUrl(value) {
+  if (typeof value !== 'string') return '';
+  const url = value.trim();
+  if (url.length > 1024 || /[\s\\\p{C}]/u.test(url)) return '';
+  const match = /^https:\/\/(?:(?:www|m)\.)?roblox\.com\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?games\/([1-9][0-9]{0,18})(?:\/[^/?#]*)?\/?(?:[?#].*)?$/i.exec(url);
+  const id = match?.[1];
+  if (!id || (id.length === 19 && id > '9223372036854775807')) return '';
+  return 'https://www.roblox.com/games/' + id;
+}
+
 // Solo aceptamos rutas de medios emitidas para este juego por el servicio.
 export function mediaUrl(value, slug) {
   const prefix = base + 'media/' + slug + '/';

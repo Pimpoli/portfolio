@@ -3,7 +3,7 @@ import {socialPages} from './social-ui.js?v=14';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=6';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=4';
 import {cloudOn} from './launch.js?v=11';
-import { request, authorize, mediaUrl } from './api.js?v=5';
+import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=7';
 import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=3';
 import { paintItems, registerThumbnails } from './items.js?v=3';
 import { proEnabled,initPro,bindChrome,inventoryPrice,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=2';
@@ -610,6 +610,7 @@ function applyListings() {
     const next = {
       title: typeof listing.title === 'string' && listing.title || base.title,
       description: typeof listing.description === 'string' && listing.description || base.description,
+      robloxUrl: robloxGameUrl(Object.hasOwn(listing, 'robloxUrl') ? listing.robloxUrl : base.robloxUrl),
       icon: mediaUrl(listing.icon, g.id) || base.icon,
       video: mediaUrl(listing.video, g.id) || base.video,
       cover: photos[0] || base.cover,
@@ -657,7 +658,7 @@ async function manage(g, tab, id) {
     return;
   }
   try {
-    const { creator } = await import('./creator.js?v=2');
+    const { creator } = await import('./creator.js?v=3');
     if (id !== routeId || !canEdit(g)) return;
     const tokenAtOpen = token;
     creator(main, {
@@ -675,6 +676,7 @@ async function manage(g, tab, id) {
   }
 }
 function details(g, key) {
+  const roblox = robloxGameUrl(g.robloxUrl);
   if(localAlert(g) && localAlert(g)<g.version) {
     try {localStorage.setItem('rome.alert.'+(social.profile?.id||'guest')+'.'+g.id,String(g.version));} catch {}
     counts();
@@ -697,6 +699,8 @@ function details(g, key) {
           <a class="play-btn" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${escape(g.title)}" title="Jugar">${icon('play')}</a>
           <button data-act="play-options" aria-label="Opciones para jugar" title="Opciones para jugar">${icon(proEnabled('servers')?'dice':'build')}</button>
         </div>
+        ${roblox ? `<a class="btn" href="${roblox}" target="_blank" rel="noopener noreferrer external"
+          aria-label="Jugar en Roblox (se abre en otra pestaña)">Jugar en Roblox ${icon('external')}</a>` : ''}
         <div id="social">${actions(g)}</div>
       </div>
     </section>
@@ -1522,7 +1526,7 @@ if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
   // Si la primera lectura falla durante una publicación, reintentar sin la caché.
   const readCatalog=async reload=>{
-    const response=await fetch('./catalog.json?v=26-mobile',{cache:reload?'reload':'default'});
+    const response=await fetch('./catalog.json?v=27-link',{cache:reload?'reload':'default'});
     if(!response.ok)throw new Error('Catálogo no disponible');
     const list=await response.json();
     if(!Array.isArray(list))throw new Error('Formato de catálogo incorrecto');

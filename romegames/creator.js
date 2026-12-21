@@ -1,4 +1,4 @@
-import { request, uploadMedia, mediaUrl } from './api.js?v=5';
+import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=7';
 import { icon } from './icons.js?v=8';
 import { escapeHtml as esc } from './accounts.js?v=4';
 import { previewProduct } from './items.js?v=3';
@@ -401,10 +401,12 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
   const $ = (selector) => panel.querySelector(selector);
   const slug = game.id;
   const localUrls = new Set();
+  const lifetime = new AbortController();
   function release(entry) {
     if (entry && localUrls.delete(entry.src)) URL.revokeObjectURL(entry.src);
   }
   function cleanup() {
+    lifetime.abort();
     observer.disconnect();
     for (const url of localUrls) URL.revokeObjectURL(url);
     localUrls.clear();
@@ -430,6 +432,18 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
           <input name="title" required maxlength="90" autocomplete="off"></label>
         <label>Descripción <span data-count="description"></span>
           <textarea name="description" required maxlength="2000" rows="6"></textarea></label>
+      </section>
+      <section class="cp-card">
+        <div class="cp-row"><h2>Roblox</h2><small>Opcional</small></div>
+        <label>Enlace público del juego
+          <input name="robloxUrl" type="url" maxlength="1024" autocomplete="off" autocapitalize="none"
+            spellcheck="false" placeholder="https://www.roblox.com/games/123456789" aria-describedby="roblox-hint"></label>
+        <p id="roblox-hint">Al guardar el enlace, la ficha mostrará «Jugar en Roblox». Si importas las imágenes, podrás revisar el nuevo icono y la portada principal antes de guardar.</p>
+        <div class="cp-controls">
+          ${button('import', icon('link') + 'Importar icono y portada')}
+          ${button('unlink', 'Quitar enlace')}
+        </div>
+        <small data-import-note aria-live="polite" hidden></small>
       </section>
       <section class="cp-card">
         <div class="cp-row"><h2>Portadas</h2><small data-quantity></small></div>
@@ -460,6 +474,13 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
   const form = $('form');
   const title = form.elements.title;
   const description = form.elements.description;
+  const roblox = form.elements.robloxUrl;
+  const savedUrl = () => robloxGameUrl(Object.hasOwn(listing, 'robloxUrl') ? listing.robloxUrl : original.robloxUrl);
+  const invalidUrl = 'Pega el enlace de la página del juego, por ejemplo https://www.roblox.com/games/123456789.';
+  const importNote = (message = '') => {
+    $('[data-import-note]').hidden = !message;
+    $('[data-import-note]').textContent = message;
+  };
   const note = $('[role=status]'),
     error = $('[role=alert]');
   const tell = (message = '', invalid = false) => {
@@ -471,8 +492,13 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     $('[data-count=title]').textContent = title.value.length + ' / 90';
     $('[data-count=description]').textContent = description.value.length + ' / 2000';
     $('[data-preview-title]').textContent = title.value.trim() || 'Sin título';
+    const url = robloxGameUrl(roblox.value);
+    roblox.setCustomValidity(roblox.value.trim() && !url ? invalidUrl : '');
+    $('[data-manage=import]').disabled = !roblox.value.trim() || outdated;
+    $('[data-manage=unlink]').hidden = !roblox.value.trim();
     const dirty =
       changed.size ||
+      roblox.value.trim() !== savedUrl() ||
       title.value !== (listing.title || game.title) ||
       description.value !== (listing.description || game.description || '');
     form.querySelector('[type=submit]').disabled = outdated || !dirty;
@@ -525,6 +551,8 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     gallery = (listing.covers || []).map(source);
     title.value = listing.title || game.title;
     description.value = listing.description || game.description || '';
+    roblox.value = savedUrl();
+    importNote();
     changed.clear();
     outdated = false;
     draw();
@@ -536,7 +564,8 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
   }
   reset();
   form.addEventListener('input', (e) => {
-    if (e.target === title || e.target === description) {
+    if (e.target === title || e.target === description || e.target === roblox) {
+      if (e.target === roblox) importNote();
       tell();
       summary();
     }
@@ -584,12 +613,69 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       lock(false);
     }
   });
+  async function importRoblox() {
+    const url = robloxGameUrl(roblox.value);
+    if (!url) return roblox.reportValidity();
+    lock(true);
+    importNote('Buscando imágenes en Roblox…');
+    try {
+      const result = await request('media/' + encodeURIComponent(slug) + '/roblox', { robloxUrl: url }, token, lifetime.signal);
+      if (!panel.isConnected) return;
+      ensure(result.robloxUrl === url, 'El enlace de la respuesta no coincide con el juego.');
+      // La vista previa es privada. Al guardar solo se envían las rutas de ROME Games.
+      function image(path, src) {
+        if (!path) return null;
+        const media = mediaUrl(path, slug);
+        ensure(media.endsWith('.webp') && typeof src === 'string' && /^data:image\/webp;base64,[a-zA-Z0-9+/]+={0,2}$/.test(src),
+          'No se pudo validar la imagen recibida.');
+        return { src, media };
+      }
+      const importedIcon = image(result.icon, result.preview?.icon);
+      const cover = image(result.covers?.[0], result.preview?.covers?.[0]);
+      ensure(importedIcon || cover, 'Roblox no devolvió imágenes disponibles.');
+      if (importedIcon) {
+        release(picture);
+        picture = importedIcon;
+        changed.add('icon');
+      }
+      if (cover) {
+        const duplicate = gallery.findIndex((entry) => (entry.media || entry.src) === cover.media);
+        if (duplicate >= 0) gallery.splice(duplicate, 1);
+        else if (gallery.length) release(gallery.shift());
+        gallery.unshift(cover);
+        changed.add('covers');
+      }
+      roblox.value = url;
+      draw();
+      const status = importedIcon && cover ? 'Icono y portada listos.'
+        : cover ? 'Portada lista. Se conserva el icono anterior.' : 'Icono listo. Se conserva la portada anterior.';
+      importNote(status + ' Guarda los cambios para publicarlos.');
+    } catch (e) {
+      if (!panel.isConnected) return;
+      const message = {
+        400: invalidUrl,
+        422: 'Este juego no tiene imágenes públicas disponibles en Roblox.',
+        502: 'No se pudo conectar con Roblox. Puedes guardar solo el enlace e importar las imágenes más tarde.',
+      }[e.status] || errorText(e);
+      importNote(message);
+    } finally {
+      lock(false);
+    }
+  }
   form.addEventListener('click', async (e) => {
     const action = e.target.closest('[data-manage]')?.dataset.manage;
     if (!action || busy) return;
     const [key, index] = action.split('-'),
       i = Number(index);
     tell();
+    if (key === 'import') return importRoblox();
+    if (key === 'unlink') {
+      roblox.value = '';
+      summary();
+      importNote('Al guardar se quitará el enlace. Las imágenes se conservarán.');
+      roblox.focus();
+      return;
+    }
     if (key === 'reset') {
       if (
         !confirm(
@@ -653,6 +739,11 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       title: title.value.normalize('NFKC').trim(),
       description: description.value.normalize('NFKC').trim(),
     };
+    if (roblox.value.trim() !== savedUrl()) {
+      const url = robloxGameUrl(roblox.value);
+      if (roblox.value.trim() && !url) return roblox.reportValidity();
+      data.robloxUrl = url || null;
+    }
     if (!data.title || data.title.length > 90 || /["<>&\p{C}]/u.test(data.title)) {
       tell('Escribe un título de hasta 90 caracteres sin comillas dobles ni los símbolos <, > o &.', true);
       title.focus();
@@ -672,7 +763,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       let count = 0;
       const send = async (entry, kind) => {
         if (!entry) return null;
-        if (!entry.file) return entry.src;
+        if (!entry.file) return entry.media || entry.src;
         ensure(panel.isConnected, 'Se cerró el panel.');
         tell('Subiendo archivo ' + ++count + '…');
         const result = await uploadMedia(slug, kind, entry.file, token);
