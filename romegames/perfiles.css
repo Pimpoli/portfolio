@@ -91,6 +91,23 @@
 #main > .page-perfil {
   gap: 23px;
 }
+/* El pie ya separa sus enlaces de la última fila del perfil. */
+@media (min-width: 701px) {
+  #main:has(> .page-perfil) {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  #main > .page-perfil {
+    padding-bottom: 0;
+  }
+  #main:has(> .page-perfil) ~ #portal-footer {
+    padding-block: 16px;
+  }
+  #main:has(> .page-perfil) ~ #portal-footer > div {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+}
 #main > .page-perfil:has(.profile-top) > h1 {
   position: absolute;
   width: 1px;
@@ -1480,6 +1497,27 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   #main > .page-perfil {
     padding-top: 4px;
     gap: 24px;
+  }
+  @media (max-height: 940px) {
+    #main:has(> .page-perfil) {
+      padding-top: calc(var(--head) + 10px);
+    }
+    #main > .page-perfil {
+      gap: 14px;
+    }
+    #main .page-perfil .profile-view[data-pro-skin] .turntable {
+      min-height: 190px;
+      max-height: clamp(190px, 100dvh - 584px, 295px);
+    }
+    #main .page-perfil .profile-shelf:not(.profile-friends, .profile-groups) .profile-track {
+      min-height: 0;
+    }
+    #main .page-perfil .profile-item {
+      flex-basis: clamp(90px, 12.5dvh, 117px);
+    }
+    #main:has(> .page-perfil) ~ #portal-footer {
+      padding-block: 10px;
+    }
   }
   #main > .page-perfil .profile-name h2 {
     font-size: 19px;
