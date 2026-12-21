@@ -76,5 +76,39 @@
     "license": "Rocket Meteor · Todos los derechos reservados",
     "gameId": 1,
     "robloxUrl": "https://www.roblox.com/games/78574260921198"
+  },
+  {
+    "id": "build-a-mountain",
+    "title": "Build A Mountain",
+    "robloxUrl": "https://www.roblox.com/games/96742508095887",
+    "genre": "Simulación",
+    "subgenre": "Construcción",
+    "summary": "Recoge bloques en la cantera, llévalos hasta la montaña y construye cada capa de la cima.",
+    "description": "Empieza en Pixel Peak y construye montañas por capas. Sigue el camino a la cantera para recoger bloques. Vuelve a la zona de construcción para colocarlos y ganar monedas. Entrena en el gimnasio para cargar más bloques y moverte más rápido.\n\nEsta versión de prueba para ROME Games tiene su propio progreso. La versión de Roblox se abre desde el enlace de esta ficha.",
+    "controls": "Camina hasta la cantera para recoger bloques y llévalos a la montaña.",
+    "keyboard": "Muévete con WASD. Mantén E para recoger o colocar bloques. Usa Q para soltarlos.",
+    "touch": "Desliza para moverte y usa el botón de acción cerca de la cantera o de una casilla de la montaña.",
+    "tip": "Sigue las flechas amarillas hasta la cantera.",
+    "author": "Rocket Meteor",
+    "creator": "rocket-meteor",
+    "created": "2026-12-20",
+    "updated": "2026-12-20",
+    "version": 1,
+    "bytes": 65526304,
+    "badges": [],
+    "orientation": "landscape",
+    "web": "isolated",
+    "cover": "games-web/build-a-mountain/cover.webp",
+    "covers": [
+      "games-web/build-a-mountain/cover.webp"
+    ],
+    "icon": "games-web/build-a-mountain/icon.webp",
+    "silentVersion": 1,
+    "assetHash": "ead7578f5f6d2ff30fcf140999d8e86a24663994813110d144e55f2313d89033",
+    "gpuBytes": 70528758,
+    "avatar": true,
+    "notes": "Primera versión de prueba para ROME Games. Algunos efectos, imágenes y sonidos de Roblox pueden no estar disponibles.",
+    "license": "Rocket Meteor · Todos los derechos reservados",
+    "gameId": 3
   }
 ]

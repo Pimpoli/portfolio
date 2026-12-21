@@ -9,7 +9,7 @@ export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
 }
 export function cloudSupported(game) {
-  return ['meteor-miner', 'press-the-button'].includes(game.id);
+  return ['meteor-miner', 'press-the-button', 'build-a-mountain'].includes(game.id);
 }
 export function cloudOn(profile, game) {
   if (!profile?.id || !cloudSupported(game)) return false;
