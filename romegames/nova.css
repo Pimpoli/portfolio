@@ -866,10 +866,16 @@ header:not(.hero) {
   right: 3%;
   bottom: 3%;
   border: 3px solid var(--slab);
-  background: #4be8aa;
-  width: 17%;
+  background: #00a2ff;
+  width: 18%;
   aspect-ratio: 1;
   border-radius: 50%;
+}
+.face-ball.here.in-game::after {
+  background: #02b757;
+}
+.face-ball.here.in-studio::after {
+  background: #a855f7;
 }
 .face-ball.add-ball {
   background: #24273b;

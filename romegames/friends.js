@@ -16,8 +16,42 @@ import { paintItems } from './items.js?v=4';
 import { proEnabled, inventoryPrice } from './pro.js?v=4';
 import { localLooks } from './local-looks.js?v=4';
 
-export const face = (p) =>
-  `<span class="face-ball ${p.online || p.playing ? 'here' : ''} ${p.playing ? 'in-game' : ''}">${character(p.avatar, true)}</span>`;
+export function presenceKind(p) {
+  if (!p) return '';
+  if (p.playing) return 'playing';
+  if (p.studio) return 'studio';
+  if (p.online) return 'online';
+  return '';
+}
+
+export const face = (p) => {
+  const kind = presenceKind(p);
+  const cls = kind === 'playing'
+    ? 'here in-game'
+    : kind === 'studio'
+      ? 'here in-studio'
+      : kind === 'online'
+        ? 'here'
+        : '';
+  const label = kind === 'playing'
+    ? ' data-status-title="Jugando"'
+    : kind === 'studio'
+      ? ' data-status-title="En ROME Studio"'
+      : kind === 'online'
+        ? ' data-status-title="En línea"'
+        : '';
+  return `<span class="face-ball${cls ? ' ' + cls : ''}"${label}>${character(p?.avatar, true)}</span>`;
+};
+
+export function localDisplayName(person) {
+  if (!person) return '';
+  if (person.displayName) return person.displayName;
+  try {
+    const saved = localStorage.getItem('rome.displayName.' + (person.id || ''));
+    if (saved && saved.trim().length >= 2) return saved.trim().slice(0, 24);
+  } catch {}
+  return person.handle || '';
+}
 const gameTitle = (games, p) => games.find((g) => g.id === p.playing)?.title;
 const time = (t) =>
   new Date(t * 1000).toLocaleString('es-MX', {
@@ -53,7 +87,7 @@ export const direct = (p, label, style = '') =>
   `<a class="${style}" href="#mensajes/${p.id}" data-direct="${p.id}">${label}</a>`;
 const portrait = (p, games, esc, menu = false) =>
   `<a href="${profile(p)}" ${menu ? `data-contact="${p.id}" aria-expanded="false"` : ''}>${face(p)}
-    <b>${markedName(p.handle, p)}</b>${p.playing ? `<small>${esc(gameTitle(games, p) || 'Jugando')}</small>` : ''}</a>`;
+    <b>${markedName(localDisplayName(p), p)}</b>${p.playing ? `<small>${esc(gameTitle(games, p) || 'Jugando')}</small>` : p.studio ? '<small class="who-studio">ROME Studio</small>' : ''}</a>`;
 
 function popover(el, list, games, esc) {
   const box = el.querySelector('.friend-pop'),
@@ -203,7 +237,9 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
       ? ''
       : g
         ? `<a class="who-game" href="#juego/${g.gameId || g.id}">${icon('play')} ${esc(g.title)}</a>`
-        : `<small>${f ? (p.online ? 'Conectado' : lastActive(p) || 'Sin actividad visible') : esc(p.bio || '')}</small>`;
+        : p.studio
+          ? `<small class="who-studio">En ROME Studio</small>`
+          : `<small>${f ? (p.online ? 'En línea' : lastActive(p) || 'Desconectado') : esc(p.bio || '')}</small>`;
     const actions = blocked
       ? rel(p.id, 'unblock')
       : !me?.handle
@@ -219,8 +255,8 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
                 : p.accepts === false
                   ? rel(p.id, has('following') ? 'unfollow' : 'follow')
                   : rel(p.id, 'ask') + (find ? rel(p.id, has('following') ? 'unfollow' : 'follow') : '');
-    const who = `<strong>${markedName(p.handle, p)}</strong><small>@${esc(p.handle)}</small>`;
-    return `<article class="person-cell" data-who="${esc(p.handle.toLowerCase())}" data-online="${Boolean(p.online)}">
+    const who = `<strong>${markedName(localDisplayName(p), p)}</strong><small>@${esc(p.handle)}</small>`;
+    return `<article class="person-cell" data-who="${esc((localDisplayName(p) + ' ' + p.handle).toLowerCase())}" data-online="${Boolean(p.online || p.playing || p.studio)}">
       ${blocked ? face(p) : `<a href="${profile(p)}" tabindex="-1" aria-hidden="true">${face(p)}</a>`}
       <div class="person-id">${blocked ? who : `<a href="${profile(p)}">${who}</a>`}${info}</div>
       ${f?.chat ? direct(p, icon('message') + `<span>Chatear con ${esc(p.handle)}</span>`, 'person-chat') : ''}
@@ -742,6 +778,13 @@ export async function profilePage({
   const editTheme = own
     ? '<button class="btn" data-profile-theme aria-controls="profile-theme" aria-expanded="false">Editar tema</button>'
     : '';
+  if (own && p.online === undefined) {
+    const vis = me?.presence || (me?.showOnline ? 'friends' : 'none');
+    if (vis !== 'none') {
+      p.online = true;
+      if (social.studioConnected) p.studio = true;
+    }
+  }
   const playing = games.find((g) => g.id === p.playing);
   const actions = own
     ? editTheme + nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
@@ -817,8 +860,8 @@ export async function profilePage({
     <a class="profile-design" title="Vista previa del tema" hidden></a>
     <div class="profile-identity">
       ${face(p)}
-      <div class="profile-name"><div><h2>${markedName(p.handle, p)}</h2>${likes}</div>
-        <small>@${esc(p.handle)}${p.online && !playing ? ' · En línea' : last ? ' · ' + last : ''}</small>
+      <div class="profile-name"><div><h2>${markedName(localDisplayName(p), p)}</h2>${likes}</div>
+        <small>@${esc(p.handle)}${playing ? ' · Jugando' : p.studio ? ' · En ROME Studio' : p.online ? ' · En línea' : last ? ' · ' + last : ''}</small>
         ${common}
         ${editTheme ? '<div class="profile-tools"><a href="#configuracion/herramientas">Herramientas</a><a href="#temas"><span>Temas del sitio ›</span></a></div>' : ''}
         ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}</div>

@@ -160,7 +160,31 @@ export async function portalAccount(ctx) {
       )
       .join('')}</div>`;
   }
-  const audience = { friends: 'Amigos', none: 'Nadie' };
+  const audience = {
+    everyone: 'Todos',
+    friends_followers_following: 'Amigos, seguidores y usuarios que sigo',
+    friends_following: 'Amigos y usuarios que sigo',
+    friends: 'Amigos',
+    none: 'Nadie',
+  };
+  const chatChoices = { friends: 'Amigos', none: 'Nadie' };
+  const inviteChoices = { everyone: 'Todos', none: 'Nadie' };
+  const localPriv = me?.id ? read('privacy.' + me.id) : {};
+  const effectiveAudience = (field, serverVal, fallback) => {
+    if (serverVal && serverVal !== 'friends' && Object.hasOwn(audience, serverVal)) return serverVal;
+    if (serverVal === 'none') return 'none';
+    const cached = localPriv[field];
+    if (cached && cached !== 'none' && Object.hasOwn(audience, cached) && serverVal !== 'none') return cached;
+    return Object.hasOwn(audience, serverVal) ? serverVal : fallback;
+  };
+  const dispName = () => {
+    if (me?.displayName) return me.displayName;
+    try {
+      const saved = localStorage.getItem('rome.displayName.' + (me?.id || ''));
+      if (saved && saved.trim().length >= 2) return saved.trim().slice(0, 24);
+    } catch {}
+    return me?.handle || 'Sin nombre';
+  };
   const note = (title, desc) => `<div class="cfg-text">${title}${desc ? `<small>${desc}</small>` : ''}</div>`;
   const card = (title, desc = '', control = '') => `<div class="cfg-card">${note(title, desc)}${control}</div>`;
   const switchRow = (
@@ -189,35 +213,129 @@ export async function portalAccount(ctx) {
           social.mail ? action('email', social.verified ? 'Cambiar correo' : 'Vincular correo') : '',
         )
       : '';
-  function scope(id, title, value, desc) {
-    return `<section class="cfg-audience"><fieldset><legend>${title}</legend>${Object.entries(audience)
-      .map(
-        ([k, label]) =>
-          `<label><input type="radio" data-visibility="${id}" name="${id}" value="${k}" ${value === k ? 'checked' : ''}>${label}</label>`,
-      )
-      .join('')}</fieldset>
-      <small>${desc}</small></section>`;
+  function selectRow(id, title, desc, choices, value) {
+    return `<label class="cfg-card cfg-select-card">
+      ${note(title, desc)}
+      <select data-audience="${id}">
+        ${Object.entries(choices)
+          .map(([k, label]) => `<option value="${k}" ${value === k ? 'selected' : ''}>${label}</option>`)
+          .join('')}
+      </select>
+    </label>`;
   }
+  const presenceLegend = () => `<div class="cfg-dot-legend" aria-label="Indicadores de estado">
+    <span><i class="cfg-dot cfg-dot-off"></i>Desconectado (sin punto)</span>
+    <span><i class="cfg-dot cfg-dot-online"></i>En línea</span>
+    <span><i class="cfg-dot cfg-dot-playing"></i>Jugando</span>
+    <span><i class="cfg-dot cfg-dot-studio"></i>En ROME Studio</span>
+  </div>`;
+
+  function corePrivacyControls(online, playingVis, studioVis) {
+    return (
+      presenceLegend() +
+      selectRow(
+        'presence',
+        '¿Quién puede ver si estoy conectado?',
+        'Controla quién ve tu punto de estado activo en perfiles, amigos y chats.',
+        audience,
+        online,
+      ) +
+      selectRow(
+        'playingVisibility',
+        '¿Quién puede unirse a mí en experiencias?',
+        'Permite ver en qué juego público estás (punto verde) y unirse desde tu perfil.',
+        audience,
+        online === 'none' ? 'none' : playingVis,
+      ) +
+      selectRow(
+        'studioVisibility',
+        '¿Quién puede verme en ROME Studio?',
+        'Muestra el punto morado cuando tienes ROME Studio conectado a tu cuenta.',
+        audience,
+        online === 'none' ? 'none' : studioVis,
+      ) +
+      selectRow(
+        'chatAudience',
+        '¿Quién puede chatear conmigo?',
+        'Mensajes privados en el portal (se conservan 30 días).',
+        chatChoices,
+        me.chat ? 'friends' : 'none',
+      ) +
+      selectRow(
+        'invitesAudience',
+        '¿Quién puede enviarme solicitudes de amistad?',
+        'Controla si otros jugadores pueden enviarte solicitudes nuevas.',
+        inviteChoices,
+        me.invites !== false ? 'everyone' : 'none',
+      )
+    );
+  }
+
+  function profileSectionSwitches() {
+    return (
+      heading('Mostrar en mi perfil público') +
+      switchRow(
+        'showFriends',
+        'Amigos y amigos en común',
+        'Solo se muestran las amistades que ambas personas hayan hecho públicas.',
+        me.showFriends !== false,
+        'visibility',
+      ) +
+      switchRow(
+        'showFollowers',
+        'Seguidores',
+        'Muestra quiénes te siguen si también comparten su lista de seguidos.',
+        me.showFollowers !== false,
+        'visibility',
+      ) +
+      switchRow(
+        'showFollowing',
+        'Siguiendo',
+        'Muestra a quiénes sigues si también comparten su lista de seguidores.',
+        me.showFollowing !== false,
+        'visibility',
+      ) +
+      switchRow(
+        'showGroups',
+        'Comunidades abiertas',
+        'Muestra las comunidades públicas de las que formas parte.',
+        !!me.showGroups,
+        'visibility',
+      ) +
+      switchRow(
+        'showFavorites',
+        'Experiencias favoritas',
+        'Muestra tus juegos públicos marcados como favoritos.',
+        !!me.showFavorites,
+        'visibility',
+      ) +
+      switchRow(
+        'showGames',
+        'Experiencias que administro',
+        'Muestra los juegos públicos publicados por tu cuenta.',
+        !!me.showGames,
+        'visibility',
+      )
+    );
+  }
+
   function privacy() {
     const home = '#configuracion/privacidad';
-    const online = me.presence || (me.showOnline ? 'friends' : 'none');
+    const rawOnline = me.presence || (me.showOnline ? 'friends' : 'none');
+    const online = effectiveAudience('presence', rawOnline, 'friends');
+    const playingVis = effectiveAudience('playingVisibility', me.playingVisibility, 'friends');
+    const studioVis = effectiveAudience('studioVisibility', me.studioVisibility || localPriv.studioVisibility, 'friends');
     if (key === 'visibilidad')
       return (
-        back(home + '/actividad', 'Visibilidad') +
-        '<p>El juego actual solo se muestra a quienes también pueden ver tu estado. La opción más privada tiene prioridad.</p>' +
-        scope('presence', 'Estado de conexión', online, 'Quién puede ver si estás en línea.') +
-        scope(
-          'playingVisibility',
-          'Mostrar juego actual',
-          me.playingVisibility || 'friends',
-          'Solo se comparten juegos públicos.',
-        ) +
+        back(home, 'Visibilidad y presencia') +
+        '<p>La actividad en experiencias o en ROME Studio solo se muestra a quienes también pueden ver tu estado de conexión.</p>' +
+        corePrivacyControls(online, playingVis, studioVis) +
         switchRow(
           'shareLastSeen',
           'Última conexión',
           online === 'none'
-            ? 'Elige quién puede ver tu conexión para activar este ajuste.'
-            : 'Quienes puedan ver tu estado verán cuánto tiempo ha pasado, sin la hora exacta.',
+            ? 'Activa tu estado de conexión para compartir cuándo estuviste activo por última vez.'
+            : 'Quienes puedan ver tu estado verán hace cuánto estuviste conectado, sin la hora exacta.',
           online !== 'none' && me.shareLastSeen,
           'visibility',
           online === 'none',
@@ -226,59 +344,24 @@ export async function portalAccount(ctx) {
         switchRow(
           'publicRoster',
           'Mostrar mi nombre y avatar a otros jugadores',
-          'Si lo activas, cualquier usuario con sesión podrá verte en la lista de un servidor público mientras juegas. Si lo desactivas, solo te verán los amigos con quienes compartas tu actividad.',
+          'Permite aparecer en la lista de jugadores de un servidor público mientras juegas.',
           !!me.publicRoster,
           'visibility',
         ) +
-        heading('Perfil público') +
-        switchRow(
-          'showFriends',
-          'Amigos',
-          'Solo se muestran las amistades que ambas personas hayan hecho públicas.',
-          me.showFriends !== false,
-          'visibility',
-        ) +
-        switchRow(
-          'showFollowers',
-          'Seguidores',
-          'Muestra quiénes te siguen si también comparten su lista de seguidos.',
-          me.showFollowers !== false,
-          'visibility',
-        ) +
-        switchRow(
-          'showFollowing',
-          'Siguiendo',
-          'Muestra a quiénes sigues si también comparten su lista de seguidores.',
-          me.showFollowing !== false,
-          'visibility',
-        ) +
-        switchRow(
-          'showGroups',
-          'Comunidades',
-          'Muestra las comunidades abiertas de las que formas parte.',
-          me.showGroups,
-          'visibility',
-        ) +
-        switchRow(
-          'showFavorites',
-          'Favoritos',
-          'Muestra tus juegos públicos favoritos.',
-          me.showFavorites,
-          'visibility',
-        ) +
-        switchRow(
-          'showGames',
-          'Juegos que administras',
-          'Incluye los juegos públicos de tu cuenta.',
-          me.showGames,
-          'visibility',
-        ) +
-        sublink('#perfil', 'Ver mi perfil')
+        profileSectionSwitches() +
+        sublink('#perfil', 'Ver mi perfil público')
       );
     if (!Object.hasOwn(subpages, key))
-      return Object.entries(subpages)
-        .map(([slug, title]) => sublink(home + '/' + slug, title))
-        .join('');
+      return (
+        heading('Presencia, unión a experiencias y contacto') +
+        corePrivacyControls(online, playingVis, studioVis) +
+        profileSectionSwitches() +
+        heading('Más opciones de privacidad') +
+        sublink(home + '/visibilidad', 'Opciones avanzadas de visibilidad y servidores') +
+        Object.entries(subpages)
+          .map(([slugKey, title]) => sublink(home + '/' + slugKey, title))
+          .join('')
+      );
     const details = {
       contenido: () =>
         '<p>Los juegos de ROME aún no tienen clasificación por edad. Consulta la descripción y los controles de cada juego.</p>' +
@@ -451,7 +534,8 @@ export async function portalAccount(ctx) {
   const pages = {
     cuenta: () =>
       '<div class="cfg-identity">' +
-      card('Nombre público', markedName(me.handle || 'Sin nombre', me), edit) +
+      card('Nombre de visualización', markedName(dispName(), me), edit) +
+      card('Nombre de usuario', me.handle ? '@' + esc(me.handle) : 'Sin definir', edit) +
       card('Usuario de acceso', esc(social.name)) +
       card('ID de usuario', Number(me.userId) || '—') +
       credential() +
@@ -466,9 +550,10 @@ export async function portalAccount(ctx) {
       ) +
       sublink('#configuracion/seguridad', 'Seguridad y sesiones') +
       heading('Personal') +
-      card('Sobre mí', esc(me.bio || 'Añade una descripción a tu perfil.'), edit) +
+      card('Biografía', esc(me.bio || 'Añade una biografía a tu perfil.'), edit) +
+      card('Fondo del perfil', 'Personaliza el paisaje o fondo de tu perfil.', edit) +
       card('Idioma', 'Español') +
-      sublink('#configuracion/privacidad/visibilidad', 'Visibilidad del perfil') +
+      sublink('#configuracion/privacidad', 'Privacidad, estado en línea y quién puede unirse') +
       sublink('#configuracion/navegador', 'Preferencias del navegador'),
     seguridad: () =>
       heading('Acceso a la cuenta') +
@@ -703,6 +788,50 @@ export async function portalAccount(ctx) {
         return toast('Almacenamiento no disponible.');
       }
       refresh();
+      return;
+    }
+    const audField = el.dataset.audience;
+    if (audField) {
+      if (!me) return login();
+      if (!me.handle) {
+        location.hash = 'editar';
+        return;
+      }
+      const chosen = el.value;
+      const inputs = Array.from(root.querySelectorAll('input:enabled, select:enabled'));
+      for (const inp of inputs) inp.disabled = true;
+      const scroll = window.scrollY;
+      const hash = location.hash;
+      try {
+        if (audField === 'chatAudience') {
+          await api('profilePrivacy', { field: 'chat', value: chosen !== 'none' });
+        } else if (audField === 'invitesAudience') {
+          await api('profilePrivacy', { field: 'invites', value: chosen !== 'none' });
+        } else {
+          save('privacy.' + me.id, { ...read('privacy.' + me.id), [audField]: chosen });
+          try {
+            await api('profilePrivacy', { field: audField, value: chosen });
+          } catch (err) {
+            if (err?.status === 400 && (audField === 'presence' || audField === 'playingVisibility')) {
+              await api('profilePrivacy', {
+                field: audField,
+                value: chosen === 'none' ? 'none' : 'friends',
+              });
+            } else if (err?.status === 400 && audField === 'studioVisibility') {
+              // Se conserva en preferencias locales hasta actualizar el servidor.
+            } else throw err;
+          }
+        }
+        if (token === get().token) await loadState();
+        if (valid()) {
+          await route();
+          if (location.hash === hash) window.scrollTo(0, scroll);
+        }
+      } catch {
+        if (valid()) toast('No se pudo guardar el ajuste de privacidad.');
+      } finally {
+        for (const inp of inputs) inp.disabled = false;
+      }
       return;
     }
     const field = el.dataset.visibility;

@@ -556,3 +556,68 @@
     appearance: auto;
   }
 }
+
+/* Selectores de privacidad estilo Roblox y leyenda de puntos de estado */
+.cfg-select-card {
+  gap: 12px;
+}
+.cfg-select-card select {
+  flex: none;
+  width: min(230px, 48%);
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.cfg-select-card select:hover,
+.cfg-select-card select:focus-visible {
+  border-color: var(--accent-text);
+}
+.cfg-dot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  margin: 6px 0 8px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+.cfg-dot-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cfg-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.cfg-dot-off {
+  border: 1.5px dashed var(--muted);
+}
+.cfg-dot-online {
+  background: #00a2ff;
+}
+.cfg-dot-playing {
+  background: #02b757;
+}
+.cfg-dot-studio {
+  background: #a855f7;
+}
+@media (max-width: 600px) {
+  .cfg-select-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cfg-select-card select {
+    width: 100%;
+  }
+}

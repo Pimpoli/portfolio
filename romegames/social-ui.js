@@ -3,8 +3,10 @@ import { markedName, nameError } from './accounts.js?v=5';
 import { colors, names, character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
 import { dressing, preview } from './dressing.js?v=10';
-import { friends, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=9';
-import { mailbox, desktopChat } from './bandeja.js?v=6';
+import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=10';
+import { landscape, sceneLabels } from './escenas.js?v=3';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=3';
+import { mailbox, desktopChat } from './bandeja.js?v=7';
 import { readAccount } from './lecturas.js?v=1';
 import { request } from './api.js?v=8';
 import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=16';
@@ -146,10 +148,226 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         .join('')
     );
   }
+  const editCovers = {
+    slate: 'Grafito',
+    aurora: 'Aurora',
+    sunset: 'Atardecer',
+    orbit: 'Órbita',
+    sakura: 'Flor de cerezo',
+    pixel: 'Arcade',
+    ocean: 'Océano',
+    eclipse: 'Eclipse',
+  };
+
+  let studioCheckAt = 0;
+  async function refreshStudioPresence() {
+    const { token, social } = get();
+    if (!token || !social?.profile?.handle) return false;
+    if (Date.now() - studioCheckAt < 45000 && typeof social.studioConnected === 'boolean') {
+      return social.studioConnected;
+    }
+    studioCheckAt = Date.now();
+    try {
+      const res = await request('studio', { op: 'status' }, token);
+      social.studioConnected = Number(res?.connected) > 0;
+    } catch {
+      social.studioConnected = false;
+    }
+    return social.studioConnected;
+  }
+
+  async function renderEditProfile(me, view) {
+    const [{ social }] = [get(), await refreshStudioPresence()];
+    const full = me.handle ? await api('profile', { id: me.id }).catch(() => null) : null;
+    const rawTheme = full?.theme || {};
+    const curCover = rawTheme.cover || 'slate';
+    const curSkin = rawTheme.skin && Object.hasOwn(sceneLabels, rawTheme.skin.scene) ? normalizeTheme(rawTheme.skin) : null;
+    const curFrame = rawTheme.frame || 'none';
+    const curZoom = Number.isInteger(rawTheme.zoom) ? rawTheme.zoom : 100;
+    const curLastSeen = !!full?.shareLastSeen;
+    const disp = localDisplayName(me);
+    const vis = me.presence || (me.showOnline ? 'friends' : 'none');
+    const meWithStatus = {
+      ...me,
+      online: vis !== 'none',
+      studio: vis !== 'none' && !!social.studioConnected,
+      playing: vis !== 'none' && document.body.classList.contains('playing') ? 'active' : '',
+    };
+
+    const isScene = curCover === 'theme' ? !!curSkin : Object.hasOwn(sceneLabels, curCover);
+    const sceneId = curCover === 'theme' && curSkin ? curSkin.scene : isScene ? curCover : '';
+    const bgName = curCover === 'theme' && curSkin
+      ? `${sceneLabels[curSkin.scene]} · ${styles[curSkin.pattern] || 'Paisaje'}`
+      : sceneLabels[curCover] || editCovers[curCover] || 'Grafito';
+    const dotAttr = sceneId
+      ? `style="background-image:url('${landscape(sceneId)}')"`
+      : `data-cover="${esc(editCovers[curCover] ? curCover : 'slate')}"`;
+
+    view.editState = { me, disp, curCover, curSkin, curFrame, curZoom, curLastSeen };
+
+    return `<section class="pe-wrap">
+      <div class="pe-top">
+        <a class="pe-back" href="${me.handle ? '#perfil' : '#inicio'}">${icon('back')} Volver</a>
+      </div>
+      <div class="pe-hero">
+        <button type="button" class="pe-avatar-btn" data-pe-open="background" title="Cambiar fondo del perfil">
+          <span class="pe-avatar-bg" ${dotAttr}></span>
+          ${face(meWithStatus)}
+        </button>
+      </div>
+
+      <div class="pe-card" role="list">
+        <button type="button" class="pe-row" data-pe-open="displayName" role="listitem">
+          <span class="pe-label">Nombre de visualización</span>
+          <span class="pe-val"><b data-pe-val="displayName">${esc(disp || 'Sin definir')}</b>${icon('next')}</span>
+        </button>
+        <button type="button" class="pe-row" data-pe-open="handle" role="listitem">
+          <span class="pe-label">Nombre de usuario</span>
+          <span class="pe-val"><b data-pe-val="handle">${me.handle ? '@' + esc(me.handle) : 'Elegir nombre'}</b>${icon('next')}</span>
+        </button>
+        <button type="button" class="pe-row" data-pe-open="bio" role="listitem">
+          <span class="pe-label">Biografía</span>
+          <span class="pe-val"><span class="pe-bio-clip" data-pe-val="bio">${esc(me.bio || 'Añade una biografía')}</span>${icon('next')}</span>
+        </button>
+        <a class="pe-row" href="#avatar" role="listitem">
+          <span class="pe-label">Editar avatar</span>
+          <span class="pe-val">${icon('next')}</span>
+        </a>
+      </div>
+
+      <div class="pe-card" role="list">
+        <button type="button" class="pe-row" data-pe-open="background" role="listitem">
+          <span class="pe-label">Fondo del perfil</span>
+          <span class="pe-val">
+            <span class="pe-bg-preview">
+              <small data-pe-val="bgName">${esc(bgName)}</small>
+              <i class="pe-bg-ring" data-pe-swatch ${dotAttr}></i>
+            </span>
+            ${icon('next')}
+          </span>
+        </button>
+      </div>
+
+      <div class="pe-foot-links">
+        <a href="#configuracion/privacidad">${icon('settings')} Privacidad, quién puede unirse y estado de conexión ›</a>
+      </div>
+
+      <dialog class="pe-dialog" data-pe-modal="displayName" aria-labelledby="pe-title-disp">
+        <form data-pe-form="displayName">
+          <div class="pe-dialog-head">
+            <h2 id="pe-title-disp">Nombre de visualización</h2>
+            <button type="button" class="square" data-pe-close aria-label="Cerrar">${icon('close')}</button>
+          </div>
+          <p class="pe-hint">Tu nombre de visualización aparece destacado en tu perfil y en la lista de amigos. Tu @nombre de usuario sigue siendo tu identificador único.</p>
+          <label class="pe-field">
+            <span>Nombre de visualización</span>
+            <input name="displayName" maxlength="24" minlength="2" required value="${esc(disp)}" placeholder="${esc(me.handle || 'Tu nombre')}">
+            <small class="pe-count">${disp.length} / 24</small>
+          </label>
+          <div class="pe-dialog-actions">
+            <button type="button" class="btn" data-pe-close>Cancelar</button>
+            <button type="submit" class="btn primary">Guardar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="pe-dialog" data-pe-modal="handle" aria-labelledby="pe-title-handle">
+        <form data-pe-form="handle">
+          <div class="pe-dialog-head">
+            <h2 id="pe-title-handle">Nombre de usuario</h2>
+            <button type="button" class="square" data-pe-close aria-label="Cerrar">${icon('close')}</button>
+          </div>
+          <p class="pe-hint">Usa de 3 a 24 letras, números o guiones bajos (_), empezando por una letra.</p>
+          <label class="pe-field">
+            <span>Nombre de usuario</span>
+            <input name="handle" maxlength="24" minlength="3" required pattern="[A-Za-z][A-Za-z0-9_]{2,23}" value="${esc(me.handle || '')}" placeholder="Ej. PimpoliDev">
+            <small class="pe-count">${(me.handle || '').length} / 24</small>
+          </label>
+          <div class="pe-dialog-actions">
+            <button type="button" class="btn" data-pe-close>Cancelar</button>
+            <button type="submit" class="btn primary">Guardar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="pe-dialog" data-pe-modal="bio" aria-labelledby="pe-title-bio">
+        <form data-pe-form="bio">
+          <div class="pe-dialog-head">
+            <h2 id="pe-title-bio">Biografía</h2>
+            <button type="button" class="square" data-pe-close aria-label="Cerrar">${icon('close')}</button>
+          </div>
+          <p class="pe-hint">Los jugadores verán esta descripción en tu perfil. Evita compartir datos personales o de contacto.</p>
+          <label class="pe-field">
+            <span>Acerca de ti</span>
+            <textarea name="bio" rows="4" maxlength="160" placeholder="Cuéntale a la comunidad qué te gusta crear o jugar...">${esc(me.bio || '')}</textarea>
+            <small class="pe-count">${(me.bio || '').length} / 160</small>
+          </label>
+          <div class="pe-dialog-actions">
+            <button type="button" class="btn" data-pe-close>Cancelar</button>
+            <button type="submit" class="btn primary">Guardar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="pe-dialog pe-bg-dialog" data-pe-modal="background" aria-labelledby="pe-title-bg">
+        <form data-pe-form="background">
+          <div class="pe-dialog-head">
+            <h2 id="pe-title-bg">Fondo del perfil</h2>
+            <button type="button" class="square" data-pe-close aria-label="Cerrar">${icon('close')}</button>
+          </div>
+          <div class="pe-bg-stage" data-pe-stage ${dotAttr}>
+            ${face(meWithStatus)}
+          </div>
+          <h3>Paisajes en pixel art</h3>
+          <div class="pe-bg-grid">
+            ${Object.entries(sceneLabels)
+              .map(([id, title]) => {
+                const checked = (curCover === id || (curCover === 'theme' && curSkin?.scene === id));
+                return `<label class="pe-bg-choice">
+                  <input type="radio" name="bgChoice" value="scene:${id}" ${checked ? 'checked' : ''}>
+                  <span style="background-image:url('${landscape(id)}')"></span>
+                  <small>${esc(title)}</small>
+                </label>`;
+              })
+              .join('')}
+          </div>
+          <h3>Fondos degradados</h3>
+          <div class="pe-bg-grid pe-bg-gradients">
+            ${Object.entries(editCovers)
+              .map(([id, title]) => {
+                const checked = curCover === id;
+                return `<label class="pe-bg-choice">
+                  <input type="radio" name="bgChoice" value="cover:${id}" ${checked ? 'checked' : ''}>
+                  <span data-cover="${id}"></span>
+                  <small>${esc(title)}</small>
+                </label>`;
+              })
+              .join('')}
+          </div>
+          <div class="pe-bg-options">
+            <label>Zoom del fondo
+              <input type="range" name="zoom" min="100" max="180" step="5" value="${curZoom}">
+            </label>
+            <a href="#temas">Personalizar colores en Estudio de Temas ›</a>
+          </div>
+          <div class="pe-dialog-actions">
+            <button type="button" class="btn" data-pe-close>Cancelar</button>
+            <button type="submit" class="btn primary">Guardar fondo</button>
+          </div>
+        </form>
+      </dialog>
+    </section>`;
+  }
+
   async function content(page, slug, key, me, q, view) {
     const g = get().games.find((g) => g.id === slug);
     if (page === 'crear') return create(me);
-    if (page === 'perfil') return profile(slug, me, view);
+    if (page === 'perfil') {
+      if (me?.handle && (!slug || slug === me.id || String(slug) === String(me.userId))) {
+        await refreshStudioPresence();
+      }
+      return profile(slug, me, view);
+    }
     if (['avatar', 'mercado', 'inventario'].includes(page)) return '<div data-editor></div>';
     if (page === 'mensajes')
       return me?.handle
@@ -169,19 +387,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
               invite,
           )
         : editHelp();
-    if (page === 'editar')
-      return (
-        box(`<h2>Perfil público</h2><p>Los jugadores verán tu nombre, descripción y avatar. Evita compartir tu nombre real o datos de contacto.</p>
-        ${form('edit', field('handle', 'Nombre público · 3 a 24 letras, números o _', 24, 3, esc(me.handle || '')) + field('bio', 'Sobre mí', 160, 0, esc(me.bio), true) + checkbox('invites', 'Aceptar solicitudes de amistad', me.invites) + checkbox('chat', 'Activar mensajes privados con amigos', me.chat) + checkbox('online', 'Mostrar a mis amigos cuándo estoy en línea y en qué juego público estoy', me.showOnline) +
-          '<fieldset class="profile-visibility"><legend>Mostrar en mi perfil público</legend>' +
-          checkbox('showFriends', 'Amigos y amigos en común', me.showFriends !== false) +
-          '<a href="#configuracion/privacidad/visibilidad">Configurar la visibilidad de seguidores y seguidos</a>' +
-          checkbox('showFavorites', 'Mis juegos públicos favoritos', me.showFavorites) +
-          checkbox('showGroups', 'Mis comunidades abiertas', me.showGroups) +
-          checkbox('showGames', 'Juegos públicos que administro', me.showGames) + '</fieldset>' +
-          '<small>El chat requiere que ambos lo activen. Los mensajes se guardan 30 días. Puedes bloquear o denunciar a alguien desde su perfil.</small>', 'Guardar perfil')}`) +
-        nav('denuncias', 'Mis denuncias')
-      );
+    if (page === 'editar') return renderEditProfile(me, view);
     if (page === 'partida' && g) {
       if (!cloudSupported(g)) return box(`<h2>${esc(g.title)}</h2><p>Este juego todavía no admite partidas en la nube.</p>${nav('juego/' + (g.gameId || g.id), 'Volver al juego')}`);
       const data = await game('read', { game: g.id });
@@ -291,6 +497,123 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       }
     }
     if (view.bindCommunity) view.bindCommunity(root, { handle, again, valid });
+    if (page === 'editar' && view.editState) {
+      const st = view.editState;
+      const openDialog = (kind) => {
+        const dlg = root.querySelector(`[data-pe-modal="${kind}"]`);
+        if (dlg && !dlg.open) dlg.showModal();
+      };
+      if (!st.me.handle) openDialog('handle');
+      root.addEventListener('input', (ev) => {
+        const inp = ev.target;
+        const countEl = inp.closest('.pe-field')?.querySelector('.pe-count');
+        if (countEl && inp.maxLength > 0) countEl.textContent = `${inp.value.length} / ${inp.maxLength}`;
+        if (inp.name === 'bgChoice') {
+          const stage = root.querySelector('[data-pe-stage]');
+          if (!stage) return;
+          const [kind, id] = inp.value.split(':');
+          if (kind === 'scene') {
+            stage.removeAttribute('data-cover');
+            stage.style.backgroundImage = `url('${landscape(id)}')`;
+          } else {
+            stage.style.backgroundImage = '';
+            stage.setAttribute('data-cover', id);
+          }
+        }
+      });
+      root.addEventListener('click', (ev) => {
+        const opener = ev.target.closest('[data-pe-open]');
+        if (opener) {
+          openDialog(opener.dataset.peOpen);
+          return;
+        }
+        if (ev.target.closest('[data-pe-close]')) {
+          ev.target.closest('dialog')?.close();
+          return;
+        }
+        if (ev.target.matches('dialog.pe-dialog')) {
+          ev.target.close();
+        }
+      });
+      root.addEventListener('submit', (ev) => {
+        const f = ev.target.closest('[data-pe-form]');
+        if (!f) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        const kind = f.dataset.peForm;
+        const fd = Object.fromEntries(new FormData(f));
+        handle(async () => {
+          if (kind === 'background') {
+            if (!st.me.handle) {
+              f.closest('dialog')?.close();
+              openDialog('handle');
+              return toast('Elige primero tu @nombre de usuario.');
+            }
+            const [mode, id] = String(fd.bgChoice || 'cover:slate').split(':');
+            const zoom = Math.max(100, Math.min(180, Number(fd.zoom) || 100));
+            const payload = mode === 'scene'
+              ? {
+                  cover: 'theme',
+                  frame: st.curFrame,
+                  zoom,
+                  lastSeen: st.curLastSeen,
+                  skin: defaults(id),
+                }
+              : {
+                  cover: id,
+                  frame: st.curFrame,
+                  zoom,
+                  lastSeen: st.curLastSeen,
+                  skin: null,
+                };
+            await api('profileTheme', payload);
+            f.closest('dialog')?.close();
+            if (valid()) {
+              toast('Fondo del perfil actualizado');
+              await again();
+            }
+            return;
+          }
+          const nextHandle = kind === 'handle' ? fd.handle.trim() : (st.me.handle || '');
+          if (!nextHandle) {
+            f.closest('dialog')?.close();
+            openDialog('handle');
+            return toast('Elige primero tu @nombre de usuario.');
+          }
+          const nextDisp = kind === 'displayName' ? fd.displayName.trim() : localDisplayName(st.me);
+          const nextBio = kind === 'bio' ? fd.bio.trim() : (st.me.bio || '');
+          const editPayload = {
+            handle: nextHandle,
+            bio: nextBio,
+            invites: st.me.invites !== false,
+            showFriends: st.me.showFriends !== false,
+            showGroups: !!st.me.showGroups,
+            showFavorites: !!st.me.showFavorites,
+            showGames: !!st.me.showGames,
+          };
+          try {
+            await api('edit', { ...editPayload, displayName: nextDisp });
+          } catch (err) {
+            if (err.status === 400 && kind === 'displayName') {
+              await api('edit', editPayload);
+            } else throw err;
+          }
+          try {
+            if (nextDisp && nextDisp !== nextHandle) {
+              localStorage.setItem('rome.displayName.' + st.me.id, nextDisp);
+            } else {
+              localStorage.removeItem('rome.displayName.' + st.me.id);
+            }
+          } catch {}
+          await reload();
+          f.closest('dialog')?.close();
+          if (valid()) {
+            toast('Perfil actualizado');
+            await again();
+          }
+        });
+      });
+    }
     root.addEventListener('submit', (e) => {
       e.preventDefault();
       const form = e.target,
