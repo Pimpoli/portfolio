@@ -178,6 +178,11 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   const list = me?.handle ? await api(enhanced ? 'profileContacts' : 'contacts') : {};
   const key = find ? 'find' : Object.hasOwn(groupNames, slug) ? slug : 'friends';
   const all = find ? (await api('find', { query: q })).list : list[key] || [];
+  // El servidor cuenta también las amistades que no tienen una tarjeta visible.
+  const limit = [50, 100].includes(list.friendLimit) ? list.friendLimit : null;
+  const used = Number.isSafeInteger(list.friendCount) ? list.friendCount : list.friends?.length || 0;
+  const total = key === 'friends' && limit ? `${used}/${limit}` : all.length;
+  const full = limit && used >= limit && ['friends', 'received', 'find'].includes(key);
   if (key === 'friends') all.sort((a, b) => a.handle.localeCompare(b.handle, 'es'));
   const selected = key === 'sent' ? 'received' : key === 'blocked' ? 'friends' : key;
   const nav = `<nav class="people-nav" aria-label="Amistades">${[
@@ -224,7 +229,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   const search = `<label class="inline-search">${icon('search')}<input data-filter-friends type="search" placeholder="Buscar ${key === 'friends' ? 'amigos' : 'en la lista'}" aria-label="Buscar en la lista"></label>`;
   const requests = ['received', 'sent'].includes(key);
   const hint = {
-    friends: 'Busca por nombre o filtra por los amigos conectados.',
+    friends: 'Puedes tener hasta 50 amigos o 100 si tu perfil tiene la insignia azul de verificación. Las solicitudes pendientes no ocupan plazas.',
     received: 'Acepta o ignora las solicitudes. Ignorar no envía ningún aviso.',
     sent: 'Puedes cancelar una solicitud pendiente.',
     blocked: 'Los jugadores bloqueados no pueden contactar contigo.',
@@ -233,7 +238,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   }[key];
   const head = find
     ? searchBox('Buscar por nombre de jugador', esc(q))
-    : `<div class="people-header"><h2>${groupNames[key]} (${all.length})</h2><details class="people-info"><summary aria-label="Más información">?</summary><div>${hint}${me?.handle ? '<a href="#personas">Añadir amigos</a><a href="#amigos/blocked">Bloqueados</a><a href="#configuracion/privacidad/visibilidad">Visibilidad</a>' : ''}</div></details>${
+    : `<div class="people-header"><h2>${groupNames[key]} (${total})</h2><details class="people-info"><summary aria-label="Más información">?</summary><div>${hint}${me?.handle ? '<a href="#personas">Añadir amigos</a><a href="#amigos/blocked">Bloqueados</a><a href="#configuracion/privacidad/visibilidad">Visibilidad</a>' : ''}</div></details>${
         requests
           ? `<a href="#amigos/${key === 'sent' ? 'received' : 'sent'}">${key === 'sent' ? 'Recibidas' : 'Enviadas'} (${list[key === 'sent' ? 'received' : 'sent']?.length || 0})</a>` +
             (key === 'received' && all.length
@@ -253,6 +258,9 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
     nav +
     head +
     filters +
+    (full
+      ? `<p class="friend-limit" role="status">Alcanzaste el límite de ${limit} amigos. Puedes seguir a más personas. Para añadir una amistad, debes tener menos de ${limit}.</p>`
+      : '') +
     (me?.handle ? '' : editHelp()) +
     (all.length
       ? `<section class="people-grid" data-paging="${['followers', 'following'].includes(key)}">${all.map(card).join('')}</section><nav class="people-page" hidden aria-label="Páginas"><button aria-label="Anterior" data-dir="-1">‹</button><span></span><button aria-label="Siguiente" data-dir="1">›</button></nav><p data-no-friends hidden>Sin resultados.</p>`

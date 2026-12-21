@@ -3,10 +3,10 @@ import { markedName, nameError } from './accounts.js?v=5';
 import { colors, names, character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
 import { dressing, preview } from './dressing.js?v=9';
-import { friends, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=8';
-import { mailbox, desktopChat } from './bandeja.js?v=5';
+import { friends, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=9';
+import { mailbox, desktopChat } from './bandeja.js?v=6';
 import { readAccount } from './lecturas.js?v=1';
-import { request } from './api.js?v=7';
+import { request } from './api.js?v=8';
 import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=15';
 
 const pages = {
@@ -71,6 +71,10 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
   };
   const game = (op, fields) => api(op, fields, 'play');
   const error = (e) =>
+    (e.code === 'friend_limit' && (e.friendLimit
+      ? `Alcanzaste el límite de ${e.friendLimit} amigos. Elimina una amistad para añadir otra.`
+      : 'Alcanzaste tu límite de amigos.')) ||
+    (e.code === 'peer_friend_limit' && 'Esta persona ya alcanzó su límite de amigos.') ||
     nameError(e.code) ||
     {
       400: 'Revisa los datos. Usa un nombre válido y evita los nombres reservados.',

@@ -39,6 +39,12 @@ async function fetchJson(path, body, headers, signal) {
     if (response.status === 403 || response.status === 409) {
       const body = await response.json().catch(() => null);
       if (['reserved', 'invite', 'taken'].includes(body?.error)) error.code = body.error;
+      if (path === 'social' && response.status === 409 &&
+          ['friend_limit', 'peer_friend_limit'].includes(body?.error)) {
+        error.code = body.error;
+        if (body.error === 'friend_limit' && [50, 100].includes(body.friendLimit))
+          error.friendLimit = body.friendLimit;
+      }
     }
     throw error;
   }

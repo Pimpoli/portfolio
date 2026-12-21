@@ -1,6 +1,6 @@
 import { icon } from './icons.js?v=8';
 import { markedName } from './accounts.js?v=5';
-import { chat, face } from './friends.js?v=8';
+import { chat, face } from './friends.js?v=9';
 
 const folders = { inbox: 'Buzón', sent: 'Enviados', news: 'Noticias', archive: 'Archivo' };
 const stamp = (t) =>

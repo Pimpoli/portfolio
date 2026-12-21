@@ -2126,3 +2126,14 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
     font-size: 9px;
   }
 }
+
+.social-page .friend-limit {
+  margin: 8px 0;
+  padding: 10px 14px;
+  color: var(--ink);
+  background: var(--panel);
+  border-inline-start: 3px solid var(--accent-text);
+  border-radius: 6px;
+  line-height: 1.5;
+  font-size: 14px;
+}
