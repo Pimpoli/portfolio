@@ -1,6 +1,6 @@
-import { request, application } from './api.js?v=5';
+import { request, application } from './api.js?v=7';
 import { icon } from './icons.js?v=8';
-import { baseLook, character } from './appearance.js?v=6';
+import { baseLook, character } from './appearance.js?v=7';
 import { authWall } from './auth-wall.js?v=1';
 export const escapeHtml = (s) =>
   String(s)

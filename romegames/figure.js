@@ -1,14 +1,16 @@
-import { costume } from './winter.js?v=2';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=3';
+import { atelier, tint, hairstyle } from './atelier.js?v=1';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=3';
-import { fabrics, faceArt } from './appearance.js?v=6';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=7';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=3';
+import { attachCreator, disposeItems } from './items.js?v=4';
 
-export function figure(canvas, invalidate = () => {}, notify = () => {}) {
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
+  const renderer =
+    canvas && new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  if (renderer) renderer.outputColorSpace = T.SRGBColorSpace;
+  if (renderer) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-2.4, 2.4, 2.4, -2.4, 0.1, 50);
   const light = (color, intensity, x, y, z) => {
@@ -53,6 +55,12 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     feet = [],
     dust,
     hover;
+  const motion = [],
+    exports = [];
+  const art = atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patch, stripe }, (fn) =>
+    motion.push(fn),
+  );
+  let layer = 'platform';
   const meshes = new Map(),
     mats = new Map();
   function mesh(parent, key, geometry, color, x = 0, y = 0, z = 0, metal = false) {
@@ -66,23 +74,51 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       );
     if (!meshes.has(key)) meshes.set(key, geometry());
     const obj = new T.Mesh(meshes.get(key), mats.get(mk));
+    obj.userData.layer = layer;
     parent.add(obj);
     obj.position.set(x, y, z);
     return obj;
   }
   function box(parent, col, x, y, z, w, h, d, r = 0.065, metal = false) {
-    return mesh(parent, 'b' + [w, h, d, r], () => new T.RoundedBoxGeometry(w, h, d, 2, r), col, x, y, z, metal);
+    return mesh(
+      parent,
+      'b' + [w, h, d, r],
+      () => new T.RoundedBoxGeometry(w, h, d, game ? 1 : 2, r),
+      col,
+      x,
+      y,
+      z,
+      metal,
+    );
   }
   function orb(parent, col, x, y, z, w, h = w, d = w) {
-    const o = mesh(parent, 'ball', () => new T.SphereGeometry(1, 24, 14), col, x, y, z);
+    const o = mesh(parent, 'ball', () => new T.SphereGeometry(1, game ? 10 : 24, game ? 7 : 14), col, x, y, z);
     o.scale.set(w, h, d);
     return o;
   }
   function ring(parent, col, x, y, z, r, t) {
-    return mesh(parent, 'o' + [r, t], () => new T.TorusGeometry(r, t, 10, 42), col, x, y, z, true);
+    return mesh(
+      parent,
+      'o' + [r, t],
+      () => new T.TorusGeometry(r, t, game ? 6 : 10, game ? 20 : 42),
+      col,
+      x,
+      y,
+      z,
+      true,
+    );
   }
   function cyl(parent, col, x, y, z, r, h, r2 = r) {
-    return mesh(parent, 'c' + [r, h, r2], () => new T.CylinderGeometry(r, r2, h, 36), col, x, y, z, true);
+    return mesh(
+      parent,
+      'c' + [r, h, r2],
+      () => new T.CylinderGeometry(r, r2, h, game ? 16 : 36),
+      col,
+      x,
+      y,
+      z,
+      true,
+    );
   }
   function gem(parent, col, x, y, z, s, h) {
     const o = mesh(parent, 'gem', () => new T.OctahedronGeometry(1, 0), col, x, y, z, true);
@@ -118,7 +154,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     return mesh(
       parent,
       'line' + xy + r,
-      () => new T.TubeGeometry(new T.CatmullRomCurve3(xy.map(([u, v]) => new T.Vector3(u, v, 0))), 16, r, 8, false),
+      () =>
+        new T.TubeGeometry(new T.CatmullRomCurve3(xy.map(([u, v]) => new T.Vector3(u, v, 0))), 16, r, 8, false),
       col,
       x,
       y,
@@ -263,7 +300,10 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
         for (const delta of [-0.022, 0.022]) {
           const x = (0.364 + delta) * Math.cos(angle),
             y = (0.102 + delta) * Math.sin(angle);
-          vertices.push([x * Math.cos(0.38) - y * Math.sin(0.38), 0.685 + x * Math.sin(0.38) + y * Math.cos(0.38)]);
+          vertices.push([
+            x * Math.cos(0.38) - y * Math.sin(0.38),
+            0.685 + x * Math.sin(0.38) + y * Math.cos(0.38),
+          ]);
         }
         const i = 2 * j;
         if (j) index.push(i - 2, i - 1, i, i, i - 1, i + 1);
@@ -372,15 +412,16 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       cyl(node, border, i * 0.145, end, 0.432, 0.028, 0.067);
     }
   }
-  function vest(node) {
-    const base = '#176462',
-      panel = '#21827b',
-      strap = '#123e45',
+  function vest(node, dye) {
+    const base = dye || '#176462',
+      panel = dye ? tint(dye, 0.16) : '#21827b',
+      strap = dye ? tint(dye, -0.38) : '#123e45',
       buckle = '#ffb44d';
     box(node, base, 0, 0.702, -0.359, 1.174, 0.939, 0.161, 0.08);
     for (const i of [-1, 1]) {
       box(node, base, i * 0.278, 0.687, 0.351, 0.525, 0.914, 0.158, 0.076);
-      for (let j = 0; j < 3; j++) box(node, panel, i * 0.281, 0.387 + j * 0.273, 0.411, 0.487, 0.268, 0.107, 0.05);
+      for (let j = 0; j < 3; j++)
+        box(node, panel, i * 0.281, 0.387 + j * 0.273, 0.411, 0.487, 0.268, 0.107, 0.05);
       box(node, strap, i * 0.35, 1.019, 0.403, 0.112, 0.338, 0.152, 0.047);
       box(node, strap, i * 0.35, 1.153, 0, 0.112, 0.11, 0.858, 0.042);
       box(node, buckle, i * 0.35, 0.909, 0.486, 0.142, 0.091, 0.038, 0.018);
@@ -392,7 +433,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     box(node, strap, 0, 0.676, 0.437, 0.063, 0.833, 0.061, 0.027);
     box(node, buckle, 0, 1.007, 0.471, 0.067, 0.112, 0.038, 0.015);
   }
-  function trousers(pants, side, hip, knee) {
+  function trousers(pants, side, hip, knee, base) {
+    layer = 'pants';
     if (!pants) return;
     const block = skeleton === 6;
     const upper = group(hip);
@@ -400,7 +442,15 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       if (!block) upper.scale.set(0.993, 0.91, 0.973);
     } else if (block) upper.scale.set(0.6, 0.51, 0.628);
     else upper.scale.set(0.575, 0.48, 0.606);
-    if (pants === 1) {
+    if (pants >= 3) {
+      art.leg(upper, pants, side, block ? 1.9 : 0.91, false, base);
+      if (!block) {
+        const shin = group(knee);
+        if (classic) shin.scale.set(0.963, 0.95, 0.973);
+        else shin.scale.set(0.548, 0.4, 0.6);
+        art.leg(shin, pants, side, 0.91, true, base);
+      }
+    } else if (pants === 1) {
       const seam = (leg, length, stitches) => {
         stripe(leg, '#6b95bc', side * 0.3, -length / 2, 0.501, 0.104, length);
         for (let j = 0; j < stitches; j++)
@@ -415,20 +465,31 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       }
     } else {
       for (const y of [-0.29, -0.746]) box(upper, '#303f3a', 0, y, 0, 1.016, 0.107, 1.018, 0.047);
-      box(upper, '#596156', side * 0.5, -0.55, 0.075, 0.235, 0.51, 0.675, 0.075);
-      box(upper, '#7e8774', side * 0.545, -0.37, 0.07, 0.21, 0.2, 0.715, 0.043);
+      box(upper, base, side * 0.5, -0.55, 0.075, 0.235, 0.51, 0.675, 0.075);
+      box(
+        upper,
+        base === '#596156' ? '#7e8774' : tint(base, 0.21),
+        side * 0.545,
+        -0.37,
+        0.07,
+        0.21,
+        0.2,
+        0.715,
+        0.043,
+      );
       box(upper, '#d9b161', side * 0.652, -0.435, 0.07, 0.047, 0.114, 0.142, 0.023);
     }
   }
 
   function studioLimbs(v, cloth, side, shoulder, hip, pivotX, pivotY) {
     const armColor = v.jacket === 1 ? v.accent : v.suit;
+    const longSleeve = [9, 11, 12].includes(v.jacket);
     // La media vuelta de la exportación sitúa la izquierda del personaje en +X.
     const prefix = side > 0 ? 'Left' : 'Right';
     const x = 0.5 * side;
     if (skeleton === 6) {
       studioPart(shoulder, prefix + ' Arm', v.skin, pivotX, pivotY);
-      if (cloth.hoodie) {
+      if (cloth.hoodie || longSleeve) {
         box(shoulder, armColor, 0, -0.27, 0, 1.04, 1.57, 1.02, 0.085);
         box(shoulder, cloth.trim, 0, -1.11, 0, 1.05, 0.19, 1.025, 0.045);
       } else {
@@ -454,6 +515,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       box(elbow, v.suit, 0, -0.253, 0, 1.005, 0.86, 1.033, 0.1);
       box(elbow, cloth.trim, 0, -0.716, 0, 1.022, 0.19, 1.041, 0.044);
     }
+    if (longSleeve) box(elbow, cloth.trim, 0, -0.716, 0, 1.022, 0.186, 1.041, 0.04);
     studioPart(wrist, prefix + 'Hand', v.skin, pivotX, pivotY - 0.7738 - 0.807);
     studioPart(hip, prefix + 'UpperLeg', v.legs, x, 2.1925);
     studioPart(knee, prefix + 'LowerLeg', v.legs, x, 2.1925 - 0.9207);
@@ -462,7 +524,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
 
   function drawFace(face) {
     const ink = '#171621';
-    const gesture = face >= 4 && face <= 11;
+    const gesture = face >= 4 && face <= 17;
     // La adaptación a la superficie se guarda una vez por gesto y estilo.
     const bend = (obj, key) => {
       if (!meshes.has(key)) {
@@ -494,7 +556,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     if (gesture) {
       let index = 0;
       const paint = (obj) => bend(obj, `face:${classic}:${face}:${index++}`);
-      const pairs = (points) => Array.from({ length: points.length / 2 }, (_, i) => [points[2 * i], points[2 * i + 1]]);
+      const pairs = (points) =>
+        Array.from({ length: points.length / 2 }, (_, i) => [points[2 * i], points[2 * i + 1]]);
       faceArt(face, {
         oval(color, x, y, rx, ry, layer = 0) {
           paint(orb(head, color, x, y, 0.65 + layer * 1.55, rx, ry, 1.35));
@@ -610,6 +673,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     disposeItems(player);
     player.clear();
     anchors.clear();
+    motion.length = exports.length = 0;
     flat = v.dim === 2;
     skeleton = v.rig === 6 ? 6 : 15;
     const block = skeleton === 6;
@@ -620,6 +684,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     edge = v.hat === 3 ? 3.37 : classic ? 2.8 : 2.57;
     top = v.cap === 4 || v.hat === 3 ? 5.31 : 5.12;
     if (v.cap >= 7 || v.hair === 5) top = Math.max(top, classic ? 5.39 : 5.67);
+    if (v.back === 7) edge = Math.max(edge, 2.88);
+    if (v.hair >= 9 || v.extraWear?.length || v.cap >= 11) top = Math.max(top, classic ? 5.91 : 6.17);
     bottom = -0.453;
     // Conservamos solo un margen Z para ordenar la superficie visible (ojos, lentes y ropa).
     resize(v.width, v.height);
@@ -635,9 +701,14 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     dust = null;
     hover = null;
     const cloth = fabrics(v);
-    const { shirt: s, trousers: l, trim, short, hoodie } = cloth;
-    const { accent: a, skin: k, hat, face, mark: m, cap, back, jacket, glasses: g } = v;
+    const { trim, short, hoodie } = cloth;
+    const body = v.bodyColors || {};
+    const s = (!v.jacket && !v.custom?.jacket && body.torso) || cloth.shirt;
+    const l = cloth.trousers;
+    const { accent: a, hat, face, mark: m, back, jacket, glasses: g } = v;
+    const k = body.head || v.skin;
     const puff = hoodie ? 0.025 : 0;
+    layer = 'torso';
     spine = group(player, 0, base);
     pelvis = block ? spine : group(player, 0, base);
     const outfit = classic ? group(spine) : spine;
@@ -666,17 +737,23 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       collar.rotation.x = Math.PI / 2;
       collar.scale.y = 0.83;
     }
+    layer = 'details';
     if (jacket === 5) orbit(outfit, trim);
     else if (jacket === 6) finishLine(outfit, trim);
     else if (jacket === 7) hood(outfit, s, trim);
-    else if (jacket === 8) vest(outfit);
-    else mark(outfit, a, m, jacket ? 0.31 : 0, jacket ? 0.8 : 0.64, 0.375, jacket ? 0.52 : 1);
+    else if (jacket === 8) vest(outfit, v.tints?.jacket8);
+    else if (jacket >= 9) {
+      const shell = group(outfit);
+      art.coat(shell, v, s, trim);
+      exports.push([shell, outfit, 'back']);
+    } else mark(outfit, a, m, jacket ? 0.31 : 0, jacket ? 0.8 : 0.64, 0.375, jacket ? 0.52 : 1);
     if (jacket === 1) {
       box(outfit, snow, 0, 0.639, 0.367, 0.068, 0.92, 0.024, 0.01);
       for (let i = 0; i < 4; i++) orb(outfit, l, 0, 0.37 + i * 0.19, 0.39, 0.023);
     } else if (jacket === 2) {
       for (let i = 0; i < 2; i++)
-        box(outfit, i ? snow : a, 0, 0.65 - i * 0.177, 0.372, 1.18, i ? 0.042 : 0.19, 0.025, 0.011).rotation.z = 0.47;
+        box(outfit, i ? snow : a, 0, 0.65 - i * 0.177, 0.372, 1.18, i ? 0.042 : 0.19, 0.025, 0.011).rotation.z =
+          0.47;
     } else if (jacket === 3) {
       cut(
         outfit,
@@ -708,6 +785,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       );
     }
     for (const side of [-1, 1]) {
+      layer = 'details';
       if (jacket === 4)
         line(
           outfit,
@@ -725,28 +803,40 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
         );
       const ax = side * (classic ? (block ? 1.5 : 1.4721) : block ? 0.872 : 0.794);
       const ay = classic ? (block ? 1.5 : 1.8465) : 0.969;
+      layer = 'sleeves';
+      const skin = body[side > 0 ? 'leftArm' : 'rightArm'] || v.skin;
+      const armColor = (!jacket && body[side > 0 ? 'leftArm' : 'rightArm']) || s;
+      const legColor = (!v.pants && body[side > 0 ? 'leftLeg' : 'rightLeg']) || l;
       const shoulder = group(spine, ax, ay);
       const hip = group(player, side * (classic ? 0.5 * scale : 0.317), classic ? base : 1.39);
       arms.push(shoulder);
       legs.push(hip);
       if (classic) {
         hip.scale.setScalar(scale);
-        studioLimbs({ ...v, suit: s, legs: l }, cloth, side, shoulder, hip, ax, origin + ay);
-        trousers(v.pants, side, hip, knees.at(-1));
+        studioLimbs(
+          { ...v, skin, suit: armColor, legs: legColor },
+          cloth,
+          side,
+          shoulder,
+          hip,
+          ax,
+          origin + ay,
+        );
+        trousers(v.pants, side, hip, knees.at(-1), l);
         continue;
       }
       if (block) {
         // Las cuatro extremidades R6 permanecen rígidas, incluso al saludar.
         if (short) {
           box(shoulder, s, 0, -0.06, 0, 0.56, 0.55, 0.635, 0.045);
-          box(shoulder, k, 0, -0.57, 0, 0.55, 0.48, 0.62, 0.04);
+          box(shoulder, skin, 0, -0.57, 0, 0.55, 0.48, 0.62, 0.04);
           if (cloth.print) box(shoulder, trim, 0, -0.31, 0, 0.566, 0.08, 0.64, 0.02);
         } else {
-          box(shoulder, jacket === 1 ? a : s, 0, -0.249, 0, 0.56 + puff, 0.926, 0.635 + puff, 0.043);
+          box(shoulder, jacket === 1 ? a : armColor, 0, -0.249, 0, 0.56 + puff, 0.926, 0.635 + puff, 0.043);
           box(shoulder, trim, 0, -0.716, 0, 0.566 + puff, 0.15, 0.64 + puff, 0.026);
         }
-        box(shoulder, k, 0, -0.947, 0, 0.549, 0.367, 0.618, 0.045);
-        box(hip, l, 0, -0.463, 0, 0.6, 1.04, 0.628, 0.039);
+        box(shoulder, skin, 0, -0.947, 0, 0.549, 0.367, 0.618, 0.045);
+        box(hip, legColor, 0, -0.463, 0, 0.6, 1.04, 0.628, 0.039);
       } else {
         const elbow = group(shoulder, 0, -0.46, 0);
         const wrist = group(elbow, 0, -0.32, 0);
@@ -756,16 +846,17 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
         hands.push(wrist);
         knees.push(knee);
         feet.push(ankle);
-        box(shoulder, jacket === 1 ? a : s, 0, -0.128, 0, 0.46 + puff, 0.672, 0.635 + puff, 0.16);
-        box(elbow, short ? k : s, 0, -0.125, 0, 0.445 + puff, 0.425, 0.589 + puff, 0.12);
+        box(shoulder, jacket === 1 ? a : armColor, 0, -0.128, 0, 0.46 + puff, 0.672, 0.635 + puff, 0.16);
+        box(elbow, short ? skin : armColor, 0, -0.125, 0, 0.445 + puff, 0.425, 0.589 + puff, 0.12);
         if (cloth.print) box(shoulder, trim, 0, -0.344, 0, 0.46, 0.08, 0.635, 0.035);
         if (!short) box(elbow, trim, 0, -0.254, 0, 0.458 + puff, 0.159, 0.605 + puff, 0.069);
-        box(wrist, k, 0, -0.159, 0.018, 0.394, 0.39, 0.5, 0.147);
-        orb(wrist, k, side * -0.133, -0.126, 0.234, 0.121, 0.134, 0.1);
-        box(hip, l, 0, -0.25, 0, 0.575, 0.661, 0.606, 0.123);
-        box(knee, l, 0, -0.174, 0, 0.548, 0.563, 0.6, 0.096);
+        box(wrist, skin, 0, -0.159, 0.018, 0.394, 0.39, 0.5, 0.147);
+        orb(wrist, skin, side * -0.133, -0.126, 0.234, 0.121, 0.134, 0.1);
+        box(hip, legColor, 0, -0.25, 0, 0.575, 0.661, 0.606, 0.123);
+        box(knee, legColor, 0, -0.174, 0, 0.548, 0.563, 0.6, 0.096);
       }
-      trousers(v.pants, side, hip, knees.at(-1));
+      trousers(v.pants, side, hip, knees.at(-1), l);
+      layer = 'shoes';
       const shoe = block ? hip : feet.at(-1);
       const top = block ? -1.021 : 0;
       box(shoe, a, 0, top - 0.016, 0.085, 0.581, 0.358, 0.838, block ? 0.04 : 0.113);
@@ -774,6 +865,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       for (const y of [-0.029, 0.071]) box(shoe, snow, 0, top + y, 0.5, 0.29, 0.035, 0.022, 0.01);
       box(shoe, snow, side * 0.295, top - 0.029, 0.09, 0.026, 0.084, 0.313, 0.012).rotation.x = 0.3;
     }
+    layer = 'face';
     if (classic) {
       const neck = studio[skeleton].Head.center[1] - 0.632;
       head = group(spine, 0, neck - origin);
@@ -782,7 +874,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     } else {
       head = group(spine, 0, 1.253, 0);
       box(head, k, 0, 0.632, 0, 1.404, 1.259, 1.2, block ? 0.136 : 0.31);
-      const gesture = face >= 4 && face <= 11;
+      const gesture = face >= 4 && face <= 17;
       for (const side of [-1, 1]) {
         orb(head, k, side * 0.704, 0.537, 0, 0.121, 0.149, 0.115);
         if (gesture) continue;
@@ -840,12 +932,20 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
           0.026,
         );
     }
-    if ((g && g !== 4) || (face === 3 && !v.custom?.glasses)) {
+    layer = 'glasses';
+    if (g >= 5) {
+      const frames = group(head);
+      art.eyewear(frames, g, v.tints?.['glasses' + g], classic);
+      exports.push([frames, head, 'head']);
+    } else if ((g && g !== 4) || (face === 3 && !v.custom?.glasses)) {
+      const headColor = v.tints?.['glasses' + g] || '#201c37';
       const y = g === 1 ? (classic ? 0.686 : 0.648) : 0.67;
       const temple = classic && g === 1 ? 0.59 : 0.69;
       for (const i of [-1, 1]) box(head, headColor, temple * i, y, 0.29, 0.042, 0.067, 0.79, 0.02);
       if (g === 1) {
-        const x = classic ? 0.224 : 0.266, radius = classic ? 0.19 : 0.226, span = temple - x - radius;
+        const x = classic ? 0.224 : 0.266,
+          radius = classic ? 0.19 : 0.226,
+          span = temple - x - radius;
         for (const i of [-1, 1]) {
           ring(head, headColor, i * x, y, 0.689, radius, classic ? 0.021 : 0.024);
           box(head, headColor, i * (temple - span / 2), y, 0.68, span + 0.024, 0.042, 0.047, 0.017);
@@ -865,21 +965,66 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
           box(head, snow, i, 0.61, 0.775, 0.041, 0.205, 0.027, 0.014).rotation.z = -0.53;
       }
     }
-    const layers = costume(v);
-    for (const [target, parts] of [[head, layers.head], [outfit, layers.back]]) {
-      for (const part of parts || []) {
+    // Separar cada pieza permite apilar y teñir un accesorio sin alterar
+    // los colores ni el material compartido de sus vecinos.
+    const dye = (slot, i = v[slot]) => v.tints?.[slot + i];
+    const stack = (slot) =>
+      [
+        v[slot],
+        ...(v.extraWear || []).filter((k) => k.startsWith(slot)).map((k) => Number(k.slice(slot.length))),
+      ].filter(Boolean);
+    const caps = stack('cap'),
+      hair = stack('hair');
+    function batches(target, parts, paint) {
+      for (const part of parts) {
         const geom = new T.BufferGeometry();
         geom.setAttribute('position', new T.Float32BufferAttribute(part.v, 3));
         geom.setAttribute('normal', new T.Float32BufferAttribute(part.n, 3));
         geom.setIndex(part.i);
-        const props = { color: part.color };
-        const obj = new T.Mesh(geom, flat ? new T.MeshBasicMaterial(props) :
-          new T.MeshStandardMaterial({ ...props, roughness: 0.69 }));
-        // Liberar geometría y material al cambiar de peinado o de tono.
+        const neutral = ['#fff7ec', '#ffba36', '#f6f6ff', '#ffffff', '#fafaff'].includes(part.color);
+        const color =
+          paint && !neutral
+            ? tint(paint, Math.min(0.22, new T.Color(part.color).getHSL({}).l - 0.35))
+            : part.color;
+        const props = { color };
+        const obj = new T.Mesh(
+          geom,
+          flat ? new T.MeshBasicMaterial(props) : new T.MeshStandardMaterial({ ...props, roughness: 0.69 }),
+        );
         obj.userData.romeItem = true;
+        obj.userData.layer = layer;
         target.add(obj);
       }
     }
+    layer = 'hair';
+    for (const [j, index] of hair.entries()) {
+      const locks = group(head),
+        b = builder();
+      const look = {
+        ...v,
+        hair: index,
+        hairTint: dye('hair', index),
+        cap: caps.find((k) => [1, 5, 6, 7, 9, 10, 12, 13].includes(k)) || v.cap,
+      };
+      if (j) {
+        locks.scale.set(1.046, 1.022, 1.038);
+        locks.position.set(0.028, 0.002, -0.046);
+        locks.rotation.y = 0.157;
+      }
+      if (index <= 8) haircut(b, look);
+      else hairstyle(b, look, look.hairTint || hairColors[look.hairColor]);
+      batches(locks, b.finish());
+      exports.push([locks, head, 'head']);
+    }
+    if (g === 4) {
+      layer = 'glasses';
+      const glasses = group(head),
+        b = builder();
+      holidayHead(b, { ...v, cap: 0 });
+      batches(glasses, b.finish(), dye('glasses'));
+      exports.push([glasses, head, 'head']);
+    }
+    layer = 'hat';
     if (hat === 1) {
       const crown = group(head, 0, 1.13, 0);
       cyl(crown, a, 0, 0, 0, 0.782, 0.161, 0.758);
@@ -919,110 +1064,170 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       gem(staff, a, 0, 1.854, 0, 0.247, 0.361);
       gem(staff, snow, 0, 1.86, 0.173, 0.106, 0.15);
     }
-    if (cap === 1 || cap === 6 || cap === 5) {
-      const c = cap === 5 ? '#f43c53' : s;
-      box(head, c, 0, 1.176, 0, 1.556, 0.482, 1.36, 0.223);
-      box(head, cap === 5 ? l : a, 0, 1.01, 0, 1.59, 0.196, 1.42, 0.095);
-      if (cap === 1) {
-        box(head, a, 0, 1.016, 0.646, 1.362, 0.108, 0.814, 0.052);
-        mark(head, snow, 0, 0, 1.223, 0.691, 0.54);
+    layer = 'cap';
+    const capHost = head;
+    for (const [j, cap] of caps.entries()) {
+      const paint = dye('cap', cap),
+        head = group(capHost),
+        a = paint || v.accent,
+        s = paint || cloth.shirt;
+      if (j) {
+        head.position.y = j * ([2, 3, 14].includes(cap) ? 0.098 : 0.232);
+        head.scale.setScalar(1 + j * 0.037);
+        head.rotation.y = 0.082 * j;
       }
-      if (cap === 6) orb(head, a, 0, 1.5, 0, 0.19);
-      if (cap === 5) {
-        cyl(head, l, 0, 1.431, 0, 0.381, 0.088);
-        cyl(head, '#fa3045', 0, 1.507, 0, 0.313, 0.12);
-        box(head, snow, -0.175, 1.204, 0.682, 0.49, 0.06, 0.038);
-      }
-    } else if (cap === 2) {
-      for (const i of [-1, 1]) {
-        const ear = group(head, i * 0.454, 1.134, 0);
-        ear.rotation.z = -0.27 * i;
-        cut(
-          ear,
-          s,
-          [
-            [-0.279, 0],
-            [0, 0.491],
-            [0.279, 0],
-          ],
-          0,
-          0,
-          -0.196,
-          0.39,
-        );
-        cut(
-          ear,
-          a,
-          [
-            [-0.166, 0.064],
-            [0, 0.346],
-            [0.166, 0.064],
-          ],
-          0,
-          0,
-          0.203,
-        );
-      }
-    } else if (cap === 3) {
-      line(
-        head,
-        a,
-        0,
-        0,
-        0,
-        [
-          [-0.776, 0.552],
-          [-0.771, 1.1],
-          [-0.468, 1.364],
-          [0.471, 1.364],
-          [0.772, 1.1],
-          [0.779, 0.56],
-        ],
-        0.071,
-      );
-      for (const i of [-1, 1]) {
-        box(head, l, i * 0.753, 0.618, 0, 0.287, 0.672, 0.596, 0.138);
-        cyl(head, a, i * 0.904, 0.62, 0, 0.226, 0.089).rotation.z = Math.PI / 2;
-      }
-    } else if (cap === 4) {
-      hover = ring(head, a, 0, 1.521, 0, 0.841, 0.057);
-      hover.rotation.x = 1.42;
-    }
-    if (back === 3) {
-      box(outfit, a, 0, 0.57, -0.547, 1.21, 1.104, 0.549, 0.193);
-      box(outfit, l, 0, 0.446, -0.825, 0.916, 0.556, 0.138, 0.059);
-      for (const i of [-1, 1]) box(outfit, l, i * 0.462, 0.681, 0, 0.121, 1.12, 0.806, 0.057);
-    }
-    if (back === 1 || back === 2 || back === 4) {
-      dust = group(outfit, 0, 0.571, -0.503);
-      for (const side of [-1, 1]) {
-        const mount = group(dust);
-        mount.rotation.y = side === 1 ? 0 : Math.PI;
-        if (back === 1) {
-          cyl(mount, l, 0.664, 0, 0, 0.241, 1.22);
-          cyl(mount, a, 0.664, 0.133, 0, 0.25, 0.51);
-          gem(mount, '#ff9941', 0.664, -0.673, 0, 0.186, 0.359);
+      if (cap >= 7 || j) exports.push([head, capHost, 'head']);
+      if (cap >= 11) art.headwear(head, cap, paint, v);
+      else if (cap >= 7) {
+        const b = builder();
+        holidayHead(b, { ...v, cap, glasses: 0 });
+        batches(head, b.finish(), paint);
+      } else if (cap === 1 || cap === 6 || cap === 5) {
+        const c = paint || (cap === 5 ? '#f43c53' : s);
+        box(head, c, 0, 1.176, 0, 1.556, 0.482, 1.36, 0.223);
+        box(head, cap === 5 ? l : a, 0, 1.01, 0, 1.59, 0.196, 1.42, 0.095);
+        if (cap === 1) {
+          box(head, a, 0, 1.016, 0.646, 1.362, 0.108, 0.814, 0.052);
+          mark(head, snow, 0, 0, 1.223, 0.691, 0.54);
         }
-        if (back === 2) {
-          for (let k = 0; k < 3; k++) {
-            const wing = group(mount, 0.17, 0.1 - 0.19 * k, 0);
-            wing.rotation.z = 0.72 - 0.24 * k;
-            box(wing, k === 1 ? a : snow, 0.77 - 0.094 * k, 0, 0, 1.649 - 0.192 * k, 0.281, 0.164, 0.082);
+        if (cap === 6) orb(head, a, 0, 1.5, 0, 0.19);
+        if (cap === 5) {
+          cyl(head, l, 0, 1.431, 0, 0.381, 0.088);
+          cyl(head, paint || '#fa3045', 0, 1.507, 0, 0.313, 0.12);
+          box(head, snow, -0.175, 1.204, 0.682, 0.49, 0.06, 0.038);
+        }
+      } else if (cap === 2) {
+        for (const i of [-1, 1]) {
+          const ear = group(head, i * 0.454, 1.134, 0);
+          ear.rotation.z = -0.27 * i;
+          cut(
+            ear,
+            s,
+            [
+              [-0.279, 0],
+              [0, 0.491],
+              [0.279, 0],
+            ],
+            0,
+            0,
+            -0.196,
+            0.39,
+          );
+          cut(
+            ear,
+            a,
+            [
+              [-0.166, 0.064],
+              [0, 0.346],
+              [0.166, 0.064],
+            ],
+            0,
+            0,
+            0.203,
+          );
+        }
+      } else if (cap === 3) {
+        line(
+          head,
+          a,
+          0,
+          0,
+          0,
+          [
+            [-0.776, 0.552],
+            [-0.771, 1.1],
+            [-0.468, 1.364],
+            [0.471, 1.364],
+            [0.772, 1.1],
+            [0.779, 0.56],
+          ],
+          0.071,
+        );
+        for (const i of [-1, 1]) {
+          box(head, l, i * 0.753, 0.618, 0, 0.287, 0.672, 0.596, 0.138);
+          cyl(head, a, i * 0.904, 0.62, 0, 0.226, 0.089).rotation.z = Math.PI / 2;
+        }
+      } else if (cap === 4) {
+        hover = ring(head, a, 0, 1.521, 0, 0.841, 0.057);
+        hover.rotation.x = 1.42;
+      }
+    }
+    layer = 'back';
+    {
+      const paint = dye('back'),
+        a = paint || v.accent;
+      if (back >= 7) {
+        const wings = group(outfit);
+        art.backpiece(wings, back, paint);
+        exports.push([wings, outfit, 'back']);
+      } else if (back >= 5) {
+        const target = group(outfit),
+          b = builder();
+        holidayBack(b, back);
+        batches(target, b.finish(), paint);
+        exports.push([target, outfit, 'back']);
+      }
+      if (back === 3) {
+        box(outfit, a, 0, 0.57, -0.547, 1.21, 1.104, 0.549, 0.193);
+        box(outfit, l, 0, 0.446, -0.825, 0.916, 0.556, 0.138, 0.059);
+        for (const i of [-1, 1]) box(outfit, l, i * 0.462, 0.681, 0, 0.121, 1.12, 0.806, 0.057);
+      }
+      if (back === 1 || back === 2 || back === 4) {
+        dust = group(outfit, 0, 0.571, -0.503);
+        for (const side of [-1, 1]) {
+          const mount = group(dust);
+          mount.rotation.y = side === 1 ? 0 : Math.PI;
+          if (back === 1) {
+            cyl(mount, paint ? tint(paint, -0.41) : l, 0.664, 0, 0, 0.241, 1.22);
+            cyl(mount, a, 0.664, 0.133, 0, 0.25, 0.51);
+            gem(mount, '#ff9941', 0.664, -0.673, 0, 0.186, 0.359);
+          }
+          if (back === 2) {
+            for (let k = 0; k < 3; k++) {
+              const wing = group(mount, 0.17, 0.1 - 0.19 * k, 0);
+              wing.rotation.z = 0.72 - 0.24 * k;
+              box(
+                wing,
+                k === 1 ? a : paint ? tint(paint, 0.59) : snow,
+                0.77 - 0.094 * k,
+                0,
+                0,
+                1.649 - 0.192 * k,
+                0.281,
+                0.164,
+                0.082,
+              );
+            }
+          }
+          if (back === 4) {
+            for (const j of [0, 1, 2])
+              gem(
+                mount,
+                paint ? tint(paint, 0.18 * j) : j === 2 ? '#98ffff' : '#6ea4ff',
+                0.51 + j * 0.3,
+                0.578 - 0.19 * j,
+                0,
+                0.192,
+                0.794,
+              ).rotation.z = -0.29 - j * 0.21;
           }
         }
-        if (back === 4) {
-          for (const j of [0, 1, 2])
-            gem(
-              mount,
-              j === 2 ? '#98ffff' : '#6ea4ff',
-              0.51 + j * 0.3,
-              0.578 - 0.19 * j,
-              0,
-              0.192,
-              0.794,
-            ).rotation.z = -0.29 - j * 0.21;
-        }
       }
+    }
+
+    const additions = [
+      ['neck', outfit, art.necklace],
+      ['front', outfit, art.front],
+      ['shoulder', spine, (mount, index, color) => art.companion(mount, index, color, classic, block)],
+      ['waist', pelvis, art.belt],
+    ];
+    for (const [slot, parent, draw] of additions) {
+      if (!v[slot]) continue;
+      layer = slot;
+      const mount = group(parent);
+      if (slot === 'waist' && classic) mount.scale.copy(outfit.scale);
+      draw(mount, v[slot], dye(slot), v);
+      exports.push([mount, outfit, 'back']);
     }
     // Los puntos de ajuste están en coordenadas locales de cabeza y torso,
     // compartidas con el jugador Godot de ROME.
@@ -1030,6 +1235,21 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     anchors.set('glasses', group(head, 0, 0.6, 0.67));
     anchors.set('back', group(outfit, 0, 0.63, -0.36));
     anchors.set('jacket', group(outfit, 0, 0.6, 0));
+    // El selector de color puede enviar cientos de tonos al arrastrarlo.
+    // Mantener los que aún usa la figura y liberar los anteriores.
+    if (mats.size > 128) {
+      const live = new Set();
+      for (const root of [platform, player])
+        root.traverse((node) => {
+          if (node.isMesh) live.add(node.material);
+        });
+      for (const [key, material] of mats)
+        if (!live.has(material)) {
+          material.dispose();
+          mats.delete(key);
+        }
+    }
+    if (game || !canvas) return;
     for (const [slot, sku] of Object.entries(v.custom || {})) {
       const mount = anchor(slot);
       if (!mount) continue;
@@ -1041,17 +1261,18 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
           } else disposeItems(mount);
         })
         .catch(() => {
-          if (build === revision) notify('Una prenda del creador no se pudo mostrar. Tu inventario sigue intacto.');
+          if (build === revision)
+            notify('Una prenda del creador no se pudo mostrar. Tu inventario sigue intacto.');
         });
     }
   }
   let lastSize = '';
   function render(pose, yaw, zoom) {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
+    const w = canvas?.clientWidth ?? 480,
+      h = canvas?.clientHeight ?? 480;
     if (!w || !h) return;
     if (lastSize !== w + 'x' + h) {
-      renderer.setSize(w, h, false);
+      renderer?.setSize(w, h, false);
       lastSize = w + 'x' + h;
     }
     const view = Math.max((top - bottom) / 2, (edge * h) / w) / zoom;
@@ -1077,6 +1298,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
     }
     head.rotation.set(pose.nod, -0.45 * pose.turn, pose.head);
     if (dust) dust.rotation.z = pose.head * 0.5;
+    for (const apply of motion) apply(pose);
     if (hover) hover.position.y = 1.521 + pose.halo;
     sh.scale.x = (0.94 - 0.4 * pose.lift) * player.scale.x;
     for (const [idx, sign] of ['L', 'R'].entries()) {
@@ -1085,7 +1307,9 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       if (classic) {
         // Mantiene el hombro unido al torso al levantar el brazo por encima de la cabeza.
         const reach =
-          skeleton === 6 ? 1.5 - Math.min(0.15, 0.08 * limb.arm ** 2) : 1.4721 - Math.min(0.42, 0.17 * limb.arm ** 2);
+          skeleton === 6
+            ? 1.5 - Math.min(0.15, 0.08 * limb.arm ** 2)
+            : 1.4721 - Math.min(0.42, 0.17 * limb.arm ** 2);
         arms[idx].position.x = idx === 0 ? -reach : reach;
       }
       legs[idx].rotation.x = limb.hip;
@@ -1097,9 +1321,16 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
         feet[idx].rotation.x = limb.ankle;
       }
     }
-    renderer.render(scene, camera);
+    renderer?.render(scene, camera);
   }
   return {
+    ...(!canvas && { player, exports }),
+    get arms() {
+      return arms;
+    },
+    get legs() {
+      return legs;
+    },
     update,
     resize,
     render,
@@ -1110,8 +1341,73 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}) {
       anchors.clear();
       for (const m of meshes.values()) m.dispose();
       for (const m of mats.values()) m.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
+      renderer?.dispose();
+      renderer?.forceContextLoss();
     },
   };
+}
+
+// El SDK acepta lotes en el espacio de cabeza y torso. Se usa la misma colección
+// sin WebGL y con menos segmentos en las curvas, respetando el límite de cada anclaje.
+export function gameCostume(look) {
+  if (!look) return {};
+  const source = figure(null, undefined, undefined, true);
+  const output = {},
+    batches = { head: new Map(), back: new Map() },
+    remaining = { head: 16384, back: 16384 };
+  const quantize = (n) => Math.round(n * 10000) / 10000;
+  try {
+    source.update(look);
+    source.player.updateWorldMatrix(true, true);
+    for (const [root, frame, target] of source.exports) {
+      const inverse = frame.matrixWorld.clone().invert();
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const matrix = inverse.clone().multiply(obj.matrixWorld);
+        const geo = obj.geometry.clone().applyMatrix4(matrix);
+        const { position, normal } = geo.attributes;
+        const vertices = [],
+          normals = [],
+          indices = [],
+          index = [],
+          seen = new Map();
+        // Unificar costuras de las primitivas trianguladas para cabellos y gorros apilados.
+        for (let j = 0; j < position.count; j++) {
+          const x = quantize(position.getX(j)),
+            y = quantize(position.getY(j)),
+            z = quantize(position.getZ(j));
+          const key = x + ',' + y + ',' + z;
+          if (!seen.has(key)) {
+            seen.set(key, seen.size);
+            vertices.push(x, y, z);
+            normals.push(quantize(normal.getX(j)), quantize(normal.getY(j)), quantize(normal.getZ(j)));
+          }
+          index.push(seen.get(key));
+        }
+        const flipped = matrix.determinant() < 0;
+        const faces = geo.index?.array;
+        for (let j = 0; j < (faces?.length ?? index.length); j += 3) {
+          const a = index[faces ? faces[j] : j],
+            b = index[faces ? faces[j + 1] : j + 1],
+            c = index[faces ? faces[j + 2] : j + 2];
+          if (a !== b && b !== c && a !== c) indices.push(a, flipped ? c : b, flipped ? b : c);
+        }
+        geo.dispose();
+        if (!indices.length || indices.length > vertices.length * 3 || seen.size > remaining[target]) return;
+        const color = '#' + obj.material.color.getHexString();
+        if (!batches[target].has(color))
+          batches[target].set(color, { color, center: [0, 0, 0], v: [], n: [], i: [] });
+        const batch = batches[target].get(color),
+          start = batch.v.length / 3;
+        batch.v.push(...vertices);
+        batch.n.push(...normals);
+        for (const i of indices) batch.i.push(i + start);
+        remaining[target] -= seen.size;
+      });
+    }
+    for (const key of ['head', 'back']) if (batches[key].size) output[key] = [...batches[key].values()];
+    return output;
+  } finally {
+    source.dispose();
+  }
 }

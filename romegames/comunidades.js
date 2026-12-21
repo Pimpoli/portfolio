@@ -1,5 +1,5 @@
-import { character, items, equip, baseLook } from './appearance.js?v=6';
-import { paintItems } from './items.js?v=3';
+import { character, items, equip, baseLook } from './appearance.js?v=7';
+import { paintItems } from './items.js?v=4';
 const symbols = ['game', 'bolt', 'trophy', 'group', 'build', 'heart', 'compass', 'star'];
 const symbolsEs = ['Mando', 'Rayo', 'Trofeo', 'Equipo', 'Cubo', 'Corazón', 'Brújula', 'Estrella'];
 const rankKeys = ['owner', 'mod', 'member'];
@@ -9,7 +9,11 @@ async function openCommunity(api, id, key) {
   if (adminPages.includes(key) || opened.has(id)) return api('club', { id });
   opened.add(id);
   try {
-    return await api('club', { id, visit: true });
+    const club = await api('club', { id, visit: true });
+    // Un enlace histórico y el público abren la misma comunidad.
+    opened.add(club.id);
+    if (club.clubId) opened.add(String(club.clubId));
+    return club;
   } catch (error) {
     opened.delete(id);
     throw error;
@@ -126,6 +130,7 @@ export async function communityPage({
       : api('clubs', { query: q, game: game?.id || '' });
   const [myGroups, data] = await Promise.all([ownList, current]);
   const c = detail ? data : null;
+  if (c) view.clubKey = c.id;
   const manage = c?.role === 'owner' || c?.role === 'mod',
     owner = c?.role === 'owner';
   const inside = manage || c?.role === 'member';
@@ -168,7 +173,7 @@ export async function communityPage({
     const rank = ranks.find((r) => r.id === p.rank);
     return `<span class="cg-rank">${rank ? `<i style="background:${colors[rank.color]}"></i>` : ''}${esc(roleFor(p) || 'Visitante')}</span>`;
   };
-  const path = (section = '') => `#comunidad/${slug}${section ? '/' + section : ''}`;
+  const path = (section = '') => `#comunidad/${c.clubId || c.id}${section ? '/' + section : ''}`;
   const tabs = (entries, selected) =>
     `<div class="cg-tabs">${entries.map(([id, title]) => `<a href="${path(id)}" ${active(id === selected)}>${title}</a>`).join('')}</div>`;
   const badge = (group) =>
@@ -182,7 +187,7 @@ export async function communityPage({
   function sidebar() {
     const line = (
       g,
-    ) => `<a class="cg-side-item" href="#comunidad/${g.id}" data-side-name="${esc(plain(g.name))}" ${active(g.id === slug)}>${badge(g)}
+    ) => `<a class="cg-side-item" href="#comunidad/${g.clubId || g.id}" data-side-name="${esc(plain(g.name))}" ${active(g.id === c?.id)}>${badge(g)}
       <span><b>${label(g)}</b><small>${count(g)}${g.role === 'owner' ? ' · Propietario' : g.role === 'request' ? ' · Pendiente' : ''}</small></span></a>`;
     const principal = myGroups.find((g) => g.primary);
     return `<aside class="cg-side"><div class="cg-side-title"><a href="#comunidades/mias">Comunidades</a><a href="#comunidades/todas">Ver todas</a></div>
@@ -203,7 +208,7 @@ export async function communityPage({
   function directory() {
     const entries = mine ? myGroups : data.list;
     return `<section class="cg-directory"><div class="cg-line"><h1>${mine ? 'Mis comunidades' : 'Descubrir comunidades'}</h1>${nav('nueva', 'Crear comunidad', 'primary')}</div>
-      <form class="cg-search" data-cform="search">${icon('search')}<input type="search" name="query" placeholder="Buscar comunidades" aria-label="Buscar comunidades" maxlength="40" value="${esc(q)}"><button>Buscar</button></form>
+      <form class="cg-search" data-cform="search">${icon('search')}<input type="search" name="query" placeholder="Buscar por nombre o ID" aria-label="Buscar comunidades por nombre o ID" maxlength="40" value="${esc(q)}"><button>Buscar</button></form>
       <div class="cg-filters"><a href="#comunidades/todas" ${active(!game && !mine)}>Todas</a><a href="#comunidades/mias" ${active(mine)}>Mis comunidades</a>${games.map((g) => `<a href="#comunidades/juego/${g.id}" ${active(g.id === game?.id)}>${esc(g.title)}</a>`).join('')}</div>
       ${entries.length ? `<div class="cg-tools cg-browse"><b>Filtros</b><select data-group-access aria-label="Filtrar comunidades"><option value="">Todas las comunidades</option><option value="official">Verificadas</option><option value="open">Acceso abierto</option><option value="gated">Con aprobación</option>${me?.handle ? '<option value="managed">Las que administro</option><option value="requested">Solicitudes enviadas</option>' : ''}</select><select data-group-order aria-label="Ordenar comunidades"><option value="">Orden habitual</option><option value="members">Más miembros</option><option value="az">Nombre de A a Z</option></select><small aria-live="polite" data-group-count>${entries.length} en esta lista</small></div><p data-group-empty hidden>No hay coincidencias en esta lista.</p>` : ''}
       ${
@@ -211,9 +216,9 @@ export async function communityPage({
           ? `<div class="cg-cards">${entries
               .map(
                 (g, i) => `<article data-group-index="${i}">
-      <a href="#comunidad/${g.id}">${badge(g)}<div><h2>${label(g)}</h2><small>${count(g)} · ${g.paused ? 'En pausa' : g.private ? 'Con aprobación' : 'Abierta'}</small></div></a>
+      <a href="#comunidad/${g.clubId || g.id}">${badge(g)}<div><h2>${label(g)}</h2><small>${count(g)} · ${g.paused ? 'En pausa' : g.private ? 'Con aprobación' : 'Abierta'}</small></div></a>
       <p>${esc(g.about)}</p>
-      ${me?.handle && !g.role && !g.paused ? btn('join', g.private ? 'Solicitar acceso' : 'Unirme', g.id, '', 'primary') : nav('comunidad/' + g.id, g.role === 'request' ? 'Ver solicitud' : g.role ? roleName(g.role) + ' · Abrir' : 'Ver comunidad')}</article>`,
+      ${me?.handle && !g.role && !g.paused ? btn('join', g.private ? 'Solicitar acceso' : 'Unirme', g.id, '', 'primary') : nav('comunidad/' + (g.clubId || g.id), g.role === 'request' ? 'Ver solicitud' : g.role ? roleName(g.role) + ' · Abrir' : 'Ver comunidad')}</article>`,
               )
               .join('')}</div>`
           : `<div class="cg-guide">${icon('group')}<h2>${q || game ? 'No se encontraron comunidades' : mine ? 'Aún no tienes comunidades' : 'Crea la primera comunidad'}</h2>
@@ -263,7 +268,7 @@ export async function communityPage({
       ${inside && !owner ? btn('leave', 'Salir de la comunidad', c.id) : ''}
       ${owner && !reserved ? `<a href="${path('propiedad')}">Cambiar propietario ↗</a>` : ''}
       ${owner ? `<a href="${path('pausa')}">${c.paused ? 'Reactivar' : 'Desactivar'} grupo ↗</a>` : ''}
-      ${action('share', 'Copiar enlace')}${report('club', c.id)}
+      ${action('share', 'Copiar enlace')}${c.clubId ? action('copyClub', 'Copiar ID · ' + c.clubId, c.clubId) : ''}${report('club', c.id)}
       </div></details>`;
     const join = inside
       ? ''
@@ -514,13 +519,13 @@ export async function communityPage({
       <p data-none ${list.length ? 'hidden' : ''}>Sin miembros en esta lista.</p></div></section>`;
   }
   function allyRow(g, controls = '') {
-    return `<div class="cg-user"><a class="cg-ally" href="#comunidad/${g.id}">${badge(g)}${label(g)}</a>${controls}</div>`;
+    return `<div class="cg-user"><a class="cg-ally" href="#comunidad/${g.clubId || g.id}">${badge(g)}${label(g)}</a>${controls}</div>`;
   }
 
   function affiliations(edit = false) {
     const all = c.allies || [];
     const partners = (rival) => all.filter((g) => g.status === 'active' && !!g.rival === rival);
-    const card = (g) => `<a href="#comunidad/${g.id}">${badge(g)}<b>${label(g)}</b><small>${count(g)}</small></a>`;
+    const card = (g) => `<a href="#comunidad/${g.clubId || g.id}">${badge(g)}<b>${label(g)}</b><small>${count(g)}</small></a>`;
     const empty = (rival) => (rival ? 'Esta comunidad no tiene rivales.' : 'Esta comunidad no tiene alianzas.');
     if (!edit)
       return [false, true]
@@ -555,7 +560,7 @@ export async function communityPage({
     return `<section class="cg-partners"><div class="cg-tabs">${panel('allies', 'Aliados')}${panel('rivals', 'Rivales')}${panel('requests', `Solicitudes (${all.filter((g) => g.status === 'received').length})`)}</div>
       <div class="cg-block"><div class="cg-line"><h2>Afiliados</h2>${action('compose', 'Enviar solicitud')}</div>
       <div data-compose hidden><p>Las alianzas y rivalidades aparecen cuando ambos propietarios las aceptan.</p>
-      <form class="cg-search" data-cform="affiliates">${icon('search')}<input type="search" name="query" required maxlength="40" placeholder="Buscar por nombre" aria-label="Nombre de la comunidad"><button>Buscar</button></form>
+      <form class="cg-search" data-cform="affiliates">${icon('search')}<input type="search" name="query" required maxlength="40" placeholder="Buscar por nombre o ID" aria-label="Nombre o ID de la comunidad"><button>Buscar</button></form>
       <div data-ally-results></div></div></div>
       <div data-aff="allies">${manage(false)}</div><div data-aff="rivals" hidden>${manage(true)}</div>
       <div data-aff="requests" hidden>${requests('received', 'Solicitudes recibidas', 'No hay solicitudes pendientes.')}${requests('sent', 'Solicitudes enviadas', 'No hay solicitudes enviadas.')}</div></section>`;
@@ -799,10 +804,13 @@ export async function communityPage({
       <div class="cg-panels"><aside>${links.map(([k, t]) => `<a ${active(k === key || (k === 'gestionar' && ['solicitudes', 'bloqueados'].includes(key)) || (k === 'acceso' && ['pausa', 'propiedad'].includes(key)))} href="${path(k)}">${t}</a>`).join('')}</aside><div>${body}</div></div></section>`;
   }
   view.bindCommunity = (root, { handle, again, valid }) => {
+    if (c?.clubId && slug === c.id && valid() && location.hash.split('/')[1] === slug) {
+      history.replaceState(history.state, '', location.hash.replace('#comunidad/' + slug, path()));
+    }
     if (page === 'comunidades' && !slug && !q && valid() && location.hash === '#comunidades') {
       const pinned = myGroups.find((g) => g.primary && rankKeys.includes(g.role));
       if (pinned) {
-        location.replace('#comunidad/' + pinned.id);
+        location.replace('#comunidad/' + (pinned.clubId || pinned.id));
         return;
       }
     }
@@ -976,7 +984,7 @@ export async function communityPage({
           return;
         }
         if (!valid()) return;
-        if (op === 'newClub') location.hash = 'comunidad/' + result.id;
+        if (op === 'newClub') location.hash = 'comunidad/' + (result.clubId || result.id);
         else await again();
         toast(['post', 'forumPost'].includes(op) ? 'Publicado' : 'Cambios guardados');
       });
@@ -984,9 +992,10 @@ export async function communityPage({
       if (e.target.matches('[data-query]')) renderTopics();
       if (e.target.matches('[data-filter-log]')) filterLogs();
       if (e.target.matches('[data-side-search]')) {
+        const query = plain(e.target.value.trim());
         root
           .querySelectorAll('[data-side-name]')
-          .forEach((a) => (a.hidden = !a.dataset.sideName.includes(plain(e.target.value))));
+          .forEach((a) => (a.hidden = !a.dataset.sideName.includes(query) && a.hash !== '#comunidad/' + query));
         node('[data-no-side]').hidden = !!node('[data-side-name]:not([hidden])');
       }
       const box = e.target.closest('[data-member-list]');
@@ -1026,7 +1035,7 @@ export async function communityPage({
                     action('alliance', 'Proponer rivalidad', g.id, 'rival'),
                 ),
               )
-              .join('') || msg('Sin comunidades disponibles con ese nombre.');
+              .join('') || msg('Sin comunidades disponibles con ese nombre o ID.');
         });
       if (op === 'search') {
         location.hash = d.query.trim()
@@ -1172,13 +1181,13 @@ export async function communityPage({
           .forEach((el) => el.setAttribute('aria-pressed', String(el === b)));
         return;
       }
-      if (op === 'copyRank') {
+      if (op === 'copyRank' || op === 'copyClub') {
         return handle(async () => {
           try {
             await navigator.clipboard.writeText(target);
-            toast('ID de rol copiado');
+            toast(op === 'copyClub' ? 'ID de comunidad copiado' : 'ID de rol copiado');
           } catch {
-            prompt('Copia el ID del rol', target);
+            prompt(op === 'copyClub' ? 'Copia el ID de la comunidad' : 'Copia el ID del rol', target);
           }
         });
       }

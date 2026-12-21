@@ -420,8 +420,48 @@ body[data-page='mensajes'] #portal-footer {
 #friends-home:empty {
   display: none;
 }
-#friends-home:not(:empty) {
-  margin-bottom: 15px;
+/* La segunda línea de actividad ocupa el espacio reservado bajo cada nombre.
+   La cuadrícula se mantiene estable aunque cambie la presencia de un amigo. */
+@media (min-width: 1100px) {
+  main .inicio #friends-home .faces-track {
+    min-height: 109px;
+    align-items: start;
+  }
+  main .inicio #friends-home .faces-track > a {
+    gap: 3px;
+  }
+  main .inicio #friends-home .faces-track :is(b,small) {
+    max-width: 76px;
+    line-height: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  main .inicio #friends-home .faces-track small {
+    margin-top: -1px;
+  }
+  main .inicio #friends-home .face-ball {
+    width: 68px;
+    height: 68px;
+    flex: none;
+  }
+  main .inicio .squares .tile h3 {
+    height: 16px;
+  }
+}
+@media (max-width: 1099px) {
+  #friends-home:not(:empty) { margin-bottom: 6px; }
+  main .inicio .squares .track {
+    grid-auto-columns: clamp(100px, 28vw, 118px);
+    gap: 10px;
+  }
+  main .inicio .squares .tile h3 {
+    height: auto;
+    line-height: 1.3;
+  }
+}
+@media (min-width: 701px) and (max-width: 1099px) {
+  .inicio .wide-grid { gap: 16px 14px; }
 }
 @media (min-width: 701px) {
   body[data-page='juego'] main {

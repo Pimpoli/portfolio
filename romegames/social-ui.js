@@ -1,12 +1,12 @@
-import {launchPanel,setupLaunch} from './studio-link.js?v=2';
-import { markedName, nameError } from './accounts.js?v=4';
-import { colors, names, character } from './appearance.js?v=6';
+import {launchPanel,setupLaunch} from './studio-link.js?v=3';
+import { markedName, nameError } from './accounts.js?v=5';
+import { colors, names, character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
-import { dressing, preview } from './dressing.js?v=7';
-import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=6';
-import { mailbox, desktopChat } from './bandeja.js?v=3';
-import { request } from './api.js?v=5';
-import { cloudKey, cloudOn } from './launch.js?v=11';
+import { dressing, preview } from './dressing.js?v=8';
+import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=7';
+import { mailbox, desktopChat } from './bandeja.js?v=4';
+import { request } from './api.js?v=7';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=12';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -148,7 +148,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=4');
+      const { communityPage } = await import('./comunidades.js?v=5');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
@@ -164,7 +164,8 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         box(`<h2>Perfil público</h2><p>Los jugadores verán tu nombre, descripción y avatar. Evita compartir tu nombre real o datos de contacto.</p>
         ${form('edit', field('handle', 'Nombre público · 3 a 24 letras, números o _', 24, 3, esc(me.handle || '')) + field('bio', 'Sobre mí', 160, 0, esc(me.bio), true) + checkbox('invites', 'Aceptar solicitudes de amistad', me.invites) + checkbox('chat', 'Activar mensajes privados con amigos', me.chat) + checkbox('online', 'Mostrar a mis amigos cuándo estoy en línea y en qué juego público estoy', me.showOnline) +
           '<fieldset class="profile-visibility"><legend>Mostrar en mi perfil público</legend>' +
-          checkbox('showFriends', 'Amigos que también muestren su lista', me.showFriends) +
+          checkbox('showFriends', 'Amigos y amigos en común', me.showFriends !== false) +
+          '<a href="#configuracion/privacidad/visibilidad">Configurar la visibilidad de seguidores y seguidos</a>' +
           checkbox('showFavorites', 'Mis juegos públicos favoritos', me.showFavorites) +
           checkbox('showGroups', 'Mis comunidades abiertas', me.showGroups) +
           checkbox('showGames', 'Juegos públicos que administro', me.showGames) + '</fieldset>' +
@@ -172,10 +173,12 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         nav('denuncias', 'Mis denuncias')
       );
     if (page === 'partida' && g) {
+      if (!cloudSupported(g)) return box(`<h2>${esc(g.title)}</h2><p>Este juego todavía no admite partidas en la nube.</p>${nav('juego/' + (g.gameId || g.id), 'Volver al juego')}`);
       const data = await game('read', { game: g.id });
       const on = cloudOn(me, g);
       return box(`<h2>${esc(g.title)}</h2><p>${data.stamp ? 'Última copia en la nube · ' + when(data.stamp) : 'Todavía no hay una copia en la nube.'}</p>
-      <p>Al activar la sincronización se subirá el progreso de este navegador a tu cuenta. Hazlo solo si la partida local es tuya. Puedes desactivarla sin borrar la copia guardada.</p>
+      <p>${on ? 'Guardado automático activado. Al jugar se conserva tu progreso en este navegador y en tu cuenta.' : 'Sincronización desactivada en este navegador. Tu partida se guarda aquí y la copia en la nube se conserva sin cambios.'}</p>
+      <p>Si ambas partidas tienen cambios distintos, podrás elegir con cuál continuar al abrir el juego.</p>
       <div class="cluster">${btn('cloud', on ? 'Desactivar sincronización' : 'Activar sincronización', g.id, '', 'primary')}
       ${data.backup ? btn('restore', 'Recuperar copia anterior', g.id, String(data.rev)) : ''}${nav('juego/' + (g.gameId || g.id), 'Volver al juego')}</div>`);
     }
@@ -288,7 +291,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         else if (op === 'report') {
           toast('Denuncia enviada.');
           location.hash = 'denuncias';
-        } else if (op === 'newClub') location.hash = 'comunidad/' + result.id;
+        } else if (op === 'newClub') location.hash = 'comunidad/' + (result.clubId || result.id);
         else {
           toast(op === 'submit' ? 'Propuesta enviada para revisión.' : 'Guardado');
           await again();
@@ -306,23 +309,29 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         if (!window.confirm('¿Confirmas esta acción? ' + b.textContent)) return;
       }
       handle(async () => {
+        let joinedClub;
         if (op === 'cloud') {
-          localStorage.setItem(cloudKey(me, g), cloudOn(me, g) ? 'off' : 'on');
+          try {
+            localStorage.setItem(cloudKey(me, g), cloudOn(me, g) ? 'off' : 'on');
+          } catch {
+            return toast('El navegador no permitió cambiar la preferencia de guardado.');
+          }
         } else if (['restore', 'review', 'visibility', 'revoke'].includes(op)) {
           await game(op, op === 'revoke' ? { game: id, target: value } :
             { game: id, id, mode: value, handle: value, status: value, rev: Number(value) });
         } else {
           const fields =
             op === 'seat'
-              ? { id: slug, target: id, role: value }
+              ? { id: view.clubKey, target: id, role: value }
               : op === 'erasePost'
-                ? { id: slug, post: id }
+                ? { id: view.clubKey, post: id }
                 : { id, action: value, status: value };
-          await api(op, fields);
+          const response = await api(op, fields);
+          if (op === 'join') joinedClub = response.clubId || id;
           if (op === 'relation' || op === 'resolve') await reload();
         }
         if (!valid()) return;
-        if (op === 'join' && page === 'comunidades') location.hash = 'comunidad/' + id;
+        if (op === 'join' && page === 'comunidades') location.hash = 'comunidad/' + joinedClub;
         else if (op === 'deleteClub') location.hash = 'comunidades';
         else if (op === 'relation' && value === 'block') location.hash = 'amigos/blocked';
         else await again();

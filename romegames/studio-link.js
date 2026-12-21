@@ -1,6 +1,6 @@
-import { request } from './api.js?v=5';
-import { markedName } from './accounts.js?v=4';
-import { character } from './appearance.js?v=6';
+import { request } from './api.js?v=7';
+import { markedName } from './accounts.js?v=5';
+import { character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
 
 const account = (me) =>

@@ -1,19 +1,39 @@
-import { landscape } from './escenas.js?v=1';
+import { landscape, sceneLabels } from './escenas.js?v=2';
 import { icon } from './icons.js?v=8';
 
-const themes = {
-  rome: ['Órbita', 252, 54, 22],
-  marea: ['Marea', 193, 68, 20],
-  noche: ['Noche', 228, 33, 15],
-  ambar: ['Atardecer', 16, 51, 23],
-  bosque: ['Bosque', 152, 48, 17],
-  galaxia: ['Galaxia', 302, 54, 20],
+const palette = {
+  rome: [252, 54, 22],
+  marea: [193, 68, 20],
+  noche: [228, 33, 15],
+  ambar: [16, 51, 23],
+  bosque: [152, 48, 17],
+  galaxia: [302, 54, 20],
+  neon: [263, 61, 21],
+  dunas: [18, 66, 23],
+  coral: [193, 84, 19],
+  cerezos: [326, 44, 25],
+  polar: [184, 69, 18],
+  pradera: [122, 43, 18],
+  volcan: [355, 67, 20],
+  puerto: [222, 56, 19],
 };
-const styles = { paisaje: 'Paisaje', rayos: 'Rayos', estrellas: 'Estrellas', liso: 'Liso' };
+const themes = Object.fromEntries(
+  Object.entries(sceneLabels).map(([id, name]) => [id, [name, ...palette[id]]]),
+);
+export const styles = {
+  paisaje: 'Paisaje',
+  rayos: 'Rayos',
+  estrellas: 'Estrellas',
+  liso: 'Liso',
+  ondas: 'Olas',
+  cubos: 'Cubos',
+  malla: 'Malla',
+  discos: 'Discos',
+};
 const ids = Object.keys(themes);
 const key = 'rome.pro.skin';
-const defaults = (scene) => ({ scene, colors: themes[scene].slice(1), pattern: 'paisaje' });
-function normalize(value) {
+export const defaults = (scene) => ({ scene, colors: themes[scene].slice(1), pattern: 'paisaje' });
+export function normalizeTheme(value) {
   const [h, s, l] = Array.isArray(value?.colors) ? value.colors : [];
   const colors =
     [h, s, l].every(Number.isInteger) && h >= 0 && h <= 359 && s >= 0 && s <= 90 && l >= 10 && l <= 30
@@ -26,21 +46,21 @@ function normalize(value) {
     typeof value?.pattern === 'string' && Object.hasOwn(styles, value.pattern) ? value.pattern : 'rayos';
   return { scene, colors, pattern };
 }
-function savedTheme() {
+export function savedTheme() {
   try {
-    return normalize(JSON.parse(localStorage.getItem(key)));
+    return normalizeTheme(JSON.parse(localStorage.getItem(key)));
   } catch {
-    return normalize();
+    return normalizeTheme();
   }
 }
-export function applySkin(value) {
+export function applySkin(value, root = document.documentElement) {
   const {
     colors: [h, s, l],
     scene,
     pattern,
-  } = normalize(value);
-  const root = document.documentElement;
+  } = normalizeTheme(value);
   const [, h0, s0, l0] = themes[scene];
+  root.style.setProperty('--skin-highlight', 'hsl(' + h + ' ' + s + '% 80%)');
   root.style.setProperty('--pro-header', `hsl(${h} ${s}% ${l}%)`);
   root.style.setProperty('--pro-sidebar', `hsl(${h} ${s * 0.8}% ${l * 0.76}%)`);
   root.style.setProperty('--pro-glint', `hsl(${h} ${s}% ${l + 19}% / .38)`);
@@ -52,11 +72,15 @@ export function applySkin(value) {
   else root.style.removeProperty('--scene-art');
   root.dataset.proSkin = pattern;
 }
-export function themePage({ main, hash, toast, dialog }) {
-  const parts = /^(\d{1,3})-(\d\d?)-(\d\d)-(rayos|liso|estrellas|paisaje)(?:-([a-z]{1,8}))?$/.exec(hash || '');
+export function themePage({ main, hash, toast, dialog, me, api }) {
+  const parts =
+    /^(\d{1,3})-(\d\d?)-(\d\d)-(rayos|liso|estrellas|paisaje|ondas|cubos|malla|discos)(?:-([a-z]{1,8}))?$/.exec(
+      hash || '',
+    );
   const saved = savedTheme();
+  const profileLink = me?.handle ? '#perfil/' + encodeURIComponent(me.userId || me.id) : '#perfil';
   let draft = parts
-    ? normalize({ colors: parts.slice(1, 4).map(Number), pattern: parts[4], scene: parts[5] })
+    ? normalizeTheme({ colors: parts.slice(1, 4).map(Number), pattern: parts[4], scene: parts[5] })
     : saved;
   const button = (action, label, symbol, show = false) =>
     `<button type="button" data-theme-action="${action}" title="${label}" aria-label="${label}">${icon(symbol)}${show ? label : ''}</button>`;
@@ -65,8 +89,8 @@ export function themePage({ main, hash, toast, dialog }) {
  <div class="ts-actions">${button('share', 'Compartir', 'share', true)}${button('save', 'Guardar tema', 'check', true)}</div></div>
  <div class="ts-editor">
  <div class="ts-scene">
- <img alt="" class="ts-cover">
- <div class="ts-top"><span><i></i>Vista previa</span>${button('expand', 'Ampliar paisaje', 'expand')}</div>
+ <div class="ts-cover" aria-hidden="true"></div>
+ <div class="ts-top"><span><i></i>Vista previa</span>${button('expand', 'Ampliar diseño', 'expand')}</div>
  <div class="ts-bottom"><div><h2 aria-live="polite"></h2><div class="ts-swatches" aria-hidden="true">${[0, 1, 2, 3, 4].map(() => '<i></i>').join('')}</div></div>
  <div class="ts-actions">${button('prev', 'Tema anterior', 'prev')}${button('next', 'Tema siguiente', 'next')}</div></div>
  </div>
@@ -86,6 +110,10 @@ export function themePage({ main, hash, toast, dialog }) {
    .map(([pattern, label]) => `<button type="button" data-pattern="${pattern}"><span></span>${label}</button>`)
    .join('')}</div>
  </div></div>
+ <div class="ts-profile"><span class="ts-profile-icon">${icon('user')}</span>
+ <div><h2>Tema público del perfil</h2>
+ <p data-profile-status>${me?.handle ? 'El diseño se verá detrás de tu avatar y en los detalles de tu perfil.' : 'Crea un perfil para mostrar un tema a quienes te visiten.'}</p></div>
+ <div class="ts-actions">${me?.handle ? button('profile', 'Usar en mi perfil', 'check', true) : ''}<a href="${profileLink}">Ver perfil ›</a></div></div>
  <div class="ts-heading ts-collection"><h2>Colección de temas</h2>${button('mix', 'Sorpréndeme', 'dice', true)}</div>
  <div class="ts-cards">${ids.map((k) => `<button type="button" data-theme="${k}"><span><img alt="" width="320" height="180" src="${landscape(k)}"><i>${icon('check')}</i></span>${themes[k][0]}</button>`).join('')}</div>
  </section>`;
@@ -93,15 +121,17 @@ export function themePage({ main, hash, toast, dialog }) {
   const sliders = [...root.querySelectorAll('input')];
   const cover = root.querySelector('.ts-cover');
   function paint() {
-    applySkin(draft);
+    // El tema compartido y los bocetos solo afectan a la vista previa.
+    applySkin(draft, root);
     const { scene, colors, pattern } = draft;
     const [h, s, l] = colors;
     if (cover.dataset.id !== scene) {
       cover.dataset.id = scene;
-      cover.src = landscape(scene);
-      root.querySelector('h2').textContent = themes[scene][0];
-      root.style.setProperty('--ts-art', `url("${cover.src}")`);
+      const src = landscape(scene);
+      root.style.setProperty('--ts-art', `url("${src}")`);
     }
+    const name = themes[scene][0];
+    root.querySelector('h2').textContent = pattern === 'paisaje' ? name : name + ' · ' + styles[pattern];
     root.style.setProperty('--ts-h', h);
     root.style.setProperty('--ts-s', s + '%');
     sliders.forEach((slider, i) => {
@@ -147,7 +177,7 @@ export function themePage({ main, hash, toast, dialog }) {
         action === 'mix' ? 1 + Math.floor(Math.random() * (ids.length - 1)) : action === 'next' ? 1 : -1;
       select(ids[(ids.indexOf(draft.scene) + step + ids.length) % ids.length]);
     } else if (action === 'reset') {
-      draft = normalize();
+      draft = normalizeTheme();
       paint();
     } else if (action === 'save') {
       try {
@@ -156,9 +186,29 @@ export function themePage({ main, hash, toast, dialog }) {
         toast('Activa el almacenamiento para guardar el tema.');
         return;
       }
+      applySkin(draft);
       if (parts) history.replaceState(history.state, '', '#temas');
       root.querySelector('.ts-heading p').textContent = 'Tema guardado en este navegador.';
       toast('Tema guardado');
+    } else if (action === 'profile' && me?.handle) {
+      const skin = normalizeTheme(draft);
+      b.disabled = true;
+      try {
+        await api('profileTheme', { skin });
+        if (!root.isConnected) return;
+        root.querySelector('[data-profile-status]').textContent =
+          themes[skin.scene][0] + ' · ' + styles[skin.pattern] + ' guardado en tu perfil.';
+        toast('Tema del perfil guardado');
+      } catch (err) {
+        if (root.isConnected)
+          toast(
+            err?.status === 401
+              ? 'Vuelve a iniciar sesión.'
+              : 'No se pudo guardar el tema en tu perfil. Inténtalo de nuevo.',
+          );
+      } finally {
+        b.disabled = false;
+      }
     } else if (action === 'share') {
       const url = new URL(
         '#temas/' + [...draft.colors, draft.pattern, draft.scene].join('-'),
@@ -177,8 +227,10 @@ export function themePage({ main, hash, toast, dialog }) {
     } else if (action === 'expand') {
       dialog(
         themes[draft.scene][0],
-        `<img alt="${themes[draft.scene][0]}" class="ts-zoom" src="${cover.src}">`,
+        '<div class="ts-zoom"><div class="ts-cover" aria-hidden="true"></div></div>',
       );
+      const zoom = document.querySelector('.ts-zoom');
+      if (zoom) applySkin(draft, zoom);
     }
   });
   paint();

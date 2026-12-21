@@ -1,8 +1,8 @@
-import { request } from './api.js?v=5';
-import { escapeHtml as esc } from './accounts.js?v=4';
-import { character, baseLook } from './appearance.js?v=6';
+import { request } from './api.js?v=7';
+import { escapeHtml as esc } from './accounts.js?v=5';
+import { character, baseLook } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
-import { proEnabled, readLocal, storeLocal } from './pro.js?v=2';
+import { proEnabled, readLocal, storeLocal } from './pro.js?v=3';
 
 let nextRoom;
 const signals = { wave: '👋', bravo: '👏', go: '🚀', star: '⭐' };
@@ -12,15 +12,27 @@ export function takeRoom(game) {
   nextRoom = null;
   return value?.game === game.id ? value.id : null;
 }
+const count = (room) => (Number.isInteger(room.count) ? room.count : room.members.length);
 function person(user) {
-  return `<span class="seat" title="@${esc(user.handle)}">${character(user.avatar || baseLook, true)}${signals[user.signal] ? `<i>${signals[user.signal]}</i>` : ''}</span>`;
+  const name = '@' + esc(user.handle);
+  const signal = Object.hasOwn(signals, user.signal) ? `<i>${signals[user.signal]}</i>` : '';
+  return `<a class="rp-person" href="#perfil/${Number(user.userId)}" title="${name}">
+    <span class="seat">${character(user.avatar || baseLook, true)}${signal}</span>
+    <span>${name}</span></a>`;
+}
+function roster(room) {
+  const hidden = count(room) - room.members.length;
+  const rest =
+    hidden > 0
+      ? `<small class="rp-anonymous">${icon('user')}${hidden === 1 ? '1 jugador sin identificar' : hidden + ' jugadores sin identificar'}</small>`
+      : '';
+  return room.members.map(person).join('') + rest;
 }
 function card(room) {
-  const n = room.members.length,
-    max = n > 6 ? 5 : 6;
+  const n = count(room);
   return `<article class="rp-room">
-  <div class="rp-members">${room.members.slice(0, max).map(person).join('')}${n > 6 ? `<span class="seat">+${n - 5}</span>` : n ? '' : '<span class="rp-empty-room">Sala disponible</span>'}</div>
-  <span>${n} de un máx. de ${room.capacity} personas</span><progress value="${n}" max="${room.capacity}"></progress>
+  <div class="rp-members">${n ? roster(room) : '<span class="rp-empty-room">Sala disponible</span>'}</div>
+  <span>${n} de ${room.capacity} jugadores</span><progress value="${n}" max="${room.capacity}" aria-label="Ocupación"></progress>
   <div class="rp-join"><button data-join="${room.id}" ${n >= room.capacity ? 'disabled' : ''}>Unirse</button><button data-share="${room.id}">Compartir</button></div>
   <small>ID ${short(room.id)} ${room.mine ? `<button data-close="${room.id}">Cerrar sala</button>` : ''}</small></article>`;
 }
@@ -44,8 +56,8 @@ export function rooms(root, g, { get, login, toast, dialog }) {
   <h2>Servidores privados <button data-new="private">Crear servidor privado</button></h2>
   <p>Juega en una sala para tus amigos. Cada uno controla su propia partida.</p>
   <div class="rp-rooms" data-mine></div></section>
-  ${advanced ? `<section><h2>Mi servidor reciente</h2><div class="rp-rooms" data-recent></div></section>` : ''}
-  <section><h2>Servidores en los que están mis amigos ${update}</h2><div class="rp-rooms" data-friends></div></section>
+  ${advanced ? `<section hidden><h2>Mi servidor reciente</h2><div class="rp-rooms" data-recent></div></section>` : ''}
+  <section hidden><h2>Servidores en los que están mis amigos ${update}</h2><div class="rp-rooms" data-friends></div></section>
   <section><h2>Otros servidores ${update}</h2>
   <div class="rp-filterbar"><label>Ordenar por <select data-order><option value="suggested">Recomendaciones para ti</option><option value="full">Más personas</option><option value="empty">Menos personas</option>${advanced ? '<option value="new">Más recientes</option><option value="old">Más antiguos</option>' : ''}</select></label>
   <label><input type="checkbox" data-skip checked> Excluir servidores llenos</label>
@@ -71,12 +83,12 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     if (el) el.innerHTML = rooms.map(card).join('') || (fallback ? `<p>${fallback}</p>` : '');
   };
   function draw() {
-    const count = (r) => r.members.length;
     const available = (r) =>
       (!node('[data-skip]').checked || count(r) < r.capacity) &&
       count(r) >= Number(node('[data-min]').value || 0) &&
       count(r) <= Number(node('[data-max]').value || 20);
-    const friend = (r) => r.members.some((m) => m.friend);
+    const friend = (r) => count(r) > 0 && r.members.some((m) => m.friend);
+    const visible = (r) => !(advanced && prefs.hide && r.private);
     const cmp = {
       suggested: (a, b) => Number(friend(b)) - Number(friend(a)) || count(b) - count(a),
       full: (a, b) => count(b) - count(a),
@@ -90,19 +102,38 @@ export function rooms(root, g, { get, login, toast, dialog }) {
       list.filter((r) => r.private),
       '',
     );
+    const last = recent && list.find((r) => r.id === recent && count(r) > 0 && visible(r));
+    const friends = list.filter((r) => visible(r) && friend(r));
+    for (const [key, rows] of [
+      ['[data-recent]', last ? [last] : []],
+      ['[data-friends]', friends],
+    ]) {
+      const el = node(key);
+      if (!el) continue;
+      el.closest('section').hidden = !rows.length;
+      cards(key, rows, '');
+    }
+    const rest = shown.filter((r) => !(advanced && r === last) && !friend(r));
     cards(
-      '[data-recent]',
-      list.filter((r) => r.id === recent),
-      'No se han encontrado servidores recientes.',
+      '[data-public]',
+      rest,
+      shown.length
+        ? 'Los servidores disponibles ya aparecen arriba.'
+        : list.some((r) => !r.private)
+          ? 'No hay servidores con estos filtros.'
+          : 'No hay partidas públicas activas. Pulsa Jugar para iniciar una.',
     );
-    cards('[data-friends]', list.filter(friend), 'No se han encontrado servidores.');
-    cards('[data-public]', shown, 'No se han encontrado servidores con estos filtros.');
     for (const el of root.querySelectorAll('[data-join]'))
       if (el.dataset.join === linkID) el.closest('article').classList.add('rp-highlight');
   }
   async function load() {
     const data = await send('rooms');
     if (!root.isConnected) return;
+    if (get().token !== token) {
+      root.replaceChildren();
+      return;
+    }
+    if (recent === data.recent && JSON.stringify(list) === JSON.stringify(data.rooms) && !linkID) return;
     list = data.rooms;
     recent = data.recent;
     draw();
@@ -116,6 +147,11 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     try {
       await fn();
     } catch (err) {
+      if (root.isConnected && (fn === load || err.status === 401 || err.status === 403)) {
+        list = [];
+        recent = undefined;
+        draw();
+      }
       if (root.isConnected)
         status.textContent =
           err.status === 409
@@ -140,7 +176,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     if (!room || !access()) return;
     dialog(
       'Unirme a ' + short(room.id),
-      `<p>Tu avatar y tu nombre serán visibles para ${room.private ? 'los amigos del propietario' : 'quienes vean esta sala pública'}. Podrás enviar reacciones y jugar en tu propia partida.</p><button class="btn primary" data-go-room>Unirme y jugar</button>`,
+      `<p>El nombre y el avatar se muestran según tu configuración de privacidad. En salas privadas solo los verán tus amigos autorizados. Cada persona controla su propia partida.</p><button class="btn primary" data-go-room>Unirme y jugar</button>`,
     );
     document.querySelector('dialog [data-go-room]').onclick = () => {
       if (!root.isConnected || token !== get().token) return;
@@ -161,6 +197,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
       prefs.hide = !prefs.hide;
       storeLocal('rooms', prefs);
       togglePrivate();
+      draw();
     }
     if ('more' in d) node('[data-rules]').hidden = !node('[data-rules]').hidden;
     if ('location' in d) {
@@ -228,7 +265,30 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     }
   };
   run(load);
+  // Las listas cambian cuando se pausan las partidas, se sale o se revoca la presencia.
+  const timer = setInterval(() => {
+    if (!root.isConnected || token !== get().token) {
+      clearInterval(timer);
+      if (root.isConnected) root.replaceChildren();
+    } else if (!document.hidden) run(load);
+  }, 25000);
 }
+
+// El arranque normal comparte presencia solo tras el primer pulso del juego.
+// Sin controles nuevos ni solicitudes de cuenta para quienes juegan como invitados.
+const sessions = new WeakMap();
+export async function joinAutomatic(play, ticket, life) {
+  if (life.aborted) return;
+  const { id } = await play('roomAuto', { ticket });
+  const leave = () => play('roomExit', { ticket, id }).catch(() => {});
+  if (life.aborted) return leave();
+  const previous = sessions.get(life);
+  if (previous?.id === id && previous.ticket === ticket) return;
+  if (previous) life.removeEventListener('abort', previous.leave);
+  sessions.set(life, { id, ticket, leave });
+  life.addEventListener('abort', leave, { once: true });
+}
+
 export function joinParty(main, id, play, ticket, life) {
   const send = (op, signal) => play(op, { ticket, id, signal });
   const menu = document.createElement('details');
@@ -259,10 +319,8 @@ export function joinParty(main, id, play, ticket, life) {
         return;
       }
       status.textContent = '';
-      summary.textContent = `${result.members.length}/${result.capacity} ${result.members.map((m) => signals[m.signal] || '').join('')}`;
-      menu.querySelector('.party-roster').innerHTML = result.members
-        .map((u) => `<div>${person(u)} @${esc(u.handle)}</div>`)
-        .join('');
+      summary.textContent = `${count(result)}/${result.capacity} ${result.members.map((m) => signals[m.signal] || '').join('')}`;
+      menu.querySelector('.party-roster').innerHTML = roster(result);
       if (first) timer = setInterval(() => refresh(false), 7500);
     } catch (e) {
       if (e.status === 429) {

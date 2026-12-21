@@ -534,6 +534,66 @@
   width: 29px;
   height: 29px;
 }
+.rp-servers .rp-room {
+  grid-template-rows: 1fr auto auto auto auto;
+  min-width: 0;
+  border-radius: 9px;
+}
+.rp-servers .rp-members {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  justify-items: stretch;
+  align-content: safe center;
+  gap: 3px;
+  max-height: 148px;
+  min-height: 68px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.rp-servers .rp-person,
+.party-widget .rp-person,
+.rp-servers .rp-anonymous,
+.party-widget .rp-anonymous {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11.5px;
+  text-align: left;
+}
+.rp-servers .rp-person,
+.party-widget .rp-person {
+  padding: 3px 4px;
+  color: inherit;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.rp-person .seat { flex: none; width: 34px; height: 34px; }
+.rp-person span + span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.rp-person:is(:hover,:focus-visible) { background: #a1a5d425; text-decoration: underline; }
+.rp-servers .rp-anonymous,
+.party-widget .rp-anonymous {
+  font-size: 10.5px;
+  color: var(--muted);
+  padding: 6px;
+  justify-content: center;
+  line-height: 1.35;
+}
+.party-widget .rp-anonymous { color: #c8cbe1; }
+.rp-anonymous .ico { width: 17px; height: 17px; flex-shrink: 0; }
+.rp-room .rp-empty-room { padding: 6px; }
+.rp-room .rp-join { min-width: 0; }
+.rp-room progress { min-width: 0; }
+.rp-servers [data-private-box]:has([data-mine]:empty) { min-height: 0; margin-bottom: 15px; }
+.rp-servers [data-mine]:empty { display: none; }
+@media (max-width: 700px) {
+  .rp-servers .rp-room { padding: 9px 7px; }
+  .rp-servers .rp-join { flex-wrap: wrap; gap: 4px; }
+  .rp-servers .rp-join button { min-height: 32px; }
+  .rp-servers .rp-person { font-size: 12px; }
+}
 .party-widget button[data-signal] {
   background: #ffffff1c;
   font-size: 15px;

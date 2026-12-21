@@ -1,6 +1,6 @@
 // Cada pieza sale de una serie de secciones transversales. El visor y Godot
 // consumen los mismos vértices, colores y normales en el espacio local de la cabeza o el torso.
-import { hairColors } from './appearance.js?v=6';
+import { hairColors } from './appearance.js?v=7';
 
 const tau = 2 * Math.PI,
   frost = '#fff7ec',
@@ -25,7 +25,7 @@ function tint(color, factor) {
   );
 }
 const round = (x) => Math.round(x * 10000) / 10000;
-function builder() {
+export function builder() {
   const batches = new Map();
   // Filas [x,y,z,radio,profundidad]. Una potencia menor redondea un perfil rectangular.
   function sweep(color, rows, sides = 12, power = 1, level = false) {
@@ -102,10 +102,10 @@ function builder() {
   return { sweep, oval, cord, finish };
 }
 
-function haircut({ sweep, oval }, v) {
+export function haircut({ sweep, oval }, v) {
   const style = v.hair;
   if (!style) return;
-  const color = hairColors[v.hairColor] || hairColors[1],
+  const color = v.hairTint || hairColors[v.hairColor] || hairColors[1],
     deep = tint(color, -0.25),
     mid = tint(color, -0.09),
     glint = tint(color, 0.115),
@@ -311,7 +311,7 @@ function haircut({ sweep, oval }, v) {
     if (style === 8) bang(0.22, -0.215, 0.834, 0.213, glint, 1.49);
   }
 }
-function holidayHead(b, v) {
+export function holidayHead(b, v) {
   // Dejar pasar el flequillo y las cejas por debajo de las vueltas de lana.
   const lift = [7, 9, 10].includes(v.cap) ? (v.hair ? 0.145 : 0.086) : 0;
   const up = (rows) => rows.map(([x, y, ...tail]) => [x, y + lift, ...tail]);
@@ -593,7 +593,7 @@ function starGlasses({ cord, oval }, classic) {
     0.031,
   );
 }
-function holidayBack({ oval, sweep, cord }, type) {
+export function holidayBack({ oval, sweep, cord }, type) {
   if (type === 5) {
     oval(pine, 0, 0.621, -0.658, 0.628, 0.634, 0.307, 20, 0.24);
     oval(mint, 0, 1.087, -0.661, 0.662, 0.131, 0.327, 20, 0.27);

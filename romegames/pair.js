@@ -1,5 +1,5 @@
-import { request } from './api.js?v=4';
-import { escapeHtml } from './accounts.js?v=3';
+import { request } from './api.js?v=7';
+import { escapeHtml } from './accounts.js?v=5';
 
 const title = 'Inicio de sesión rápido';
 const field = (label, digits = false) =>

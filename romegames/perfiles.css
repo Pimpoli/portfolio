@@ -1120,8 +1120,7 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
 .profile-tools,
 .profile-name [data-profile-like],
 .theme-sheet > div,
-.theme-sheet > label,
-.profile-mutual a {
+.theme-sheet > label {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1161,21 +1160,6 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
 .profile-tools:hover span {
   background: #1e72c0;
 }
-.profile-name .profile-mutual {
-  position: relative;
-  width: fit-content;
-  font-size: 12px;
-}
-.page-perfil .profile-name .profile-mutual summary {
-  font-size: 12px;
-  margin: 2px 0;
-  list-style: none;
-  cursor: pointer;
-}
-.profile-mutual summary:hover {
-  text-decoration: underline;
-}
-.profile-mutual > div,
 .people-info > div {
   position: absolute;
   background: var(--chrome);
@@ -1187,19 +1171,6 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   min-width: 190px;
   max-height: 236px;
   overflow-y: auto;
-}
-.profile-mutual .face-ball {
-  width: 34px;
-}
-.profile-mutual a {
-  padding: 5px 8px;
-  border-radius: 5px;
-}
-.profile-mutual a:hover {
-  background: var(--hover);
-}
-.profile-actions [data-profile-trust][aria-pressed='true'] {
-  color: var(--mint);
 }
 .theme-sheet {
   display: grid;
@@ -1575,13 +1546,6 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   .profile-actions > div > .btn[data-profile-try] {
     min-width: 121px;
   }
-  .profile-name .profile-mutual {
-    margin-top: 17px;
-    font-weight: 550;
-  }
-  .profile-name .profile-mutual summary {
-    font-size: 11px;
-  }
   .profile-shelf .profile-track {
     gap: 13.5px;
   }
@@ -1754,7 +1718,9 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
     gap: 6px 14px;
     line-height: 1.35;
   }
-  .mail-controls label { gap: 9px; }
+  .mail-controls label {
+    gap: 9px;
+  }
   .mail-controls input,
   .mail-row input {
     appearance: none;
@@ -1768,7 +1734,8 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
     appearance: auto;
     accent-color: var(--accent);
   }
-  .mail-pages a, .mail-pages span {
+  .mail-pages a,
+  .mail-pages span {
     display: grid;
     place-items: center;
     min-width: 22px;
@@ -1822,12 +1789,6 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
     flex-wrap: wrap;
     gap: 4px;
   }
-  .profile-name .profile-mutual > div {
-    left: 0;
-    width: min(232px, calc(100vw - 136px));
-    min-width: 0;
-  }
-  .profile-name .profile-mutual > div a { overflow-wrap: anywhere; }
   .page-perfil .profile-actions {
     position: relative;
   }
@@ -1854,5 +1815,314 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   }
 }
 @media (forced-colors: active) {
-  .mail-controls input, .mail-row input { appearance: auto; }
+  .mail-controls input,
+  .mail-row input {
+    appearance: auto;
+  }
+}
+/* El diseño del jugador ocupa solo el perfil. El visor mantiene sus controles
+   sobre la ilustración y los detalles conservan contraste sobre cualquier tono. */
+.page-perfil .profile-top {
+  position: relative;
+  min-width: 0;
+}
+.page-perfil :is(.profile-design, .theme-sheet, .profile-people footer)[hidden] {
+  display: none;
+}
+.page-perfil .profile-view[data-pro-skin] .turntable {
+  background: var(--pro-header);
+  min-height: 256px;
+  aspect-ratio: 3.05;
+  border-radius: 15px;
+}
+.page-perfil .profile-view[data-pro-skin] .turntable::before {
+  display: block;
+  mask-image: none;
+  background: var(--skin-art);
+  filter: var(--skin-filter);
+  z-index: -2;
+}
+.page-perfil .profile-view[data-pro-skin] .turntable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 12% 4% at 50% 89%, #060a2150, transparent),
+    linear-gradient(180deg, #080a1e28, transparent 32% 65%, #080a1d52);
+}
+.page-perfil .profile-view[data-pro-skin] .view-top :is(.viewport-btn, .switch-flat) {
+  color: #fff;
+  background: #0c112eaa;
+  backdrop-filter: blur(8px);
+}
+.page-perfil .profile-view[data-pro-skin] :is(.flat-rig, canvas) {
+  filter: drop-shadow(0 4px 6px #0b11273d);
+}
+.page-perfil[data-pro-skin] .profile-top {
+  background: linear-gradient(153deg, var(--pro-header) 24%, var(--pro-sidebar) 97%);
+  border-radius: 16px;
+  color: white;
+  --ink: white;
+  --muted: #d1d6ed;
+  --sub: #eaedfc;
+}
+.page-perfil[data-pro-skin] .profile-view .turntable {
+  border-radius: 16px 16px 0 0;
+}
+.page-perfil[data-pro-skin] .profile-identity {
+  padding: 8px 18px 16px;
+}
+.page-perfil[data-pro-skin] .profile-identity > .face-ball {
+  margin-top: -25px;
+  box-shadow: 0 0 0 4px var(--pro-header);
+}
+.page-perfil[data-pro-skin]
+  :is(.profile-numbers > *, .profile-actions .btn:not(.primary), .profile-more summary) {
+  background: #fff1;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff1a;
+}
+.page-perfil[data-pro-skin] .profile-more > div {
+  background: var(--pro-sidebar);
+}
+.page-perfil[data-pro-skin]
+  :is(.profile-numbers > :is(a, button), .profile-actions .btn:not(.primary), .profile-more summary):hover {
+  background: #ffffff24;
+}
+.page-perfil[data-pro-skin] .profile-tools a,
+.page-perfil[data-pro-skin] .mutual-list {
+  color: var(--skin-highlight);
+}
+.page-perfil[data-pro-skin] .profile-shelf h2::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 0.92em;
+  vertical-align: -0.02em;
+  border-radius: 2px;
+  margin-right: 8px;
+  background: var(--skin-highlight);
+}
+.page-perfil[data-pro-skin] .profile-current .profile-item > span {
+  background: radial-gradient(ellipse at 50% 134%, var(--pro-header), var(--panel) 86%);
+  box-shadow: inset 0 0 0 1px var(--pro-glint);
+}
+.profile-design {
+  position: absolute;
+  z-index: 2;
+  top: 13px;
+  left: 14px;
+  max-width: calc(100% - 160px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+  color: white;
+  background: #0a0c2b85;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff42;
+  font-size: 12px;
+  font-weight: 550;
+  padding: 5px 12px;
+  border-radius: 24px;
+}
+.profile-design::before {
+  content: '';
+  display: inline-block;
+  background: var(--skin-highlight);
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+.profile-design:hover {
+  background: #0a0c2bd6;
+}
+.page-perfil .theme-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.theme-select label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-weight: 560;
+}
+.theme-select select {
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  padding-inline: 10px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.theme-select select:disabled,
+.theme-bgs input:disabled + span {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.theme-sheet .theme-bgs i[data-pro-skin] {
+  background: var(--skin-art);
+  filter: var(--skin-filter);
+}
+.theme-sheet .theme-bgs i {
+  height: auto;
+  aspect-ratio: 1.78;
+}
+.theme-sheet .theme-rings > div {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.profile-numbers button:hover {
+  background: var(--hover);
+}
+.profile-numbers span[title] {
+  opacity: 0.78;
+}
+.profile-name .mutual-list {
+  margin-top: 6px;
+  color: var(--accent-text);
+  font-size: 12px;
+}
+.profile-name .mutual-list:hover {
+  text-decoration: underline;
+}
+.page-perfil .profile-people {
+  padding: 0;
+  border-radius: 16px;
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+}
+.profile-people > div {
+  display: grid;
+  max-height: 86dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.profile-list-heading,
+.profile-people footer,
+.profile-people [data-list-content] a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.profile-list-heading,
+.profile-people footer {
+  padding: 14px 18px;
+}
+.page-perfil .profile-list-heading h2 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.profile-list-heading [data-close-list] {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font:
+    23px/1 system-ui,
+    sans-serif;
+  background: var(--hover);
+}
+.profile-people [data-list-content] {
+  min-height: 90px;
+  max-height: min(58dvh, 540px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  border-block: 1px solid var(--line);
+}
+.profile-people [data-list-content] a {
+  padding: 8px;
+  border-radius: 9px;
+  font-size: 15px;
+}
+.profile-people [data-list-content] a:hover {
+  background: var(--hover);
+}
+.profile-people a i {
+  font:
+    22px/1 system-ui,
+    sans-serif;
+}
+.profile-people a .face-ball {
+  width: 48px;
+  flex: 0 0 48px;
+}
+.profile-people a .face-ball + span {
+  flex: 1;
+  min-width: 0;
+}
+.profile-people a b,
+.profile-people a small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-people small {
+  color: var(--muted);
+}
+.profile-people footer .btn {
+  min-width: 93px;
+  min-height: 34px;
+  height: auto;
+  font-size: 13px;
+}
+@media (max-width: 670px) {
+  .page-perfil .profile-view[data-pro-skin] .turntable {
+    aspect-ratio: 1.6;
+    min-height: 210px;
+  }
+  .page-perfil[data-pro-skin] .profile-identity {
+    padding: 7px 11px 13px;
+  }
+  .page-perfil[data-pro-skin] .profile-identity > .face-ball {
+    width: 70px;
+  }
+  .page-perfil[data-pro-skin] .profile-numbers > * {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .page-perfil .theme-select {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .theme-sheet .theme-bgs > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .theme-sheet .theme-rings > div {
+    gap: 3px;
+  }
+  .theme-sheet .theme-rings label span {
+    padding-inline: 1px;
+  }
+  .theme-sheet .theme-rings i {
+    width: 29px;
+    height: 29px;
+  }
+  .theme-sheet .theme-actions .btn {
+    flex: 1;
+    min-height: 39px;
+  }
+  .profile-design {
+    top: 10px;
+    left: 9px;
+    font-size: 11px;
+    max-width: calc(100% - 133px);
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 380px) {
+  .theme-sheet .theme-bgs > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .theme-sheet .theme-rings label span {
+    font-size: 9px;
+  }
 }

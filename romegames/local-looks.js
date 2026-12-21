@@ -1,4 +1,5 @@
-import { normalize } from './appearance.js?v=6';
+import { sceneLabels } from './escenas.js?v=2';
+import { normalize } from './appearance.js?v=7';
 
 export const stages = [
   'Estudio ROME',
@@ -10,6 +11,7 @@ export const stages = [
   'Nebulosa',
   'Horizonte',
   'Bosque de nieve',
+  ...Object.values(sceneLabels),
 ];
 export function stageIndex(n) {
   return Number.isInteger(n) && stages[n] ? n : 0;

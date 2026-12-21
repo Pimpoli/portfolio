@@ -466,3 +466,208 @@ dialog:has(.ts-zoom) {
     padding: 0;
   }
 }
+/* Fondos compartidos por el sitio, la vista previa y la portada publicada.
+   Todas las capas del perfil quedan dentro de su contenedor. */
+[data-pro-skin] {
+  --skin-rays:
+    repeating-conic-gradient(from 3deg at 50% 85%, var(--pro-glint) 0deg 15deg, transparent 15deg 30deg),
+    linear-gradient(130deg, var(--pro-header), var(--pro-sidebar));
+  --skin-stars:
+    radial-gradient(#fffe 1px, transparent 1.6px) 4px 4px/36px 35px,
+    radial-gradient(#fff8 1px, transparent 1.4px) 7px 13px/53px 39px,
+    radial-gradient(ellipse at 40% 160%, var(--pro-glint), transparent 75%), var(--pro-header);
+  --skin-waves:
+    radial-gradient(
+        ellipse at 50% 100%,
+        transparent 42%,
+        var(--pro-glint) 43% 47%,
+        transparent 48% 59%,
+        var(--pro-glint) 60% 64%,
+        transparent 65%
+      )
+      0 0 / 68px 34px,
+    radial-gradient(
+        ellipse at 50% 100%,
+        transparent 42%,
+        var(--pro-glint) 43% 47%,
+        transparent 48% 59%,
+        var(--pro-glint) 60% 64%,
+        transparent 65%
+      )
+      34px 17px / 68px 34px,
+    linear-gradient(30deg, var(--pro-header), var(--pro-sidebar));
+  --skin-cubes:
+    conic-gradient(from 30deg at 50% 33.33%, transparent 120deg, var(--pro-glint) 0 240deg, transparent 0) 0 0 /
+      58px 100px,
+    conic-gradient(from 30deg at 50% 33.33%, transparent 120deg, var(--pro-glint) 0 240deg, transparent 0) 29px
+      50px / 58px 100px,
+    linear-gradient(90deg, var(--pro-header) 50%, var(--pro-sidebar) 0) 0 0 / 58px 100px;
+  --skin-mesh:
+    linear-gradient(42deg, transparent 48%, var(--pro-glint) 49% 51%, transparent 52%) 0 0 / 48px 44px,
+    linear-gradient(-42deg, transparent 48%, var(--pro-glint) 49% 51%, transparent 52%) 0 0 / 48px 44px,
+    radial-gradient(#fff5 1px, transparent 2px) 0 0 /48px 44px,
+    linear-gradient(40deg, var(--pro-sidebar), var(--pro-header));
+  --skin-discs:
+    radial-gradient(
+        circle,
+        var(--pro-glint) 17%,
+        transparent 18% 29%,
+        var(--pro-glint) 30% 32%,
+        transparent 33% 43%,
+        var(--pro-glint) 44% 46%,
+        transparent 47%
+      )
+      0 0 / 76px 76px,
+    radial-gradient(circle, var(--skin-highlight) 3%, var(--pro-glint) 4% 24%, transparent 25%) 38px 38px / 76px
+      76px,
+    var(--pro-sidebar);
+  --skin-art: var(--pro-header);
+  --skin-filter: none;
+}
+[data-pro-skin='paisaje'] {
+  --skin-art: var(--scene-art) center 55% / cover;
+  --skin-filter: var(--scene-filter);
+}
+[data-pro-skin='rayos'] {
+  --skin-art: var(--skin-rays);
+}
+[data-pro-skin='estrellas'] {
+  --skin-art: var(--skin-stars);
+}
+[data-pro-skin='ondas'] {
+  --skin-art: var(--skin-waves);
+}
+[data-pro-skin='cubos'] {
+  --skin-art: var(--skin-cubes);
+}
+[data-pro-skin='malla'] {
+  --skin-art: var(--skin-mesh);
+}
+[data-pro-skin='discos'] {
+  --skin-art: var(--skin-discs);
+}
+:root:is([data-pro-skin='ondas'], [data-pro-skin='malla'], [data-pro-skin='cubos'], [data-pro-skin='discos'])
+  :is(body > header:not(.hero), #sidebar) {
+  background: var(--skin-art);
+}
+.ts-patterns [data-pattern='ondas'] span {
+  background: var(--skin-waves);
+}
+.ts-patterns [data-pattern='cubos'] span {
+  background: var(--skin-cubes);
+}
+.ts-patterns [data-pattern='malla'] span {
+  background: var(--skin-mesh);
+}
+.ts-patterns [data-pattern='discos'] span {
+  background: var(--skin-discs);
+}
+.ts-cover {
+  background: var(--skin-art);
+  filter: var(--skin-filter);
+}
+.ts-zoom {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 16/9;
+  filter: none;
+}
+.ts-zoom .ts-cover {
+  z-index: 0;
+}
+.ts-scene,
+.ts-panel {
+  min-width: 0;
+}
+.ts-profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 20px;
+  margin-top: 16px;
+  border: 1px solid var(--pro-glint);
+  border-radius: 16px;
+  background: linear-gradient(110deg, var(--pro-header), #191c29 78%);
+  color: white;
+}
+.ts-profile-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--pro-glint);
+}
+.ts-profile h2 {
+  font-size: 17px;
+}
+.ts-profile p {
+  color: #eff1ffce;
+  font-size: 14px;
+}
+.ts-profile .ts-actions {
+  margin-left: auto;
+  gap: 16px;
+}
+.ts-profile .ts-actions a {
+  font-weight: 600;
+  color: var(--skin-highlight);
+}
+.ts-profile .ts-actions button {
+  background: #fff;
+  color: #191b28;
+}
+.ts-profile button:disabled {
+  opacity: 0.65;
+}
+.ts-profile a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+@media (min-width: 1060px) {
+  .ts-cards {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .ts-cards button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .ts-profile {
+    padding: 14px;
+    gap: 12px;
+  }
+  .ts-profile-icon {
+    display: none;
+  }
+  .ts-profile .ts-actions {
+    width: 100%;
+    margin: 0;
+  }
+  .ts-profile .ts-actions a {
+    min-width: max-content;
+  }
+  .ts-profile .ts-actions button {
+    flex: 1;
+  }
+}
+@media (max-width: 420px) {
+  .ts-bottom h2 {
+    font-size: 20px;
+    letter-spacing: -0.5px;
+  }
+  .ts-patterns {
+    column-gap: 6px;
+  }
+  .ts-patterns button {
+    font-size: 11px;
+  }
+  .ts-actions {
+    gap: 6px;
+  }
+  .ts-actions button {
+    font-size: 13px;
+  }
+}

@@ -1,10 +1,10 @@
-import { tradePanel, comparison, starsText } from './panel-pro.js?v=2';
-import { request } from './api.js?v=5';
-import { escapeHtml as esc, markedName } from './accounts.js?v=4';
-import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=6';
+import { tradePanel, comparison, starsText } from './panel-pro.js?v=3';
+import { request } from './api.js?v=7';
+import { escapeHtml as esc, markedName } from './accounts.js?v=5';
+import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
 import { modes, preference } from './graphics.js?v=1';
-import { playtime, proEnabled } from './pro.js?v=2';
+import { playtime, proEnabled } from './pro.js?v=3';
 
 function read(key) {
   try {
@@ -160,7 +160,7 @@ export async function portalAccount(ctx) {
       )
       .join('')}</div>`;
   }
-  const audience = { friends: 'Amigos', trusted: 'Amigos de confianza', none: 'Nadie' };
+  const audience = { friends: 'Amigos', none: 'Nadie' };
   const note = (title, desc) => `<div class="cfg-text">${title}${desc ? `<small>${desc}</small>` : ''}</div>`;
   const card = (title, desc = '', control = '') => `<div class="cfg-card">${note(title, desc)}${control}</div>`;
   const switchRow = (
@@ -222,12 +222,34 @@ export async function portalAccount(ctx) {
           'visibility',
           online === 'none',
         ) +
+        heading('Servidores públicos') +
+        switchRow(
+          'publicRoster',
+          'Mostrar mi nombre y avatar a otros jugadores',
+          'Si lo activas, cualquier usuario con sesión podrá verte en la lista de un servidor público mientras juegas. Si lo desactivas, solo te verán los amigos con quienes compartas tu actividad.',
+          !!me.publicRoster,
+          'visibility',
+        ) +
         heading('Perfil público') +
         switchRow(
           'showFriends',
           'Amigos',
           'Solo se muestran las amistades que ambas personas hayan hecho públicas.',
-          me.showFriends,
+          me.showFriends !== false,
+          'visibility',
+        ) +
+        switchRow(
+          'showFollowers',
+          'Seguidores',
+          'Muestra quiénes te siguen si también comparten su lista de seguidos.',
+          me.showFollowers !== false,
+          'visibility',
+        ) +
+        switchRow(
+          'showFollowing',
+          'Siguiendo',
+          'Muestra a quiénes sigues si también comparten su lista de seguidores.',
+          me.showFollowing !== false,
           'visibility',
         ) +
         switchRow(
@@ -295,7 +317,7 @@ export async function portalAccount(ctx) {
           'Permite que otros jugadores te envíen solicitudes.',
           me.invites,
         ) +
-        sublink('#amigos', 'Mis amistades', 'Para añadir a alguien a tu lista de confianza, abre su perfil.') +
+        sublink('#amigos', 'Mis amistades', 'Consulta tus amigos, solicitudes y seguidores.') +
         sublink('#amigos/received', 'Solicitudes recibidas') +
         sublink('#amigos/sent', 'Solicitudes enviadas'),
       inventario: () =>
@@ -550,6 +572,9 @@ export async function portalAccount(ctx) {
       avatar,
       owned,
       showFriends,
+      showFollowers,
+      showFollowing,
+      publicRoster,
       showGames,
       showGroups,
       showFavorites,
@@ -568,6 +593,9 @@ export async function portalAccount(ctx) {
       owned,
       privacy: {
         showFriends,
+        showFollowers,
+        showFollowing,
+        publicRoster,
         showGames,
         showGroups,
         showFavorites,
@@ -593,6 +621,7 @@ export async function portalAccount(ctx) {
     const line = root.querySelector('[data-sessions]');
     try {
       const { others } = await api(op);
+      if (op === 'closeOthers') window.dispatchEvent(new Event('rome:closeOthers'));
       if (valid())
         line.innerHTML = row(
           'Otras sesiones activas · ' + Number(others),

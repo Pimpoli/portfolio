@@ -1,7 +1,7 @@
 import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=7';
 import { icon } from './icons.js?v=8';
-import { escapeHtml as esc } from './accounts.js?v=4';
-import { previewProduct } from './items.js?v=3';
+import { escapeHtml as esc } from './accounts.js?v=5';
+import { previewProduct } from './items.js?v=4';
 
 const format = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
 const number = (value) => (Number.isFinite(value) ? format.format(value) : '—');

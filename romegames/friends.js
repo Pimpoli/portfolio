@@ -1,9 +1,20 @@
-import { markedName } from './accounts.js?v=4';
-import { character, creatorSku, equippedItem, hairStyles, items, names, normalize } from './appearance.js?v=6';
+import { markedName, escapeHtml } from './accounts.js?v=5';
+import {
+  character,
+  creatorSku,
+  equippedItem,
+  hairStyles,
+  faceNames,
+  items,
+  names,
+  normalize,
+} from './appearance.js?v=7';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=2';
+import { landscape, sceneLabels } from './escenas.js?v=2';
 import { icon } from './icons.js?v=8';
-import { paintItems } from './items.js?v=3';
-import { proEnabled, inventoryPrice } from './pro.js?v=2';
-import { localLooks } from './local-looks.js?v=2';
+import { paintItems } from './items.js?v=4';
+import { proEnabled, inventoryPrice } from './pro.js?v=3';
+import { localLooks } from './local-looks.js?v=3';
 
 export const face = (p) =>
   `<span class="face-ball ${p.online || p.playing ? 'here' : ''} ${p.playing ? 'in-game' : ''}">${character(p.avatar, true)}</span>`;
@@ -17,7 +28,8 @@ const time = (t) =>
   });
 const profile = (p) => `#perfil/${p.userId || p.id}`;
 const lastActive = (p) =>
-  ({ minutes: 'Hace menos de una hora', hours: 'Hace unas horas', days: 'Hace más de un día' })[p.lastSeen] || '';
+  ({ minutes: 'Hace menos de una hora', hours: 'Hace unas horas', days: 'Hace más de un día' })[p.lastSeen] ||
+  '';
 const covers = {
   slate: 'Grafito',
   aurora: 'Aurora',
@@ -29,7 +41,6 @@ const covers = {
   eclipse: 'Eclipse',
 };
 const frames = { none: 'Sin marco', comet: 'Cometa', solar: 'Sol', ice: 'Hielo', bloom: 'Flor' };
-const trustedLabel = (trusted) => (trusted ? 'Quitar de confianza' : 'Añadir a confianza');
 const groupNames = {
   friends: 'Amigos',
   following: 'Siguiendo',
@@ -157,10 +168,14 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   const list = me?.handle ? await api(enhanced ? 'profileContacts' : 'contacts') : {};
   const key = find ? 'find' : Object.hasOwn(groupNames, slug) ? slug : 'friends';
   const all = find ? (await api('find', { query: q })).list : list[key] || [];
-  if (key === 'friends')
-    all.sort((a, b) => Number(!!b.trusted) - Number(!!a.trusted) || a.handle.localeCompare(b.handle, 'es'));
+  if (key === 'friends') all.sort((a, b) => a.handle.localeCompare(b.handle, 'es'));
   const selected = key === 'sent' ? 'received' : key === 'blocked' ? 'friends' : key;
-  const nav = `<nav class="people-nav" aria-label="Amistades">${['friends', 'following', 'followers', 'received']
+  const nav = `<nav class="people-nav" aria-label="Amistades">${[
+    'friends',
+    'following',
+    'followers',
+    'received',
+  ]
     .map((k) => `<a href="#amigos/${k}" ${k === selected ? 'aria-current="page"' : ''}>${groupNames[k]}</a>`)
     .join('')}</nav>`;
   function card(p) {
@@ -189,8 +204,8 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
                 : p.accepts === false
                   ? rel(p.id, has('following') ? 'unfollow' : 'follow')
                   : rel(p.id, 'ask') + (find ? rel(p.id, has('following') ? 'unfollow' : 'follow') : '');
-    const who = `<strong>${markedName(p.handle, p)}</strong><small>@${esc(p.handle)}${p.trusted ? ' · Confiable' : ''}</small>`;
-    return `<article class="person-cell" data-who="${esc(p.handle.toLowerCase())}" data-online="${Boolean(p.online)}" data-trusted="${Boolean(p.trusted)}">
+    const who = `<strong>${markedName(p.handle, p)}</strong><small>@${esc(p.handle)}</small>`;
+    return `<article class="person-cell" data-who="${esc(p.handle.toLowerCase())}" data-online="${Boolean(p.online)}">
       ${blocked ? face(p) : `<a href="${profile(p)}" tabindex="-1" aria-hidden="true">${face(p)}</a>`}
       <div class="person-id">${blocked ? who : `<a href="${profile(p)}">${who}</a>`}${info}</div>
       ${f?.chat ? direct(p, icon('message') + `<span>Chatear con ${esc(p.handle)}</span>`, 'person-chat') : ''}
@@ -199,9 +214,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   const search = `<label class="inline-search">${icon('search')}<input data-filter-friends type="search" placeholder="Buscar ${key === 'friends' ? 'amigos' : 'en la lista'}" aria-label="Buscar en la lista"></label>`;
   const requests = ['received', 'sent'].includes(key);
   const hint = {
-    friends: enhanced
-      ? 'La lista de confianza es privada. Añade a un amigo desde su perfil y decide en Visibilidad qué actividad compartir.'
-      : 'Busca por nombre o filtra por los amigos conectados.',
+    friends: 'Busca por nombre o filtra por los amigos conectados.',
     received: 'Acepta o ignora las solicitudes. Ignorar no envía ningún aviso.',
     sent: 'Puedes cancelar una solicitud pendiente.',
     blocked: 'Los jugadores bloqueados no pueden contactar contigo.',
@@ -223,7 +236,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   const filters =
     key === 'friends'
       ? `<div class="people-filters"><button data-people-filter="all" aria-pressed="true">Todos</button>
-    ${enhanced ? '<button data-people-filter="trusted" aria-pressed="false">Confiable</button>' : '<button data-people-filter="online" aria-pressed="false">En línea</button>'}
+    <button data-people-filter="online" aria-pressed="false">En línea</button>
     <a href="#personas" class="people-add">${icon('follow')} Añadir amigos</a></div>`
       : '';
   return (
@@ -252,7 +265,8 @@ export function wirePeople(root, { api, reload, handle, again, valid, toast }) {
     const paged = !!root.querySelector('[data-paging=true]');
     let n = 0;
     for (const card of root.querySelectorAll('[data-who]')) {
-      const matches = card.dataset.who.includes(q) && (!mode || mode === 'all' || card.dataset[mode] === 'true');
+      const matches =
+        card.dataset.who.includes(q) && (!mode || mode === 'all' || card.dataset[mode] === 'true');
       card.hidden = !matches || (paged && Math.floor(n / 18) + 1 !== page);
       if (matches) n++;
     }
@@ -312,7 +326,22 @@ const stripSection = (title, content, link = '', extra = '') =>
 
 function outfit(look, catalog, esc) {
   const v = normalize(look);
-  const bare = { ...v, hat: 0, hair: 0, glasses: 0, jacket: 0, pants: 0, back: 0, cap: 0, custom: undefined };
+  const bare = {
+    ...v,
+    hat: 0,
+    hair: 0,
+    glasses: 0,
+    jacket: 0,
+    pants: 0,
+    back: 0,
+    cap: 0,
+    neck: 0,
+    shoulder: 0,
+    front: 0,
+    waist: 0,
+    extraWear: undefined,
+    custom: undefined,
+  };
   const tile = (art, name, label = 'Incluido', href = '#avatar') =>
     `<a class="profile-item" href="${href}"><span>${art}</span><b>${esc(name)}</b><small>${label}</small></a>`;
   const pieces = [...catalog, ...items]
@@ -321,7 +350,7 @@ function outfit(look, catalog, esc) {
       tile(
         creatorSku(i.sku)
           ? `<canvas data-piece-sku="${i.sku}"></canvas>`
-          : character({ ...bare, [i.slot]: v[i.slot] }, false, i.slot),
+          : character({ ...bare, [i.slot]: i.index }, false, i.slot),
         i.name,
         i.included ? 'Incluido' : i.game ? 'Premio de juego' : i.price ? icon('star') + i.price : 'Gratis',
         '#mercado/' + i.sku,
@@ -329,31 +358,21 @@ function outfit(look, catalog, esc) {
     );
   if (v.hat)
     pieces.push(
-      tile(character({ ...bare, hat: v.hat }, v.hat !== 3, 'hat'), ['', 'Corona', 'Cabello clásico', 'Báculo'][v.hat]),
+      tile(
+        character({ ...bare, hat: v.hat }, v.hat !== 3, 'hat'),
+        ['', 'Corona', 'Cabello clásico', 'Báculo'][v.hat],
+      ),
     );
-  if (v.hair) pieces.push(tile(character({ ...bare, hair: v.hair }, true, 'hair'), hairStyles[v.hair]));
+  const hair = [
+    v.hair,
+    ...(v.extraWear || []).filter((sku) => sku.startsWith('hair')).map((sku) => Number(sku.slice(4))),
+  ];
+  for (const index of hair)
+    if (index) pieces.push(tile(character({ ...bare, hair: index }, true, 'hair'), hairStyles[index]));
   if (!v.jacket && !v.custom?.jacket)
     pieces.push(tile(character(bare, false, 'jacket'), 'Camiseta · ' + names[v.suit]));
   if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), 'Pantalón · ' + names[v.legs]));
-  pieces.push(
-    tile(
-      character(bare, true, 'face'),
-      [
-        'Sonrisa',
-        'Guiño',
-        'Alegre',
-        'Sombra',
-        'Estrellitas',
-        'Carcajada',
-        'Asombro',
-        'Sonrojo',
-        'Decisión',
-        'Somnolencia',
-        'Corazones',
-        'Reno de Navidad',
-      ][v.face],
-    ),
-  );
+  pieces.push(tile(character(bare, true, 'face'), faceNames[v.face]));
   pieces.push(tile(character(bare), (v.style ? 'ROME R' : 'Clásico R') + v.rig));
   const moves = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
   pieces.push(
@@ -365,25 +384,84 @@ function outfit(look, catalog, esc) {
   return pieces.join('');
 }
 
+const validOption = (group, key) => typeof key === 'string' && Object.hasOwn(group, key);
+function profileTheme(person) {
+  const raw = person.theme || {};
+  const skin = raw.skin && validOption(sceneLabels, raw.skin.scene) ? normalizeTheme(raw.skin) : null;
+  const cover =
+    validOption(covers, raw.cover) || validOption(sceneLabels, raw.cover) || (skin && raw.cover === 'theme')
+      ? raw.cover
+      : 'slate';
+  return {
+    skin,
+    cover,
+    frame: validOption(frames, raw.frame) ? raw.frame : 'none',
+    zoom: Number.isInteger(raw.zoom) && raw.zoom >= 100 && raw.zoom <= 180 ? raw.zoom : 100,
+  };
+}
+
+function setProfileTheme(root, theme) {
+  const top = root.querySelector('.profile-top');
+  const background = top.querySelector('.profile-view');
+  const { skin, cover, frame, zoom } = theme;
+  top.dataset.cover = cover;
+  top.dataset.frame = frame;
+  top.style.setProperty('--cover-zoom', zoom / 100);
+  // Las variables se limitan al perfil, incluido al visitar el de otra persona.
+  if (skin) applySkin(skin, root);
+  else root.removeAttribute('data-pro-skin');
+  if (skin && cover === 'theme') applySkin(skin, background);
+  else if (validOption(sceneLabels, cover)) applySkin(defaults(cover), background);
+  else background.removeAttribute('data-pro-skin');
+  const link = root.querySelector('.profile-design');
+  link.hidden = !skin;
+  if (skin) {
+    link.href = '#temas/' + [...skin.colors, skin.pattern, skin.scene].join('-');
+    link.textContent = sceneLabels[skin.scene] + ' · ' + styles[skin.pattern];
+  }
+}
+
 function themePicker(p, me) {
-  const selected = p.theme || { cover: 'slate', frame: 'none', zoom: 100 };
+  const selected = profileTheme(p);
   const radio = (group, list) =>
     Object.entries(list)
       .map(
-        ([value, title]) => `<label>
+        ([value, title]) => `<label title="${title}">
     <input type="radio" name="${group}" value="${value}" ${selected[group] === value ? 'checked' : ''}>
     <span data-${group}="${value}"><i aria-hidden="true"></i>${title}</span></label>`,
       )
       .join('');
-  return `<section class="theme-sheet" id="profile-theme" hidden aria-label="Portada del perfil">
-    <div><h2>Portada del perfil</h2><a href="#temas">Temas del sitio ›</a></div>
-    <fieldset><legend>Fondo</legend><div>${radio('cover', covers)}</div></fieldset>
+  return `<section class="theme-sheet" id="profile-theme" hidden aria-label="Personalizar el perfil">
+    <div><h2>Tema del perfil</h2><a href="#temas">Crear un tema ›</a></div>
+    <div class="theme-select">
+      <label>Colores y diseño
+      <select name="skin">
+        <option value="none">Predeterminado</option>
+        ${selected.skin ? `<option value="current" selected>Actual · ${sceneLabels[selected.skin.scene]} · ${styles[selected.skin.pattern]}</option>` : ''}
+        <option value="local">Usar mi tema del sitio</option>
+        ${Object.entries(sceneLabels)
+          .map(([id, name]) => `<option value="${id}">${name}</option>`)
+          .join('')}
+      </select></label>
+      <label>Patrón
+      <select name="pattern">
+        ${Object.entries(styles)
+          .map(
+            ([id, name]) =>
+              `<option value="${id}" ${id === selected.skin?.pattern ? 'selected' : ''}>${name}</option>`,
+          )
+          .join('')}
+      </select></label>
+    </div>
+    <fieldset class="theme-bgs"><legend>Fondo del avatar</legend>
+      <div>${radio('cover', { theme: 'Del tema', ...sceneLabels, ...covers })}</div>
+    </fieldset>
     <fieldset class="theme-rings"><legend>Marco de perfil</legend><div>${radio('frame', frames)}</div></fieldset>
     <label class="theme-zoom">Zoom del avatar <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
     <label class="theme-seen"><input type="checkbox" name="seen" ${me.showOnline && p.shareLastSeen ? 'checked' : ''} ${me.showOnline ? '' : 'disabled'}>
       Mostrar mi última conexión a quienes pueden ver mi estado</label>
     <small><a href="#configuracion/privacidad/visibilidad">${me.showOnline ? 'Elegir quién puede ver mi actividad' : 'Activar mi estado en línea'}</a></small>
-    <div class="theme-actions"><small>La portada y el marco son públicos.</small>
+    <div class="theme-actions"><small>El diseño será visible en tu perfil público.</small>
       <button type="button" class="btn" data-discard>Cancelar</button>
       <button type="button" class="btn primary" data-theme-save>Guardar</button>
     </div></section>`;
@@ -412,6 +490,65 @@ function earnedBadges(games, esc) {
     .join('');
 }
 
+function wireConnections(root, p, api, valid) {
+  const dialog = root.querySelector('.profile-people');
+  if (!dialog) return;
+  const content = dialog.querySelector('[data-list-content]');
+  const pager = dialog.querySelector('footer');
+  const close = dialog.querySelector('[data-close-list]');
+  const prev = pager.firstElementChild;
+  const next = pager.lastElementChild;
+  let serial = 0;
+  const hide = () => {
+    serial++;
+    if (dialog.close) dialog.close();
+    else dialog.open = false;
+  };
+  dialog.oncancel = () => {
+    serial++;
+  };
+  dialog.onclick = (e) => {
+    if (e.target.closest('a') || e.target === dialog) hide();
+  };
+  close.onclick = hide;
+  async function load(kind, page = 1) {
+    const request = ++serial;
+    dialog.querySelector('h2').textContent = kind === 'mutual' ? 'Amigos en común' : groupNames[kind];
+    pager.hidden = true;
+    content.textContent = 'Cargando…';
+    if (!dialog.open) {
+      if (dialog.showModal) dialog.showModal();
+      else dialog.open = true;
+    }
+    close.focus({ preventScroll: true });
+    try {
+      const data = await api('profileList', { id: p.id, kind, page });
+      if (!valid() || serial !== request || !dialog.open) return;
+      const rows = data.list
+        .map(
+          (person) =>
+            `<a href="${profile(person)}">${face(person)}<span><b>${markedName(person.handle, person)}</b><small>@${escapeHtml(person.handle)}</small></span><i aria-hidden="true">›</i></a>`,
+        )
+        .join('');
+      content.innerHTML = rows || '<p>No hay personas visibles en esta lista.</p>';
+      content.scrollTop = 0;
+      pager.hidden = data.pages <= 1;
+      pager.querySelector('span').textContent = data.page + ' / ' + data.pages;
+      prev.disabled = data.page <= 1;
+      next.disabled = data.page >= data.pages;
+      prev.onclick = () => load(kind, data.page - 1);
+      next.onclick = () => load(kind, data.page + 1);
+    } catch (error) {
+      if (!valid() || serial !== request) return;
+      content.textContent =
+        error?.status === 403 ? 'Esta lista es privada.' : 'No se pudo cargar la lista. Inténtalo de nuevo.';
+    }
+  }
+  for (const button of root.querySelectorAll('[data-profile-list]')) {
+    button.onclick = () => load(button.dataset.profileList);
+  }
+}
+
 function wireProfileTools(root, toast, { api, handle, view, valid }) {
   const p = view.person;
   const tryOn = root.querySelector('[data-profile-try]');
@@ -437,61 +574,86 @@ function wireProfileTools(root, toast, { api, handle, view, valid }) {
         like.setAttribute('aria-label', (p.liked ? 'Quitar Me gusta' : 'Me gusta') + ' · ' + p.likes);
         like.querySelector('span').textContent = p.likes;
       });
-  const trust = root.querySelector('[data-profile-trust]');
-  if (trust)
-    trust.onclick = () =>
-      handle(async () => {
-        const next = await api('profileTrust', { id: p.id, enabled: !p.trusted });
-        if (!valid()) return;
-        p.trusted = next.trusted;
-        trust.textContent = trustedLabel(p.trusted);
-        trust.setAttribute('aria-pressed', String(p.trusted));
-        toast(p.trusted ? 'Añadido a tu lista privada de confianza' : 'Quitado de tu lista privada de confianza');
-      });
+  wireConnections(root, p, api, valid);
   for (const button of root.querySelectorAll('[data-section]'))
     button.onclick = () => {
       root.querySelector('.profile-more').open = false;
       root.querySelector('.' + button.dataset.section)?.scrollIntoView({ block: 'center' });
     };
   const picker = root.querySelector('.theme-sheet');
+  let selected = profileTheme(p);
+  setProfileTheme(root, selected);
   if (!picker) return;
-  const top = root.querySelector('.profile-top');
   const button = root.querySelector('[data-profile-theme]');
   const grab = (s) => picker.querySelector(s);
+  const skinSelect = grab('[name="skin"]');
+  const patternSelect = grab('[name="pattern"]');
+  const themeBG = grab('input[value="theme"]');
+  const local = savedTheme();
+  const choice = () => {
+    const key = skinSelect.value;
+    if (key === 'current') return selected.skin;
+    if (key === 'local') return local;
+    return validOption(sceneLabels, key) ? defaults(key) : null;
+  };
   const read = () => ({
+    skin: choice() ? { ...choice(), pattern: patternSelect.value } : null,
     cover: grab('[name="cover"]:checked').value,
     frame: grab('[name="frame"]:checked').value,
     zoom: Number(grab('[name="zoom"]').value),
     lastSeen: grab('[name="seen"]').checked,
   });
   const update = (data) => {
-    top.dataset.cover = data.cover;
-    top.dataset.frame = data.frame;
-    top.style.setProperty('--cover-zoom', data.zoom / 100);
+    setProfileTheme(root, data);
     grab('output').textContent = data.zoom + '%';
+    patternSelect.disabled = !data.skin;
+    themeBG.disabled = !data.skin;
+    if (data.skin) applySkin(data.skin, themeBG.nextElementSibling.querySelector('i'));
+    else themeBG.nextElementSibling.querySelector('i').removeAttribute('data-pro-skin');
   };
-  let saved = read();
+  let saved = { ...selected, lastSeen: grab('[name="seen"]').checked };
   function close() {
     picker.hidden = true;
     button.setAttribute('aria-expanded', 'false');
     button.focus({ preventScroll: true });
   }
-  function cancel() {
+  function restore() {
+    skinSelect.value = saved.skin ? 'current' : 'none';
+    patternSelect.value = saved.skin?.pattern || 'paisaje';
     grab('[name="cover"][value="' + saved.cover + '"]').checked = true;
     grab('[name="frame"][value="' + saved.frame + '"]').checked = true;
     grab('[name="zoom"]').value = saved.zoom;
     grab('[name="seen"]').checked = saved.lastSeen;
     update(saved);
+  }
+  function cancel() {
+    restore();
     close();
   }
   button.onclick = () => {
     if (!picker.hidden) return cancel();
+    if (!picker.dataset.ready) {
+      for (const el of picker.querySelectorAll('[data-cover]')) {
+        if (validOption(sceneLabels, el.dataset.cover))
+          el.querySelector('i').style.background = `url("${landscape(el.dataset.cover)}") center / cover`;
+      }
+      picker.dataset.ready = '1';
+    }
+    restore();
     picker.hidden = false;
     button.setAttribute('aria-expanded', 'true');
-    grab('[name="cover"]:checked').focus({ preventScroll: true });
+    skinSelect.focus({ preventScroll: true });
   };
   if (location.hash.split('/')[2] === 'tema') button.click();
-  picker.oninput = () => update(read());
+  picker.oninput = (event) => {
+    if (event.target === skinSelect) {
+      const skin = choice();
+      patternSelect.value = skin?.pattern || 'paisaje';
+      if (skin) themeBG.checked = true;
+      else if (themeBG.checked) grab('[name="cover"][value="slate"]').checked = true;
+    } else if (event.target === patternSelect) themeBG.checked = true;
+    update(read());
+  };
   picker.onkeydown = (e) => {
     if (e.key === 'Escape') cancel();
   };
@@ -504,11 +666,20 @@ function wireProfileTools(root, toast, { api, handle, view, valid }) {
       try {
         await api('profileTheme', draft);
         if (!valid()) return;
-        saved = draft;
+        saved = selected = draft;
+        let option = skinSelect.querySelector('[value="current"]');
+        if (draft.skin) {
+          if (!option) {
+            option = document.createElement('option');
+            option.value = 'current';
+            skinSelect.insertBefore(option, skinSelect.options[1]);
+          }
+          option.textContent = 'Actual · ' + sceneLabels[draft.skin.scene] + ' · ' + styles[draft.skin.pattern];
+        } else option?.remove();
         picker.inert = false;
         button.disabled = false;
         close();
-        toast('Portada guardada');
+        toast('Tema del perfil guardado');
       } finally {
         picker.inert = false;
         button.disabled = false;
@@ -516,7 +687,20 @@ function wireProfileTools(root, toast, { api, handle, view, valid }) {
     });
 }
 
-export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, report, editPrompt, esc, badge }) {
+export async function profilePage({
+  id,
+  me,
+  view,
+  get,
+  api,
+  editHelp,
+  nav,
+  rel,
+  report,
+  editPrompt,
+  esc,
+  badge,
+}) {
   if (!id && !me?.handle) return editHelp();
   const p = await api('profile', { id: id || me.id });
   const own = p.id === me?.id,
@@ -525,27 +709,20 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
   view.person = p;
   view.visitor = me;
   const enhanced = proEnabled('profiles');
-  const theme = (enhanced && p.theme) || { cover: 'slate', frame: 'none', zoom: 100 };
-  const mutual = (p.friendList || []).filter((f) => p.mutualIds?.includes(f.id));
-  const common =
-    enhanced && mutual.length
-      ? `<details class="profile-mutual"><summary>${mutual.length} ${mutual.length === 1 ? 'amigo en común' : 'amigos en común'}</summary>
-    <div>${mutual.map((f) => `<a href="${profile(f)}">${face(f)}${markedName(f.handle, f)}</a>`).join('')}</div></details>`
-      : '';
+  const theme = profileTheme(p);
+  const mutual = p.mutualCount ?? p.mutualIds?.length ?? 0;
+  const common = mutual
+    ? `<button class="mutual-list" data-profile-list="mutual" aria-haspopup="dialog">${mutual} ${mutual === 1 ? 'amigo en común' : 'amigos en común'} ›</button>`
+    : '';
   const likeIcon = icon('heart') + `<span>${p.likes || 0}</span>`;
   const likes = !enhanced
     ? ''
     : !own && me?.handle
       ? `<button data-profile-like aria-pressed="${!!p.liked}" title="${p.liked ? 'Quitar Me gusta' : 'Me gusta'}" aria-label="${p.liked ? 'Quitar Me gusta' : 'Me gusta'} · ${p.likes || 0}">${likeIcon}</button>`
       : `<span data-profile-like title="Me gusta en el perfil">${likeIcon}</span>`;
-  const trust =
-    enhanced && p.friend
-      ? `<button data-profile-trust class="btn" aria-pressed="${!!p.trusted}" title="Solo tú verás esta lista">${trustedLabel(p.trusted)}</button>`
-      : '';
-  const editTheme =
-    enhanced && own
-      ? '<button class="btn" data-profile-theme aria-controls="profile-theme" aria-expanded="false">Editar tema</button>'
-      : '';
+  const editTheme = own
+    ? '<button class="btn" data-profile-theme aria-controls="profile-theme" aria-expanded="false">Editar tema</button>'
+    : '';
   const playing = games.find((g) => g.id === p.playing);
   const actions = own
     ? editTheme + nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
@@ -571,10 +748,13 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
     : '';
   const extra = own
     ? nav('inventario', enhanced ? 'Inventario · ' + inventoryPrice(me) + ' ★' : 'Inventario') +
-      nav('biblioteca/favoritos', 'Favoritos') + nav('configuracion/privacidad/visibilidad', 'Visibilidad') + tryOn
+      nav('biblioteca/favoritos', 'Favoritos') +
+      nav('configuracion/privacidad/visibilidad', 'Visibilidad') +
+      tryOn
     : (p.friend && me?.exchanges ? nav('regalos', 'Regalar artículo') : '') +
       (me?.handle && (p.friend || p.received || p.sent || p.accepts)
-        ? rel(p.id, p.follows ? 'unfollow' : 'follow') : '') +
+        ? rel(p.id, p.follows ? 'unfollow' : 'follow')
+        : '') +
       '<button data-section="profile-current">Ropa equipada</button>' +
       (quickTry ? '' : tryOn) +
       (p.favorites?.length ? '<button data-section="profile-favorites">Favoritos</button>' : '') +
@@ -584,7 +764,10 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
     .map((k) => {
       const noun = p[k] === 1 ? { friends: 'Amigo', followers: 'Seguidor' }[k] || groupNames[k] : groupNames[k];
       const count = `<b>${p[k]}</b> ${noun}`;
-      return own ? `<a href="#amigos/${k}">${count}</a>` : `<span>${count}</span>`;
+      if (own) return `<a href="#amigos/${k}">${count}</a>`;
+      return p.openLists?.includes(k)
+        ? `<button type="button" data-profile-list="${k}" aria-haspopup="dialog">${count}</button>`
+        : `<span title="Lista privada">${count}</span>`;
     })
     .join('');
   const gameList = (ids) =>
@@ -601,15 +784,18 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
       .join('');
   const groups = (p.communities || [])
     .map((c) => {
-      const image = c.icon ? `<img src="data:image/webp;base64,${esc(c.icon)}" loading="lazy" alt="">` : badge(c);
+      const image = c.icon
+        ? `<img src="data:image/webp;base64,${esc(c.icon)}" loading="lazy" alt="">`
+        : badge(c);
       const role = { owner: 'Propietario', member: 'Miembro', mod: 'Moderador' }[c.role];
-      return `<a class="profile-item" href="#comunidad/${c.id}"><span>${image}${c.role === 'owner' ? '<em>Propietario</em>' : ''}</span>
+      return `<a class="profile-item" href="#comunidad/${c.clubId || c.id}"><span>${image}${c.role === 'owner' ? '<em>Propietario</em>' : ''}</span>
       <b>${markedName(c.name, c, true)}</b><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'}</small><small>${role}</small></a>`;
     })
     .join('');
   const last = enhanced && p.friend && lastActive(p);
   return `<section class="profile-top" data-cover="${theme.cover}" data-frame="${theme.frame}" style="--cover-zoom:${theme.zoom / 100}">
     <div class="profile-view"></div>
+    <a class="profile-design" title="Vista previa del tema" hidden></a>
     <div class="profile-identity">
       ${face(p)}
       <div class="profile-name"><div><h2>${markedName(p.handle, p)}</h2>${likes}</div>
@@ -619,7 +805,7 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
         ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}</div>
       <div class="profile-actions">
         ${playing ? `<a class="profile-playing" href="#juego/${playing.gameId || playing.id}"><img src="${esc(playing.icon)}" alt="">${esc(playing.title)}${icon('play')}</a>` : ''}
-        <div>${actions}${trust}${quickTry ? tryOn : ''}
+        <div>${actions}${quickTry ? tryOn : ''}
         <details class="profile-more"><summary aria-label="Más acciones">•••</summary>
         <div>${extra}${link}${p.userId ? `<small>ID · ${Number(p.userId)}</small>` : ''}</div></details></div>
       </div>
@@ -627,6 +813,16 @@ export async function profilePage({ id, me, view, get, api, editHelp, nav, rel, 
     </div>
   </section>
   ${editTheme ? themePicker(p, me) : ''}
+  ${
+    !own && p.openLists?.length
+      ? `<dialog class="profile-people" aria-labelledby="profile-list-title">
+    <div><div class="profile-list-heading"><div><h2 id="profile-list-title"></h2><small>@${esc(p.handle)}</small></div>
+      <button type="button" data-close-list aria-label="Cerrar">×</button></div>
+    <div data-list-content aria-live="polite"></div>
+    <footer hidden><button type="button" class="btn">Anterior</button><span></span><button type="button" class="btn">Siguiente</button></footer>
+    </div></dialog>`
+      : ''
+  }
   ${stripSection('Ropa actual', outfit(p.avatar, social.creatorItems || [], esc), '', 'profile-current')}
   ${stripSection('Juegos', gameList(p.createdGames))}
   ${stripSection('Favoritos', gameList(p.favorites), own ? '#biblioteca/favoritos' : '', 'profile-favorites')}
@@ -656,7 +852,7 @@ export function wireProfile(root, toast, context) {
     sync();
   }
   const more = root.querySelector('.profile-more');
-  for (const menu of root.querySelectorAll('.profile-more, .profile-mutual')) {
+  for (const menu of root.querySelectorAll('.profile-more')) {
     menu.onkeydown = (e) => {
       if (e.key === 'Escape') {
         menu.open = false;
@@ -780,7 +976,9 @@ export function chat(
     const goBack =
       !open || panel
         ? ''
-        : '<a class="chat-back" href="#mensajes/chats" aria-label="Volver a conversaciones">' + icon('back') + '</a>';
+        : '<a class="chat-back" href="#mensajes/chats" aria-label="Volver a conversaciones">' +
+          icon('back') +
+          '</a>';
     $('.chat-top').innerHTML = p
       ? `${goBack}<a class="id-card" href="${profile(p)}">${face(p)}<b>${markedName('@' + p.handle, p)}</b></a><a class="text-link" href="${profile(p)}">Perfil</a>`
       : goBack + '<h2>Mensajes</h2>';

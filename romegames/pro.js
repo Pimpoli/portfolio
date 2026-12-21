@@ -1,7 +1,7 @@
-import {applySkin} from './temas.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=4';
+import {applySkin} from './temas.js?v=2';
+import { escapeHtml as esc } from './accounts.js?v=5';
 import { icon } from './icons.js?v=8';
-import { character, baseLook, items } from './appearance.js?v=6';
+import { character, baseLook, items } from './appearance.js?v=7';
 
 const labels = {
   time: 'Tus juegos más jugados',

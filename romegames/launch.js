@@ -1,18 +1,22 @@
-import { escapeHtml as esc } from './accounts.js?v=4';
+import { escapeHtml as esc } from './accounts.js?v=5';
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
-import { request } from './api.js?v=6';
-import { costume } from './winter.js?v=2';
-import { garments } from './items.js?v=3';
-import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=6';
+import { request } from './api.js?v=7';
+import { costume } from './winter.js?v=3';
+import { garments } from './items.js?v=4';
+import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=7';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
 }
+export function cloudSupported(game) {
+  return ['meteor-miner', 'press-the-button'].includes(game.id);
+}
 export function cloudOn(profile, game) {
+  if (!profile?.id || !cloudSupported(game)) return false;
   try {
-    return Boolean(profile?.id && localStorage.getItem(cloudKey(profile, game)) === 'on');
+    return localStorage.getItem(cloudKey(profile, game)) !== 'off';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -89,8 +93,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     <p role="status"></p><progress aria-label="Carga del juego" max="100"></progress><small></small>
     <div class="boot-buttons" hidden><button class="btn primary" data-boot="retry">Reintentar</button>
     <button class="btn" data-boot="safe">Usar WebGL 2</button><a class="btn" href="#juego/${game.gameId || game.id}">Salir</a></div>
-    <div class="boot-choice" hidden><button class="btn primary" data-boot="cloud">Restaurar la nube</button>
-    <button class="btn" data-boot="device">Jugar solo en este dispositivo</button></div></div>`;
+    <div class="boot-choice" hidden><button class="btn primary" data-boot="cloud"></button>
+    <button class="btn" data-boot="device"></button><a class="btn" href="#juego/${game.gameId || game.id}">Salir</a></div></div>`;
   frame.after(overlay);
   const $ = (s) => overlay.querySelector(s),
     title = $('p'),
@@ -114,7 +118,10 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     cloud = false,
     rev = 0,
     initialized = false,
+    saveScope = '',
     save = {},
+    legacySave = {},
+    saved = Promise.resolve(),
     writing = false,
     pending = null,
     readyOnce = false,
@@ -145,6 +152,26 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     clear();
     location.hash = '#juego/' + (game.gameId || game.id);
   }
+  function waitForExit() {
+    title.textContent = 'Cerrando la partida…';
+    note.textContent = '';
+    buttons.hidden = choice.hidden = bar.hidden = true;
+    overlay.hidden = false;
+    exitTimer = setTimeout(backToGame, 4200);
+  }
+  let gracefulExit = false;
+  frame.closest('main')?.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || !active || !readyOnce || !gracefulExit ||
+        link.getAttribute('href') !== '#juego/' + (game.gameId || game.id) ||
+        event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey)
+      return;
+    event.preventDefault();
+    if (exitTimer) return;
+    link.focus({ preventScroll: true });
+    waitForExit();
+    tell('quit');
+  }, { signal });
   function clear() {
     pauseTime();
     clearTimeout(exitTimer);
@@ -195,15 +222,25 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
   const avatar = game.avatar ? look : null;
   const menuAvatar = avatar ? null : look;
   if (look) look.costume = costume(look);
+  async function prepareCostume() {
+    if (!look || !(look.extraWear?.length || look.tints || look.cap>=11 || look.back>=7 || look.glasses>=5 ||
+        look.jacket>=9 || look.hair>=9 || look.neck || look.front || look.waist || look.pants===3)) return;
+    try {
+      const {gameCostume} = await import('./figure.js?v=6');
+      return gameCostume(look);
+    } catch { return null; }
+  }
   // Solo el permiso de acceso es imprescindible. El avatar también tiene un modelo local.
   async function loadModel() {
-    if (!look || look.style === 1) return null;
+    if (!look) return null;
     let timer;
     try {
-      return await Promise.race([
-        import('./studio.js?v=1').then(({ studio }) => studio[look.rig || 15]),
+      const models = await Promise.race([
+        Promise.all([look.style===1 ? null : import('./studio.js?v=1').then(({ studio }) => studio[look.rig || 15]),prepareCostume()]),
         new Promise((resolve) => { timer = setTimeout(() => resolve(null), 6000); }),
       ]);
+      if (models?.[1]) look.costume=models[1];
+      return models?.[0] || null;
     } catch {
       return null;
     } finally {
@@ -278,16 +315,22 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (!document.hidden && active && readyOnce) {
       if (performance.now() - lastFrame > 55000) return pauseTime();
       const startedTicket = ticket;
-      creditOpen = Boolean(token);
+      // Recuperar la plaza si se reasignó durante una pausa. Las salas elegidas
+      // manualmente conservan sus controles y su propia opción de salir.
+      const resumeAutomatic = pulsed && !creditOpen && !room;
+      creditOpen = true; // La presencia de invitados también se pausa al ocultar la pestaña.
       pendingTime = pendingTime.then(() => play('pulse', { ticket: startedTicket }))
         .then(({ reward }) => {
           if (run !== serial || !active || signal.aborted) return;
-          if (room && !pulsed && token) {
-            const selected=room;
-            room=null;
-            import('./salas.js?v=2').then(({joinParty})=>{
-              if(!signal.aborted && run===serial && active)joinParty(frame.closest('main'),selected,play,ticket,signal);
-            }).catch(()=>toast('No se pudo abrir la sala. Puedes seguir jugando.'));
+          if (!pulsed || resumeAutomatic) {
+            const selected = room;
+            import('./salas.js?v=3').then(({joinParty, joinAutomatic}) => {
+              if (signal.aborted || run !== serial || !active) return;
+              if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
+              else return joinAutomatic(play, startedTicket, signal);
+            }).catch(() => {
+              if (selected && !signal.aborted) toast('No se pudo abrir la sala. Puedes seguir jugando.');
+            });
           }
           pulsed = true;
           for (const [key, state] of awards) if (state === 'queued') queueAward(key);
@@ -307,27 +350,31 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         .catch(() => {});
     }
   }
-  async function write(entries) {
-    if (!cloud) return;
-    pending = entries;
+  function write(entries, attempt) {
+    pending = { entries, attempt };
     if (writing) return;
     writing = true;
+    saved = drain(serial);
+  }
+  async function drain(run) {
     try {
       while (pending) {
-        const data = pending;
+        const { entries: data, attempt } = pending;
         pending = null;
         const result = await play('save', { data, rev });
         rev = result.rev;
+        if (run === serial && !signal.aborted) tell('saved', { attempt });
       }
     } catch (e) {
       pending = null;
+      if (run !== serial || signal.aborted) return;
       if (e.status === 409) {
         cloud = false;
         toast('Hay una partida más reciente en la nube. Vuelve a entrar para elegir cuál conservar.');
       } else {
         toast('No se sincronizó la última partida. Se conserva la copia del dispositivo.');
         setTimeout(() => {
-          if (!signal.aborted) tell('retrySync');
+          if (run === serial && !signal.aborted) tell('retrySync');
         }, 20000);
       }
     } finally {
@@ -359,10 +406,12 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     title.textContent = fallback ? 'Probando otro motor gráfico…' : 'Preparando la partida…';
     note.textContent = 'Comprobando acceso';
     frame.src = 'about:blank';
-    cloud = cloudOn(profile, game);
+    cloud = !!token && cloudOn(profile, game);
     accessRequest = new AbortController();
     watch();
     try {
+      if (writing) await saved;
+      if (run !== serial || signal.aborted) return;
       const [access, copy, legacy, studio, equipped] = await Promise.all([
         accessFor(run),
         cloud ? play('read').catch(() => null) : null,
@@ -379,7 +428,11 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         cloud = false;
         toast('La nube no está disponible. Esta sesión usará el guardado local.');
       }
-      save = copy?.rev ? copy.data : legacy;
+      saveScope = token && cloudSupported(game) ? access?.saveScope : '';
+      if (token && cloudSupported(game) && !/^[a-f0-9]{64}$/.test(saveScope))
+        return fail('Actualiza la página para abrir la partida de tu cuenta de forma segura.');
+      save = copy?.rev ? copy.data : token ? {} : legacy;
+      legacySave = token && copy && !copy.rev ? legacy : {};
       rev = copy?.rev || 0;
       if (studio) look.studio = studio;
       wearables = equipped;
@@ -404,13 +457,18 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     const data = e.data;
     if (!active || e.origin !== origin || e.source !== frame.contentWindow || data?.rome !== 1) return;
     if (data.type === 'hello' && !initialized) {
+      if (saveScope && data.scopedSaves !== true)
+        return fail('Actualiza la página para abrir la partida de tu cuenta de forma segura.');
       initialized = true;
       frameTouch = data.frameTouch === true;
+      gracefulExit = data.gracefulExit === true;
       tell('init', {
         simple,
         mode,
         save,
         cloud,
+        saveScope,
+        legacySave,
         avatar,
         menuAvatar,
         wearables,
@@ -428,11 +486,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (readyOnce && data.type === 'leaving' && !exitTimer) {
       // Algunas plantillas dejan de dibujar sin devolver el control a onExit.
       // Dar tiempo a Godot para vaciar userfs y recoger la última partida.
-      title.textContent = 'Cerrando la partida…';
-      note.textContent = '';
-      buttons.hidden = choice.hidden = bar.hidden = true;
-      overlay.hidden = false;
-      exitTimer = setTimeout(backToGame, 3800);
+      waitForExit();
       return;
     }
     if (data.type === 'storageError') {
@@ -461,14 +515,19 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         hasOutfit = true;
         info.report('avatar');
       }
-      if (data.type === 'save' && cloud && data.entries && typeof data.entries === 'object') write(data.entries);
+      if (data.type === 'save' && cloud && data.entries && typeof data.entries === 'object')
+        write(data.entries, data.attempt);
       return;
     }
     if (data.type === 'choose') {
       clear();
-      title.textContent = 'Hay dos partidas distintas';
-      note.textContent =
-        'Restaurar la nube reemplaza el guardado de este dispositivo. Puedes seguir con la copia local sin sincronizar.';
+      const importing = data.importGuest === true;
+      title.textContent = importing ? '¿La partida anterior es tuya?' : 'Hay dos partidas distintas';
+      note.textContent = importing
+        ? 'Este navegador tiene una partida sin cuenta. Cópiala solo si es tuya. La original se conservará en este dispositivo.'
+        : 'Elige la partida que quieres conservar en este dispositivo y en la nube. Se reemplazará la otra copia.';
+      $('[data-boot=cloud]').textContent = importing ? 'Empezar de cero' : 'Usar la nube';
+      $('[data-boot=device]').textContent = importing ? 'Copiar mi partida' : 'Usar la local';
       bar.hidden = true;
       buttons.hidden = true;
       choice.hidden = false;
@@ -503,6 +562,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       overlay.hidden = true;
       bar.value = 100;
       save = {};
+      legacySave = {};
       info.report('imagen');
       if (data.dressed > 0) {
         hasOutfit = true;
@@ -521,7 +581,6 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       const a = e.target.closest('[data-boot]')?.dataset.boot;
       if (!a) return;
       if (a === 'retry' || a === 'safe') return start(a === 'safe' ? !simple : simple);
-      if (a === 'device') cloud = false;
       tell('choice', { cloud: a === 'cloud' });
       choice.hidden = true;
       bar.hidden = false;
@@ -557,5 +616,5 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
   );
   window.addEventListener('pagehide', pauseTime, { signal });
   start(mode === 'webgl2');
-  return () => pendingTime;
+  return () => Promise.all([pendingTime, saved]);
 }
