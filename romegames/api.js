@@ -28,7 +28,8 @@ async function fetchJson(path, body, headers, signal) {
     method: body ? 'POST' : 'GET',
     headers,
     body: body ? JSON.stringify(body) : undefined,
-    keepalive: path === 'play' && body?.op === 'pulse' && body.paused === true,
+    keepalive: (path === 'play' && body?.op === 'pulse' && body.paused === true) ||
+      (path === 'social' && body?.op === 'avatar'),
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     redirect: 'error',

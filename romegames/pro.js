@@ -4,7 +4,7 @@ import { icon } from './icons.js?v=8';
 import { character, baseLook, items } from './appearance.js?v=7';
 
 const labels = {
-  time: 'Tus juegos más jugados',
+  time: 'Registrar y mostrar mi tiempo de juego',
   profiles: 'Herramientas de perfil',
   genre: 'Búsqueda avanzada de géneros',
   trades: 'Panel de intercambios',
@@ -47,7 +47,7 @@ export function optionsPage({ main, toast, me }) {
  ${Object.keys(labels)
    .map((k) => line(k, cfg[k] !== false))
    .join('')}
- <p>El tiempo de juego se guarda en este navegador por cuenta, durante 90 días. Solo contamos el tiempo en el que el juego está cargado y la pestaña está visible.</p>
+ <p>Este navegador guarda el total por cuenta y el detalle de los últimos 90 días. Solo cuenta cuando el juego está cargado y la pestaña está visible. Borrar estos datos no elimina el tiempo registrado en tu cuenta para las Stars.</p>
  <button data-del-time>Borrar mis tiempos en este navegador</button></section>`;
   const root = main.querySelector('.rp-settings');
   root.onchange = (e) => {
@@ -66,106 +66,170 @@ export function optionsPage({ main, toast, me }) {
       e.target.textContent = 'Confirmar borrado de tiempos';
       return;
     }
-    if (storeLocal(timeKey(me), {})) toast('Historial de tiempo borrado');
+    if (!storeLocal(timeKey(me), {})) return toast('No se pudo borrar el historial de este navegador');
+    toast('Tiempo de juego borrado de este navegador');
     e.target.disabled = true;
   };
 }
-const timeKey = (me) => 'time.' + (me?.id || 'guest');
-const day = () => Math.floor(Date.now() / 86400000);
+const timeKey = (me) => 'time.' + (me?.id ?? 'guest');
+const dayMs = 86400000;
+const validTime = (ms) => Number.isFinite(ms) && ms > 0 ? ms : 0;
+function addDay(totals, values) {
+  for (const [id, ms] of Object.entries(values)) {
+    const elapsed = Math.min(dayMs, validTime(ms));
+    if (elapsed) totals[id] = validTime(totals[id]) + elapsed;
+  }
+}
+function timeHistory(key, gameId, elapsed = 0) {
+  const today = Math.floor(Date.now() / dayMs);
+  const all = readLocal(key);
+  let changed = false;
+  if (!all.archive || typeof all.archive !== 'object' || Array.isArray(all.archive)) delete all.archive;
+  // Solo archivamos días que ya no forman parte del desglose. El traslado y
+  // el borrado se guardan juntos, también al abrir un historial antiguo.
+  for (const [keyDay, values] of Object.entries(all)) {
+    if (keyDay === 'archive') continue;
+    const d = Number(keyDay);
+    if (Number.isInteger(d) && d >= 0 && d <= today && values && typeof values === 'object' && !Array.isArray(values)) {
+      if (d > today - 90) continue;
+      addDay(all.archive ??= {}, values);
+    }
+    delete all[keyDay];
+    changed = true;
+  }
+  if (elapsed > 0) {
+    const values = (all[today] ??= {});
+    values[gameId] = Math.min(dayMs, validTime(values[gameId]) + elapsed);
+    changed = true;
+  }
+  if (changed) storeLocal(key, all);
+  return { today, all };
+}
 export function startClock(game, me) {
   if (!proEnabled('time')) return () => {};
   const key = timeKey(me);
-  let stamp = performance.now(),
+  let stopped = false, stamp = performance.now(),
     visible = !document.hidden;
   function tick() {
     const t = performance.now(),
       elapsed = Math.max(0, Math.min(t - stamp, 15000));
     stamp = t;
-    if (visible && elapsed >= 1 && proEnabled('time')) {
-      const all = readLocal(key),
-        date = day();
-      for (const d of Object.keys(all)) if (Number(d) <= date - 90 || Number(d) > date) delete all[d];
-      const values = all[date] && typeof all[date] === 'object' ? all[date] : {};
-      values[game.id] = Math.min(86400000, (Number(values[game.id]) || 0) + Math.round(elapsed));
-      all[date] = values;
-      storeLocal(key, all);
-    }
+    if (visible && elapsed >= 1 && proEnabled('time')) timeHistory(key, game.id, Math.round(elapsed));
     visible = !document.hidden;
   }
   const id = setInterval(tick, 10000);
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pagehide', tick);
   return () => {
+    if (stopped) return;
+    stopped = true;
     tick();
     clearInterval(id);
     document.removeEventListener('visibilitychange', tick);
     window.removeEventListener('pagehide', tick);
   };
 }
-function totalTime(all, g, days) {
-  return Object.entries(all).reduce(
-    (sum, [d, v]) =>
-      Number(d) <= day() && Number(d) > day() - days ? sum + Math.max(0, Number(v?.[g.id]) || 0) : sum,
-    0,
-  );
+function localTimes({ today, all }, days) {
+  const times = days ? {} : { ...all.archive };
+  for (const [d, values] of Object.entries(all)) {
+    if (d !== 'archive' && (!days || Number(d) > today - days)) addDay(times, values);
+  }
+  return times;
 }
 function duration(ms) {
   if (!ms) return '0 min';
   const minutes = Math.floor(ms / 60000);
   if (!minutes) return Math.max(1, Math.floor(ms / 1000)) + ' s';
-  return (minutes >= 60 ? Math.floor(minutes / 60) + ' h ' : '') + (minutes % 60) + ' min';
+  const hours = Math.floor(minutes / 60);
+  if (!hours) return minutes + ' min';
+  return hours.toLocaleString('es-ES') + ' h' + (minutes % 60 ? ' ' + (minutes % 60) + ' min' : '');
 }
-export function playtime(root, games, me, only) {
-  if (!root || !proEnabled('time')) return;
+export function playtime(root, games, me, only, plays) {
+  if (!root) return;
+  if (!proEnabled('time')) {
+    root.replaceChildren();
+    return;
+  }
   const key = only ? 'gameRange' : 'homeRange';
   const ranges = [
-    [1, 'Último día'],
-    [7, 'Últimos 7 días'],
-    [30, 'Últimos 30 días'],
-    [90, 'Últimos 90 días'],
+    [0, 'Siempre'],
+    [1, '1 día'],
+    [7, '7 días'],
+    [30, '30 días'],
+    [90, '90 días'],
   ];
   const saved = readLocal('ranges');
-  let days = ranges.find(([d]) => saved[key] === d)?.[0] || (only ? 1 : 30),
-    offset = 0;
-  const all = readLocal(timeKey(me));
-  root.innerHTML = `<div class="rp-time-head">${only ? 'Jugado ' + icon('clock') : '<strong>Tus más jugados</strong>'}
- ${only ? '<span class="rp-duration"></span>' : ''}
- <select aria-label="Periodo de juego">${ranges.map(([n, label]) => `<option value="${n}" ${days === n ? 'selected' : ''}>${label}</option>`).join('')}</select></div>
- ${only ? '' : '<div class="rp-carousel"><button data-step="-1" aria-label="Anteriores">‹</button><div class="rp-plays"></div><button data-step="1" aria-label="Siguientes">›</button></div>'}`;
-  function render() {
-    if (only) {
-      root.querySelector('.rp-duration').textContent = duration(totalTime(all, only, days));
-      return;
-    }
-    const ranking = games
-      .map((g) => ({ g, ms: totalTime(all, g, days) }))
-      .filter((i) => i.ms > 0)
-      .sort((a, b) => b.ms - a.ms);
-    const track = root.querySelector('.rp-plays');
-    track.innerHTML =
-      ranking
-        .slice(offset, offset + 4)
-        .map(
-          ({ g, ms }) =>
-            `<a href="#juego/${g.gameId || g.id}" title="${esc(g.title)}"><img src="${g.icon || g.cover}" alt="${esc(g.title)}"><small>${duration(ms)}</small></a>`,
-        )
-        .join('') ||
-      (!me
+  let days = ranges.find(([d]) => saved[key] === d)?.[0] ?? (only ? 0 : 30);
+  const history = timeHistory(timeKey(me));
+  const list = only ? [only] : games;
+  const pageSize = 4;
+  let ranking, offset = 0;
+  root.innerHTML = `<div class="rp-time-panel">
+    <div class="rp-time-head">
+      <div class="rp-time-stat">
+        <span class="rp-time-caption">${icon('clock')}${only ? 'Tiempo jugado' : 'Tiempo total'}</span>
+        <strong class="rp-duration" aria-live="polite" aria-atomic="true"></strong>
+      </div>
+      <label class="rp-period">
+        <select aria-label="Periodo de juego">${ranges.map(([n, label]) => `<option value="${n}" ${days === n ? 'selected' : ''}>${label}</option>`).join('')}</select>
+        ${icon('downchev')}
+      </label>
+    </div>
+    ${only ? '' : `<div class="rp-time-ranking">
+      <div class="rp-time-nav"><strong>Tus más jugados</strong>
+      <button type="button" data-step="-1" aria-label="Anteriores">${icon('downchev')}</button>
+      <button type="button" data-step="1" aria-label="Siguientes">${icon('downchev')}</button></div>
+      <div class="rp-plays" aria-live="polite"></div>
+    </div>`}
+  </div>`;
+  const stat = root.querySelector('.rp-time-stat');
+  const total = root.querySelector('.rp-duration');
+  const period = root.querySelector('select');
+  const track = root.querySelector('.rp-plays');
+  const steps = root.querySelectorAll('[data-step]');
+  function renderPage() {
+    track.innerHTML = ranking.slice(offset, offset + pageSize)
+      .map(({ g, ms }) => `<a href="#juego/${g.gameId || g.id}"><img src="${esc(g.icon || g.cover)}" alt=""><span>${esc(g.title)}</span><strong>${duration(ms)}</strong></a>`)
+      .join('') || (!me
         ? '<button class="rp-verify" data-act="account">Iniciar sesión en ROME</button>'
         : '<a class="rp-verify" href="#descubrir">Explorar juegos</a>');
-    for (const b of root.querySelectorAll('[data-step]'))
-      b.disabled = b.dataset.step === '1' ? offset + 4 >= ranking.length : offset <= 0;
+    for (const b of steps) {
+      b.hidden = ranking.length <= pageSize;
+      b.disabled = b.dataset.step === '1' ? offset + pageSize >= ranking.length : offset <= 0;
+    }
   }
-  root.querySelector('select').onchange = (e) => {
+  function render() {
+    const local = localTimes(history, days);
+    let accountTime = 0;
+    ranking = list.map((g) => {
+      const device = validTime(local[g.id]);
+      const account = !days && me?.id != null ? validTime(plays?.[g.id]?.playedSeconds) * 1000 : 0;
+      accountTime += account;
+      // Las mismas sesiones pueden estar incluidas en ambos contadores.
+      return { g, ms: Math.max(device, account) };
+    }).filter(({ ms }) => ms > 0).sort((a, b) => b.ms - a.ms);
+    total.textContent = duration(ranking.reduce((sum, item) => sum + item.ms, 0));
+    if (accountTime) {
+      const sources = only
+        ? `Tu cuenta registra ${duration(accountTime)} y este navegador registra ${duration(validTime(local[only.id]))}.`
+        : 'Tu cuenta y este navegador pueden incluir las mismas partidas.';
+      stat.title = sources + ' Para cada juego se usa el mayor de los dos tiempos.';
+    } else {
+      stat.title = 'Tiempo registrado en este navegador' + (days ? ' durante el periodo elegido.' : ' desde el primer día guardado.');
+    }
+    period.setAttribute('aria-description', stat.title);
+    if (track) renderPage();
+  }
+  period.onchange = (e) => {
     days = Number(e.target.value);
     offset = 0;
     storeLocal('ranges', { ...readLocal('ranges'), [key]: days });
     render();
   };
-  for (const b of root.querySelectorAll('[data-step]'))
+  for (const b of steps)
     b.onclick = () => {
-      offset += Number(b.dataset.step) * 4;
-      render();
+      offset += Number(b.dataset.step) * pageSize;
+      renderPage();
     };
   render();
 }

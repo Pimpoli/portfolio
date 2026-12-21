@@ -1,6 +1,7 @@
 import { escapeHtml as esc } from './accounts.js?v=5';
 import { chooseMode, modes, validMode } from './graphics.js?v=1';
 import { request } from './api.js?v=7';
+import { gameShop } from './game-stars.js?v=1';
 import { costume } from './winter.js?v=3';
 import { garments } from './items.js?v=4';
 import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=7';
@@ -175,6 +176,11 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     tell('quit');
   }, { signal });
   function clear() {
+    shop?.stop();
+    shop = null;
+    clearTimers();
+  }
+  function clearTimers() {
     pauseTime();
     clearTimeout(exitTimer);
     exitTimer = null;
@@ -215,16 +221,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     startedAt = progressAt = performance.now();
     slow = setInterval(explainDelay, 1000);
   }
-  // Los juegos reciben únicamente el nombre público elegido en ROME Games.
-  const username = Number.isSafeInteger(profile?.userId) && profile.userId > 0 &&
-    typeof profile.handle === 'string' && /^[A-Za-z0-9_]{3,24}$/.test(profile.handle) ? profile.handle : '';
-  const userId = username ? profile.userId : 0;
-  // Compartir el modelo con Personas sin sustituir el personaje propio del juego.
-  const look = game.avatar || username ? gameAvatar(profile) || resolve(baseLook) : null;
-  const avatar = game.avatar ? look : null;
-  const menuAvatar = avatar ? null : look;
-  if (look) look.costume = costume(look);
-  async function prepareCostume() {
+  let shop, username, userId, avatar, menuAvatar;
+  async function prepareCostume(look) {
     if (!look || !(look.extraWear?.length || look.tints || look.cap>=11 || look.back>=7 || look.glasses>=5 ||
         look.jacket>=9 || look.hair>=9 || look.neck || look.front || look.waist || look.pants===3)) return;
     try {
@@ -233,12 +231,12 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     } catch { return null; }
   }
   // Solo el permiso de acceso es imprescindible. El avatar también tiene un modelo local.
-  async function loadModel() {
+  async function loadModel(look) {
     if (!look) return null;
     let timer;
     try {
       const models = await Promise.race([
-        Promise.all([look.style===1 ? null : import('./studio.js?v=1').then(({ studio }) => studio[look.rig || 15]),prepareCostume()]),
+        Promise.all([look.style===1 ? null : import('./studio.js?v=1').then(({ studio }) => studio[look.rig || 15]),prepareCostume(look)]),
         new Promise((resolve) => { timer = setTimeout(() => resolve(null), 6000); }),
       ]);
       if (models?.[1]) look.costume=models[1];
@@ -326,7 +324,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           if (run !== serial || !active || signal.aborted) return;
           if (!pulsed || resumeAutomatic) {
             const selected = room;
-            import('./salas.js?v=4').then(({joinParty, joinAutomatic}) => {
+            import('./salas.js?v=5').then(({joinParty, joinAutomatic}) => {
               if (signal.aborted || run !== serial || !active) return;
               if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
               else return joinAutomatic(play, startedTicket, signal);
@@ -416,11 +414,22 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     try {
       if (writing) await saved;
       if (run !== serial || signal.aborted) return;
-      const [access, copy, legacy, studio, equipped] = await Promise.all([
+      const [access, copy, legacy, inventory] = await Promise.all([
         accessFor(run),
         cloud ? play('read').catch(() => null) : null,
         previous(game.id).catch(() => ({})),
-        loadModel(),
+        token ? play('starShop').catch(() => null) : null,
+      ]);
+      if (run !== serial || signal.aborted) return;
+      // Renovar la identidad pública con cada permiso. Nunca usar datos privados de acceso.
+      const identity = token ? access.identity ?? profile : null;
+      userId = Number.isSafeInteger(identity?.userId) && identity.userId > 0 ? identity.userId : 0;
+      username = userId && typeof identity.handle === 'string' && /^[A-Za-z0-9_]{3,24}$/.test(identity.handle)
+        ? identity.handle : userId ? 'ROME_' + userId : '';
+      const look = game.avatar || userId ? gameAvatar(identity) || resolve(baseLook) : null;
+      if (look) look.costume = costume(look);
+      const [studio, equipped] = await Promise.all([
+        loadModel(look),
         garments(look).catch(() => {
           if (run === serial && !signal.aborted)
             toast('No se pudo descargar un accesorio. Vuelve a entrar para reintentarlo.');
@@ -439,10 +448,13 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       legacySave = token && copy && !copy.rev ? legacy : {};
       rev = copy?.rev || 0;
       if (studio) look.studio = studio;
+      avatar = game.avatar ? look : null;
+      menuAvatar = avatar ? null : look;
       wearables = equipped;
       ticket = access?.ticket;
       if (typeof ticket !== 'string' || !/^[\w-]{32}$/.test(ticket))
         return fail('El servidor no devolvió un permiso de juego válido. Vuelve a intentarlo.');
+      shop = gameShop(frame, play, tell, toast, game, ticket, userId, inventory);
       active = true;
       note.textContent = 'Iniciando el motor';
       explainDelay();
@@ -467,6 +479,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       frameTouch = data.frameTouch === true;
       gracefulExit = data.gracefulExit === true;
       tell('init', {
+        marketplace: shop.catalog,
         simple,
         mode,
         save,
@@ -483,6 +496,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       return;
     }
     if (!initialized) return;
+    if (data.type === 'purchaseAck') return shop?.acknowledge(data.purchaseId);
+    if (data.type === 'purchase' && readyOnce) return shop?.prompt(data);
     if (data.type === 'award') return queueAward(data.key);
     // El motor ya cerró la partida y entregó su último guardado.
     // Cambiar de ruta libera el iframe, los temporizadores y la pantalla completa.
@@ -501,7 +516,13 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (data.type === 'failed' && exitTimer) return;
     if (data.type === 'failed') {
       if (!readyOnce && data.reason === 'download') return fail('Se interrumpió la descarga de los archivos del juego.');
-      if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple) return start(!!data.gpu, true);
+      if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple && mode !== 'webgpu') return start(true, true);
+      if (data.gpu && !simple) {
+        if (data.reason === 'device-lost') return fail('El navegador perdió la conexión con la GPU. Vuelve a iniciar el juego.');
+        if (data.reason === 'unavailable') return fail('WebGPU no está disponible en esta sesión. Revisa la aceleración gráfica del navegador.');
+        if (data.reason === 'device') return fail('WebGPU no pudo abrir un dispositivo gráfico. Prueba a reiniciar el navegador.');
+        return fail('El juego no pudo iniciar con WebGPU. Puedes reintentar o elegir WebGL 2.');
+      }
       return fail('El motor del juego no pudo continuar.');
     }
     if (readyOnce) {
@@ -524,7 +545,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       return;
     }
     if (data.type === 'choose') {
-      clear();
+      clearTimers();
       const importing = data.importGuest === true;
       title.textContent = importing ? '¿La partida anterior es tuya?' : 'Hay dos partidas distintas';
       note.textContent = importing
@@ -574,7 +595,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       explainDelay();
     }
     if (data.type === 'ready') {
-      clear();
+      clearTimers();
       readyOnce = true;
       overlay.hidden = true;
       bar.value = 100;

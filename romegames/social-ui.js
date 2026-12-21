@@ -2,12 +2,12 @@ import {launchPanel,setupLaunch} from './studio-link.js?v=3';
 import { markedName, nameError } from './accounts.js?v=5';
 import { colors, names, character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
-import { dressing, preview } from './dressing.js?v=9';
+import { dressing, preview } from './dressing.js?v=10';
 import { friends, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=9';
 import { mailbox, desktopChat } from './bandeja.js?v=6';
 import { readAccount } from './lecturas.js?v=1';
 import { request } from './api.js?v=8';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=15';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=16';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -158,7 +158,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=5');
+      const { communityPage } = await import('./comunidades.js?v=6');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }

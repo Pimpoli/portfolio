@@ -1985,3 +1985,114 @@ body #main:has(.cg-layout) {
     padding-inline: 12px;
   }
 }
+
+/* Fondos de la comunidad */
+.cg-funds {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.cg-funds [hidden], .cg-funds [data-message]:empty {
+  display: none !important;
+}
+.cg-funds :is(h2,h3,p) {
+  margin: 0;
+}
+.cg-funds p, .cg-funds [data-number], .cg-balance span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cg-balance, .cg-recipient, .cg-payout-actions, .cg-fund-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cg-balance, .cg-recipient, .cg-payout-actions {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.cg-balance, .cg-recipient {
+  padding: 18px;
+  background: var(--cg-fill);
+  border-radius: 12px;
+}
+.cg-balance {
+  background: linear-gradient(115deg,var(--cg-fill),color-mix(in srgb,var(--cg-fill),#efad39 9%));
+}
+.cg-balance .cg-coin {
+  color: #ffc74e;
+  background: #f2b3321f;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.cg-coin .ico {
+  font-size: 24px;
+}
+.cg-balance > div {
+  flex: 1;
+}
+.cg-balance strong, .cg-recipient strong {
+  display: block;
+  font-size: clamp(20px, 3vw, 26px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cg-recipient strong {
+  font-size: 20px;
+}
+.cg-funds .cg-fund-note {
+  gap: 6px;
+  font-size: 13px;
+}
+.cg-funds :is([data-payout],[data-review]) {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+.cg-payout-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.cg-payout-fields label {
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 14px;
+}
+#main .cg-funds input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--cg-edge);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--cg-fill);
+}
+#main .cg-funds .btn {
+  min-height: 42px;
+  font-size: 14px;
+  gap: 8px;
+}
+.cg-funds .btn:disabled {
+  opacity: .6;
+}
+.cg-funds [data-kind="error"] {
+  color: color-mix(in srgb,var(--ink),#ef4557 65%);
+}
+.cg-funds [data-kind="success"] {
+  color: color-mix(in srgb,var(--ink),#28ba8a 70%);
+}
+@media (max-width: 570px) {
+  .cg-settings:has(.cg-funds) > .cg-line small { display: block; }
+  .cg-payout-fields { grid-template-columns: minmax(0,1fr); }
+  .cg-balance .btn, .cg-payout-actions .btn { flex: 1 1 auto; }
+  .cg-balance > div { flex-basis: calc(100% - 56px); }
+  .cg-payout-actions { gap: 8px; }
+}

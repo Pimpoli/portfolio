@@ -2,7 +2,7 @@ import { request } from './api.js?v=7';
 import { escapeHtml as esc } from './accounts.js?v=5';
 import { character, baseLook } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
-import { proEnabled, readLocal, storeLocal } from './pro.js?v=4';
+import { proEnabled, readLocal, storeLocal } from './pro.js?v=5';
 
 let nextRoom;
 const signals = { wave: '👋', bravo: '👏', go: '🚀', star: '⭐' };
@@ -61,12 +61,11 @@ export function rooms(root, g, { get, login, toast, dialog }) {
   <section><h2>Otros servidores ${update}</h2>
   <div class="rp-filterbar"><label>Ordenar por <select data-order><option value="suggested">Recomendaciones para ti</option><option value="full">Más personas</option><option value="empty">Menos personas</option>${advanced ? '<option value="new">Más recientes</option><option value="old">Más antiguos</option>' : ''}</select></label>
   <label><input type="checkbox" data-skip checked> Excluir servidores llenos</label>
-  ${advanced ? `<button data-more>Filtros de servidor ${icon('filter')}</button><button data-location>Ubicación · ${prefs.region === 'global' ? 'Global' : 'Todas'} ${icon('compass')}</button>` : ''}</div>
-  <div data-rules hidden><label>Mínimo <input type="number" min="0" max="20" value="0" data-min></label>
-  <label>Máximo <input type="number" min="0" max="20" value="20" data-max></label>
+  ${advanced ? `<button data-more>Filtros de servidor ${icon('filter')}</button>` : ''}</div>
+  <div data-rules hidden><label>Mínimo <input type="number" min="0" max="5" value="0" data-min></label>
+  <label>Máximo <input type="number" min="0" max="5" value="5" data-max></label>
   <button data-random>Unirme al azar</button></div>
   <div class="rp-rooms" data-public></div>
-  <div class="rp-bottom"><button data-new="public">Crear sala pública</button><small>Las salas comparten presencia y reacciones. El progreso es individual.</small></div>
   </section><p role="status" data-status></p>`;
   const node = (q) => root.querySelector(q),
     status = node('[data-status]');
@@ -86,7 +85,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     const available = (r) =>
       (!node('[data-skip]').checked || count(r) < r.capacity) &&
       count(r) >= Number(node('[data-min]').value || 0) &&
-      count(r) <= Number(node('[data-max]').value || 20);
+      count(r) <= Number(node('[data-max]').value || 5);
     const friend = (r) => count(r) > 0 && r.members.some((m) => m.friend);
     const visible = (r) => !(advanced && prefs.hide && r.private);
     const cmp = {
@@ -200,19 +199,6 @@ export function rooms(root, g, { get, login, toast, dialog }) {
       draw();
     }
     if ('more' in d) node('[data-rules]').hidden = !node('[data-rules]').hidden;
-    if ('location' in d) {
-      dialog(
-        'Ubicación del servidor',
-        '<p>ROME dispone de una región global para estas salas. Las partidas se ejecutan en el dispositivo de cada jugador.</p><div class="cluster"><button class="btn" data-region="all">Todas</button><button class="btn" data-region="global">Global</button></div>',
-      );
-      for (const choice of document.querySelectorAll('dialog [data-region]'))
-        choice.onclick = () => {
-          prefs.region = choice.dataset.region;
-          storeLocal('rooms', prefs);
-          b.textContent = 'Ubicación · ' + (prefs.region === 'global' ? 'Global' : 'Todas');
-          choice.closest('dialog').close();
-        };
-    }
     if (d.join) confirmRoom(list.find((r) => r.id === d.join));
     if ('random' in d) {
       if (shown.length) confirmRoom(shown[Math.floor(Math.random() * shown.length)]);
@@ -245,12 +231,11 @@ export function rooms(root, g, { get, login, toast, dialog }) {
         await load();
       });
     }
-    if (d.new && access()) {
-      const priv = d.new === 'private';
+    if (d.new === 'private' && access()) {
       dialog(
-        priv ? 'Servidor privado' : 'Sala pública',
-        `<p>${priv ? 'Disponible para tus amigos.' : 'Visible en la lista de servidores.'} La sala caduca tras 15 minutos sin actividad. Cada participante controla su propia partida.</p>
-       <label>Capacidad <select data-cap>${[2, 4, 6, 8, 12, 16, 20].map((n) => `<option ${n === 6 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        'Servidor privado',
+        `<p>Disponible para tus amigos. La sala caduca tras 15 minutos sin actividad. Cada participante controla su propia partida.</p>
+       <label>Capacidad <select data-cap>${[2, 3, 4, 5].map((n) => `<option ${n === 5 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
        <button class="btn primary" data-create-room>Crear sala</button>`,
       );
       const create = document.querySelector('[data-create-room]');
@@ -258,7 +243,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
         run(async () => {
           const capacity = Number(document.querySelector('[data-cap]').value);
           create.closest('dialog').close();
-          const { id } = await send('roomNew', { private: priv, capacity });
+          const { id } = await send('roomNew', { private: true, capacity });
           await load();
           if (root.isConnected) confirmRoom(list.find((r) => r.id === id));
         });

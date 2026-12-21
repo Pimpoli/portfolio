@@ -53,6 +53,7 @@ const adminPages = [
   'configurar',
   'acceso',
   'gestionar',
+  'fondos',
   'solicitudes',
   'bloqueados',
   'roles',
@@ -117,7 +118,7 @@ export async function communityPage({
   editHelp,
   toast,
 }) {
-  const { games, social } = get();
+  const { games, social, token } = get();
   const detail = page === 'comunidad',
     create = page === 'nueva';
   const game = slug === 'juego' ? games.find((g) => g.id === key) : null;
@@ -133,6 +134,7 @@ export async function communityPage({
   if (c) view.clubKey = c.id;
   const manage = c?.role === 'owner' || c?.role === 'mod',
     owner = c?.role === 'owner';
+  const funds = owner && key === 'fondos' ? await import('./fondos.js?v=1') : null;
   const inside = manage || c?.role === 'member';
   const reserved = c?.reserved === true;
   const reservation =
@@ -752,6 +754,7 @@ export async function communityPage({
       ['acceso', 'Configuración', owner],
       ['enlaces', 'Enlaces de redes sociales', owner],
       ['gestionar', 'Miembros', true],
+      ['fondos', 'Fondos y pagos', owner],
       ['roles', 'Roles', owner],
       ['moderacion', 'Moderación de contenido', true],
       ['alianzas', 'Afiliados', owner],
@@ -771,6 +774,7 @@ export async function communityPage({
     else if (owner && key === 'propiedad') body = reserved ? reservation : ownerSettings();
     else if (owner && key === 'pausa')
       body = `<h2>${c.paused ? 'Reactivar' : 'Desactivar'} comunidad</h2><p>Durante la pausa se conservará el contenido. No se podrá entrar, escribir, reaccionar ni crear eventos.</p>${action('pause', c.paused ? 'Reactivar' : 'Desactivar temporalmente')}<hr>${reserved ? reservation : `<h3>Eliminar comunidad</h3><p>Se perderán los roles, eventos y publicaciones.</p>${btn('deleteClub', 'Eliminar comunidad', c.id, '', 'minor')}`}`;
+    else if (funds) body = funds.panel(icon);
     else if (owner && key === 'roles') body = roleSettings();
     else if (owner && key === 'alianzas') body = affiliations(true);
     else if (owner && key === 'foros')
@@ -815,6 +819,17 @@ export async function communityPage({
       }
     }
     const node = (selector) => root.querySelector(selector);
+    if (funds && node('[data-funds]')) {
+      const tab = node('.cg-panels > aside [aria-current]');
+      if (tab) {
+        const bar = tab.parentElement;
+        bar.scrollLeft = tab.offsetLeft - bar.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+      }
+      funds.bind(node('[data-funds]'), {
+        api, clubId: c.clubId, ownerId: me?.userId, person,
+        valid: () => valid() && token && get().token === token && get().social.profile?.userId === me?.userId,
+      });
+    }
     const pics = {};
     const selections = {};
     function showRank(id, panel) {

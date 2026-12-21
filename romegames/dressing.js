@@ -24,6 +24,7 @@ import { pose, mixPose } from './motion.js?v=3';
 import { paintItems } from './items.js?v=4';
 import { icon } from './icons.js?v=8';
 import { localLooks, stages } from './local-looks.js?v=4';
+import { avatarEditor } from './avatar-save.js?v=1';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
 const options = {
@@ -269,7 +270,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (/^(?:[23]|rig-(?:6|15)|style-[01])$/.test(k)) {
       const [property, value] = k.includes('-') ? k.split('-') : ['dim', k];
       set({ ...v, [property]: Number(value) });
-      onMode(v.dim, v.rig, v.style);
+      onMode(v.dim, v.rig, v.style, property);
       return;
     }
     if (k === 'pause') paused = !paused;
@@ -483,15 +484,15 @@ function editView(sandbox) {
   ${sandbox ? '<p class="wd-intro">Combina prendas de todo el catálogo sin comprarlas. Tus conjuntos de prueba se guardan en este navegador y tu avatar público se mantiene igual.</p>' : ''}
   <div class="wd-studio">
     <aside class="wd-model"><div class="preview-root"></div>
-      <div class="wd-total"></div>
+      ${sandbox ? '<div class="wd-total"></div>' : ''}
       ${sandbox ? `<div class="wd-history" role="group" aria-label="Historial del Sandbox">${button('stepBack', 'Deshacer')}${button('stepForward', 'Rehacer')}${button('compare', 'Comparar', '', false)}</div>` : ''}
       ${sandbox ? `<form data-local><label>Nombre del conjunto<input required autocomplete="off" name="name" maxlength="32" placeholder="Mi conjunto"></label><button class="wd-cta">Guardar en este navegador</button></form>` : ''}
-      <div class="wd-row wd-actions">${sandbox ? button('tab-costumes', 'Mis conjuntos', 'wd-cta') : button('apply', 'Guardar avatar', 'wd-cta')}${plainIcon('resetView', 'Restaurar mi avatar', 'undo')}${plainIcon('dice', 'Estilo al azar', 'random')}</div>
+      ${sandbox ? `<div class="wd-row wd-actions">${button('tab-costumes', 'Mis conjuntos', 'wd-cta')}${plainIcon('resetView', 'Restaurar mi avatar', 'undo')}${plainIcon('dice', 'Estilo al azar', 'random')}</div>` : ''}
       <div class="wd-status" role="status"></div>
       <div class="wd-worn"></div>
       <div class="wd-quickbody"></div>
-      <div class="wd-motion"><label>Animación<select aria-label="Animación">${actions.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select></label></div>
-      <div class="wd-prolinks">${button('tab-backgrounds', icon('favorite') + ' Cambiar fondo')}${sandbox ? button('tab-all', icon('store') + ' Catálogo') : sandboxLink}</div>
+      ${sandbox ? `<div class="wd-motion"><label>Animación<select aria-label="Animación">${actions.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select></label></div>
+      <div class="wd-prolinks">${button('tab-backgrounds', icon('favorite') + ' Cambiar fondo')}${button('tab-all', icon('store') + ' Catálogo')}</div>` : ''}
       ${button('controls', 'Ocultar controles', 'wd-show-controls', false)}
     </aside>
     <div class="wd-library">
@@ -540,6 +541,10 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     editor = !market && !inventory,
     sandbox = editor && slug === 'sandbox';
   const local = localLooks(me);
+  const autosave = !sandbox && !market;
+  const account = sandbox ? null : avatarEditor({
+    get, refresh, toast, report: () => { if (root.isConnected) status(); },
+  });
   const incoming = sandbox && local.receive();
   let stage = incoming?.stage ?? local.stage,
     localTrial = false,
@@ -570,8 +575,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
             ? star + ' ' + stars(i.price)
             : 'Gratis';
   let part = 'all';
-  let saved = normalize(currentAvatar(me)),
-    v = incoming?.avatar || { ...saved },
+  let saved = account?.value || normalize(currentAvatar(me)),
+    v = incoming?.avatar || normalize(saved),
     cat = inventory ? 'cap' : market || sandbox ? 'all' : 'recent',
     q = clean(query),
     selected = null,
@@ -659,8 +664,15 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     viewport = preview(
       $('.preview-root'),
       v,
-      (dim, rig, style) => {
-        v = { ...v, dim, rig, style };
+      (dim, rig, style, property) => {
+        // Una caída a la vista básica del navegador no es una edición del usuario.
+        if (!property) return;
+        const patch = { [property]: {dim, rig, style}[property] };
+        v = { ...v, ...patch };
+        if (autosave && !localTrial) {
+          if (temp) temp = { ...temp, ...patch };
+          persist({ ...saved, ...patch });
+        }
         draw();
       },
       toast,
@@ -670,7 +682,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (!$('.wd-status')) return;
     if (sandbox || localTrial) {
       $('.wd-status').textContent = message || (localTrial ? 'Prueba local. El avatar público no cambia.' : '');
-      if (editor) $('.wd-motion select').value = v.motion;
+      if (sandbox) $('.wd-motion select').value = v.motion;
       return;
     }
     const trial = locked();
@@ -678,23 +690,22 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       message ||
       (trial
         ? 'Consigue la pieza para guardar el avatar.'
-        : me
-          ? ''
-          : 'Como invitado, guardas en este navegador.');
+        : account
+          ? account.message
+          : get().token ? 'Reconectando con tu cuenta…' : 'Como invitado, guardas en este navegador.');
     const apply = $('[data-fit="apply"]');
     if (apply) apply.disabled = trial;
-    if (editor) $('.wd-motion select').value = v.motion;
   }
   function wornPanel() {
     const wornItems = worn().filter((i) => i.sku !== 'face0');
     const outfitCost = wornItems.reduce((sum, i) => sum + (i.price || 0), 0);
     const awards = wornItems.filter((i) => i.game).length;
-    $('.wd-total').innerHTML =
+    if (sandbox) $('.wd-total').innerHTML =
       `Valor del conjunto · ${star} ${stars(outfitCost)}${awards ? ' + ' + awards + (awards === 1 ? ' premio' : ' premios') : ''}`;
     $('.wd-worn').innerHTML =
       `<div class="wd-row"><h2>Equipado</h2>${sandbox ? button('tab-all', 'Catálogo ' + icon('next')) : `<a href="#inventario">Inventario ${icon('next')}</a>`}</div>
       <small>Pulsa una pieza para quitarla.</small>
-      ${button('redraw', 'Redibujar avatar', 'wd-redraw')}
+      ${sandbox ? button('redraw', 'Redibujar avatar', 'wd-redraw') : ''}
       <div class="wd-equipped">${wornItems.map((i) => `<button type="button" data-fit="off-${i.sku}" aria-label="Quitar ${esc(i.name)}" title="Quitar ${esc(i.name)}">${crop(i, v)}${icon('close')}</button>`).join('')}
       ${sandbox ? '<button type="button" data-fit="tab-all" aria-label="Añadir artículos">+</button>' : '<a href="#mercado" aria-label="Añadir artículos" title="Añadir artículos">+</a>'}</div>`;
     $('.wd-worn').insertAdjacentHTML(
@@ -711,7 +722,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
        <button type="button" data-fit="tab-size" title="Editar escalado" aria-label="Editar escalado">${bodySample(skins[v.skin])}</button>
        <button type="button" class="wd-body-pad" aria-label="Ancho y altura. Arrastra o usa las flechas" title="Ajusta ancho y altura"><i></i></button>
     </div>
-    <label>Anchura <output>${v.width} %</output><input type="range" data-size="width" min="80" max="120" step="1" value="${v.width}" aria-label="Anchura del avatar"></label>`;
+    ${sandbox ? `<label>Anchura <output>${v.width} %</output><input type="range" data-size="width" min="80" max="120" step="1" value="${v.width}" aria-label="Anchura del avatar"></label>` : ''}`;
     updateBody();
   }
   function updateBody() {
@@ -737,6 +748,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     };
     updateBody();
     viewport.set(v);
+    if (autosave && !localTrial) persist({ ...saved, width: v.width, height: v.height });
     status();
   }
   function scene() {
@@ -1372,8 +1384,9 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (!selected) return '';
     const i = selected,
       g = games.get(i.game);
+    const active = autosave ? equippedItem(saved, i) : equipped(i);
     const action = owned(i)
-      ? button('apply', equipped(i) ? 'Guardar avatar' : 'Guardar sin esta pieza', 'wd-cta')
+      ? market ? button('apply', equipped(i) ? 'Guardar avatar' : 'Guardar sin esta pieza', 'wd-cta') : ''
       : !me
         ? button('login', 'Inicia sesión para obtenerlo', 'wd-cta')
         : i.game || creatorSku(i.sku)
@@ -1388,7 +1401,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       <h2>${esc(i.name)}</h2><small>De ${esc(author(i))}</small>
       ${g ? `<p>${esc(g.title)}</p>` : ''}${hint ? `<p>${hint}</p>` : ''}</div>
       ${tintEditor(v, i)}
-      ${owned(i) && i.sku !== 'face0' ? button('toggle', equipped(i) ? 'Quitar' : 'Equipar') : ''}${action}
+      ${owned(i) && (i.sku !== 'face0' || !active) ? button('toggle', active ? 'Quitar' : 'Equipar', autosave ? 'wd-cta' : '') : ''}${action}
       ${!editor && me ? `<span>${star} ${stars(me.stars)}</span>` : ''}</div>`;
   }
   function draw() {
@@ -1427,7 +1440,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
           : basketDetails()
         : selected
           ? details()
-          : button('apply', 'Guardar avatar', 'wd-cta');
+          : market ? button('apply', 'Guardar avatar', 'wd-cta') : button('close', 'Listo', 'wd-cta');
       $('.wd-dialog-local').innerHTML = local.saved.length
         ? `<label>Probar conjunto local<select data-probe><option value="">Elige un conjunto</option>${local.saved.map((l, i) => `<option value="${i}">${esc(l.name)}</option>`).join('')}</select></label>`
         : '';
@@ -1482,6 +1495,32 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (item) viewport.reveal(item);
     draw();
   }
+  function persist(next) {
+    if (sandbox || localTrial || !root.isConnected) return;
+    const data = normalize(next);
+    if (JSON.stringify(saved) === JSON.stringify(data)) return;
+    if (account) account.edit(data);
+    else {
+      if (me || get().token) return;
+      try {
+        localStorage.setItem('rg.look', JSON.stringify(data));
+      } catch {
+        return toast(noStorage);
+      }
+      refresh();
+    }
+    saved = data;
+    local.record(items.filter((i) => equippedItem(data, i)).map((i) => i.sku));
+  }
+  function edit(next, item) {
+    if (!next) return;
+    if (autosave && !temp && !localTrial) persist(next);
+    change(next, item);
+  }
+  function editBody(fields) {
+    if (autosave && !localTrial) persist({ ...saved, ...fields });
+    change({ ...v, ...fields });
+  }
   function finishTry() {
     if (temp)
       v = {
@@ -1503,15 +1542,17 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     selected = temp = null;
     localTrial = false;
     stage = local.stage;
-    v = { ...saved };
+    v = normalize(saved);
     $('.preview-root').replaceChildren();
     draw();
   }
   function tryItem(i, toggle = false) {
     if (!i) return;
     finishTry();
-    if (!sandbox && (!editor || !owned(i))) selected = i;
-    if (!sandbox && !owned(i)) temp = { ...v };
+    // Abrir una ficha del inventario o un enlace de prueba no equipa la prenda.
+    const trial = !sandbox && (!owned(i) || !editor || !toggle);
+    if (trial) selected = i;
+    if (trial && (!owned(i) || (autosave && !equipped(i)))) temp = normalize(v);
     const remove = editor && toggle && equipped(i);
     let next = wear(v, i, remove, toast);
     if (!next && editor) {
@@ -1522,7 +1563,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       next = equip(v, i);
       toast('Vista previa con sustitución. Para conservar tus capas, quita una pieza antes de guardar.');
     }
-    change(next, i);
+    if (trial) change(next, i);
+    else edit(next, i);
     if (editor && matchMedia('(max-width:670px)').matches) root.scrollIntoView({ block: 'start' });
   }
   function switchCategory(key, folderId) {
@@ -1684,6 +1726,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   document.addEventListener('focusin', outside);
   const observer = new MutationObserver(() => {
     if (root.isConnected) return;
+    account?.detach();
+    viewport?.dispose();
     fitting?.dispose();
     watchTabs?.disconnect();
     window.removeEventListener('resize', adjustLibrary);
@@ -1705,7 +1749,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       return;
     }
     const next = dye(v, id, color);
-    if (commit) return change(next);
+    if (commit) return edit(next);
     const row = input.closest('.wd-dye');
     if (input.dataset.dye) row.querySelector('[data-hex]').value = color.toUpperCase();
     else row.querySelector('[data-dye]').value = color;
@@ -1809,8 +1853,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       part = val;
       return draw();
     }
-    if (op === 'color') return change(dye(v, part, '#' + val));
-    if (op === 'natural') return change(dye(v, val, null));
+    if (op === 'color') return edit(dye(v, part, '#' + val));
+    if (op === 'natural') return edit(dye(v, val, null));
     if (
       (sandbox || localTrial) &&
       ['apply', 'login', 'outfit', 'remove', 'get', 'toggle', 'stars'].includes(op)
@@ -1922,6 +1966,13 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     }
     if (op === 'try') return tryItem(bySku(val), true);
     if (op === 'toggle' && selected) {
+      if (autosave && owned(selected)) {
+        const next = wear(saved, selected, equippedItem(saved, selected), toast);
+        if (!next) return;
+        const tint = v.tints?.[selected.sku];
+        temp = null;
+        return edit(tint ? dye(next, selected.sku, tint) : next, selected);
+      }
       const remove = equipped(selected);
       const next = wear(v, selected, remove, toast) || v;
       return change(next, selected);
@@ -1938,42 +1989,30 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       return handle(async () => {
         Object.assign(me, await api('getItem', { sku: item.sku, expectedPrice: item.price }));
         refresh();
-        if (selected === item) {
-          temp = null;
-          if (editor) selected = null;
-        }
+        if (selected === item && market) temp = null;
         draw();
         rewards();
-        const msg = 'Artículo añadido al inventario. Guarda el avatar para llevarlo puesto.';
+        const msg = market ? 'Artículo añadido al inventario. Guarda el avatar para llevarlo puesto.'
+          : 'Artículo añadido al inventario. Pulsa Equipar para llevarlo puesto.';
         status(msg);
         toast(msg);
       });
     }
-    if (op === 'apply') {
+    if (op === 'apply' && market) {
       if (locked()) return;
-      const data = { ...v };
-      return handle(async () => {
-        if (me) {
-          await api('avatar', { avatar: data });
-          me.avatar = data;
-        } else localStorage.setItem('rg.look', JSON.stringify(data));
-        saved = data;
-        local.record(items.filter((i) => equippedItem(data, i)).map((i) => i.sku));
-        refresh();
-        if (dialog?.open) closeDialog();
-        status('Avatar guardado');
-        toast('Avatar guardado');
-      });
+      persist(v);
+      return closeDialog();
     }
     if (op === 'end' && dialog) return closeDialog();
     if (op === 'pose') {
-      change({ ...v, motion: Number(val) });
+      if (editor) editBody({ motion: Number(val) });
+      else change({ ...v, motion: Number(val) });
       viewport.animate();
       return;
     }
-    if (op === 'restoreSize') return change({ ...v, width: 100, height: 100 });
-    if (op === 'rig') return change({ ...v, rig: Number(val) });
-    if (op === 'type') return change({ ...v, style: Number(val), rig: Number(extra) });
+    if (op === 'restoreSize') return editBody({ width: 100, height: 100 });
+    if (op === 'rig') return editBody({ rig: Number(val) });
+    if (op === 'type') return editBody({ style: Number(val), rig: Number(extra) });
     if (op === 'off') {
       const item = bySku(val);
       if (!item) return;
@@ -1982,7 +2021,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         return change(v);
       }
       finishTry();
-      return change(wear(v, item, true));
+      return edit(wear(v, item, true));
     }
     finishTry();
     if (op === 'end') return change(v);
@@ -1990,7 +2029,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       stage = local.stage;
       return change(saved, {});
     }
-    if (op === 'outfit') return change(me.looks.find((l) => String(l.id) === k.slice(7))?.avatar);
+    if (op === 'outfit') return edit(me.looks.find((l) => String(l.id) === k.slice(7))?.avatar);
     if (op === 'remove' && confirm('¿Eliminar este conjunto?'))
       return handle(async () => {
         Object.assign(me, await api('forgetLook', { id: k.slice(7) }));
@@ -2025,7 +2064,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       if (op === 'hairColor' && next.tints)
         for (const key of Object.keys(next.tints)) if (key.startsWith('hair')) delete next.tints[key];
       if (op === 'skin') delete next.bodyColors;
-      change(next, portrait ? item : null);
+      edit(next, portrait ? item : null);
       if (portrait && matchMedia('(max-width:670px)').matches) root.scrollIntoView({ block: 'start' });
     }
   });

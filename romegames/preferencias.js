@@ -4,7 +4,7 @@ import { escapeHtml as esc, markedName } from './accounts.js?v=5';
 import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
 import { modes, preference } from './graphics.js?v=1';
-import { playtime, proEnabled } from './pro.js?v=4';
+import { playtime, proEnabled } from './pro.js?v=5';
 
 function read(key) {
   try {
@@ -284,7 +284,7 @@ export async function portalAccount(ctx) {
         '<p>Los juegos de ROME aún no tienen clasificación por edad. Consulta la descripción y los controles de cada juego.</p>' +
         games.map((g) => sublink(gameLink(g), esc(g.title), esc(g.summary || g.genre || ''))).join(''),
       tiempo: () =>
-        '<p>El tiempo de juego se guarda por cuenta en este navegador y solo cuenta mientras la pestaña está visible.</p>' +
+        '<p>El navegador registra el tiempo con la pestaña visible. «Siempre» también tiene en cuenta el historial de tu cuenta en ROME Games.</p>' +
         (proEnabled('time')
           ? '<div class="cfg-time" data-playtime></div>'
           : '<p>El registro de tiempo está desactivado.</p>') +
@@ -542,7 +542,7 @@ export async function portalAccount(ctx) {
   if (scroller.scrollWidth > scroller.clientWidth)
     scroller.scrollLeft = Math.max(0, current.offsetLeft - 8);
   const times = root.querySelector('[data-playtime]');
-  if (times) playtime(times, games, me);
+  if (times) playtime(times, games, me, null, social.plays);
   async function blockedPeople() {
     const list = root.querySelector('[data-blocked]');
     if (!list || !me) return;

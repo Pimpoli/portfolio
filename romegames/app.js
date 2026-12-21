@@ -1,15 +1,16 @@
 import { readAccount } from './lecturas.js?v=1';
+import { flushAvatar, avatarState } from './avatar-save.js?v=1';
 import { accountMenu } from './account-menu.js?v=1';
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=19';
+import {socialPages} from './social-ui.js?v=20';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
-import {cloudOn} from './launch.js?v=15';
+
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=7';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=5';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=6';
 import { paintItems, registerThumbnails } from './items.js?v=4';
-import { proEnabled,initPro,bindChrome,inventoryPrice,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=4';
-import { rooms, takeRoom } from './salas.js?v=4';
+import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=5';
+import { rooms, takeRoom } from './salas.js?v=5';
 import { icon } from './icons.js?v=8';
 
 browserTheme();
@@ -521,7 +522,6 @@ function actions(g) {
   return `<div class="ghosts">
     <button class="ghost" data-act="favorite" aria-pressed="${!!s.favorite}" title="${s.favorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}">${icon('favorite')}<span class="count" title="${num(favorites)} favoritos">${num(favorites)}</span><span class="label">${s.favorite ? 'En favoritos' : 'Favorito'}</span></button>
     <button class="ghost" data-act="${local?'local-alerts':'alerts'}" aria-pressed="${alerts}" title="${local?'Avisos en este navegador':'Avisos en Discord'}">${icon('bell')}${alerts?'Notificando':'Notificar'}</button>
-    ${share}
   </div>
   <div class="votes">
     <button class="ghost" data-act="up" aria-label="Me gusta" aria-pressed="${s.vote === 1}">${icon('up')}<span class="count">${num(up)}</span></button>
@@ -530,18 +530,18 @@ function actions(g) {
       <span>${total ? rate(g).replace(' %','%') : 'Sin votos'}</span>
     </div>
     <button class="ghost" data-act="down" aria-label="No me gusta" aria-pressed="${s.vote === -1}">${icon('down')}<span class="count">${num(down)}</span></button>
-  </div>`;
+  </div>${share}`;
 }
 function facts(g) {
   const activity=social.plays?.[g.id];
   const rows = [
     ['Activos',activity?num(activity.live):'—'],
     ['Visitas',activity?num(activity.visits):'—'],
+    ['Favoritos',num(likes(g).favorites)],
     ['Chat de voz',g.voice===true?'Compatible':'No compatible'],
-    ['Cámara',g.camera===true?'Compatible':'No compatible'],
     ['Creado',date(g.created)],
     ['Actualizado',date(g.updated)],
-    ['Tamaño del servidor',Number.isSafeInteger(g.maxPlayers)?num(g.maxPlayers):'1 por partida'],
+    ['Tamaño del servidor',num(activity?.maxPlayers ?? 5)],
     ['Género',`<a href="#descubrir/${categories[g.genre]}">${escape(g.genre)}</a>`],
     ['Subgénero',escape(g.subgenre)],
   ];
@@ -549,8 +549,7 @@ function facts(g) {
 }
 function updateFacts(g){
   $('#facts').innerHTML=facts(g);
-  const fav=$('.game-links>span');
-  if(fav)fav.innerHTML=icon('favorite')+' '+num(likes(g).favorites)+' favoritos';
+
 }
 const panels = { info: 'Info.', tienda: 'Tienda', servidores: 'Servidores' };
 function gameShop(g){
@@ -562,28 +561,23 @@ function gameShop(g){
       <b>Ver artículo</b></a>`).join('')||'<p>No hay artículos disponibles.</p>'}</div>`;
 }
 function detailPanel(g, key) {
+  const official = g.creator === 'rocket-meteor';
+  const roblox = robloxGameUrl(g.robloxUrl);
+  const originalUrl = originals.get(g.id)?.robloxUrl;
+  const socialUrl = roblox && roblox === robloxGameUrl(originalUrl) ? originalUrl : roblox;
   if (!Object.hasOwn(panels,key)) key='info';
-  const activity=social.plays?.[g.id];
-  const access=({public:'Público',private:'Privado',invite:'Por invitación',suspended:'En revisión'})[activity?.mode];
   const content = {
     info: () => `<h2 class="desc-title">Descripción</h2><p class="game-copy">${escape(g.description)}</p>
       <p><strong>Versión ${g.version}</strong> ${escape(g.notes||'')}</p>
-      <div class="game-links">
-        <span>${icon('favorite')} ${num(likes(g).favorites)} favoritos</span>
-        <a href="#partida/${g.id}">${cloudOn(social.profile,g)?'Partida en la nube':'Mi partida'}</a>
-        ${g.avatar?'<a href="#avatar">Editar mi avatar</a>':''}
-        <a href="#comunidades/juego/${g.id}">Comunidades</a>
-        <button data-act="share">${icon('share')}Compartir</button>
-      </div>
       <dl id="facts" class="facts">${facts(g)}</dl>
-      <div class="game-report"><span>ID de juego ${g.gameId||g.id} ${access?' · '+access:''}</span><a href="#reportar/game/${g.id}">Denunciar abuso</a></div>
-      <details class="instructions-panel"><summary>Cómo jugar</summary>
-        <p>${escape(g.keyboard||'')}</p><p>${escape(g.touch||'')}</p><p>${escape(g.tip||'')}</p>
-        <p>Pantalla ${screens[g.orientation]?.toLowerCase()||'automática'}${g.gpuBytes?' · '+size({bytes:g.gpuBytes})+' con WebGPU':''}</p>
-      </details>
+      <div class="game-report"><a href="#reportar/game/${g.id}">Denunciar abuso</a></div>
       ${g.badges?.length?badges([g]):''}
-      ${g.creator==='rocket-meteor'?`<h2>Enlaces sociales</h2><a class="game-social" href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">
-        <img src="../img/discord.webp" alt="" width="40" height="40">Únete al Discord de Rocket Meteor</a>`:''}`,
+      ${official || roblox ? `<h2>Enlaces sociales</h2><div class="game-networks">
+        ${official ? `<a class="game-social" href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener noreferrer">
+          <img src="../img/discord.webp" alt="" width="40" height="40">Únete al Discord de Rocket Meteor</a>` : ''}
+        ${roblox ? `<a class="game-social" href="${escape(socialUrl)}" target="_blank" rel="noopener noreferrer external"
+          aria-label="Jugar en Roblox (se abre en otra pestaña)"><span class="network-game">${icon('play')}</span>Jugar en Roblox ${icon('external')}</a>` : ''}
+      </div>` : ''}`,
     tienda: () => gameShop(g),
     servidores: () => '<div class="servers rp-servers"></div>',
   };
@@ -678,7 +672,6 @@ async function manage(g, tab, id) {
   }
 }
 function details(g, key) {
-  const roblox = robloxGameUrl(g.robloxUrl);
   if(localAlert(g) && localAlert(g)<g.version) {
     try {localStorage.setItem('rome.alert.'+(social.profile?.id||'guest')+'.'+g.id,String(g.version));} catch {}
     counts();
@@ -701,8 +694,6 @@ function details(g, key) {
           <a class="play-btn" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${escape(g.title)}" title="Jugar">${icon('play')}</a>
           <button data-act="play-options" aria-label="Opciones para jugar" title="Opciones para jugar">${icon(proEnabled('servers')?'dice':'build')}</button>
         </div>
-        ${roblox ? `<a class="btn" href="${roblox}" target="_blank" rel="noopener noreferrer external"
-          aria-label="Jugar en Roblox (se abre en otra pestaña)">Jugar en Roblox ${icon('external')}</a>` : ''}
         <div id="social">${actions(g)}</div>
       </div>
     </section>
@@ -714,7 +705,7 @@ function details(g, key) {
     <a class="play-btn" href="#jugar/${g.gameId || g.id}">${icon('play')}Jugar</a>
   </div>`;
   linkOfficialGroup();
-  playtime($('.rp-game-time'),games,social.profile,g);
+  playtime($('.rp-game-time'),games,social.profile,g,social.plays);
   detailPanel(g, key);
 }
 const noticeButton = $('#notice-toggle');
@@ -763,9 +754,6 @@ function counts() {
   document.querySelectorAll('[data-unread]').forEach((el) => count(el, unread));
   const balance = $('#header-stars');
   balance.hidden = !Number.isSafeInteger(me?.stars);
-  const wallet=$('#rp-wallet');
-  wallet.hidden=balance.hidden;
-  wallet.querySelector('b').textContent='★ '+num(inventoryPrice(me));
   balance.querySelector('b').textContent = balance.hidden ? '' : num(me.stars);
   balance.setAttribute('aria-label', balance.hidden ? 'Stars' : `${num(me.stars)} ${me.stars===1?'Star disponible':'Stars disponibles'}. Ver mi saldo`);
 }
@@ -824,7 +812,7 @@ setInterval(async()=>{
   if(document.hidden||!proEnabled('live')||!$('[data-stats],#facts'))return;
   const before=revision;
   try {
-    const {stats,plays}=await request('state',null,'');
+    const {stats,plays}=await request('state',null,token);
     if(before!==revision||!stats||!plays)return;
     Object.assign(social,{stats,plays});
     for(const el of document.querySelectorAll('[data-stats]')){
@@ -840,7 +828,7 @@ setInterval(async()=>{
 function refresh() {
   linkOfficialGroup();
   syncGameMenu();
-  if(current && $('.rp-game-time'))playtime($('.rp-game-time'),games,social.profile,current);
+  if(current && $('.rp-game-time'))playtime($('.rp-game-time'),games,social.profile,current,social.plays);
   const display = logged() ? markedName(social.profile?.handle || social.name, social.profile) : token && social.offline ? 'Sin conexión' : 'Invitado';
   account.innerHTML = logged()
     ? `<span class="avatar">${face()}</span>`
@@ -877,8 +865,10 @@ function refresh() {
 async function loadState() {
   const v = ++revision, session = token;
   try {
+    const protectAvatar = avatarState(session);
     const data = await readAccount('state', session, () => v === revision && token === session);
     if (v !== revision) return;
+    protectAvatar(data.profile);
     social = data;
     registerThumbnails(data.creatorItems);
     if (applyListings()) {
@@ -923,7 +913,12 @@ function clearSession() {
 const get=()=>({token,social,games});
 const enter=async value=>{
   accountsMenu.remember();
-  if(token && token!==value) detachAccount();
+  if(token && token!==value) {
+    const previous = token;
+    await flushAvatar(previous);
+    if(token!==previous)return;
+    detachAccount();
+  }
   token=value;
   try{sessionStorage.setItem('rg.session',token)}catch{}
   modal.close();
@@ -955,7 +950,7 @@ function privacy() {
     'Tus datos',
     `<p>Los récords, las insignias y los juegos recientes se guardan en este dispositivo. Jugar no requiere cuenta.</p>
     <p>Guardamos el identificador y nombre de tu cuenta, tu perfil, relaciones, actividad en grupos y preferencias. Las cuentas de ROME guardan una huella de la contraseña y, si lo vinculas, un correo verificado. Cuando inicias sesión, las partidas compatibles se guardan en el navegador y en tu cuenta. Puedes desactivar la copia en la nube por juego. La sesión dura hasta 7 días o hasta cerrar la pestaña.</p>
-    <p>Tu navegador guarda hasta 90 días de tiempo de juego. Puedes borrarlo o desactivarlo en Configuración, en Herramientas. Si te unes a una sala se muestra tu avatar, nombre y reacciones a quienes pueden verla.</p>
+    <p>Tu navegador guarda el tiempo total y el desglose de los últimos 90 días. El total de tu cuenta en ROME Games se conserva por separado. Puedes borrar o desactivar el registro local en Configuración, en Herramientas. Si te unes a una sala se muestra tu avatar, nombre y reacciones a quienes pueden verla.</p>
     <p>El inventario, las Stars y los conjuntos se guardan en tu cuenta. Para repartir Stars entre jugadores y creadores, el servidor contabiliza el tiempo de juego por cuenta y juego. El chat entre amigos y la visibilidad de tu actividad son opcionales. Conservamos los mensajes hasta 30 días. Si denuncias un mensaje, se guarda una copia en la denuncia. Puedes desactivar el chat o la actividad en Editar perfil.</p>
     <p>Al jugar un rato se envía una sola vez, sin cuenta ni IP: el juego, los FPS medios y los más bajos, la resolución de la pantalla y si es un móvil. Sirve para saber en qué aparatos va lento. No se envía nada si tu navegador pide no ser rastreado. El botón Informe del reproductor solo copia el texto: tú decides si lo mandas.</p>
     <p>El nombre público, la biografía, el avatar y los recuentos se muestran en tu perfil si lo creas. Los juegos compatibles reciben tu aspecto. Las publicaciones en grupos abiertos son públicas. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
@@ -1220,6 +1215,11 @@ function handle(button) {
     case 'logout':
     case 'delete':
       perform(async () => {
+        if (act==='logout') {
+          const session = token;
+          await flushAvatar(session);
+          if(session!==token)return;
+        }
         const input = act==='delete' && social.provider==='rome' ? modal.querySelector('#confirm-password') : null;
         const otp = input && modal.querySelector('#confirm-otp');
         if ((input && !input.reportValidity()) || (otp && !otp.reportValidity())) return;
@@ -1514,8 +1514,8 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=22');
-    if(token)await initialState;
+    const { mount } = await import('./rome-player.js?v=23');
+    if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;
     let closeClock;
@@ -1577,7 +1577,7 @@ if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
   // Si la primera lectura falla durante una publicación, reintentar sin la caché.
   const readCatalog=async reload=>{
-    const response=await fetch('./catalog.json?v=30-dual',{cache:reload?'reload':'default'});
+    const response=await fetch('./catalog.json?v=31-dual',{cache:reload?'reload':'default'});
     if(!response.ok)throw new Error('Catálogo no disponible');
     const list=await response.json();
     if(!Array.isArray(list))throw new Error('Formato de catálogo incorrecto');

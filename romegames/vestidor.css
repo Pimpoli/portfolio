@@ -298,6 +298,15 @@
 .wd-status:empty {
   display: none;
 }
+.wd-avatar:not(.wd-sandbox) .wd-model > .wd-status {
+  min-height: 1.4em;
+  display: block;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.wd-avatar:not(.wd-sandbox) .wd-worn {
+  margin-top: 2px;
+}
 .wd-worn {
   margin-top: 12px;
 }
@@ -2206,6 +2215,19 @@
   .wd-model .wd-show-controls {
     grid-area: 8/1/9/-1;
     margin: 0;
+  }
+  .wd-avatar:not(.wd-sandbox) .wd-model .preview-root {
+    grid-area: 1/1/4/2;
+  }
+  .wd-avatar:not(.wd-sandbox) .wd-model .wd-worn {
+    grid-area: 1/2;
+  }
+  .wd-avatar:not(.wd-sandbox) .wd-model .wd-status {
+    grid-area: 2/2;
+  }
+  .wd-avatar:not(.wd-sandbox) .wd-model .wd-show-controls {
+    grid-area: 3/2;
+    justify-self: start;
   }
 }
 
