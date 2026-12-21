@@ -1584,7 +1584,11 @@ try {
     return list;
   };
   games=await readCatalog(false).catch(()=>readCatalog(true));
-  for (const g of games) originals.set(g.id, { ...g });
+  for (const g of games) {
+    // Los paquetes de Studio incluyen el avatar. Los juegos con personaje propio pueden desactivarlo.
+    if (g.web === 'isolated' && g.avatar === undefined) g.avatar = true;
+    originals.set(g.id, { ...g });
+  }
   applyListings();
   await route();
   if(recovery)login(recovery[1]==='verificar'?'verify':'reset',recovery[2]);
