@@ -1,9 +1,9 @@
 import { accountMenu } from './account-menu.js?v=1';
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=16';
+import {socialPages} from './social-ui.js?v=17';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
-import {cloudOn} from './launch.js?v=13';
+import {cloudOn} from './launch.js?v=14';
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=7';
 import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=4';
 import { paintItems, registerThumbnails } from './items.js?v=4';
@@ -1476,7 +1476,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=20');
+    const { mount } = await import('./rome-player.js?v=21');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;
@@ -1539,7 +1539,7 @@ if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
   // Si la primera lectura falla durante una publicación, reintentar sin la caché.
   const readCatalog=async reload=>{
-    const response=await fetch('./catalog.json?v=29-mountain',{cache:reload?'reload':'default'});
+    const response=await fetch('./catalog.json?v=30-dual',{cache:reload?'reload':'default'});
     if(!response.ok)throw new Error('Catálogo no disponible');
     const list=await response.json();
     if(!Array.isArray(list))throw new Error('Formato de catálogo incorrecto');

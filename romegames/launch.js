@@ -90,7 +90,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
   const overlay = document.createElement('div');
   overlay.className = 'boot';
   overlay.innerHTML = `<div class="boot-body"><img alt="" src="${game.icon}"><h2>${esc(game.title)}</h2>
-    <p role="status"></p><progress aria-label="Carga del juego" max="100"></progress><small></small>
+    <p role="status"></p><small data-boot="api" hidden></small><progress aria-label="Carga del juego" max="100"></progress><small></small>
     <div class="boot-buttons" hidden><button class="btn primary" data-boot="retry">Reintentar</button>
     <button class="btn" data-boot="safe">Usar WebGL 2</button><a class="btn" href="#juego/${game.gameId || game.id}">Salir</a></div>
     <div class="boot-choice" hidden><button class="btn primary" data-boot="cloud"></button>
@@ -98,7 +98,9 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
   frame.after(overlay);
   const $ = (s) => overlay.querySelector(s),
     title = $('p'),
-    note = $('small'),
+    note = $('progress + small'),
+    apiNote = $('[data-boot=api]'),
+    activeApi = frame.closest('main')?.querySelector('[data-active-api]'),
     bar = $('progress'),
     buttons = $('.boot-buttons'),
     choice = $('.boot-choice');
@@ -393,6 +395,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     initialized = false;
     readyOnce = false;
     renderer = '';
+    apiNote.hidden = true;
+    if (activeApi) activeApi.hidden = true;
     phase = '';
     lastProgress = 0;
     simple = compat;
@@ -535,9 +539,22 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     }
     if (data.type === 'engine') {
       renderer = data.name === 'WebGPU' ? 'WebGPU' : 'WebGL 2';
-      if (mode === 'webgpu' && renderer === 'WebGL 2') toast('WebGPU no está disponible. Se usará WebGL 2.');
+      let explanation = renderer;
+      if (renderer === 'WebGL 2' && game.gpuBytes) {
+        if (retried) explanation = 'WebGL 2 · WebGPU no pudo iniciar esta partida';
+        else if (!simple) explanation = 'WebGL 2 · El navegador no ofrece WebGPU en esta sesión';
+        else explanation = 'WebGL 2 · Selección manual';
+      }
+      apiNote.textContent = explanation;
+      apiNote.hidden = false;
+      if (activeApi) {
+        activeApi.textContent = renderer;
+        activeApi.title = explanation;
+        activeApi.hidden = false;
+      }
+      if (renderer === 'WebGL 2' && game.gpuBytes && (retried || !simple)) toast(explanation);
       info.report(renderer);
-      note.textContent = renderer;
+      note.textContent = 'Iniciando el motor';
       explainDelay();
     }
     if (data.type === 'phase') {
@@ -553,7 +570,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         bar.removeAttribute('value');
         title.textContent = phase === 'scene' ? 'Abriendo la escena…' : 'Iniciando el motor…';
       }
-      if (buttons.hidden) note.textContent = renderer + (phase === 'scene' ? ' · Esperando la primera imagen' : '');
+      if (buttons.hidden) note.textContent = phase === 'scene' ? 'Esperando la primera imagen' : '';
       explainDelay();
     }
     if (data.type === 'ready') {
