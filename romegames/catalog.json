@@ -60,13 +60,13 @@
     "badges": [],
     "orientation": "landscape",
     "web": "isolated",
-    "cover": "games-web/press-the-button/cover.webp?v=2",
+    "cover": "games-web/press-the-button/cover.webp?v=ede75f21",
     "covers": [
-      "games-web/press-the-button/cover.webp?v=2",
+      "games-web/press-the-button/cover.webp?v=ede75f21",
       "games-web/press-the-button/covers/2.webp",
       "games-web/press-the-button/covers/3.webp"
     ],
-    "icon": "games-web/press-the-button/icon.webp",
+    "icon": "games-web/press-the-button/icon.webp?v=b4d6d877",
     "video": "games-web/press-the-button/video.mp4",
     "silentVersion": 12,
     "assetHash": "28644d72fa8f86586e4b911025c28d7efcef1729b9d780a07feefbcdc61af58c",
