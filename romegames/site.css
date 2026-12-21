@@ -664,7 +664,7 @@ dd {
 .plain h2 {
   margin-bottom: 12px;
 }
-.library {
+section.library {
   margin-top: 26px;
 }
 .author {
