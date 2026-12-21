@@ -2,11 +2,12 @@ import {launchPanel,setupLaunch} from './studio-link.js?v=3';
 import { markedName, nameError } from './accounts.js?v=5';
 import { colors, names, character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
-import { dressing, preview } from './dressing.js?v=8';
-import { friends, strip, profilePage, wireProfile, wirePeople } from './friends.js?v=7';
-import { mailbox, desktopChat } from './bandeja.js?v=4';
+import { dressing, preview } from './dressing.js?v=9';
+import { friends, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=8';
+import { mailbox, desktopChat } from './bandeja.js?v=5';
+import { readAccount } from './lecturas.js?v=1';
 import { request } from './api.js?v=7';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=14';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=15';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -62,7 +63,12 @@ const rel = (id, action) =>
     ['ask', 'accept', 'follow'].includes(action) ? 'primary' : action === 'block' ? 'minor' : '',
   );
 export function socialPages({ main, get, login, toast, reload, refresh, escape: esc, route }) {
-  const api = (op, fields = {}, path = 'social') => request(path, { op, ...fields }, get().token);
+  const api = (op, fields = {}, path = 'social') => {
+    const { token } = get();
+    if (path === 'social' && (op === 'contacts' || op === 'profileContacts'))
+      return readAccount(op, token, () => token === get().token);
+    return request(path, { op, ...fields }, token);
+  };
   const game = (op, fields) => api(op, fields, 'play');
   const error = (e) =>
     nameError(e.code) ||
@@ -211,9 +217,13 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     let html;
     const view = {};
     try {
+      if (['amigos', 'personas'].includes(page) && get().token && !me && social.offline)
+        throw Object.assign(new Error('Sin conexión'), {status: social.retryAt > Date.now() ? 429 : 0});
       html = await content(page, slug, key, me, q, view);
     } catch (e) {
-      html = box(`<p>${error(e)}</p>${nav('inicio', 'Inicio')}`);
+      html = ['amigos', 'personas'].includes(page) && get().token && ![401,403].includes(e.status)
+        ? box(retryContacts(e))
+        : box(`<p>${error(e)}</p>${nav('inicio', 'Inicio')}`);
     }
     if (!valid()) return;
     main.innerHTML = `<div class="social-page stack page-${page}"><h1>${pages[page]}</h1>${html}</div>`;
@@ -248,8 +258,34 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       preview(node('.profile-view'),view.look);
       wireProfile(root,toast,{api,handle,view,valid});
     }
-    if (page === 'amigos' || page === 'personas')
-      wirePeople(root,{api,reload,handle,again,valid,toast});
+    if (page === 'amigos' || page === 'personas') {
+      const filter = wirePeople(root,{api,reload,handle,again,valid,toast});
+      const controls = node('.people-filters');
+      if (page === 'amigos' && controls && me?.handle) {
+        let read = 0;
+        root.refreshContacts = async () => {
+          if (busy || !valid() || !root.isConnected) return;
+          const version = ++read;
+          let next;
+          try {
+            next = await content(page, slug, key, me, q, {});
+          } catch {
+            return; // Mantener el listado visible si falla un refresco en segundo plano.
+          }
+          if (busy || !valid() || !root.isConnected || version !== read || html === next ||
+              node('.people-grid :focus, .blank-state :focus')) return;
+          const temp = document.createElement('template');
+          temp.innerHTML = next;
+          const updated = temp.content.querySelector('.people-filters');
+          if (!updated) return;
+          node('.people-header h2').textContent = temp.content.querySelector('.people-header h2').textContent;
+          while (controls.nextSibling) controls.nextSibling.remove();
+          while (updated.nextSibling) root.append(updated.nextSibling);
+          html = next;
+          filter();
+        };
+      }
+    }
     if (view.bindCommunity) view.bindCommunity(root, { handle, again, valid });
     root.addEventListener('submit', (e) => {
       e.preventDefault();

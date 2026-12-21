@@ -7,16 +7,18 @@
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  background: var(--scene-art) center 42% / cover;
+  background: var(--scene-art) center 48% / cover;
+  image-rendering: pixelated;
   filter: var(--scene-filter);
   opacity: 0.34;
 }
 :root[data-pro-skin='paisaje'] #sidebar::before {
-  background-position: 60% center;
-  opacity: 0.19;
+  background-position: 68% center;
+  opacity: 0.29;
+  mask-image: linear-gradient(#0009, #000 54%, #0007);
 }
 main > .theme-studio {
-  max-width: 1060px;
+  max-width: 1190px;
   --ts-line: #333645;
   --ts-highlight: #9685ff;
   --ts-muted: #b7bace;
@@ -45,8 +47,7 @@ main > .theme-studio {
 .ts-actions,
 .ts-top,
 .ts-bottom,
-.theme-studio button,
-.ts-top span {
+.theme-studio button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -84,7 +85,7 @@ main > .theme-studio {
 }
 .ts-editor {
   display: grid;
-  grid-template-columns: 1.65fr minmax(344px, 1fr);
+  grid-template-columns: 1.8fr minmax(344px, 1fr);
   gap: 18px;
   margin-top: 24px;
 }
@@ -121,15 +122,12 @@ main > .theme-studio {
   z-index: -1;
   filter: none;
 }
-.ts-scene button,
-.ts-top span {
-  background: #0e0a295c;
+.ts-scene button {
+  background: #0c1022ad;
   border: 1px solid #ffffff40;
   backdrop-filter: blur(12px);
   color: white;
   box-shadow: 0 2px 14px #07071312;
-}
-.ts-scene button {
   width: 36px;
   height: 36px;
   padding: 0;
@@ -138,14 +136,6 @@ main > .theme-studio {
 .ts-scene button:hover {
   background: #302663cc;
 }
-.ts-top span {
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 20px;
-  padding: 6px 12px;
-  gap: 7px;
-}
-.ts-top i,
 .ts-swatches i {
   display: block;
   width: 7px;
@@ -330,7 +320,7 @@ main > .theme-studio {
 }
 .ts-cards {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 17px;
   margin: 17px 3px 0;
 }
@@ -368,7 +358,7 @@ main > .theme-studio {
   height: 15px;
   stroke-width: 3;
 }
-dialog:has(.ts-zoom) {
+dialog:has(.ts-zoom, .ts-fitting) {
   width: min(1000px, 94vw);
   max-width: 94vw;
 }
@@ -627,11 +617,11 @@ dialog:has(.ts-zoom) {
 }
 @media (min-width: 1060px) {
   .ts-cards {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
   }
   .ts-cards button {
-    font-size: 14px;
+    font-size: 15px;
   }
 }
 @media (max-width: 760px) {
@@ -670,4 +660,28 @@ dialog:has(.ts-zoom) {
   .ts-actions button {
     font-size: 13px;
   }
+}
+
+.ts-top [data-theme-action='fit'] {
+  width: auto;
+  gap: 7px;
+  padding-inline: 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.ts-fitting .profile-view { overflow: hidden; border-radius: 14px; }
+.ts-fitting .profile-view .turntable { margin: 0; }
+.ts-cards img { aspect-ratio: 16 / 9; }
+.ts-cards button { gap: 7px; }
+.ts-cards button[aria-pressed='true'] { color: var(--skin-highlight); }
+.ts-patterns [data-pattern='paisaje'] span,
+[data-pro-skin='paisaje'] .ts-cover,
+.profile-view[data-pro-skin='paisaje'] .turntable::before,
+.wd .wd-landscape,
+.theme-bgs i { image-rendering: pixelated; }
+.theme-studio[data-pro-skin='paisaje'] .ts-swatches { filter: var(--scene-filter); }
+.theme-studio button:focus-visible { outline: 2px solid #d7d4ff; outline-offset: 4px; }
+@media (max-width: 640px) {
+  .ts-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .ts-top [data-theme-action='fit'] { font-size: 12px; padding-inline: 9px; }
 }

@@ -279,3 +279,12 @@ main > .inicio {
     scrollbar-color: auto !important;
   }
 }
+
+.friend-retry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 12px;
+}
+.friend-retry p { margin: 0; }

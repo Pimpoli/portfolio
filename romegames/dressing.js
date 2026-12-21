@@ -1,4 +1,4 @@
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=1';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=2';
 import {
   baseLook,
   faceNames,
@@ -23,7 +23,7 @@ import {
 import { pose, mixPose } from './motion.js?v=3';
 import { paintItems } from './items.js?v=4';
 import { icon } from './icons.js?v=8';
-import { localLooks, stages } from './local-looks.js?v=3';
+import { localLooks, stages } from './local-looks.js?v=4';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
 const options = {

@@ -1,4 +1,5 @@
-import { landscape, sceneLabels } from './escenas.js?v=2';
+import { currentAvatar } from './appearance.js?v=7';
+import { landscape, sceneLabels, sceneColors } from './escenas.js?v=3';
 import { icon } from './icons.js?v=8';
 
 const palette = {
@@ -77,7 +78,11 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
     /^(\d{1,3})-(\d\d?)-(\d\d)-(rayos|liso|estrellas|paisaje|ondas|cubos|malla|discos)(?:-([a-z]{1,8}))?$/.exec(
       hash || '',
     );
-  const saved = savedTheme();
+  let saved = savedTheme();
+  // Abrir la colección en Órbita sin cambiar la cabecera hasta guardar.
+  try {
+    if (!localStorage.getItem(key)) saved = defaults('rome');
+  } catch {}
   const profileLink = me?.handle ? '#perfil/' + encodeURIComponent(me.userId || me.id) : '#perfil';
   let draft = parts
     ? normalizeTheme({ colors: parts.slice(1, 4).map(Number), pattern: parts[4], scene: parts[5] })
@@ -85,12 +90,12 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
   const button = (action, label, symbol, show = false) =>
     `<button type="button" data-theme-action="${action}" title="${label}" aria-label="${label}">${icon(symbol)}${show ? label : ''}</button>`;
   main.innerHTML = `<section class="theme-studio">
- <div class="ts-heading"><div><h1>Temas</h1><p>${parts ? 'Estás viendo un tema compartido. Guárdalo para usarlo en este navegador.' : 'Personaliza la cabecera y el menú de ROME Games.'}</p></div>
+ <div class="ts-heading"><div><h1>Temas</h1><p>${parts ? 'Estás viendo un tema compartido. Guárdalo para usarlo en este navegador.' : 'Elige un paisaje para tu perfil o personaliza el menú de ROME Games.'}</p></div>
  <div class="ts-actions">${button('share', 'Compartir', 'share', true)}${button('save', 'Guardar tema', 'check', true)}</div></div>
  <div class="ts-editor">
  <div class="ts-scene">
  <div class="ts-cover" aria-hidden="true"></div>
- <div class="ts-top"><span><i></i>Vista previa</span>${button('expand', 'Ampliar diseño', 'expand')}</div>
+ <div class="ts-top">${button('fit', 'Probar con mi avatar', 'user', true)}${button('expand', 'Ampliar diseño', 'expand')}</div>
  <div class="ts-bottom"><div><h2 aria-live="polite"></h2><div class="ts-swatches" aria-hidden="true">${[0, 1, 2, 3, 4].map(() => '<i></i>').join('')}</div></div>
  <div class="ts-actions">${button('prev', 'Tema anterior', 'prev')}${button('next', 'Tema siguiente', 'next')}</div></div>
  </div>
@@ -114,8 +119,8 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
  <div><h2>Tema público del perfil</h2>
  <p data-profile-status>${me?.handle ? 'El diseño se verá detrás de tu avatar y en los detalles de tu perfil.' : 'Crea un perfil para mostrar un tema a quienes te visiten.'}</p></div>
  <div class="ts-actions">${me?.handle ? button('profile', 'Usar en mi perfil', 'check', true) : ''}<a href="${profileLink}">Ver perfil ›</a></div></div>
- <div class="ts-heading ts-collection"><h2>Colección de temas</h2>${button('mix', 'Sorpréndeme', 'dice', true)}</div>
- <div class="ts-cards">${ids.map((k) => `<button type="button" data-theme="${k}"><span><img alt="" width="320" height="180" src="${landscape(k)}"><i>${icon('check')}</i></span>${themes[k][0]}</button>`).join('')}</div>
+ <div class="ts-heading ts-collection"><h2>Paisajes en pixel art</h2>${button('mix', 'Sorpréndeme', 'dice', true)}</div>
+ <div class="ts-cards">${ids.map((k) => `<button type="button" data-theme="${k}"><span><img alt="" width="480" height="270" loading="lazy" decoding="async" src="${landscape(k)}"><i>${icon('check')}</i></span>${themes[k][0]}</button>`).join('')}</div>
  </section>`;
   const root = main.querySelector('.theme-studio');
   const sliders = [...root.querySelectorAll('input')];
@@ -140,11 +145,11 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
       slider.setAttribute('aria-valuetext', label);
       slider.previousElementSibling.value = label;
     });
-    root
-      .querySelectorAll('.ts-swatches i')
-      .forEach(
-        (el, i) => (el.style.background = `hsl(${h + i * 4} ${Math.min(96, s + i * 6)}% ${l + 14 * i}%)`),
-      );
+    const pigments = sceneColors(scene);
+    root.querySelectorAll('.ts-swatches i').forEach((el, i) => {
+      el.style.background = pattern === 'paisaje' ? pigments[i]
+        : `hsl(${h + i * 4} ${Math.min(96, s + i * 6)}% ${l + 14 * i}%)`;
+    });
     root
       .querySelectorAll('[data-theme]')
       .forEach((el) => el.setAttribute('aria-pressed', el.dataset.theme === scene));
@@ -165,7 +170,15 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
   root.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.theme) return select(b.dataset.theme);
+    if (b.dataset.theme) {
+      select(b.dataset.theme);
+      // En pantallas cortas la colección queda por debajo de la vista previa.
+      const scene = root.querySelector('.ts-scene');
+      if (scene.getBoundingClientRect().top < 0) {
+        scene.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+      return;
+    }
     if (b.dataset.pattern) {
       draft.pattern = b.dataset.pattern;
       paint();
@@ -224,6 +237,19 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
         input.value = url;
         input.select();
       }
+    } else if (action === 'fit') {
+      const { preview } = await import('./dressing.js?v=9');
+      if (!root.isConnected || document.querySelector('dialog[open]')) return;
+      dialog(themes[draft.scene][0] + ' · Vista de perfil',
+        '<div class="ts-fitting page-perfil"><div class="profile-view"></div></div>');
+      const holder = document.querySelector('.ts-fitting .profile-view');
+      if (!holder) return;
+      applySkin(draft, holder);
+      const viewer = preview(holder, currentAvatar(me));
+      holder.closest('dialog').addEventListener('close', () => {
+        viewer.dispose();
+        holder.replaceChildren();
+      }, { once: true });
     } else if (action === 'expand') {
       dialog(
         themes[draft.scene][0],

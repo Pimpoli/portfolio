@@ -15,7 +15,7 @@ import {
   resolve,
   fabrics,
 } from './appearance.js?v=7';
-import { sceneLabels, landscape } from './escenas.js?v=2';
+import { sceneLabels, landscape } from './escenas.js?v=3';
 
 const sceneKeys = Object.keys(sceneLabels);
 export function paintStage(el, index) {

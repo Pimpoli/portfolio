@@ -1,14 +1,15 @@
+import { readAccount } from './lecturas.js?v=1';
 import { accountMenu } from './account-menu.js?v=1';
 import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
-import {socialPages} from './social-ui.js?v=17';
+import {socialPages} from './social-ui.js?v=18';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
-import {cloudOn} from './launch.js?v=14';
+import {cloudOn} from './launch.js?v=15';
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=7';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=4';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=5';
 import { paintItems, registerThumbnails } from './items.js?v=4';
-import { proEnabled,initPro,bindChrome,inventoryPrice,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=3';
-import { rooms, takeRoom } from './salas.js?v=3';
+import { proEnabled,initPro,bindChrome,inventoryPrice,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=4';
+import { rooms, takeRoom } from './salas.js?v=4';
 import { icon } from './icons.js?v=8';
 
 browserTheme();
@@ -202,7 +203,7 @@ function home() {
   );
   main.innerHTML = `<div class="inicio">
     <h1>Inicio</h1>
-    <section id="friends-home" aria-label="Amigos"></section>
+    <section id="friends-home" aria-label="Amigos"><h2>Amigos</h2><p role="status">Cargando amigos…</p></section>
     <section class="recs">
       <div class="shelf-head"><h2>Recomendadas para ti</h2></div>
       <div class="grid wide-grid">${picks.slice(0,12).map((g) => tile(g, 'wide')).join('')}</div>
@@ -768,9 +769,44 @@ function counts() {
   balance.querySelector('b').textContent = balance.hidden ? '' : num(me.stars);
   balance.setAttribute('aria-label', balance.hidden ? 'Stars' : `${num(me.stars)} ${me.stars===1?'Star disponible':'Stars disponibles'}. Ver mi saldo`);
 }
+// Al recuperar la conexión solo se sustituye una vista pendiente de contactos.
+async function retryFriends(manual = false) {
+  const retry = main.querySelector('[data-retry-friends]');
+  if (!token || document.hidden || stop || (!manual && modal.open)) return;
+  if (!retry && !social.offline) return;
+  if (retry?.disabled) return;
+  if (Math.max(social.retryAt || 0, Number(retry?.dataset.after || 0)) > Date.now()) {
+    if (manual) toast('Espera un minuto antes de reintentar.');
+    return;
+  }
+  const session = token, view = routeId;
+  if (retry) retry.disabled = true;
+  try {
+    if (social.offline || !social.profile) {
+      initialState = loadState();
+      await initialState;
+    }
+    if (view !== routeId || token !== session || !retry?.isConnected || stop) return;
+    const row = $('#friends-home');
+    if (row) await community.home(row);
+    else await route();
+  } finally {
+    if (retry?.isConnected) retry.disabled = false;
+  }
+}
+main.addEventListener('click', e => {
+  if (e.target.closest('[data-retry-friends]')) void retryFriends(true);
+});
+window.addEventListener('online', () => retryFriends());
+document.addEventListener('visibilitychange', () => retryFriends());
 async function updateCounts(){
+  if (main.querySelector('[data-retry-friends]') || (social.offline && token && !social.profile))
+    return retryFriends();
   const me=social.profile;
   if(document.hidden||!me?.handle||!token)return;
+  const row = $('#friends-home');
+  if (row) void community.home(row);
+  else void $('.page-amigos')?.refreshContacts?.();
   try{
     const state=await request('social',{op:'status'},token);
     if(me===social.profile){
@@ -780,8 +816,6 @@ async function updateCounts(){
      }
      Object.assign(me,state);counts();
      if(state.starStats)updateStars(main,me);
-     const el=$('#friends-home');
-     if(el)community.home(el);
    }
   }catch{}
 }
@@ -807,7 +841,7 @@ function refresh() {
   linkOfficialGroup();
   syncGameMenu();
   if(current && $('.rp-game-time'))playtime($('.rp-game-time'),games,social.profile,current);
-  const display = logged() ? markedName(social.profile?.handle || social.name, social.profile) : 'Invitado';
+  const display = logged() ? markedName(social.profile?.handle || social.name, social.profile) : token && social.offline ? 'Sin conexión' : 'Invitado';
   account.innerHTML = logged()
     ? `<span class="avatar">${face()}</span>`
     : icon('user') + '<span>Entrar</span>';
@@ -817,7 +851,7 @@ function refresh() {
   account.classList.toggle('signed-in', logged());
   $('#start-registration').hidden=logged();
   $('.identity strong').innerHTML = display;
-  $('.side-name small').textContent = social.profile?.handle ? '@'+social.profile.handle : logged() ? 'Mi cuenta' : 'Iniciar sesión';
+  $('.side-name small').textContent = social.profile?.handle ? '@'+social.profile.handle : logged() ? 'Mi cuenta' : token && social.offline ? 'Reconectando…' : 'Iniciar sesión';
   homeRows();
   document.querySelectorAll('[data-face]').forEach((el) => (el.innerHTML = face()));
   document
@@ -841,9 +875,9 @@ function refresh() {
     discover(location.hash.split('/')[1]);
 }
 async function loadState() {
-  const v = ++revision;
+  const v = ++revision, session = token;
   try {
-    const data = await request('state', null, token);
+    const data = await readAccount('state', session, () => v === revision && token === session);
     if (v !== revision) return;
     social = data;
     registerThumbnails(data.creatorItems);
@@ -864,11 +898,13 @@ async function loadState() {
       if (!stop && games.length) void route();
       return;
     }
-    social = { offline: true };
+    // Un corte no cierra la sesión ni borra el perfil de esta cuenta.
+    social = { ...social, offline: true, retryAt: error.status === 429 ? Date.now() + 60000 : 0 };
   }
   refresh();
 }
 function detachAccount() {
+  revision++;
   social = {};
   community.dock?.();
   if (!stop) {
@@ -891,7 +927,9 @@ const enter=async value=>{
   token=value;
   try{sessionStorage.setItem('rg.session',token)}catch{}
   modal.close();
-  await loadState();
+  initialState=loadState();
+  await initialState;
+  if(token!==value)return;
   if(!stop)await route();
   if(logged())toast('Sesión iniciada');
 };
@@ -1418,7 +1456,7 @@ async function route(typing = false) {
   wantSearch = false;
   if(page==='temas'){
     document.title='Temas · ROME Games';
-    const {themePage}=await import('./temas.js?v=2');
+    const {themePage}=await import('./temas.js?v=3');
     await initialState;
     const ownerToken=token;
     if(id===routeId)themePage({main,hash:slug,toast,dialog,me:social.profile,
@@ -1476,7 +1514,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=21');
+    const { mount } = await import('./rome-player.js?v=22');
     if(token)await initialState;
     if(id!==routeId)return;
     const game=current;

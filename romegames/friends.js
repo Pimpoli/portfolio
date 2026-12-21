@@ -9,12 +9,12 @@ import {
   names,
   normalize,
 } from './appearance.js?v=7';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=2';
-import { landscape, sceneLabels } from './escenas.js?v=2';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=3';
+import { landscape, sceneLabels } from './escenas.js?v=3';
 import { icon } from './icons.js?v=8';
 import { paintItems } from './items.js?v=4';
-import { proEnabled, inventoryPrice } from './pro.js?v=3';
-import { localLooks } from './local-looks.js?v=3';
+import { proEnabled, inventoryPrice } from './pro.js?v=4';
+import { localLooks } from './local-looks.js?v=4';
 
 export const face = (p) =>
   `<span class="face-ball ${p.online || p.playing ? 'here' : ''} ${p.playing ? 'in-game' : ''}">${character(p.avatar, true)}</span>`;
@@ -127,12 +127,23 @@ function popover(el, list, games, esc) {
   };
 }
 
+export function retryContacts(error) {
+  const limited = error?.status === 429;
+  const message = limited ? 'Espera un minuto para volver a consultar tus amigos.' : 'No se pudo cargar tu lista de amigos.';
+  return `<div class="friend-retry" role="status"><p>${message}</p>
+    <button type="button" class="btn" data-retry-friends data-after="${limited ? Date.now() + 60000 : 0}">Reintentar</button></div>`;
+}
+
 export async function strip(el, { social, token, games }, esc, api) {
   if (!el) return;
   const me = token && social.profile;
   const add = '<span class="face-ball add-ball" aria-hidden="true">+</span>Añadir amigos';
   const request = (el.requestId || 0) + 1;
   el.requestId = request;
+  if (token && !me && social.offline) {
+    el.innerHTML = '<h2>Amigos</h2>' + retryContacts(social.retryAt > Date.now() ? {status:429} : null);
+    return;
+  }
   if (!me?.handle) {
     el.lastRow = null;
     el.innerHTML = `<h2>Amigos</h2><div class="faces-track">
@@ -155,10 +166,9 @@ export async function strip(el, { social, token, games }, esc, api) {
     el.querySelector('.faces-track').scrollLeft = offset;
     el.lastRow = stamp;
     popover(el, shown, games, esc);
-  } catch {
+  } catch (err) {
     if (el.isConnected && !el.lastRow && el.requestId === request)
-      el.innerHTML =
-        '<h2>Amigos</h2><p>No se pudieron cargar tus contactos. <a href="#amigos">Ver amigos ›</a></p>';
+      el.innerHTML = '<h2>Amigos</h2>' + retryContacts(err);
   }
 }
 
@@ -315,6 +325,7 @@ export function wirePeople(root, { api, reload, handle, again, valid, toast }) {
         }
       });
     };
+  return filter;
 }
 
 const stripSection = (title, content, link = '', extra = '') =>
