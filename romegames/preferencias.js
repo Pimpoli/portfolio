@@ -3,7 +3,7 @@ import { request } from './api.js?v=7';
 import { escapeHtml as esc, markedName } from './accounts.js?v=5';
 import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
-import { modes, preference } from './graphics.js?v=1';
+import { modes, preference } from './graphics.js?v=2';
 import { playtime, proEnabled } from './pro.js?v=5';
 
 function read(key) {

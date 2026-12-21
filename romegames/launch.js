@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from './accounts.js?v=5';
-import { chooseMode, modes, validMode } from './graphics.js?v=1';
+import { appleTouch, chooseMode, modes, validMode, graphicsHistory } from './graphics.js?v=2';
 import { request } from './api.js?v=7';
 import { gameShop } from './game-stars.js?v=1';
 import { costume } from './winter.js?v=3';
@@ -85,6 +85,11 @@ async function previous(id) {
 }
 
 export function launch(frame, game, info, { token, profile, toast, ready, mode, room }, signal) {
+  const history = graphicsHistory(game);
+  const automatic = mode === 'auto';
+  const rescue = frame.parentNode.querySelector('[data-player="compat"]');
+  const check = frame.parentNode.querySelector('[data-picture]');
+  let restartWithGL = false;
   const origin = 'https://rome-' + game.id + '.140-82-29-142.sslip.io';
   const play = (op, extra = {}) =>
     request('play', { op, game: game.id, ...extra }, token, op === 'launch' ? accessRequest.signal : undefined);
@@ -153,7 +158,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (!active || signal.aborted) return;
     active = false;
     clear();
-    location.hash = '#juego/' + (game.gameId || game.id);
+    location.hash = restartWithGL ? '#jugar/' + (game.gameId || game.id) + '/webgl2' : '#juego/' + (game.gameId || game.id);
   }
   function waitForExit() {
     title.textContent = 'Cerrando la partida…';
@@ -163,6 +168,22 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     exitTimer = setTimeout(backToGame, 4200);
   }
   let gracefulExit = false;
+  function useGL() {
+    if (!active || !readyOnce || exitTimer || renderer !== 'WebGPU') return;
+    history.failed('webgpu');
+    restartWithGL = true;
+    if (check) check.hidden = true;
+    if (!gracefulExit) return backToGame();
+    waitForExit();
+    tell('quit');
+  }
+  rescue?.addEventListener('click', useGL, {signal});
+  check?.querySelector('[data-recover]').addEventListener('click', useGL, {signal});
+  check?.querySelector('[data-visible]').addEventListener('click', () => {
+    if (readyOnce && active && renderer === 'WebGPU') history.confirm();
+    check.hidden = true;
+    frame.focus();
+  }, {signal});
   frame.closest('main')?.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
     if (!link || !active || !readyOnce || !gracefulExit ||
@@ -176,6 +197,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     tell('quit');
   }, { signal });
   function clear() {
+    if (check) check.hidden = true;
+    if (rescue) rescue.hidden = true;
     shop?.stop();
     shop = null;
     clearTimers();
@@ -516,7 +539,13 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (data.type === 'failed' && exitTimer) return;
     if (data.type === 'failed') {
       if (!readyOnce && data.reason === 'download') return fail('Se interrumpió la descarga de los archivos del juego.');
-      if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple && mode !== 'webgpu') return start(true, true);
+      if (simple && !data.gpu && (renderer === 'WebGL 2' || data.reason === 'engine')) {
+        history.failed('webgl2');
+        if (automatic && !readyOnce && !retried && game.gpuBytes && navigator.gpu && window.isSecureContext)
+          return start(false, true);
+      }
+      if (data.gpu && !simple) history.failed('webgpu');
+      if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple && (automatic || appleTouch)) return start(true, true);
       if (data.gpu && !simple) {
         if (data.reason === 'device-lost') return fail('El navegador perdió la conexión con la GPU. Vuelve a iniciar el juego.');
         if (data.reason === 'unavailable') return fail('WebGPU no está disponible en esta sesión. Revisa la aceleración gráfica del navegador.');
@@ -527,6 +556,10 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     }
     if (readyOnce) {
       if (data.type === 'graphics' && game.gpuBytes && validMode(data.mode)) {
+        if (appleTouch && data.mode === 'webgpu') {
+          toast('Para comprobar la imagen, elige Probar WebGPU en Opciones para jugar.');
+          return;
+        }
         const saved = chooseMode(data.mode);
         mode = data.mode;
         toast(modes[mode] + (saved ? ' se usará en la próxima partida.' : ' se usará en esta pestaña.'));
@@ -534,6 +567,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       }
       if (data.type === 'fps') {
         lastFrame = performance.now();
+        history.sample(data.value);
         info.fps(data.value);
       }
       if (data.type === 'dressed' && data.count > 0 && !hasOutfit) {
@@ -564,6 +598,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       if (renderer === 'WebGL 2' && game.gpuBytes) {
         if (retried) explanation = 'WebGL 2 · WebGPU no pudo iniciar esta partida';
         else if (!simple) explanation = 'WebGL 2 · El navegador no ofrece WebGPU en esta sesión';
+        else if (automatic) explanation = appleTouch ? 'WebGL 2 · Compatibilidad con iPhone y iPad' : 'WebGL 2 · Selección automática';
         else explanation = 'WebGL 2 · Selección manual';
       }
       apiNote.textContent = explanation;
@@ -597,6 +632,9 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (data.type === 'ready') {
       clearTimers();
       readyOnce = true;
+      const confirmed = history.begin(renderer === 'WebGPU' ? 'webgpu' : 'webgl2');
+      if (rescue) rescue.hidden = renderer !== 'WebGPU';
+      if (check) check.hidden = confirmed;
       overlay.hidden = true;
       bar.value = 100;
       save = {};
@@ -653,6 +691,6 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     { once: true },
   );
   window.addEventListener('pagehide', pauseTime, { signal });
-  start(mode === 'webgl2');
+  start(mode === 'webgl2' || (automatic && history.first() === 'webgl2'));
   return () => Promise.all([pendingTime, saved]);
 }

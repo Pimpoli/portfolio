@@ -1,5 +1,6 @@
 import { escapeHtml as esc } from './accounts.js?v=5';
-import { launch } from './launch.js?v=16';
+import { launch } from './launch.js?v=17';
+import { appleTouch } from './graphics.js?v=2';
 import { icon } from './icons.js?v=8';
 import { vigilar } from './informe.js?v=4';
 
@@ -24,7 +25,10 @@ export async function mount(main, g, options) {
   <div class="actions"><button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
   <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
   <div class="stage rome${movil ? ' phone' : ''}"><iframe title="${esc(g.title)}" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
+  ${appleTouch && g.gpuBytes ? `<div data-picture hidden role="group" aria-label="Comprobar imagen de WebGPU">
+    <span>¿Ves el juego?</span><button data-visible>Sí</button><button data-recover>Pantalla negra · Usar WebGL 2</button></div>` : ''}
   <div class="actions"><button data-player="more" class="square handle" aria-label="Opciones del reproductor" aria-expanded="false" title="Opciones">${icon('menu')}</button>
+  ${g.gpuBytes ? '<button data-player="compat" class="square" title="Reiniciar con WebGL 2" aria-label="Reiniciar con WebGL 2" hidden>GL</button>' : ''}
   <a href="#juego/${g.gameId || g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a>
   ${movil && libre ? `<button data-player="orient" class="square" aria-label="${Modos[Modo]}" title="${Modos[Modo]}">${icon('rotate')}</button>` : ''}
   <button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
@@ -57,7 +61,7 @@ export async function mount(main, g, options) {
   if (!document.querySelector('link[data-player]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './player.css?v=5-meteor4';
+    css.href = './player.css?v=6';
     css.dataset.player = '';
     document.head.append(css);
   }

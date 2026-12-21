@@ -1,13 +1,13 @@
 import { readAccount } from './lecturas.js?v=1';
 import { flushAvatar, avatarState } from './avatar-save.js?v=1';
 import { accountMenu } from './account-menu.js?v=1';
-import { chooseMode, modes, playMode, preference } from './graphics.js?v=1';
+import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
 import {socialPages} from './social-ui.js?v=20';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
 
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=7';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=6';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=7';
 import { paintItems, registerThumbnails } from './items.js?v=4';
 import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=5';
 import { rooms, takeRoom } from './salas.js?v=5';
@@ -934,13 +934,13 @@ window.addEventListener('rome:closeOthers',()=>accountsMenu.clearOthers());
 const community=socialPages({main,get,login,toast,reload:loadState,refresh,escape,route});
 function graphics() {
   const details = {
-    auto: 'Intenta WebGPU y usa WebGL 2 si el navegador o el juego lo necesitan.',
-    webgpu: 'Prefiere WebGPU en los juegos compatibles. Si falla el inicio, se usará WebGL 2.',
+    auto: appleTouch ? 'Empieza con WebGL 2. Si confirmas la imagen de WebGPU, compara los FPS de tus partidas.' : 'Elige según la compatibilidad y los FPS de tus partidas en este dispositivo.',
+    webgpu: appleTouch ? 'Disponible para una sola partida desde Opciones para jugar.' : 'Prefiere WebGPU en los juegos compatibles. Si no arranca, puedes elegir WebGL 2.',
     webgl2: 'Inicia con WebGL 2 incluso si el dispositivo admite WebGPU.',
   };
   dialog('API gráfica', `<p>Elige cómo se abrirán los juegos en este navegador.</p>
     <div class="graphics-options">${Object.entries(modes).map(([id, label]) =>
-      `<button data-act="graphics-save" data-field="${id}" aria-pressed="${preference() === id}">
+      `<button data-act="graphics-save" data-field="${id}" ${appleTouch && id==='webgpu' ? 'disabled' : ''} aria-pressed="${preference() === id}">
         <strong>${label}</strong><span>${details[id]}</span></button>`).join('')}</div>
     ${navigator.gpu ? '' : '<p>Este navegador no ofrece WebGPU en esta sesión.</p>'}`);
 }
@@ -1109,8 +1109,10 @@ function handle(button) {
       break;
     case 'play-options':
       dialog('Opciones para jugar', `<p>${escape(g.title)} · ${size(g)}</p><div class="graphics-options">
-        ${g.gpuBytes?`<a class="btn primary" href="#jugar/${g.gameId || g.id}/webgpu">Jugar con WebGPU</a>`:''}
+        ${g.gpuBytes && !appleTouch?`<a class="btn primary" href="#jugar/${g.gameId || g.id}/webgpu">Jugar con WebGPU</a>`:''}
         <a class="btn primary" href="#jugar/${g.gameId || g.id}/webgl2">Jugar con WebGL 2</a>
+        ${g.gpuBytes && appleTouch && navigator.gpu ? `<a class="btn" href="#jugar/${g.gameId || g.id}/webgpu">Probar WebGPU esta vez</a>
+          <small>WebGPU puede mostrar una pantalla negra en iPhone y iPad. Recomendamos WebGL 2.</small>` : ''}
         <button data-act="graphics">API gráfica · ${modes[preference()]}</button>
         ${proEnabled('servers')?`<a class="btn" href="#juego/${g.gameId||g.id}/servidores">Ver servidores y amigos</a>`:''}
         <a class="btn" href="#partida/${g.id}">Mi partida</a></div>`);
@@ -1514,7 +1516,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=23');
+    const { mount } = await import('./rome-player.js?v=24');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;

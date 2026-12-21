@@ -1,3 +1,33 @@
+.stage [data-picture][hidden], .stage [data-player="compat"][hidden] { display: none; }
+.stage [data-picture]:not([hidden]) {
+  position: absolute;
+  z-index: 6;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: white;
+  background: #171724f5;
+  border: 1px solid #ffffff36;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.stage [data-picture] button {
+  border: 0;
+  padding: 8px 14px;
+  min-height: 44px;
+  border-radius: 9px;
+  color: white;
+  background: #38384e;
+}
+.stage [data-picture] [data-recover] { background: #5740d4; }
 .stage.phone iframe {
   display: block;
   touch-action: none;
