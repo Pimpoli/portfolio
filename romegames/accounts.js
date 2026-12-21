@@ -2,6 +2,7 @@ import { request, application } from './api.js?v=7';
 import { icon } from './icons.js?v=8';
 import { baseLook, character } from './appearance.js?v=7';
 import { authWall } from './auth-wall.js?v=1';
+import { wantsRemember, chooseRemember } from './sesion.js?v=1';
 export const escapeHtml = (s) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -78,6 +79,8 @@ const credentials = (
 const otpField = `<label class="auth-field auth-otp">Código de verificación
 <input name="otp" autocomplete="one-time-code" required autocapitalize="off" maxlength="32" spellcheck="false" placeholder="6 cifras o código de respaldo">
 <small>Usa tu aplicación autenticadora o uno de tus códigos de respaldo de un solo uso.</small></label>`;
+const rememberField = () => `<label class="auth-remember"><input type="checkbox" data-remember ${wantsRemember() ? 'checked' : ''}>
+<span>Recordarme en este dispositivo<small>Quita la marca si el equipo es compartido o prestado.</small></span></label>`;
 const modes = {
   login: 'Inicia sesión en ROME',
   signup: '¡Regístrate y diviértete!',
@@ -221,7 +224,7 @@ export function access({ modal, dialog, get, enter, toast }) {
     <button data-act="close" class="auth-close" aria-label="Cerrar">${icon('close')}</button></div></div>
     <div class="auth-center">${register ? wordmark : ''}
     <div class="auth-card"><h1>${title}</h1>
-    <form method="post" data-access="${mode}">${form}
+    <form method="post" data-access="${mode}">${form}${security ? '' : rememberField()}
     <p role="alert" hidden></p><button type="submit" class="auth-submit">${cta}</button></form>
     ${extras}</div>
     ${register ? '<div class="auth-platforms"><b>Juega desde el navegador</b><div><span>PC</span><span>Móvil</span><span>Tableta</span></div></div>' : ''}
@@ -231,6 +234,8 @@ export function access({ modal, dialog, get, enter, toast }) {
     const error = box.querySelector('[role=alert]');
     const formElement = box.querySelector('[data-access]');
     const { invite } = formElement.elements;
+    // Vale para cualquier forma de entrar desde esta página, también Discord y el código rápido.
+    formElement.querySelector('[data-remember]')?.addEventListener('change', (e) => chooseRemember(e.target.checked));
     const check = register ? registrationTools(formElement) : null;
     const showError = (message) => {
       error.textContent = message;
@@ -283,6 +288,8 @@ export function access({ modal, dialog, get, enter, toast }) {
       const b = box.querySelector('.auth-submit');
       b.disabled = true;
       try {
+        const remember = wantsRemember();
+        if (['login', 'signup', 'reset', 'google'].includes(data.op)) data.remember = remember;
         const response = await request('auth', data, data.op === 'email' ? get().token : null);
         if (response.needsOtp && ['login', 'reset'].includes(data.op)) {
           if (!formElement.elements.otp) b.insertAdjacentHTML('beforebegin', otpField);
@@ -300,7 +307,7 @@ export function access({ modal, dialog, get, enter, toast }) {
               () => toast('Puedes elegir R6 desde el editor de avatar.'),
             );
           }
-          await enter(response.token);
+          await enter(response.token, remember);
           if (response.recovery)
             dialog(
               'Guarda este código',

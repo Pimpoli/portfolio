@@ -68,7 +68,7 @@ async function studioConnection(root, get, justApproved = false) {
   if (!justApproved) await sync('status');
 }
 
-export function studioPage({ main, get, login, slug, valid }) {
+export async function studioPage({ main, get, login, slug, valid }) {
   const { token, social } = get(),
     me = social.profile;
   const code = /^[A-HJ-NP-Z2-9]{8}$/.test(slug) ? slug : '';
@@ -103,11 +103,19 @@ ${content}</div></section>`;
     };
     return;
   }
+  // Un Studio o un servicio anteriores no lo indican y mantienen el acceso de 8 horas.
+  render('<h1>Comprobando el código…</h1>');
+  let info = {};
+  try {
+    info = await request('studio', { op: 'look', code }, token);
+  } catch {}
+  if (!valid() || get().token !== token) return;
+  const remember = info.remember === true;
   render(`<h1>¿Conectar ROME Studio?</h1>${account(me)}
 <p>Comprueba el código en tu editor. Caduca en 3 minutos. Si alguien te lo envió, cancela.</p>
 <output aria-label="Código">${code.slice(0, 4)} ${code.slice(4)}</output>
-<p>Durante un máximo de <strong>8 horas</strong>, Studio podrá usar tu perfil público y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión.</p>
-<p>Podrá crear, descargar y actualizar <strong>proyectos privados</strong> en la nube y gestionar quién edita los tuyos. Esta conexión sustituye a la anterior.</p>
+<p>${remember ? '<strong>Studio recordará esta cuenta</strong> en ese equipo hasta que cierres la sesión o pasen 60 días sin usarla. ' : 'Durante un máximo de <strong>8 horas</strong>, '}Studio podrá usar tu perfil público y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión.</p>
+<p>Podrá crear, descargar y actualizar <strong>proyectos privados</strong> en la nube y gestionar quién edita los tuyos.${remember ? ' Puedes desconectarlo desde Configuración → Seguridad.' : ' Esta conexión sustituye a la anterior.'}</p>
 <label><input type="checkbox">El código coincide y autorizo este acceso</label>
 <p role="alert"></p><div class="cluster"><button class="btn" data-deny>Cancelar</button><button class="btn primary" disabled data-accept>Conectar Studio</button></div>`);
   const check = main.querySelector('.studio-pair input'),
@@ -120,7 +128,7 @@ ${content}</div></section>`;
     if ((approve && !check.checked) || get().token !== token || !valid()) return;
     accept.disabled = deny.disabled = check.disabled = true;
     try {
-      await request('studio', { op: approve ? 'approve' : 'deny', confirmed: true, code }, token);
+      await request('studio', { op: approve ? 'approve' : 'deny', confirmed: true, code, remember }, token);
       if (!valid() || get().token !== token) return;
       history.replaceState(null, '', location.pathname + location.search + '#studio');
       render(

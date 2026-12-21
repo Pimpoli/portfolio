@@ -1,13 +1,14 @@
 import { readAccount } from './lecturas.js?v=1';
 import { flushAvatar, avatarState } from './avatar-save.js?v=1';
-import { accountMenu } from './account-menu.js?v=1';
+import { accountMenu } from './account-menu.js?v=2';
+import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
 import {socialPages} from './social-ui.js?v=22';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
 
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=7';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=8';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=9';
 import { paintItems, registerThumbnails } from './items.js?v=4';
 import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=5';
 import { rooms, takeRoom } from './salas.js?v=5';
@@ -904,14 +905,12 @@ function detachAccount() {
 }
 function clearSession() {
   accountsMenu.forget();
+  dropSession(token);
   token = '';
   detachAccount();
-  try {
-    sessionStorage.removeItem('rg.session');
-  } catch {}
 }
 const get=()=>({token,social,games});
-const enter=async value=>{
+const enter=async (value,remember)=>{
   accountsMenu.remember();
   if(token && token!==value) {
     const previous = token;
@@ -920,7 +919,7 @@ const enter=async value=>{
     detachAccount();
   }
   token=value;
-  try{sessionStorage.setItem('rg.session',token)}catch{}
+  saveSession(token,remember);
   modal.close();
   initialState=loadState();
   await initialState;
@@ -949,7 +948,7 @@ function privacy() {
   dialog(
     'Tus datos',
     `<p>Los récords, las insignias y los juegos recientes se guardan en este dispositivo. Jugar no requiere cuenta.</p>
-    <p>Guardamos el identificador y nombre de tu cuenta, tu perfil, relaciones, actividad en grupos y preferencias. Las cuentas de ROME guardan una huella de la contraseña y, si lo vinculas, un correo verificado. Cuando inicias sesión, las partidas compatibles se guardan en el navegador y en tu cuenta. Puedes desactivar la copia en la nube por juego. La sesión dura hasta 7 días o hasta cerrar la pestaña.</p>
+    <p>Guardamos el identificador y nombre de tu cuenta, tu perfil, relaciones, actividad en grupos y preferencias. Las cuentas de ROME guardan una huella de la contraseña y, si lo vinculas, un correo verificado. Cuando inicias sesión, las partidas compatibles se guardan en el navegador y en tu cuenta. Puedes desactivar la copia en la nube por juego. Si eliges «Recordarme», la llave de tu sesión se guarda en este navegador, se renueva al visitarnos y caduca tras 60 días sin entrar o a los 180 días. Sin esa opción termina al cerrar la pestaña. Guardamos el tipo de navegador y la última visita de cada sesión para que puedas cerrarlas desde Seguridad.</p>
     <p>Tu navegador guarda el tiempo total y el desglose de los últimos 90 días. El total de tu cuenta en ROME Games se conserva por separado. Puedes borrar o desactivar el registro local en Configuración, en Herramientas. Si te unes a una sala se muestra tu avatar, nombre y reacciones a quienes pueden verla.</p>
     <p>El inventario, las Stars y los conjuntos se guardan en tu cuenta. Para repartir Stars entre jugadores y creadores, el servidor contabiliza el tiempo de juego por cuenta y juego. El chat entre amigos y la visibilidad de tu actividad son opcionales. Conservamos los mensajes hasta 30 días. Si denuncias un mensaje, se guarda una copia en la denuncia. Puedes configurar quién puede verte conectado, unirse a ti o chatear contigo en Configuración → Privacidad.</p>
     <p>Al jugar un rato se envía una sola vez, sin cuenta ni IP: el juego, los FPS medios y los más bajos, la resolución de la pantalla y si es un móvil. Sirve para saber en qué aparatos va lento. No se envía nada si tu navegador pide no ser rastreado. El botón Informe del reproductor solo copia el texto: tú decides si lo mandas.</p>
@@ -1143,7 +1142,7 @@ function handle(button) {
       privacy();
       break;
     case 'pair':
-      import('./pair.js?v=2').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
+      import('./pair.js?v=3').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
       break;
     case 'settings':
       $('#settings').hidden = !$('#settings').hidden;
@@ -1176,7 +1175,8 @@ function handle(button) {
       else login();
       break;
     case 'account':
-      if (!logged()) login();
+      if (!token && button.matches('.identity, #account')) accountsMenu.toggle(button);
+      else if (!logged()) login();
       else if (button.matches('.identity, #account')) accountsMenu.toggle(button);
       else
         dialog(
@@ -1253,8 +1253,9 @@ modal.addEventListener('submit', (event) => {
   event.preventDefault();
   const code = $('#code input').value.trim();
   perform(async () => {
-    const auth = await request('login', { code });
-    await enter(auth.token);
+    const remember = wantsRemember();
+    const auth = await request('login', { code, remember });
+    await enter(auth.token, remember);
   });
 });
 modal.addEventListener('close',()=>{
@@ -1481,9 +1482,15 @@ async function route(typing = false) {
     if(id===routeId) return portalAccount({page,slug,key,main,get,login,toast,dialog,refresh,route,loadState,valid:()=>id===routeId});
     return;
   }
+  if (page === 'entrar') {
+    document.title='Inicio de sesión rápido · ROME Games';
+    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=3')]);
+    if(id===routeId)confirmPage({main,get,login,slug,valid:()=>id===routeId});
+    return;
+  }
   if (page === 'studio') {
     document.title='Conectar ROME Studio · ROME Games';
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=3')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=4')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
@@ -1566,7 +1573,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload();
 });
 try {
-  token = sessionStorage.getItem('rg.session') || '';
+  token = openSession();
   const message = sessionStorage.getItem('rg.message');
   if (message) {
     toast(message);
@@ -1574,6 +1581,16 @@ try {
   }
 } catch {}
 let initialState=loadState();
+watchSession(() => token, {
+  closed() {
+    clearSession();
+    initialState = loadState();
+    if (!stop) void initialState.then(() => route());
+  },
+  opened() {
+    if (!stop) location.reload();
+  },
+});
 const recovery=location.hash.match(/^#(verificar|restablecer)\/([a-zA-Z0-9_-]{43})$/);
 if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {

@@ -2,6 +2,7 @@ import { request } from './api.js?v=7';
 import { character } from './appearance.js?v=7';
 import { markedName } from './accounts.js?v=5';
 import { icon } from './icons.js?v=8';
+import { readAccounts, saveAccounts, remembered } from './sesion.js?v=1';
 
 const plus = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
 const exit = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>';
@@ -28,10 +29,19 @@ function identity(profile, active) {
 }
 
 export function accountMenu({ get, login, enter, toast }) {
-  const sessions = new Map();
+  const sessions = new Map(readAccounts());
   let opened;
 
+  // Otra pestaña puede haber añadido o cerrado cuentas.
+  function sync() {
+    const saved = readAccounts();
+    for (const key of sessions.keys())
+      if (key !== get().token && remembered(key) && !saved.some((row) => row[0] === key)) sessions.delete(key);
+    for (const [key, profile] of saved) sessions.set(key, profile);
+  }
+
   function remember() {
+    sync();
     const { token, social } = get();
     const current = card(social?.profile);
     if (!token || !current || social.offline) return;
@@ -39,16 +49,21 @@ export function accountMenu({ get, login, enter, toast }) {
       if (key === token || same(current, profile)) sessions.delete(key);
     }
     sessions.set(token, current);
+    saveAccounts(sessions);
   }
 
   function forget() {
+    sync();
     sessions.delete(get().token);
+    saveAccounts(sessions);
     close();
   }
 
   function clearOthers() {
+    sync();
     const current = get().token;
     for (const key of sessions.keys()) if (key !== current) sessions.delete(key);
+    saveAccounts(sessions);
     close();
   }
 
@@ -70,7 +85,8 @@ export function accountMenu({ get, login, enter, toast }) {
     if (closing) return;
     const current = get().token;
     remember();
-    if (!current || !sessions.has(current)) return login();
+    const guest = !current && sessions.size > 0;
+    if (!guest && !sessions.has(current)) return login();
     if (!anchor?.isConnected) return;
 
     // Cada botón se asocia en memoria. No se escribe ningún token en el HTML.
@@ -81,18 +97,18 @@ export function accountMenu({ get, login, enter, toast }) {
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Cambiar de cuenta');
     menu.innerHTML = `
-      <div class="am-person am-current">${identity(sessions.get(current), true)}</div>
+      ${guest ? '<small class="am-help">Elige una cuenta para entrar.</small>' : `<div class="am-person am-current">${identity(sessions.get(current), true)}</div>`}
       <div class="am-accounts"></div>
       <button type="button" data-add-account>${plus}Añadir cuenta</button>
-      <small class="am-help">Las cuentas adicionales se recuerdan hasta recargar o cerrar esta pestaña.</small>
+      <small class="am-help">Se recuerdan las cuentas en las que elegiste «Recordarme».</small>
       <small class="am-message" role="status"></small>
-      <hr>
+      ${guest ? '' : `<hr>
       <a href="#perfil">${icon('user')}Mi perfil</a>
       <a href="#avatar">${icon('inventory')}Editar avatar</a>
       <a href="#biblioteca">${icon('library')}Mis juegos</a>
       <a href="#configuracion">${icon('settings')}Configuración</a>
       <hr>
-      <button type="button" data-act="logout">${exit}Cerrar sesión</button>`;
+      <button type="button" data-act="logout">${exit}Cerrar sesión</button>`}`;
     const list = menu.querySelector('.am-accounts');
     const message = menu.querySelector('.am-message');
     const controls = () => Array.from(menu.querySelectorAll('a, button'));
@@ -161,6 +177,7 @@ export function accountMenu({ get, login, enter, toast }) {
       const valid = () => !signal.aborted && current === get().token && sessions.has(key);
       const invalid = () => {
         sessions.delete(key);
+        saveAccounts(sessions);
         button.remove();
         message.textContent = 'La sesión caducó. Añade la cuenta para volver a entrar.';
         menu.querySelector('[data-add-account]').focus();
