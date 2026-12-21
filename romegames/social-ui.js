@@ -158,7 +158,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=6');
+      const { communityPage } = await import('./comunidades.js?v=7');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
