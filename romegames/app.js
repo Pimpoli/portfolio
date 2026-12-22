@@ -3,7 +3,7 @@ import { flushAvatar, avatarState } from './avatar-save.js?v=2';
 import { accountMenu } from './account-menu.js?v=3';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=26';
+import {socialPages} from './social-ui.js?v=27';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=6';
 
@@ -1665,7 +1665,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=25');
+    const { mount } = await import('./rome-player.js?v=26');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;
@@ -1738,7 +1738,7 @@ if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
   // Si la primera lectura falla durante una publicación, reintentar sin la caché.
   const readCatalog=async reload=>{
-    const response=await fetch('./catalog.json?v=32-dual',{cache:reload?'reload':'default'});
+    const response=await fetch('./catalog.json?v=33',{cache:reload?'reload':'default'});
     if(!response.ok)throw new Error('Catálogo no disponible');
     const list=await response.json();
     if(!Array.isArray(list))throw new Error('Formato de catálogo incorrecto');

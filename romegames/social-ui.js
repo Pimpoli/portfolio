@@ -9,7 +9,7 @@ import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas
 import { mailbox, desktopChat } from './bandeja.js?v=8';
 import { readAccount } from './lecturas.js?v=2';
 import { request } from './api.js?v=10';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=18';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=19';
 
 const pages = {
   amigos: 'Mis amistades',
