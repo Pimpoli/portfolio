@@ -1,4 +1,4 @@
-import { markedName, escapeHtml } from './accounts.js?v=22';
+import { markedName, escapeHtml } from './accounts.js?v=23';
 import {
   character,
   creatorSku,
@@ -6,15 +6,15 @@ import {
   items,
   names,
   normalize,
-} from './appearance.js?v=21';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=21';
+} from './appearance.js?v=22';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=22';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { icon } from './icons.js?v=9';
 import { imageUrl } from './comunidad-comun.js?v=4';
 import { imagen, fondo } from './imagen.js?v=2';
-import { paintItems } from './items.js?v=21';
-import { proEnabled, inventoryPrice } from './pro.js?v=23';
-import { localLooks } from './local-looks.js?v=18';
+import { paintItems } from './items.js?v=22';
+import { proEnabled, inventoryPrice } from './pro.js?v=24';
+import { localLooks } from './local-looks.js?v=19';
 
 export function presenceKind(p) {
   if (!p) return '';
@@ -405,8 +405,8 @@ function outfit(look, catalog, esc) {
       ),
     );
   if (!v.jacket && !v.custom?.jacket)
-    pieces.push(tile(character(bare, false, 'jacket'), 'Camiseta · ' + names[v.suit]));
-  if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), 'Pantalón · ' + names[v.legs]));
+    pieces.push(tile(character(bare, false, 'jacket'), 'Camiseta' + (v.tints?.suit ? '' : ' · ' + names[v.suit])));
+  if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), 'Pantalón' + (v.tints?.legs ? '' : ' · ' + names[v.legs])));
   pieces.push(tile(character(bare), 'Clásico R' + v.rig));
   const moves = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
   pieces.push(
@@ -487,11 +487,11 @@ function themePicker(p, me) {
           .join('')}
       </select></label>
     </div>
-    <fieldset class="theme-bgs"><legend>Fondo del avatar</legend>
+    <fieldset class="theme-bgs"><legend>Fondo del Personaje</legend>
       <div>${radio('cover', { theme: 'Del tema', ...sceneLabels, ...covers })}</div>
     </fieldset>
     <fieldset class="theme-rings"><legend>Marco de perfil</legend><div>${radio('frame', frames)}</div></fieldset>
-    <label class="theme-zoom">Zoom del avatar <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
+    <label class="theme-zoom">Zoom del Personaje <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
     <label class="theme-seen"><input type="checkbox" name="seen" ${me.showOnline && p.shareLastSeen ? 'checked' : ''} ${me.showOnline ? '' : 'disabled'}>
       Mostrar mi última conexión a quienes pueden ver mi estado</label>
     <small><a href="#configuracion/privacidad/visibilidad">${me.showOnline ? 'Elegir quién puede ver mi actividad' : 'Activar mi estado en línea'}</a></small>
@@ -769,7 +769,7 @@ export async function profilePage({
   }
   const playing = games.find((g) => g.id === p.playing);
   const actions = own
-    ? editTheme + nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
+    ? editTheme + nav('editar', 'Editar perfil') + nav('avatar', 'Editar Personaje')
     : !me?.handle
       ? editPrompt()
       : p.friend
@@ -788,7 +788,7 @@ export async function profilePage({
   const link = `<button type="button" data-copy-profile="${profile(p)}">Copiar enlace</button>`;
   const quickTry = !own && me?.handle && !p.friend && !p.received && !p.sent;
   const tryOn = enhanced
-    ? '<button type="button" class="btn" data-profile-try title="Probar este atuendo sin cambiar tu avatar público">Probar en Sandbox</button>'
+    ? '<button type="button" class="btn" data-profile-try title="Probar este atuendo sin cambiar tu Personaje público">Probar en Sandbox</button>'
     : '';
   const extra = own
     ? nav('inventario', enhanced ? 'Inventario · ' + inventoryPrice(me) + ' ★' : 'Inventario') +
@@ -911,7 +911,7 @@ export function wireProfile(root, toast, context) {
   if (gift)
     gift.onclick = async () => {
       more.open = false;
-      const { regalar } = await import('./regalos.js?v=8');
+      const { regalar } = await import('./regalos.js?v=9');
       void regalar(context.view.person, { api: context.api, get: context.get, refresh: context.refresh, alMandar: () => toast('Regalo enviado. Sale en su chat.') });
     };
   root.querySelector('[data-copy-profile]').onclick = async (e) => {

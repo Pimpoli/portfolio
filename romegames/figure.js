@@ -1,10 +1,10 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=17';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=18';
 import { atelier, tint, hairstyle } from './atelier.js?v=9';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=21';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=22';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=21';
+import { attachCreator, disposeItems } from './items.js?v=22';
 import { zonas, zoneColors, wornPieces } from './zonas.js?v=13';
 import { flatten, outline } from './plano.js?v=1';
 import { bulto, cintura, copete, hombro, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=13';

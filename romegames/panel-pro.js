@@ -1,5 +1,5 @@
-import { escapeHtml as esc } from './accounts.js?v=22';
-import { character, baseLook, equip, equippedItem, items } from './appearance.js?v=21';
+import { escapeHtml as esc } from './accounts.js?v=23';
+import { character, baseLook, equip, equippedItem, items } from './appearance.js?v=22';
 
 export const starsText = (amount) =>
   Number.isSafeInteger(amount)

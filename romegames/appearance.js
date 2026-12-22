@@ -15,6 +15,15 @@ export const colors = [
   '#cab3ff',
   '#c12340',
 ];
+// El color de una comunidad o de un rol: el numero de la paleta, o uno libre desde 0x1000000
+export const tinta = (n) => (n >= 0x1000000 ? '#' + (n - 0x1000000).toString(16).padStart(6, '0') : colors[n] || colors[0]);
+export const deTinta = (color) => (colors.includes(color) ? colors.indexOf(color) : 0x1000000 + parseInt(color.slice(1), 16));
+// Los muy oscuros se aclaran para que el nombre se lea
+export function legible(color) {
+  const luz = (c) => c.slice(1).match(/../g).reduce((n, x, i) => n + parseInt(x, 16) * [0.3, 0.59, 0.11][i], 0);
+  while (luz(color) < 110) color = claro(color, 0.15);
+  return color;
+}
 export const names = [
   'Violeta',
   'Turquesa',
@@ -180,6 +189,7 @@ export const attachmentSlots = ['cap','hat','hair','glasses','neck','shoulder','
 export const wearLimits = { cap:3, hair:2 };
 export const maxAccessories = 10;
 const tintSlots = [...Object.keys(slots), 'hair'];
+export const libres = ['suit','legs','accent'];
 const colorValue = c => typeof c === 'string' && /^#[\da-f]{6}$/i.test(c);
 export function attachmentCount(v) {
   return attachmentSlots.filter(s => v[s] || v.custom?.[s]).length + (v.extraWear?.length || 0);
@@ -203,6 +213,7 @@ function addDetails(look,data) {
       count[key]++;
     }
   }
+  for (const k of libres) if (colorValue(data?.tints?.[k])) (look.tints ??= {})[k]=data.tints[k];
   for (const sku of [...[...tintSlots,'hat'].filter(k=>look[k] && (k!=='hat' || zonas['hat'+look.hat])).map(k=>k+look[k]),...(look.extraWear||[])]) {
     const color=data?.tints?.[sku];
     if (colorValue(color)) (look.tints ??= {})[sku]=color;
@@ -243,7 +254,7 @@ export function currentAvatar(profile) {
 }
 export function resolve(avatar) {
   const v = normalize(avatar);
-  for (const k of ['skin', 'suit', 'accent', 'legs']) v[k] = (k === 'skin' ? skins : colors)[v[k]];
+  for (const k of ['skin', 'suit', 'accent', 'legs']) v[k] = v.tints?.[k] || (k === 'skin' ? skins : colors)[v[k]];
   return v;
 }
 export function gameAvatar(profile) {
@@ -1215,7 +1226,7 @@ export function character(avatar, crop = false, part = '') {
   }
   const view = standalone?.[0] || framing();
   const transform = `translate(110 ${pivot}) scale(${width / 100} ${height / 100}) translate(-110 ${-pivot})`;
-  return `<svg class="character" role="img" aria-label="Avatar ${'Clásico'} R${rig}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
+  return `<svg class="character" role="img" aria-label="Personaje ${'Clásico'} R${rig}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
   <defs><linearGradient id="${id}" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#170932" stop-opacity=".19"/></linearGradient></defs>
   ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${270}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${tail}${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}${dedos}</g></g>`}</svg>`;
 }

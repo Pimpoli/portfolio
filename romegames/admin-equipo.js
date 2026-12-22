@@ -1,4 +1,4 @@
-import { esc, icon, chip, boton, nombre, cara, fecha, ventana, motivo, Niveles, Permisos, quien as firma } from './admin-comun.js?v=17';
+import { esc, icon, chip, boton, nombre, cara, fecha, ventana, motivo, Niveles, Permisos, quien as firma } from './admin-comun.js?v=18';
 
 export const mostrar = (ctx) => (ctx.parte === 'registro' ? registro(ctx) : equipo(ctx));
 

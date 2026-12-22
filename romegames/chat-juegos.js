@@ -1,7 +1,7 @@
-import { escapeHtml as esc } from './accounts.js?v=22';
+import { escapeHtml as esc } from './accounts.js?v=23';
 import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
-import { servidor, ventana } from './chat-comun.js?v=8';
+import { servidor, ventana } from './chat-comun.js?v=9';
 
 const pagina = (g) => '#juego/' + (g.gameId || g.id);
 const jugar = (g) => '#jugar/' + (g.gameId || g.id);

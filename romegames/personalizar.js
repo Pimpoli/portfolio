@@ -14,8 +14,8 @@ import {
   creatorSku,
   resolve,
   fabrics,
-} from './appearance.js?v=21';
-import { zonas, zoneKey, zoneColors, conGorro } from './zonas.js?v=13';
+} from './appearance.js?v=22';
+import { zonas, zoneKey, zoneColors, conGorro, sinTinte } from './zonas.js?v=13';
 import { sceneLabels, landscape } from './escenas.js?v=3';
 
 const sceneKeys = Object.keys(sceneLabels);
@@ -68,68 +68,74 @@ export function wear(v, i, remove = false, warn = () => {}) {
   warn('Ya llevas diez accesorios. Quita uno para añadir otro.');
   return null;
 }
+const pelos = (v) => ['hair' + v.hair, ...(v.extraWear || []).filter((k) => k.startsWith('hair'))].filter((k) => k !== 'hair0');
 export function dye(v, id, color) {
   if (color && !/^#[a-f0-9]{6}$/i.test(color)) return v;
+  if (id === 'pelo' && !color) return normalize({ ...v, tints: sinTinte(v.tints) });
   const body = id === 'all' || Object.hasOwn(bodyParts, id);
   const key = body ? 'bodyColors' : 'tints';
   const values = { ...v[key] };
-  for (const part of id === 'all' ? Object.keys(bodyParts) : [id]) {
+  for (const part of id === 'all' ? Object.keys(bodyParts) : id === 'pelo' ? pelos(v) : [id]) {
     if (color) values[part] = color;
     else delete values[part];
   }
   return normalize({ ...v, [key]: values });
 }
-function selector(id, color, label, modified) {
-  return `<div class="wd-dye">
- <label><input type="color" aria-label="Color de ${label}" data-dye="${id}" value="${color}"><span>${modified ? 'Cambiar' : 'Elegir'} color</span></label>
- <input type="text" aria-label="Código hexadecimal de ${label}" maxlength="7" pattern="#?[0-9a-fA-F]{6}" value="${color.toUpperCase()}" data-hex="${id}" spellcheck="false" autocomplete="off">
- <button type="button" data-fit="natural-${id}" ${modified ? '' : 'disabled'}>Restablecer</button></div>`;
+// Los colores que se pueden cambiar de una pieza, uno por parte
+export function tonos(v, i) {
+  if (!canTint(i) || !equippedItem(v, i)) return [];
+  if (zonas[i.sku]) {
+    const now = zoneColors(resolve(v), i.sku, hairColors[v.hairColor]);
+    return zonas[i.sku].map(([nombre], n) => {
+      const id = zoneKey(i.sku, n + 1);
+      return { id, nombre, color: now[nombre], puesto: !!v.tints?.[id] };
+    });
+  }
+  const f = fabrics(resolve(v));
+  const puesto = v.tints?.[i.sku];
+  const color = puesto || { hair: hairColors[v.hairColor], jacket: f.shirt, pants: f.trousers }[i.slot] || resolve(v).accent;
+  return [{ id: i.sku, nombre: 'Color', color, puesto: !!puesto }];
+}
+// Abre la rueda. Lo lee dressing.js por los data-
+export const tono = (c, label) =>
+  `<button type="button" class="wd-tono" data-tono="${c.id}" data-nombre="${c.nombre}" data-color="${c.color}" ${c.puesto ? 'data-puesto' : ''} style="--tone:${c.color}" aria-label="Cambiar color: ${label}"><i></i>${c.nombre}</button>`;
+
+const partes = { all: 'Todo el cuerpo', ...bodyParts };
+export function colorCuerpo(v, part) {
+  return v.bodyColors?.[part === 'all' ? 'head' : part] || skins[v.skin];
 }
 export function skinPanel(v, part) {
-  const parts = { all: 'Todo el cuerpo', ...bodyParts };
   const color = (k) => v.bodyColors?.[k] || skins[v.skin];
-  const active = color(part);
   const mixed = part === 'all' && new Set(Object.keys(bodyParts).map(color)).size > 1;
   const pick = (k, caption) =>
-    `<button type="button" data-fit="part-${k}" data-limb="${k}" aria-label="${parts[k]}" title="${parts[k]}" aria-pressed="${part === k}" style="--tone:${color(k)}">${caption ? parts[k] : ''}</button>`;
+    `<button type="button" data-fit="part-${k}" data-limb="${k}" aria-label="${partes[k]}" title="${partes[k]}" aria-pressed="${part === k}" style="--tone:${color(k)}">${caption ? partes[k] : ''}</button>`;
+  const puesto = part === 'all' ? v.bodyColors : v.bodyColors?.[part];
   return `<section class="wd-body-colors">
  <div class="wd-anatomy"><div class="wd-bodymap">${Object.keys(bodyParts)
    .map((k) => pick(k, false))
    .join('')}</div>${pick('all', true)}</div>
- <div class="wd-paints"><h2>${parts[part]}</h2>
+ <div class="wd-paints">
+ <div class="wd-row"><h2>${partes[part]}</h2><button type="button" data-fit="natural-${part}" ${puesto ? '' : 'disabled'}>Restablecer</button></div>
  <div class="wd-zones">${Object.keys(bodyParts)
    .map((k) => pick(k, true))
    .join('')}</div>
- <div class="wd-pigments">${[...new Set([...skins, ...colors])].map((c) => `<button type="button" style="--tone:${c}" data-fit="color-${c.slice(1)}" aria-pressed="${!mixed && active === c}" aria-label="Color ${c}"></button>`).join('')}</div>
- ${selector(part, part === 'all' ? color('head') : active, parts[part], part === 'all' ? v.bodyColors : v.bodyColors?.[part])}
+ <div data-rueda-fija="cuerpo"></div>
  <p>${mixed ? 'Cada parte tiene su propio color. Al elegir uno aquí se aplicará a todas. ' : 'Selecciona una parte en la figura o en la lista. '}La ropa puede cubrir el color del cuerpo.</p>
  </div></section>`;
 }
 export function tintEditor(v, i) {
-  if (!canTint(i) || !equippedItem(v, i)) return '';
-  if (zonas[i.sku]) {
-    const now = zoneColors(resolve(v), i.sku, hairColors[v.hairColor]);
-    return `<div class="wd-parts">${zonas[i.sku]
-      .map(([name], n) => {
-        const id = zoneKey(i.sku, n + 1),
-          on = !!v.tints?.[id];
-        return `<div class="wd-dye">
- <label><input type="color" aria-label="Color de ${name.toLowerCase()}, ${i.name}" data-dye="${id}" value="${now[name]}"><span>${name}</span></label>
- <input type="text" aria-label="Código hexadecimal de ${name.toLowerCase()}, ${i.name}" maxlength="7" pattern="#?[0-9a-fA-F]{6}" value="${now[name].toUpperCase()}" data-hex="${id}" spellcheck="false" autocomplete="off">
- <button type="button" data-fit="natural-${id}" aria-label="Restablecer ${name.toLowerCase()}" title="Restablecer" ${on ? '' : 'disabled'}>↺</button></div>`;
-      })
-      .join('')}</div>`;
-  }
-  const f = fabrics(resolve(v));
-  const tint = v.tints?.[i.sku];
-  const initial =
-    { hair: hairColors[v.hairColor], jacket: f.shirt, pants: f.trousers }[i.slot] || colors[v.accent];
-  return selector(i.sku, tint || initial, i.name, !!tint);
+  const lista = tonos(v, i);
+  if (!lista.length) return '';
+  return `<div class="wd-tonos">${lista.map((c) => tono(c, `${c.nombre.toLowerCase()}, ${i.name}`)).join('')}${
+    lista.some((c) => c.puesto)
+      ? `<button type="button" class="wd-original" data-fit="soltar-${i.sku}" title="Volver a los colores originales" aria-label="Volver a los colores originales de ${i.name}">↺</button>`
+      : ''
+  }</div>`;
 }
 export function dyesPanel(v, list, draw) {
   const worn = list.filter(canTint);
   return `<section class="wd-tints"><h2>Color de las prendas</h2>
- <p>${worn.length ? 'Personaliza el tono de cada pieza. Algunas tienen varias partes, cada una con su color.' : 'Equipa ropa, pelo o un accesorio de ROME para cambiar su color.'}</p>
+ <p>${worn.length ? 'Toca un color para cambiarlo. Algunas piezas tienen varias partes, cada una con el suyo.' : 'Equipa ropa, pelo o un accesorio de ROME para cambiar su color.'}</p>
  ${worn.map((i) => `<div class="wd-fabric"><span class="wd-art" aria-hidden="true">${draw(i, v)}</span><div><strong>${i.name}</strong>${tintEditor(v, i)}</div></div>`).join('')}
  </section>`;
 }
