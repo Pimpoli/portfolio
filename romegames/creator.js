@@ -1,7 +1,7 @@
 import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=13';
 import { icon } from './icons.js?v=9';
-import { escapeHtml as esc } from './accounts.js?v=22';
-import { previewProduct } from './items.js?v=21';
+import { escapeHtml as esc } from './accounts.js?v=24';
+import { previewProduct } from './items.js?v=23';
 import { imagen, paraSubir } from './imagen.js?v=2';
 
 const format = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });

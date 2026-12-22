@@ -1,9 +1,9 @@
-import { escapeHtml as esc } from './accounts.js?v=22';
-import { launch } from './launch.js?v=36';
+import { escapeHtml as esc } from './accounts.js?v=24';
+import { launch } from './launch.js?v=39';
 import { appleTouch } from './graphics.js?v=2';
 import { icon } from './icons.js?v=9';
-import { vigilar } from './informe.js?v=8';
-import { camara } from './captura.js?v=8';
+import { vigilar } from './informe.js?v=10';
+import { camara } from './captura.js?v=10';
 
 const Modos = {
   auto: 'Giro automático',
@@ -75,7 +75,7 @@ export async function mount(main, g, options) {
   if (!document.querySelector('link[data-player]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './player.css?v=7';
+    css.href = './player.css?v=13';
     css.dataset.player = '';
     document.head.append(css);
   }

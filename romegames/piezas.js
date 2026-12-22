@@ -1,6 +1,6 @@
 import * as T from './three-core.js?v=2';
 import { grain } from './hebras.js?v=1';
-import { wornPieces } from './zonas.js?v=13';
+import { wornPieces } from './zonas.js?v=14';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.
@@ -141,6 +141,13 @@ export function hombro(sku) {
     if (hueso === 'UpperTorso') for (let k = 0; k < v.length; k += 3) if (Math.abs(v[k] - 0.8) < 0.08 && Math.abs(v[k + 2]) < 0.4) alto = Math.max(alto, v[k + 1]);
   return alto - master.UpperTorso[2];
 }
+// Lo que sube la manga de una prenda, para que el muñequito no se hunda en ella
+export function manga(sku) {
+  let alto = master.UpperArm[2];
+  for (const { hueso, v } of piece(sku) || [])
+    if (hueso === 'LeftUpperArm') for (let k = 0; k < v.length; k += 3) if (Math.abs(v[k]) < 0.42 && Math.abs(v[k + 2]) < 0.38) alto = Math.max(alto, v[k + 1]);
+  return Math.max(0, alto - 0.01 - master.UpperArm[2]);
+}
 // Lo que sube un pelo justo por donde pasa la diadema de unos auriculares
 export function copete(sku) {
   let alto = 0;
@@ -172,15 +179,18 @@ export function shape(part, side, rig, tucked, debajo) {
       } else if (tucked === 'falda') {
         // Bajo un abrigo largo la falda no abre
         for (const [c, m] of [[k, from[0]], [k + 2, from[3]]]) if (Math.abs(v[c]) > m) v[c] = Math.sign(v[c]) * (m + (Math.abs(v[c]) - m) * 0.25);
-      } else if (tucked === 'bolso') {
-        // La correa sigue la ropa de debajo y el bolso se separa entero
+      } else if (tucked === 'bolso' || tucked === 'camara') {
+        // La correa sigue la ropa de debajo y lo que cuelga se separa entero
         const z = v[k + 2],
           m = debajo[z < 0 ? 0 : 1],
           suelto = Math.max(0, Math.min(1, (z - 0.58) / 0.04)),
           sale = Math.max(0, m[casilla(v[k], v[k + 1])] - from[3]);
+        const [x0, x1, y0, y1] = tucked === 'bolso' ? [-0.75, 0, 0.5, 1.2] : [-0.5, 0.51, 0.7, 1.55];
         let entero = 0;
-        if (suelto) for (let x = -0.75; x < 0; x += 0.15) for (let y = 0.5; y < 1.2; y += 0.1) entero = Math.max(entero, m[casilla(x, y)] - from[3]);
-        if (Math.abs(z) > 0.45) v[k + 2] += Math.sign(z) * (sale + (entero - sale) * suelto);
+        if (suelto) for (let x = x0; x < x1; x += 0.15) for (let y = y0; y < y1; y += 0.1) entero = Math.max(entero, m[casilla(x, y)] - from[3]);
+        // Por detrás la correa de la cámara se mete bajo el cuello de la prenda
+        if (tucked === 'camara' && z < -0.2) v[k + 2] = -0.2 + (z + 0.2) * 0.55;
+        else if (Math.abs(z) > 0.45) v[k + 2] += Math.sign(z) * (sale + (entero - sale) * suelto);
         v[k + 1] += debajo.hombro * Math.max(0, Math.min(1, (v[k + 1] - 1.9) / 0.18));
       } else if (Array.isArray(tucked)) {
         // El cinturon va por encima de la ropa, sin estirar lo que cuelga de el

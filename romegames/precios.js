@@ -99,6 +99,7 @@ export const precios = {
   shoulder5: 20,
   shoulder6: 25,
   shoulder7: 15,
+  shoulder8: 25,
   front3: 25,
   waist3: 20,
 };
