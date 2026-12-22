@@ -6,8 +6,8 @@
     "subgenre": "Minería espacial",
     "summary": "Pica el asteroide, contrata a tu equipo de minería y estalla en una supernova para volver más fuerte.",
     "description": "El primer juego de Rocket Meteor hecho desde cero con ROME Studio. Toca el asteroide para sacar mena, compra taladros, drones, cañones láser, reactores, naves nodriza y agujeros negros, y rompe las vetas ricas. Usa la dinamita, la sobrecarga y la lluvia de meteoros, derrota a los jefes, cumple las misiones de cada día y completa el álbum de minerales. Cuando lleves una buena racha, provoca una Supernova: empiezas de nuevo con cristales para gastar en mejoras que duran para siempre. Tus mineros siguen trabajando mientras no juegas, y la partida se guarda en este navegador. Si inicias sesión, también en la nube.",
-    "controls": "Toca o haz clic en el asteroide. Espacio para picar y 1-5 para comprar.",
-    "keyboard": "Pulsa Espacio para picar el asteroide y las teclas 1 a 5 para comprar el pico y las mejoras.",
+    "controls": "Toca o haz clic en el asteroide. Espacio para picar, 1-7 para comprar y Q, W y E para las habilidades.",
+    "keyboard": "Pulsa Espacio para picar el asteroide, las teclas 1 a 7 para comprar, Q, W y E para las habilidades y M para el sonido.",
     "touch": "Toca el asteroide para picar y las tarjetas de la tienda para comprar. Funciona en horizontal y en vertical.",
     "tip": "Pulsa el meteoro dorado cuando cruce la pantalla: da un buen premio de mena.",
     "author": "Rocket Meteor",
@@ -18,19 +18,19 @@
     "bytes": 22226932,
     "badges": [],
     "shortcut": {
-      "keys": "Espacio 1-5",
+      "keys": "Espacio 1-7",
       "action": "Picar y comprar",
       "tap": "Toca el asteroide"
     },
     "orientation": "any",
     "web": "isolated",
-    "cover": "games-web/meteor-miner/cover.webp",
+    "cover": "games-web/meteor-miner/cover.webp?v=9",
     "covers": [
-      "games-web/meteor-miner/cover.webp",
-      "games-web/meteor-miner/covers/2.webp",
-      "games-web/meteor-miner/covers/3.webp"
+      "games-web/meteor-miner/cover.webp?v=9",
+      "games-web/meteor-miner/covers/2.webp?v=9",
+      "games-web/meteor-miner/covers/3.webp?v=9"
     ],
-    "icon": "games-web/meteor-miner/icon.webp",
+    "icon": "games-web/meteor-miner/icon.webp?v=9",
     "video": "games-web/meteor-miner/video.mp4",
     "silentVersion": 9,
     "assetHash": "77f1b1672d63a7bdb835a7ffcb1d6e426622181a7decef7adf2e7bca5a2beb8f",
