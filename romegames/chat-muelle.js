@@ -1,6 +1,6 @@
 import { icon } from './icons.js?v=9';
-import { charla, listaChats } from './chat.js?v=3';
-import { esPersona } from './chat-comun.js?v=3';
+import { charla, listaChats } from './chat.js?v=4';
+import { esPersona } from './chat-comun.js?v=4';
 
 const Ancho = 310; // Lo que ocupa cada conversacion con su hueco
 const AnchoLista = 280;

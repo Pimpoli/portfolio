@@ -1,11 +1,11 @@
-import { tradePanel, comparison, starsText } from './panel-pro.js?v=16';
+import { tradePanel, comparison, starsText } from './panel-pro.js?v=17';
 import { request } from './api.js?v=13';
-import { paginaRegalos } from './regalos.js?v=3';
-import { escapeHtml as esc, markedName } from './accounts.js?v=18';
-import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=17';
+import { paginaRegalos } from './regalos.js?v=4';
+import { escapeHtml as esc, markedName } from './accounts.js?v=19';
+import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=18';
 import { icon } from './icons.js?v=9';
 import { modes, preference } from './graphics.js?v=2';
-import { playtime, proEnabled } from './pro.js?v=18';
+import { playtime, proEnabled } from './pro.js?v=19';
 
 function read(key) {
   try {

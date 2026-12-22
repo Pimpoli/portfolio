@@ -1,4 +1,4 @@
-import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=9';
+import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=10';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -453,7 +453,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=8`;
+  const src = `./objetos/${part}${index}.webp?v=9`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -792,16 +792,6 @@ export function character(avatar, crop = false, part = '') {
     return '';
   }
   function holidayCap(cap) {
-    if (cap === 7) {
-      // Paño doblado, acebo y borde de lana.
-      return p('M59 46Q59 13 87 1C130 -18 158 -7 169 34L156 42Q153 24 142 25L151 48Z', red) +
-        p('M60 43Q65 12 94 5Q76 16 78 43ZM119 39Q139 16 148 18Q138 22 147 42Z', wine) +
-        circle(167, 40, 13, frost) + circle(162, 36, 6, white) +
-        r(56, 35, 106, 22, 10, '#ffe8d5') +
-        repeat(9, (i) => circle(64 + i * 11.25, 45, 10.5, i % 2 ? frost : '#ffefdf')) +
-        p('M87 43Q70 44 65 29Q82 29 87 43', pine) + p('M87 42Q75 28 89 20Q94 31 87 42', mint) +
-        circle(81, 43, 4.6, red) + circle(90, 45, 4.8, wine) + circle(89, 38, 4.5, red) + circle(80, 42, 1.6, gold);
-    }
     if (cap === 8) return stroke('M61 65Q59 16 110 16T159 65', wine, 7) + both(() =>
       stroke('M31 37L43 19 58 10 63 -1V-14', '#9e5132', 10) +
       stroke('M54 12L70 11 76 2M43 19L40 6 44 -4', '#e29753', 7) +
@@ -812,12 +802,6 @@ export function character(avatar, crop = false, part = '') {
       r(55, 38, 110, 18, 9, red) +
       repeat(5, (i) => `<g transform="translate(${70 + i * 20} 30)">` + p('M-10 16L0 0 10 16Z', wine) + circle(0, 0, 3.1, gold) + '</g>') +
       circle(57, 11, 10.5, gold) + r(46, 10, 22, 4, 2, '#ffe391') + circle(57, 17, 2.4, wine);
-    if (cap === 10) return circle(110, 2, 12, '#94e7ff') + circle(108, 0, 10, frost) +
-      p('M60 44Q62 10 88 9Q157 0 160 44Z', '#3862c8') +
-      repeat(9, (i) => `<g transform="translate(${70 + i * 10} 27)">` + p('M-4 0L0 -5 4 0 0 5Z', i % 2 ? '#94e7ff' : frost) + '</g>') +
-      r(56, 35, 108, 22, 9, '#233d93') +
-      both(() => repeat(5, (i) => r(16 + i * 7, 39, 3, 14, 1.5, '#3862c8'))) +
-      stroke('M110 38V54M103 42L117 50M103 50L117 42', frost, 2.7) + circle(110, 46, 2.6, '#94e7ff');
     return '';
   }
   function holidayBack() {
@@ -977,6 +961,19 @@ export function character(avatar, crop = false, part = '') {
     if (cap === 6)
       return p('M64 50Q62 8 110 6T156 50Z', z.Gorro) + both(() => r(37, 12, 19, 46, 9, claro(z.Pelaje, 0.12))) + stroke('M65 13Q88 3 110 5Q132 3 155 13', z.Adornos, 2.5) + circle(110, -3, 13, z.Pelaje) +
         r(66, 29, 88, 27, 12, z.Pelaje) + repeat(8, (i) => circle(71 + i * 11.1, 55, 6.4, z.Pelaje)) + stroke('M110 34V54M101 39L119 49M101 49L119 39', z.Adornos, 2.6);
+    if (cap === 7)
+      return p('M59 44Q61 12 84 -9Q117 -33 151 -15Q179 3 177 34L161 38Q160 17 141 11Q153 27 155 44Z', z.Gorro) + p('M71 38Q74 10 99 -8Q87 11 88 36Z', claro(z.Gorro, 0.12)) + stroke('M141 11Q124 12 110 24', claro(z.Gorro, 0.2), 2) +
+        repeat(6, (i) => circle(170 + 8 * Math.cos(i * 1.05), 40 + 8 * Math.sin(i * 1.05), 5.6, z['Pompón'])) + circle(170, 40, 8.5, claro(z['Pompón'], 0.4)) +
+        r(56, 38, 108, 16, 8, z.Borde) + repeat(10, (i) => circle(61 + i * 10.9, 47 + (i % 2) * 2, 8.6, i % 2 ? claro(z.Borde, 0.45) : z.Borde)) +
+        p('M84 43L76 45 74 40 67 41 69 35 63 31 70 29 72 25 79 31Z', z.Hojas) + p('M85 42L82 34 86 31 84 25 91 26 95 20 99 27 104 29 98 34 98 40Z', z.Hojas) + stroke('M84 42L69 31M86 41L95 27', claro(z.Hojas, 0.35), 1.2) +
+        circle(80, 47, 5, z.Bayas) + circle(90, 47, 5, z.Bayas) + circle(85, 40, 5, z.Bayas) + circle(83.5, 38.5, 1.4, claro(z.Bayas, 0.6));
+    if (cap === 10)
+      return repeat(7, (i) => circle(110 + 8.5 * Math.cos(i * 0.9), -5 + 8.5 * Math.sin(i * 0.9), 5.6, z['Pompón'])) + circle(110, -5, 9, claro(z['Pompón'], 0.4)) +
+        p('M61 45Q59 6 110 5T159 45Z', z.Gorro) +
+        repeat(3, (i) => wrap(`translate(${80 + i * 30} ${i === 1 ? 22 : 25}) scale(${i === 1 ? 1 : 0.86})`, p('M-12 0L-9 0 -9 -3 -6 -3 -6 -6 -3 -6 -3 -9 3 -9 3 -6 6 -6 6 -3 9 -3 9 0 12 0 12 3 9 3 9 6 6 6 6 9 3 9 3 12 -3 12 -3 9 -6 9 -6 6 -9 6 -9 3 -12 3Z', z.Dibujo) + r(-5, -4, 10, 11, 1, z.Gorro) + r(-1.4, -3, 2.8, 9, 0, z.Copos) + r(-4.5, 0.1, 9, 2.8, 0, z.Copos))) +
+        repeat(2, (i) => r(94 + i * 30, 12, 2.4, 7, 0, z.Copos) + r(91.7 + i * 30, 14.3, 7, 2.4, 0, z.Copos)) +
+        r(55, 36, 110, 21, 8, z.Doblez) + repeat(15, (i) => r(61 + i * 6.9, 39, 2, 15, 1, claro(z.Doblez, 0.12))) +
+        stroke('M110 36V56M101.3 41L118.7 51M101.3 51L118.7 41M106.5 38.5L110 42 113.5 38.5M106.5 53.5L110 50 113.5 53.5', z.Copos, 2.4) + circle(110, 46, 2.7, z.Dibujo);
     if (cap === 11)
       return repeat(7, (i) => stroke(`M${64 + i * 15.3} 38V${[8, 16, 5, 12, 5, 16, 8][i]}M${64 + i * 15.3} 26l6-7`, z.Coral, 5) + circle(64 + i * 15.3, [5, 13, 2, 9, 2, 13, 5][i], 4, z.Perlas) + circle(70 + i * 15.3, 18, 2.6, z.Perlas)) +
         r(58, 34, 104, 17, 5, z.Coral) + r(57, 32, 106, 4, 2, z.Oro) + r(57, 49, 106, 4, 2, z.Oro) + both(() => p('M26 34l5 8-5 8-5-8Z', z.Gemas) + p('M41 36l4 6-4 6-4-6Z', z.Perlas)) +

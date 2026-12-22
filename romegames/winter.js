@@ -1,9 +1,8 @@
 // Cada pieza sale de una serie de secciones transversales. El visor y Godot
 // consumen los mismos vértices, colores y normales en el espacio local de la cabeza o el torso.
-import { hairColors } from './appearance.js?v=17';
+import { hairColors } from './appearance.js?v=18';
 
 const tau = 2 * Math.PI,
-  frost = '#fff7ec',
   gold = '#ffba36',
   red = '#e82746',
   wine = '#a91234',
@@ -313,7 +312,7 @@ export function haircut({ sweep, oval }, v) {
 }
 export function holidayHead(b, v) {
   // Dejar pasar el flequillo y las cejas por debajo de las vueltas de lana.
-  const lift = [7, 9, 10].includes(v.cap) ? (v.hair ? 0.145 : 0.086) : 0;
+  const lift = v.cap === 9 ? (v.hair ? 0.145 : 0.086) : 0;
   const up = (rows) => rows.map(([x, y, ...tail]) => [x, y + lift, ...tail]);
   const sweep = (c, rows, ...args) => b.sweep(c, up(rows), ...args);
   const cord = (c, rows, ...args) => b.cord(c, up(rows), ...args);
@@ -322,69 +321,6 @@ export function holidayHead(b, v) {
     d = v.hair ? 0.782 : 0.701;
   const profile = 0.9;
   const cuff = (c, y, h) => oval(c, 0, y, 0, w + 0.045, h, d + 0.033, 24, 0.48);
-  if (v.cap === 7) {
-    // Gorro de paño doblado con pompón y dos hojas de acebo.
-    sweep(
-      red,
-      [
-        [0, 1.03, 0, w, d],
-        [0, 1.23, 0, w - 0.027, d - 0.031],
-        [0.035, 1.477, 0, w * 0.82, d * 0.773],
-        [0.153, 1.675, -0.019, w * 0.57, d * 0.49],
-        [0.394, 1.759, -0.023, 0.239, 0.262],
-        [0.633, 1.698, 0.014, 0.184, 0.187],
-        [0.794, 1.544, 0.076, 0.133, 0.14],
-        [0.89, 1.31, 0.13, 0.042, 0.051],
-      ],
-      24,
-      profile,
-    );
-    cuff(frost, 1.073, 0.149);
-    for (let j = 0; j < 24; j++) {
-      const a = (tau * j) / 24,
-        cos = Math.cos(a),
-        sin = Math.sin(a);
-      oval(
-        j % 3 ? '#fff9ee' : '#ffe8d5',
-        (w - 0.034) * Math.sign(cos) * Math.abs(cos) ** 0.5,
-        1.05,
-        (d - 0.038) * Math.sign(sin) * Math.abs(sin) ** 0.5,
-        0.13,
-        0.133,
-        0.119,
-        10,
-      );
-    }
-    oval(frost, 0.9, 1.218, 0.18, 0.204, 0.207, 0.204, 18);
-    for (let j = 0; j < 7; j++)
-      oval(frost, 0.9 + 0.148 * Math.sin((j * tau) / 7), 1.207 + 0.143 * Math.cos((j * tau) / 7), 0.239, 0.083);
-    const z = d + 0.037;
-    sweep(
-      pine,
-      [
-        [-0.388, 1.134, z, 0.027],
-        [-0.531, 1.184, z, 0.081, 0.04],
-        [-0.692, 1.282, z, 0.007],
-      ],
-      10,
-    );
-    sweep(
-      mint,
-      [
-        [-0.397, 1.126, z, 0.018],
-        [-0.427, 1.273, z, 0.072, 0.034],
-        [-0.364, 1.395, z - 0.051, 0.007],
-      ],
-      10,
-    );
-    for (const [x, y] of [
-      [-0.464, 1.13],
-      [-0.363, 1.171],
-      [-0.361, 1.071],
-    ])
-      oval(red, x, y, z + 0.058, 0.065);
-    oval(gold, -0.435, 1.071, z + 0.134, 0.032);
-  }
   if (v.cap === 8) {
     cord(
       wine,
@@ -520,47 +456,6 @@ export function holidayHead(b, v) {
     oval(gold, -0.814, 1.664, 0, 0.16, 0.156, 0.158);
     oval('#ffe391', -0.811, 1.652, 0.006, 0.177, 0.032, 0.173);
     oval(wine, -0.814, 1.595, 0.145, 0.028, 0.042, 0.014);
-  }
-  if (v.cap === 10) {
-    const azure = '#3862c8',
-      ice = '#94e7ff',
-      blue = '#233d93';
-    oval(azure, 0, 1.15, 0, w, 0.483, d, 24, 0.71);
-    cuff(blue, 1.073, 0.161);
-    for (let j = -5; j <= 5; j++) {
-      const x = j * 0.132,
-        z = d - 0.04 - 0.29 * x * x;
-      sweep(
-        j % 2 ? ice : frost,
-        [
-          [x, 1.335, z, 0.008],
-          [x, 1.395, z - 0.027, 0.06, 0.031],
-          [x, 1.454, z - 0.078, 0.009],
-        ],
-        8,
-      );
-    }
-    oval(ice, 0, 1.722, 0, 0.186);
-    oval(frost, -0.028, 1.735, 0.037, 0.167);
-    for (let j = -7; j <= 7; j++) {
-      const x = j * 0.1;
-      if (Math.abs(j) < 2) continue;
-      oval(azure, x, 1.066, d + 0.027 - 0.105 * x * x, 0.021, 0.115, 0.022, 8, 0.54);
-    }
-    for (let j = 0; j < 3; j++) {
-      const u = 0.132 * Math.cos((tau * j) / 6),
-        t = 0.132 * Math.sin((tau * j) / 6);
-      cord(
-        frost,
-        [
-          [-u, 1.073 - t, d + 0.065],
-          [u, 1.073 + t, d + 0.065],
-        ],
-        0.021,
-        8,
-      );
-    }
-    oval(ice, 0, 1.073, d + 0.086, 0.042);
   }
   if (v.glasses === 4) starGlasses(b);
 }

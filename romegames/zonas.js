@@ -52,6 +52,8 @@ export const zonas = {
   cap2: [['Orejas', 'suit'], ['Interior', 'accent'], ['Pinceles', '#2b2440'], ['Pelusa', '#fff4e6']],
   cap5: [['Casco', '#f43c53'], ['Base', '#232741'], ['Botón', '#ff4a5c'], ['Franjas', '#ffd23f'], ['Brillo', '#ffffff']],
   cap6: [['Gorro', 'suit'], ['Pelaje', 'accent'], ['Adornos', '#fff1d0']],
+  cap7: [['Gorro', '#e82746'], ['Borde', '#fff7ec'], ['Pompón', '#fff7ec'], ['Hojas', '#17855c'], ['Bayas', '#e82746']],
+  cap10: [['Gorro', '#3862c8'], ['Doblez', '#233d93'], ['Dibujo', '#94e7ff'], ['Copos', '#fff7ec'], ['Pompón', '#fff7ec']],
   cap11: [['Coral', '#f79850'], ['Oro', '#ffc64b'], ['Perlas', '#fff6e4'], ['Gemas', '#56edd1'], ['Conchas', '#ffb3a4']],
   cap12: [['Boina', '#cd315a'], ['Cinta', '#4c1b34'], ['Insignia', '#ffc64b'], ['Estrella', '#fff6e4']],
   cap13: [['Sombrero', '#49306f'], ['Cinta', '#221638'], ['Oro', '#ffc64b'], ['Estrellas', '#fff6e4']],

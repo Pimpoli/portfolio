@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=13';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=14';
 import { atelier, tint, hairstyle } from './atelier.js?v=6';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=17';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=18';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=17';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=9';
+import { attachCreator, disposeItems } from './items.js?v=18';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=10';
 import { flatten, outline } from './plano.js?v=1';
-import { bulto, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=9';
+import { bulto, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=10';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -1088,7 +1088,7 @@ export async function gameCostume(look) {
         return tones;
       });
       let room = limit - sizes.reduce((sum, n) => sum + n, 0);
-      for (const grid of [0.03, 0.05])
+      for (const grid of [0.03, 0.05, 0.08, 0.11])
         for (const k of [...sizes.keys()].sort((a, b) => sizes[b] - sizes[a])) {
           if (room >= 0) break;
           if (!all[k]) continue;

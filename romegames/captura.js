@@ -1,6 +1,6 @@
 import { icon } from './icons.js?v=9';
-import { servidor } from './chat-comun.js?v=3';
-import { olvidarUltimos } from './chat-juegos.js?v=3';
+import { servidor } from './chat-comun.js?v=4';
+import { olvidarUltimos } from './chat-juegos.js?v=4';
 
 const Fallos = {
   401: 'Tu sesión caducó. Vuelve a entrar.',

@@ -1,4 +1,4 @@
-import { normalize } from './appearance.js?v=17';
+import { normalize } from './appearance.js?v=18';
 import { request } from './api.js?v=13';
 
 // Avatar e inventario comparten la cola incluso al volver a montar el editor.

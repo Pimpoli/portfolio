@@ -1,4 +1,4 @@
-import { markedName, escapeHtml } from './accounts.js?v=18';
+import { markedName, escapeHtml } from './accounts.js?v=19';
 import {
   character,
   creatorSku,
@@ -8,15 +8,15 @@ import {
   items,
   names,
   normalize,
-} from './appearance.js?v=17';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=16';
+} from './appearance.js?v=18';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=17';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { icon } from './icons.js?v=9';
 import { imageUrl } from './comunidad-comun.js?v=4';
 import { imagen, fondo } from './imagen.js?v=2';
-import { paintItems } from './items.js?v=17';
-import { proEnabled, inventoryPrice } from './pro.js?v=18';
-import { localLooks } from './local-looks.js?v=14';
+import { paintItems } from './items.js?v=18';
+import { proEnabled, inventoryPrice } from './pro.js?v=19';
+import { localLooks } from './local-looks.js?v=15';
 
 export function presenceKind(p) {
   if (!p) return '';
@@ -927,7 +927,7 @@ export function wireProfile(root, toast, context) {
   if (gift)
     gift.onclick = async () => {
       more.open = false;
-      const { regalar } = await import('./regalos.js?v=3');
+      const { regalar } = await import('./regalos.js?v=4');
       void regalar(context.view.person, { api, get: context.get, refresh: context.refresh, alMandar: () => toast('Regalo enviado. Sale en su chat.') });
     };
   root.querySelector('[data-copy-profile]').onclick = async (e) => {
