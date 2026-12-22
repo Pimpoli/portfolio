@@ -1,4 +1,4 @@
-import { currentAvatar } from './appearance.js?v=20';
+import { currentAvatar } from './appearance.js?v=21';
 import { landscape, sceneLabels, sceneColors } from './escenas.js?v=3';
 import { icon } from './icons.js?v=9';
 
@@ -238,7 +238,7 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
         input.select();
       }
     } else if (action === 'fit') {
-      const { preview } = await import('./dressing.js?v=27');
+      const { preview } = await import('./dressing.js?v=28');
       if (!root.isConnected || document.querySelector('dialog[open]')) return;
       dialog(themes[draft.scene][0] + ' · Vista de perfil',
         '<div class="ts-fitting page-perfil"><div class="profile-view"></div></div>');

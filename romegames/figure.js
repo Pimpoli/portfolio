@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=16';
-import { atelier, tint, hairstyle } from './atelier.js?v=8';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=17';
+import { atelier, tint, hairstyle } from './atelier.js?v=9';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=20';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=21';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=20';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=12';
+import { attachCreator, disposeItems } from './items.js?v=21';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=13';
 import { flatten, outline } from './plano.js?v=1';
-import { bulto, copete, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=12';
+import { bulto, cintura, copete, hombro, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=13';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -550,7 +550,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         ...v,
         hair: index,
         hairTint: dye('hair', index),
-        cap: caps.find((k) => [1, 5, 6, 7, 9, 10, 12, 13].includes(k)) || v.cap,
+        cap: caps.find((k) => [1, 5, 6, 7, 9, 10, 12, 13, 15].includes(k)) || v.cap,
       };
       if (j) {
         locks.scale.set(1.046, 1.022, 1.038);
@@ -626,16 +626,11 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     const additions = [
       ['front', outfit, art.front],
       ['shoulder', spine, (mount, index, color) => art.companion(mount, index, color, block)],
-      ['waist', pelvis, art.belt],
     ];
     for (const [slot, parent, draw] of additions) {
       if (!v[slot] || made(slot)) continue;
       layer = slot;
       const mount = group(parent);
-      if (slot === 'waist') {
-        mount.scale.copy(outfit.scale);
-        if (bulky) mount.scale.multiply({ x: gorda ? 1.09 : 1.07, y: 1, z: gorda ? 1.23 : 1.16 });
-      }
       draw(mount, v[slot], dye(slot), v);
       exports.push([mount, outfit, 'back']);
       if (slot === 'shoulder') {
@@ -644,7 +639,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       }
     }
     // Piezas de Blender. Cada trozo cuelga de su hueso y cada zona lleva su color
-    const encima = caps.filter((k) => [1, 5, 6, 7, 9, 10, 12, 13].includes(k)),
+    const encima = caps.filter((k) => [1, 5, 6, 7, 9, 10, 12, 13, 15].includes(k)),
       cerrado = encima.length > 0 || !!v.custom?.cap,
       closed = cerrado || hat === 1 || caps.includes(11);
     // Hasta dónde tapa el gorro por detrás. La gorra deja un hueco en la nuca
@@ -672,10 +667,13 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         const tucked =
           slot === 'hair' ? closed && (cerrado ? 'gorro' : 'corona')
           : slot === 'back' ? bulky && (gorda ? 0.11 : 0.075)
+          : sku === 'waist1' || sku === 'waist2' ? [0, 1, 2].map((k) => Math.max(0, ...worn.map((s) => (/^(jacket|pants)/.test(s) ? cintura(s)[k] + 0.006 : 0))))
+          : sku === 'front2' ? jacket && 'bolso'
           : sku === 'cap14' ? alto > 1.3 && !part.libre && 'diadema'
           : largo && slot === 'pants' && bone === 'UpperLeg' ? 'abrigo'
-          : sku === 'pants5' && bone === 'LowerTorso' && ([11, 12].includes(jacket) ? 'falda' : block && 'corta');
-        const debajo = slot === 'hair' && [7, 16].includes(jacket) && bulto('jacket' + jacket);
+          : sku === 'pants5' && bone === 'LowerTorso' && ([11, 12, 17].includes(jacket) ? 'falda' : block && 'corta');
+        const debajo = (sku === 'front2' ? jacket : slot === 'hair' && [7, 16].includes(jacket)) && bulto('jacket' + jacket);
+        if (sku === 'front2' && debajo) debajo.hombro ??= hombro('jacket' + jacket);
         for (const [host, side] of hosts) {
           const node = group(host);
           const key = ['pz', debajo && jacket, sku, j, skeleton, side, tucked].join(':');
@@ -713,7 +711,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
             mark(panel, paint.Emblema, m % 3, 0, 0, 0, 0.56);
           }
           if (sku === 'back2') dust = node;
-          if (jacket && slot === 'neck') node.position.z = frente('jacket' + jacket, ...[, [1.05, 1.9], [1.2, 1.8], [1.65, 2], [1.4, 1.95]][v.neck]);
+          if (jacket && slot === 'neck') node.position.z = frente('jacket' + jacket, ...[, [1.05, 1.9], [1.2, 1.8], [1.65, 2], [1.4, 1.95], [1.6, 2]][v.neck]);
           if (jacket && sku === 'front3') node.position.z = frente('jacket' + jacket, 0.8, 1.6);
           if (sku === 'waist3')
             motion.push((pose) => {

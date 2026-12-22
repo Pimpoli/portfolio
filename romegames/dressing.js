@@ -1,5 +1,5 @@
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=15';
-import { sinTinte, pasaColores } from './zonas.js?v=12';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=16';
+import { sinTinte, pasaColores } from './zonas.js?v=13';
 import {
   baseLook,
   faceNames,
@@ -22,12 +22,12 @@ import {
   markNames,
   skins,
   equip,
-} from './appearance.js?v=20';
+} from './appearance.js?v=21';
 import { pose, mixPose } from './motion.js?v=4';
-import { paintItems } from './items.js?v=20';
+import { paintItems } from './items.js?v=21';
 import { icon } from './icons.js?v=9';
-import { localLooks, stages } from './local-looks.js?v=17';
-import { avatarEditor } from './avatar-save.js?v=17';
+import { localLooks, stages } from './local-looks.js?v=18';
+import { avatarEditor } from './avatar-save.js?v=18';
 import { imagen } from './imagen.js?v=2';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
@@ -206,7 +206,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}, whe
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=22');
+      const { figure } = await import('./figure.js?v=23');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,
@@ -576,7 +576,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       creatorSku(i.sku) && i.slot !== 'pants' && Object.hasOwn(slots, i.slot) && typeof i.name === 'string',
   );
   const holiday = builtins.filter((i) => /^(cap(7|8|9|10)|back[56]|glasses4)$/.test(i.sku));
-  const items = [...builtins.filter((i) => !i.basic), ...catalog, ...builtins.filter((i) => i.basic)];
+  const items = [...builtins.filter((i) => !i.basic && (!i.game || games.has(i.game) || me?.owned?.includes(i.sku))), ...catalog, ...builtins.filter((i) => i.basic)];
   const bySku = (sku) => items.find((i) => i.sku === sku);
   const owned = (i) => !!i.included || !!me?.owned?.includes(i.sku);
   const author = (i) => games.get(i.game)?.author || (creatorSku(i.sku) ? 'Creador del juego' : 'ROME');
@@ -1299,7 +1299,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (cat === 'classicLegs') return ['pants1', 'pants4'].includes(i.sku);
     if (cat === 'shirts')
       return (
-        ['jacket1', 'jacket2', 'jacket3', 'jacket4', 'jacket15'].includes(i.sku) ||
+        ['jacket1', 'jacket2', 'jacket3', 'jacket4', 'jacket15', 'jacket17'].includes(i.sku) ||
         (creatorSku(i.sku) && i.slot === 'jacket')
       );
     if (cat === 'sweaters') return ['jacket7', 'jacket14'].includes(i.sku);
@@ -1311,7 +1311,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (cat === 'classic') return ['jacket5', 'jacket6', 'jacket10', 'pants1', 'pants4'].includes(i.sku);
     if (cat === 'layers')
       return (
-        ['jacket7', 'jacket8', 'jacket9', 'jacket11', 'jacket12', 'jacket13', 'jacket14', 'jacket15', 'jacket16', 'pants3', 'pants2', 'pants5', 'pants6'].includes(i.sku) ||
+        ['jacket7', 'jacket8', 'jacket9', 'jacket11', 'jacket12', 'jacket13', 'jacket14', 'jacket15', 'jacket16', 'jacket17', 'pants3', 'pants2', 'pants5', 'pants6', 'pants7'].includes(i.sku) ||
         (creatorSku(i.sku) && i.slot === 'jacket')
       );
     return cat === 'all' || cat === 'recent' || cat === i.slot;
