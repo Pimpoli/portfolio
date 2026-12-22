@@ -321,8 +321,8 @@ export default {
   'Elige entre 1 hora y {0}.': 'Choose between 1 hour and {0}.',
   'Medida aplicada': 'Action applied',
   'Verá la advertencia al entrar.': 'They\'ll see the warning when they log in.',
-  'No podrá escribir durante {0}. Se quita sola al terminar.': 'They won\'t be able to write for {0}. It lifts by itself when it ends.',
-  'No podrá usar su cuenta durante {0}. Se quita sola al terminar.': 'They won\'t be able to use their account for {0}. It lifts by itself when it ends.',
+  'No podrá escribir durante {0}. Se quita sola al terminar.': 'They won\'t be able to write for {0}. It lifts automatically when time is up.',
+  'No podrá usar su cuenta durante {0}. Se quita sola al terminar.': 'They won\'t be able to use their account for {0}. It lifts automatically when time is up.',
   'Perderá el acceso para siempre, salvo que alguien se lo quite.': 'They\'ll lose access forever, unless someone lifts it.',
   'Recupera el acceso al momento. La sanción sigue en su historial.': 'They get access back right away. The sanction stays in their history.',
   'Por qué se quita': 'Why it\'s being lifted',
@@ -381,5 +381,5 @@ export default {
   'Para entrar necesitas una cuenta de ROME con verificación en dos pasos. Las cuentas de Discord o Google no la tienen.': 'You need a ROME account with two-step verification to get in. Discord and Google accounts don\'t have it.',
   'Activar en Seguridad': 'Turn on in Security',
   'Escribe el código de 6 números de tu aplicación de verificación.': 'Type the 6-digit code from your authenticator app.',
-  'El panel se cierra solo tras una hora sin usarlo. Todo lo que hagas queda en el registro.': 'The panel closes by itself after an hour without use. Everything you do is logged.',
+  'El panel se cierra solo tras una hora sin usarlo. Todo lo que hagas queda en el registro.': 'The panel closes automatically after an hour of inactivity. Everything you do is logged.',
 };

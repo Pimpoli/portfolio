@@ -1,5 +1,5 @@
 export default {
-  'Cuenta {0}': '{0} account',
+  'Cuenta {0}': 'Account {0}',
   'Cuenta ROME': 'ROME account',
   'Cuenta activa': 'Active account',
   'Cambiar de cuenta': 'Switch account',
@@ -497,7 +497,7 @@ export default {
   'La puso nuestra IA de seguridad.': 'It was given by our safety AI.',
   'Desde': 'From',
   'Hasta': 'Until',
-  '{0}. Se quita sola.': '{0}. It lifts by itself.',
+  '{0}. Se quita sola.': '{0}. It lifts automatically.',
   'Para siempre': 'Forever',
   'Creo que es un error': 'I think it\'s a mistake',
   'Cuéntanos qué pasó': 'Tell us what happened',
