@@ -212,7 +212,7 @@
 }
 .wd .wd-parts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
   gap: 7px 14px;
   margin: 10px 0;
 }
@@ -222,6 +222,7 @@
 }
 .wd .wd-parts .wd-dye label {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
