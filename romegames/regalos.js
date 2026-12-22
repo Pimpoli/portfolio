@@ -15,7 +15,6 @@ const Faltas = {
   gift_expired: 'El regalo caducó y se devolvió.',
   gift_closed: 'Este regalo ya se cerró.',
   gift_owned: 'Ya tienes este artículo. Si lo rechazas, las Stars vuelven a quien te lo mandó.',
-  gift_new_account: 'Tu cuenta es muy nueva para mandar regalos.',
   gift_new_friend: 'Todavía son amigos desde hace muy poco.',
   gift_daily: 'Ya llegaste al tope de regalos de hoy.',
   gift_daily_stars: 'Con este pasas el tope de Stars que puedes regalar hoy.',
@@ -104,10 +103,16 @@ export async function responderRegalo(op, id, { api, me, refresh, toast }) {
   }
 }
 
-const cuando = (t) => new Date(t * 1000).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+// Con un dia de espera la fecha sola no dice nada, hace falta la hora
+const cuando = (t) => {
+  const d = new Date(t * 1000);
+  const dia = d.toDateString() === new Date().toDateString() ? 'hoy' : 'mañana';
+  // «p.m.» ya trae el punto de la frase
+  const hora = d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }).replace(/\.$/, '');
+  return `${dia} a la${/^1:/.test(hora) ? '' : 's'} ${hora}`;
+};
 const Motivos = {
-  gift_new_account: (r) => `Podrás mandar regalos desde el ${cuando(r.since)}. Las cuentas nuevas esperan ${r.limits.account} días.`,
-  gift_new_friend: (r) => `Podrás mandarle regalos desde el ${cuando(r.since)}. Hay que ser amigos ${r.limits.friend} días.`,
+  gift_new_friend: (r) => `Podrás mandarle regalos ${cuando(r.since)}. Hay que ser amigos desde hace un día; las cuentas verificadas no esperan.`,
   gift_daily: (r) => `Ya mandaste ${r.limits.gifts} regalos hoy. Vuelve mañana.`,
   gift_daily_stars: (r) => `Ya regalaste ${stars(r.limits.stars)} hoy. Vuelve mañana.`,
   gift_pending: (r) => `Tienes ${r.limits.pending} regalos sin responder. Espera a que los abran.`,

@@ -912,7 +912,7 @@ export function wireProfile(root, toast, context) {
     gift.onclick = async () => {
       more.open = false;
       const { regalar } = await import('./regalos.js?v=6');
-      void regalar(context.view.person, { api, get: context.get, refresh: context.refresh, alMandar: () => toast('Regalo enviado. Sale en su chat.') });
+      void regalar(context.view.person, { api: context.api, get: context.get, refresh: context.refresh, alMandar: () => toast('Regalo enviado. Sale en su chat.') });
     };
   root.querySelector('[data-copy-profile]').onclick = async (e) => {
     const url = new URL(location.pathname + e.currentTarget.dataset.copyProfile, location.origin).href;
