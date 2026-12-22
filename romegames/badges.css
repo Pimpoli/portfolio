@@ -27,6 +27,26 @@
   border-radius: 25%;
 }
 
+.id-card {
+  max-width: 100%;
+}
+/* Un renglon; nombres.js achica la letra hasta que cabe */
+.id-card b,
+.wd-piece small,
+[data-author-name] {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.id-card b > .rome-name {
+  display: flex;
+}
+
+.by a:has([data-author-name]),
+.id-card,
+.studio-connect > div,
 .id-card > :last-child,
 .friend-data,
 .friend-data > a,
@@ -49,5 +69,5 @@
   padding: 13px;
   border: 1px solid #485d89;
   border-radius: 12px;
-  background: #192136;
+  background: #24252a;
 }

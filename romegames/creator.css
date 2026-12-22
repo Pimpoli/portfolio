@@ -1,7 +1,7 @@
 /* Los indicadores y la gráfica conservan la jerarquía del panel de GodotLuau. */
 .creator-panel {
-  --cp-border: #34394f;
-  --cp-card: #1c1f2e;
+  --cp-border: #3b3d45;
+  --cp-card: #212227;
   --cp-blue: #81b3ff;
   --cp-muted: #b7bdd1;
   max-width: 1170px;
@@ -64,7 +64,7 @@
   padding: 7px 12px;
   border-radius: 9px;
   color: #eef1ff;
-  background: #2b3046;
+  background: #33353c;
   font:
     550 14px/1.25 Outfit,
     system-ui,
@@ -111,14 +111,14 @@
   flex: none;
 }
 .creator-panel .cp-tabs {
-  background: #141726;
+  background: #1a1b1f;
   border: 1px solid var(--cp-border);
   border-radius: 12px;
   gap: 3px;
   padding: 4px;
 }
 .creator-panel .cp-tabs :is([aria-current='page'], [aria-pressed='true']) {
-  background: #2e3c5d;
+  background: #3f424a;
   box-shadow: inset 0 0 0 1px #779ed238;
   color: white;
 }
@@ -187,7 +187,7 @@
   border: 1px solid #404962;
   border-radius: 10px;
   color: inherit;
-  background: #121522;
+  background: #17181c;
   font:
     400 16px/1.42 Outfit,
     system-ui,
@@ -233,7 +233,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 16/9;
-  background: #10111a;
+  background: #131316;
   border-radius: 11px;
   object-fit: contain;
 }
@@ -254,7 +254,7 @@
   object-fit: cover;
   display: block;
   border-radius: 10px;
-  background: #131625;
+  background: #191a1e;
 }
 .cp-editor .cp-covers > div > span {
   position: absolute;
@@ -262,7 +262,7 @@
   left: 6px;
   padding: 3px 7px;
   border-radius: 6px;
-  background: #141423eb;
+  background: #19191deb;
   color: white;
   font-size: 12px;
   line-height: 1.4;
@@ -285,7 +285,7 @@
   position: sticky;
   bottom: 12px;
   padding: 12px 15px;
-  background: #191c2df7;
+  background: #202025f7;
   box-shadow: 0 4px 28px #0004;
   border: 1px solid #4b506c;
   border-radius: 15px;
@@ -362,7 +362,7 @@
   display: grid;
   place-items: center;
   min-height: 155px;
-  background: #171a27;
+  background: #1c1d21;
   border-radius: 12px;
 }
 .creator-panel .cp-dashboard .cp-tabs {
@@ -392,7 +392,7 @@
 .creator-panel thead th {
   position: sticky;
   top: 0;
-  background: #262d40;
+  background: #2e3036;
   z-index: 1;
 }
 .creator-panel th {
@@ -469,7 +469,7 @@
   height: 55px;
   padding: 13px;
   border-radius: 15px;
-  background: #302c55;
+  background: #3b3a44;
   color: #baaaff;
 }
 .cp-no-products p {
@@ -517,7 +517,7 @@
   border-radius: 8px;
   color: #c6cbff;
   font-weight: 500;
-  background: #34305a;
+  background: #3f3e49;
 }
 .cp-product select {
   width: 100%;
@@ -525,7 +525,7 @@
   color: inherit;
   font: inherit;
   font-size: 15px;
-  background: #181c2b;
+  background: #1e1f23;
   border-radius: 9px;
   border: 1px solid var(--cp-border);
   height: 39px;
@@ -615,7 +615,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: #262b42;
+  background: #2f3037;
   color: #dce2ff;
   pointer-events: none;
   font-size: 14px;
@@ -653,7 +653,7 @@
   aspect-ratio: 1;
   border-radius: 12px;
   height: auto;
-  background: #31354a;
+  background: #373941;
 }
 .cp-sample h2 {
   overflow-wrap: anywhere;
@@ -681,7 +681,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  background: #131624;
+  background: #191a1d;
   border-radius: 12px;
 }
 .creator-panel .cp-angles button {
@@ -691,7 +691,7 @@
   padding: 6px 3px;
 }
 .creator-panel .cp-angles button[aria-pressed='true'] {
-  background: #343c5d;
+  background: #41444d;
   color: #fff;
 }
 .cp-dial {
@@ -704,7 +704,7 @@
 }
 .cp-dial output {
   display: inline-block;
-  background: #111524;
+  background: #18191c;
   border: 1px solid var(--cp-border);
   border-radius: 7px;
   color: #e8ecff;

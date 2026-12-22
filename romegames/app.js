@@ -2,7 +2,7 @@ import { readAccount } from './lecturas.js?v=1';
 import { flushAvatar, avatarState } from './avatar-save.js?v=1';
 import { accountMenu } from './account-menu.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=22';
+import {socialPages} from './social-ui.js?v=23';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
 
@@ -12,6 +12,7 @@ import { paintItems, registerThumbnails } from './items.js?v=4';
 import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=5';
 import { rooms, takeRoom } from './salas.js?v=5';
 import { icon } from './icons.js?v=8';
+import { fitNames } from './nombres.js?v=1';
 
 browserTheme();
 initPro();
@@ -94,7 +95,8 @@ const publisher = g => {
   const group = social.publisherClubs?.[g.id];
   return /^[a-f0-9]{20}$/.test(group?.id) ? group : null;
 };
-const origin = (g) => publisher(g) ? '#comunidad/' + (publisher(g).clubId || publisher(g).id) : '#creador/' + g.creator;
+const groupUrl = (group) => '#comunidad/' + (group.clubId || group.id);
+const origin = (g) => publisher(g) ? groupUrl(publisher(g)) : '#creador/' + g.creator;
 const publisherName = g => publisher(g) ? markedName(publisher(g).name,publisher(g),true) : escape(g.author);
 const authorImg = '<img width="26" height="26" src="../img/RocketMeteor.webp" alt="">';
 const genreNames = () => Object.keys(categories).filter((name) => games.some((g) => g.genre === name));
@@ -354,6 +356,44 @@ function empty(ic, title, body, button = '') {
 function followButton(g) {
   return `<button class="btn follow-btn" data-act="follow" data-game="${g.id}" aria-pressed="${follows(g)}">${follows(g) ? icon('check') + 'Siguiendo' : 'Seguir'}</button>`;
 }
+// El juego puede ser de una comunidad o de una persona
+const groupOf = (g) => publisher(g) || (g.creator === 'rocket-meteor' && social.rocketMeteor) || null;
+const seats = new Map();
+function creatorButton(g) {
+  // Sin el estado todavia no se sabe si es un grupo
+  if (!social.publisherClubs) return '';
+  const group = groupOf(g);
+  if (!group) return followButton(g);
+  const seat = seats.get(token + group.id);
+  if (['owner', 'mod', 'member'].includes(seat?.role))
+    return `<a class="btn follow-btn" href="${groupUrl(group)}">${icon('check')}Unido</a>`;
+  if (seat?.role === 'request') return `<a class="btn follow-btn" href="${groupUrl(group)}">Solicitud enviada</a>`;
+  if (seat?.paused || seat?.role === 'banned') return '';
+  return `<button class="btn follow-btn" data-act="join-group" data-game="${g.id}" ${seat || !logged() ? '' : 'data-wait'}>${seat?.private ? 'Solicitar acceso' : 'Unirse'}</button>`;
+}
+// Preguntar al servidor si ya soy miembro del grupo que publica el juego
+async function loadSeat(g) {
+  const group = groupOf(g), session = token;
+  if (!group) return;
+  try {
+    const { list = [] } = await request('social', { op: 'clubs', game: g.id }, session);
+    if (session !== token) return;
+    seats.set(session + group.id, list.find((c) => c.id === group.id) || {});
+  } catch {
+    if (!seats.has(session + group.id)) seats.set(session + group.id, {});
+  }
+  if (current === g && $('[data-follow]')) $('[data-follow]').innerHTML = creatorButton(g);
+}
+function joinGroup(g) {
+  const group = groupOf(g);
+  if (!logged()) return login();
+  if (!social.profile?.handle) return void (location.hash = groupUrl(group));
+  perform(async () => {
+    await request('social', { op: 'join', id: group.id }, token);
+    await loadSeat(g);
+    toast(seats.get(token + group.id)?.role === 'request' ? 'Solicitud de acceso enviada' : 'Ya eres miembro de la comunidad');
+  });
+}
 function linkOfficialGroup() {
   for(const a of document.querySelectorAll('[data-publisher]')){
     const g=games.find(g=>g.id===a.dataset.publisher);
@@ -376,7 +416,7 @@ function creator(g) {
   const list = games.filter((x) => x.creator === g.creator);
   main.innerHTML = `<div class="creator-line">${authorImg}<h1>${escape(g.author)}</h1>
     ${g.creator==='rocket-meteor' && social.rocketMeteor?`<a class="btn" data-rocket-link href="#comunidad/${social.rocketMeteor.clubId || social.rocketMeteor.id}">Ver comunidad</a>`:''}
-    <span data-follow>${followButton(g)}</span></div>
+    <span data-follow>${creatorButton(g)}</span></div>
     <section class="plain"><h2>Juegos publicados</h2>${grid(list)}</section>`;
 }
 const libraryTabs = {
@@ -686,7 +726,7 @@ function details(g, key) {
       ${gallery(g)}
       <div class="game-side">
         <div class="game-heading"><h1>${escape(g.title)}</h1>${gameMenu(g)}</div>
-        <div class="by">De <a href="${origin(g)}" data-publisher="${g.id}"><span data-author-name>${publisherName(g)}</span></a><span data-follow>${followButton(g)}</span></div>
+        <div class="by">De <a href="${origin(g)}" data-publisher="${g.id}"><span data-author-name>${publisherName(g)}</span></a><span data-follow>${creatorButton(g)}</span></div>
         <div class="tags">${devices(g)} ${turn?' · '+turn:''} · ${size(g)}</div>
         <div class="rp-game-time"></div>
         ${score?`<div class="record">${icon('trophy')}${num(score)} pts</div>`:''}
@@ -855,7 +895,7 @@ function refresh() {
     }
     else if($('.game #panel'))detailPanel(current, location.hash.split('/')[2]);
   }
-  if ($('[data-follow]') && current) $('[data-follow]').innerHTML = followButton(current);
+  if ($('[data-follow]') && current) $('[data-follow]').innerHTML = creatorButton(current);
   if (location.hash.startsWith('#biblioteca') && !search.value && games.length)
     library(location.hash.split('/')[1]);
   // La fila de Más me gusta depende de los votos que llegan de la comunidad
@@ -892,6 +932,7 @@ async function loadState() {
     social = { ...social, offline: true, retryAt: error.status === 429 ? Date.now() + 60000 : 0 };
   }
   refresh();
+  if (current && /^#(juego|creador)\//.test(location.hash)) void loadSeat(current);
 }
 function detachAccount() {
   revision++;
@@ -931,6 +972,7 @@ const enter=async value=>{
 const login=access({modal,dialog,get,toast,enter});
 const accountsMenu=accountMenu({get,login,enter,toast});
 window.addEventListener('rome:closeOthers',()=>accountsMenu.clearOthers());
+fitNames();
 const community=socialPages({main,get,login,toast,reload:loadState,refresh,escape,route});
 function graphics() {
   const details = {
@@ -1100,6 +1142,9 @@ function handle(button) {
     case 'favorite':
     case 'alerts':
       action(g, act, !pref(g)[act]);
+      break;
+    case 'join-group':
+      joinGroup(g);
       break;
     case 'follow':
       action(g, act, !follows(g));
@@ -1492,7 +1537,10 @@ async function route(typing = false) {
     return manage(find(slug), key, id);
   }
   if (page === 'biblioteca') return library(slug);
-  if (page === 'creador' && current) return creator(current);
+  if (page === 'creador' && current) {
+    void loadSeat(current);
+    return creator(current);
+  }
   if (page === 'registro'||page==='login'||page==='recuperar') {
     history.replaceState(null,'',location.pathname+'#inicio');
     await route();
@@ -1500,7 +1548,10 @@ async function route(typing = false) {
     if (location.hash === '#inicio' && !logged()) login(page==='registro'?'signup':page==='login'?'login':'reset');
     return;
   }
-  if (page === 'juego' && current) return details(current, key);
+  if (page === 'juego' && current) {
+    void loadSeat(current);
+    return details(current, key);
+  }
   if (!current && (page === 'juego' || page === 'jugar')) {
     main.innerHTML='<section class="blank-state"><h1>Juego no encontrado</h1><p>Revisa el número del juego o elige otro del catálogo.</p><a class="btn" href="#descubrir">Ver juegos</a></section>';
     return;

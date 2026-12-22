@@ -149,7 +149,7 @@ main > .inicio {
     border: 1px solid var(--line);
     border-bottom: none;
     border-radius: 12px 12px 0 0;
-    box-shadow: 0 4px 24px #08091855;
+    box-shadow: 0 4px 24px #0e0f1155;
     font-size: 14px;
   }
   #home-chat[open] {

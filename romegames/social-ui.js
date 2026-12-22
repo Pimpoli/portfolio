@@ -39,6 +39,7 @@ const relations = {
   block: 'Bloquear',
   unblock: 'Desbloquear',
 };
+const skeleton = '<div class="cg-skeleton" role="status" aria-label="Cargando la comunidad"><i></i><i></i><i></i><i></i><i></i></div>';
 const roles = { owner: 'Fundador', mod: 'Moderador', member: 'Miembro', request: 'Solicitud', banned: 'Expulsado' };
 const when = (stamp) => new Date(stamp * 1000).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
 const btn = (action, label, id = '', value = '', style = '') =>
@@ -376,7 +377,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=7');
+      const { communityPage } = await import('./comunidades.js?v=8');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
@@ -423,7 +424,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
   async function show(page, slug, key, valid, q = '') {
     const { social } = get(),
       me = social.profile;
-    main.innerHTML = '<div class="loading">Cargando…</div>';
+    main.innerHTML = page === 'comunidad' ? skeleton : '<div class="loading">Cargando…</div>';
     let html;
     const view = {};
     try {
