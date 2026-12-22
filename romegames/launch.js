@@ -5,8 +5,9 @@ import { gameShop } from './game-stars.js?v=1';
 import { costume } from './winter.js?v=18';
 import { wornPieces } from './zonas.js?v=13';
 import { garments } from './items.js?v=22';
-import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=22';
+import { baseLook, resolve, gameAvatar, items, fabrics } from './appearance.js?v=22';
 import { imagen } from './imagen.js?v=2';
+import { persona } from './persona-juego.js?v=1';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
@@ -246,7 +247,21 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     startedAt = progressAt = performance.now();
     slow = setInterval(explainDelay, 1000);
   }
-  let shop, username, userId, avatar, menuAvatar;
+  let shop, username, userId, avatar, menuAvatar, maxPlayers, badge, online;
+  // La sala donde corre la partida con más gente. Sin ella el juego va solo en este dispositivo.
+  async function findRoom() {
+    if (!(maxPlayers > 1)) return null;
+    const answer = await play('roomOnline', room && token ? { ticket, room } : { ticket }).catch((e) =>
+      ({ offline: e.status === 409 ? 'room' : 'down' }));
+    if (signal.aborted) return null;
+    if (Number.isInteger(answer.port) && typeof answer.token === 'string')
+      return { url: (answer.entry || origin.replace('http', 'ws') + '/sala') + '/' + answer.port, pase: answer.token };
+    if (answer.offline)
+      toast({ room: 'Esa sala está llena o ya se cerró. Juegas por tu cuenta.',
+        full: 'Ahora no caben más salas online. Juegas por tu cuenta.' }[answer.offline] ||
+        'No se pudo entrar en la partida online. Juegas por tu cuenta.');
+    return null;
+  }
   async function prepareCostume(look) {
     if (!look || !(wornPieces(look).length || look.extraWear?.length || look.tints || look.cap>=11 || look.back>=7 || look.glasses>=5 ||
         look.jacket>=9 || look.hair>=9 || look.neck || look.front || look.waist || look.pants===3)) return;
@@ -352,7 +367,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           if (run !== serial || !active || signal.aborted) return;
           if (!pulsed || resumeAutomatic) {
             const selected = room;
-            import('./salas.js?v=24').then(({joinParty, joinAutomatic}) => {
+            import('./salas.js?v=25').then(({joinParty, joinAutomatic}) => {
               if (signal.aborted || run !== serial || !active) return;
               if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
               else return joinAutomatic(play, startedTicket, signal);
@@ -476,12 +491,23 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       legacySave = token && copy && !copy.rev ? legacy : {};
       rev = copy?.rev || 0;
       if (studio) look.studio = studio;
+      if (look) {
+        // Los juegos solo conocen el color de las primeras prendas: el resto va en el del cuerpo
+        const { shirt, trousers } = fabrics(look);
+        Object.assign(look, { suit: shirt, legs: trousers });
+        // Un pantalón teñido: el juego le pondría su color de serie
+        if (look.tints?.['pants' + look.pants]) look.pants = 0;
+      }
       avatar = game.avatar ? look : null;
       menuAvatar = avatar ? null : look;
       wearables = equipped;
       ticket = access?.ticket;
+      maxPlayers = access?.maxPlayers;
+      // Si la persona oculta su insignia, el servidor manda 0
+      badge = identity?.badge;
       if (typeof ticket !== 'string' || !/^[\w-]{32}$/.test(ticket))
         return fail('El servidor no devolvió un permiso de juego válido. Vuelve a intentarlo.');
+      online = findRoom();
       shop = gameShop(frame, play, tell, toast, game, ticket, userId, inventory);
       active = true;
       note.textContent = 'Iniciando el motor';
@@ -497,7 +523,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       fail('No se pudo contactar con ROME Games. Comprueba tu conexión y vuelve a intentarlo.');
     }
   }
-  function handle(e) {
+  async function handle(e) {
     const data = e.data;
     if (!active || e.origin !== origin || e.source !== frame.contentWindow || data?.rome !== 1) return;
     if (data.type === 'hello' && !initialized) {
@@ -506,7 +532,11 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       initialized = true;
       frameTouch = data.frameTouch === true;
       gracefulExit = data.gracefulExit === true;
+      const run = serial;
+      const sala = await online;
+      if (run !== serial || !active || signal.aborted) return;
       tell('init', {
+        room: sala,
         marketplace: shop.catalog,
         simple,
         mode,
@@ -519,6 +549,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         wearables,
         userId,
         username,
+        maxPlayers,
+        badge,
         gameId: game.gameId,
       });
       return;
@@ -560,6 +592,10 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       return fail('El motor del juego no pudo continuar.');
     }
     if (readyOnce) {
+      if (data.type === 'person' && token && userId) {
+        persona({ id: data.id, action: data.action, token, toast, signal });
+        return;
+      }
       if (data.type === 'graphics' && game.gpuBytes && validMode(data.mode)) {
         if (appleTouch && data.mode === 'webgpu') {
           toast('Para comprobar la imagen, elige Probar WebGPU en Opciones para jugar.');

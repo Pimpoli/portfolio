@@ -13,7 +13,7 @@ import { central } from './chat-comun.js?v=9';
 import { muelle } from './chat-muelle.js?v=9';
 import { readAccount } from './lecturas.js?v=5';
 import { request } from './api.js?v=13';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=37';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=38';
 
 const pages = {
   amigos: 'Mis amistades',

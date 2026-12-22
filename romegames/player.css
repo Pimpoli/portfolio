@@ -163,3 +163,44 @@ dialog.informe textarea {
   .stage.flash::after { display: none; }
   .foto-aviso { animation: none; }
 }
+
+/* Ver perfil, añadir o bloquear desde la partida */
+dialog.persona {
+  width: min(380px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid #332f46;
+  border-radius: 12px;
+  background: #17161f;
+  color: #f3f1fa;
+  font: inherit;
+  text-align: center;
+}
+dialog.persona::backdrop {
+  background: #0b0a12b3;
+}
+dialog.persona h2 {
+  margin: 10px 0 4px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+dialog.persona p {
+  margin: 0;
+  color: #b6b1cd;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.persona-cara {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #262338;
+}
+.persona-botones {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}

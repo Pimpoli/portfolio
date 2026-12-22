@@ -208,6 +208,21 @@ export async function portalAccount(ctx) {
     disabled = false,
   ) => `<label class="cfg-card cfg-switch">
     ${note(name, desc)}<input type="checkbox" role="switch" data-${group}="${field}" ${on ? 'checked' : ''} ${disabled ? 'disabled' : ''}></label>`;
+  // Solo llega de la API a quien tiene insignia
+  const badgeSwitch = () =>
+    typeof me.hideBadge !== 'boolean'
+      ? ''
+      : heading('Tu insignia en los juegos') +
+        switchRow(
+          'hideBadge',
+          'Ocultar mi insignia en los juegos',
+          (me.hideBadge
+            ? 'Está oculta: ni los demás jugadores ni el juego saben que la tienes.'
+            : 'Los demás jugadores la ven junto a tu nombre.') +
+            ' El cambio se aplica desde la próxima partida a la que entres. Tu perfil público la sigue enseñando.',
+          me.hideBadge,
+          'visibility',
+        );
   const back = (href, title) =>
     `<a class="cfg-back" href="${href}" aria-label="${title}. Volver a la sección anterior">${icon('back')}${title}</a>`;
   const sublink = (href, title, desc = '') =>
@@ -360,6 +375,7 @@ export async function portalAccount(ctx) {
           !!me.publicRoster,
           'visibility',
         ) +
+        badgeSwitch() +
         profileSectionSwitches() +
         sublink('#perfil', 'Ver mi perfil público')
       );

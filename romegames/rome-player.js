@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from './accounts.js?v=23';
-import { launch } from './launch.js?v=37';
+import { launch } from './launch.js?v=38';
 import { appleTouch } from './graphics.js?v=2';
 import { icon } from './icons.js?v=9';
 import { vigilar } from './informe.js?v=9';
@@ -75,7 +75,7 @@ export async function mount(main, g, options) {
   if (!document.querySelector('link[data-player]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './player.css?v=7';
+    css.href = './player.css?v=12';
     css.dataset.player = '';
     document.head.append(css);
   }

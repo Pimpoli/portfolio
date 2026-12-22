@@ -3,15 +3,15 @@ import { flushAvatar, avatarState } from './avatar-save.js?v=19';
 import { accountMenu } from './account-menu.js?v=20';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=45';
+import {socialPages} from './social-ui.js?v=46';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=22';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=23';
 
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=13';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=29';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=30';
 import { paintItems, registerThumbnails } from './items.js?v=22';
 import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=24';
-import { rooms, takeRoom } from './salas.js?v=24';
+import { rooms, takeRoom } from './salas.js?v=25';
 import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
 import { fitNames } from './nombres.js?v=1';
@@ -1671,7 +1671,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=44');
+    const { mount } = await import('./rome-player.js?v=45');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;
