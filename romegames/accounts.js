@@ -1,4 +1,4 @@
-import { request, application } from './api.js?v=11';
+import { request, application } from './api.js?v=12';
 import { icon } from './icons.js?v=8';
 import { baseLook, character } from './appearance.js?v=8';
 import { authWall } from './auth-wall.js?v=1';

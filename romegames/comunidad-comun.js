@@ -1,3 +1,6 @@
+import { uploadClub } from './api.js?v=12';
+import { paraSubir } from './imagen.js?v=2';
+
 export const symbols = ['game', 'bolt', 'trophy', 'group', 'build', 'heart', 'compass', 'star'];
 export const symbolsEs = ['Mando', 'Rayo', 'Trofeo', 'Equipo', 'Cubo', 'Corazón', 'Brújula', 'Estrella'];
 export const rankKeys = ['owner', 'mod', 'member'];
@@ -80,7 +83,8 @@ export const revenuePages = ['ingresos', 'ventas', 'fondos'];
 export const plain = (value) => String(value || '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/^@/, '');
 export const active = (condition) => (condition ? 'aria-current="page"' : '');
 export const count = (c, cap = false) => `${Number(c.members || 0).toLocaleString('es-MX')} ${c.members === 1 ? (cap ? 'Miembro' : 'miembro') : cap ? 'Miembros' : 'miembros'}`;
-export const imageUrl = (data) => `data:image/webp;base64,${data}`;
+// Las de antes vienen dentro, en base64. Las nuevas son una direccion
+export const imageUrl = (data) => (/^https:/.test(data) ? data : `data:image/webp;base64,${data}`);
 
 export function detectPlatform(url) {
   const s = String(url || '').toLowerCase();
@@ -95,45 +99,57 @@ export function validSocialUrl(url) {
     /^https:\/\/(?:www\.)?roblox\.com\/(?:[a-z]{2}\/)?(?:communities|groups|games|users)\/[a-zA-Z0-9_/-]{1,90}$/.test(url);
 }
 
-// Las de publicaciones van enteras, solo se achican si no caben
-function encodePost(bitmap) {
+// Para los iPhone viejos, que no pueden prepararla en un Worker
+async function conCanvas(file, kind) {
+  const foto = await createImageBitmap(file);
+  const { width: w, height: h } = foto;
+  const tope = { icon: [1024, 1024], cover: [1920, 608] }[kind];
+  const forma = tope ? tope[0] / tope[1] : w / h;
+  const cw = Math.min(w, h * forma), ch = Math.min(h, w / forma);
+  const k = tope ? Math.min(1, tope[0] / cw) : Math.min(1, 1920 / Math.max(w, h), Math.sqrt(2.5e6 / (w * h)));
   const canvas = document.createElement('canvas');
-  let scale = Math.min(1, 960 / bitmap.width, 720 / bitmap.height);
-  for (let i = 0; i < 6; i++, scale *= 0.8) {
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#181a1e'; // El mismo color de la tarjeta, por si trae transparencia
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    for (const quality of [0.86, 0.73, 0.6]) {
-      const result = canvas.toDataURL('image/webp', quality);
-      if (!result.startsWith('data:image/webp;base64,')) return;
-      if (result.length < 81500) return bitmap.close(), result.split(',')[1];
-    }
+  canvas.width = Math.max(1, Math.floor(cw * k + 0.01));
+  canvas.height = Math.max(1, Math.floor(ch * k + 0.01));
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(foto, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
+  foto.close();
+  return { archivo: await new Promise((listo) => canvas.toBlob(listo, 'image/png')) };
+}
+
+// Lista para subir y sin perder calidad. Las copias para cada pantalla las hace el servidor
+export async function prepararFoto(file, kind) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file?.type)) throw Error('Elige una imagen JPG, PNG o WebP.');
+  const preparada = self.OffscreenCanvas ? paraSubir(file, kind === 'cover' ? 'wall' : kind) : conCanvas(file, kind);
+  const { archivo } = await preparada.catch(() => ({}));
+  if (!archivo) throw Error('No pudimos abrir la imagen. Prueba con otra.');
+  if (archivo.size > 8 * 1024 * 1024) throw Error('La imagen pesa más de 8 MB. Prueba con otra más ligera.');
+  return archivo;
+}
+
+const fallosFoto = {
+  413: 'La imagen pesa demasiado. Prueba con otra más ligera.',
+  415: 'Elige una imagen JPG, PNG o WebP.',
+  422: 'No se pudo usar esa imagen. Prueba con otra, o recórtala antes: cuadrada para el emblema y de 1920×608 para la portada.',
+  429: 'Espera un momento antes de subir otra imagen.',
+  507: 'No queda espacio para más imágenes en esta comunidad. Borra alguna y vuelve a intentarlo.',
+};
+
+// Si no entra lo decimos aqui. El resto de fallos los dice quien la llama
+export async function subirFoto(club, kind, archivo, token, toast) {
+  try {
+    return await uploadClub(club, kind, archivo, token);
+  } catch (err) {
+    if (!fallosFoto[err.status]) throw err;
+    toast(fallosFoto[err.status]);
   }
 }
 
-export async function encodeImage(file, kind) {
-  if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 4 * 1024 * 1024)
-    return;
-  const bitmap = await createImageBitmap(file);
-  if (kind === 'post') return encodePost(bitmap);
-  const canvas = document.createElement('canvas');
-  canvas.width = kind === 'icon' ? 192 : 960;
-  canvas.height = kind === 'icon' ? 192 : 304;
-  const ctx = canvas.getContext('2d');
-  const { width: w, height: h } = canvas;
-  const scale = Math.max(w / bitmap.width, h / bitmap.height);
-  const bw = bitmap.width * scale, bh = bitmap.height * scale;
-  ctx.fillStyle = '#1b1e2e';
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(bitmap, (w - bw) / 2, (h - bh) / 2, bw, bh);
-  bitmap.close();
-  for (const quality of [0.86, 0.73, 0.6, 0.46, 0.32]) {
-    const result = canvas.toDataURL('image/webp', quality);
-    if (result.startsWith('data:image/webp;base64,') && result.length < 81500) return result.split(',')[1];
-  }
+// La foto elegida, para enseñarla antes de subirla
+const vistas = {};
+export function vista(kind, archivo) {
+  URL.revokeObjectURL(vistas[kind]);
+  return (vistas[kind] = URL.createObjectURL(archivo));
 }
 
 export function localPolicy(clubId) {

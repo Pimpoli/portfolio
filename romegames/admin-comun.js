@@ -1,4 +1,4 @@
-import { escapeHtml as esc, markedName } from './accounts.js?v=7';
+import { escapeHtml as esc, markedName } from './accounts.js?v=8';
 import { character } from './appearance.js?v=8';
 import { icon as base } from './icons.js?v=8';
 

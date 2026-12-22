@@ -1,4 +1,4 @@
-import { request } from './api.js?v=11';
+import { request } from './api.js?v=12';
 
 // Solo lecturas. Nunca reenviar una acción de amistad, compra o edición.
 export async function readAccount(op, token, current) {

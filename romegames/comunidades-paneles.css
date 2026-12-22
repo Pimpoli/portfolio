@@ -292,6 +292,7 @@
 .cg-post-media img {
   display: block;
   max-width: 100%;
+  height: auto;
   max-height: 360px;
 }
 .cg-emoji-menu {

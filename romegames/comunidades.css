@@ -161,6 +161,12 @@ body #main:has(.cg-layout) {
   height: 100%;
   object-fit: cover;
 }
+/* Con sizes="auto" el navegador no sabe el alto y la caja salía más larga */
+.cg-badge img,
+.profile-groups .profile-item > span > img {
+  aspect-ratio: 1;
+  height: auto;
+}
 .cg-search {
   min-width: 0;
   padding-inline: 12px;

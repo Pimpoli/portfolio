@@ -1,7 +1,8 @@
 import { character, items, equip, baseLook } from './appearance.js?v=8';
-import { paintItems } from './items.js?v=6';
-import { publicaciones } from './comunidad-publicaciones.js?v=2';
-import { ajustes } from './comunidad-ajustes.js?v=2';
+import { paintItems } from './items.js?v=7';
+import { imagen } from './imagen.js?v=2';
+import { publicaciones } from './comunidad-publicaciones.js?v=3';
+import { ajustes } from './comunidad-ajustes.js?v=3';
 import {
   symbols,
   symbolsEs,
@@ -17,10 +18,12 @@ import {
   imageUrl,
   detectPlatform,
   validSocialUrl,
-  encodeImage,
+  prepararFoto,
+  subirFoto,
+  vista,
   localPolicy,
   saveLocalPolicy,
-} from './comunidad-comun.js?v=2';
+} from './comunidad-comun.js?v=3';
 
 // Al cambiar de pestaña en la misma comunidad se usa lo que ya esta cargado
 let salto = null;
@@ -146,7 +149,7 @@ export async function communityPage({
   const tabs = (entries, selected) =>
     `<div class="cg-tabs">${entries.map(([id, title]) => `<a href="${path(id)}" ${active(id === selected)}>${title}</a>`).join('')}</div>`;
   const badge = (group) =>
-    `<span class="cg-badge" style="--tint:${colors[group.color || 0]}">${group.icon ? `<img alt="" src="${imageUrl(esc(group.icon))}">` : icon(symbols[group.emblem || 0])}</span>`;
+    `<span class="cg-badge" style="--tint:${colors[group.color || 0]}">${group.icon ? imagen(imageUrl(group.icon), { ancho: '110px' }) : icon(symbols[group.emblem || 0])}</span>`;
   const label = (group) => markedName(group.name, group, true);
   const msg = (text) => `<p class="cg-empty">${text}</p>`;
   const action = (op, title, id = '', value = '', primary = false) =>
@@ -312,7 +315,7 @@ export async function communityPage({
             ? ''
             : btn('join', c.private ? 'Solicitar acceso' : 'Unirse', c.id, '', 'primary');
     const meSeat = members.find((p) => p.id === me?.id) || c;
-    return `<div class="cg-cover ${c.cover ? '' : 'cg-no-cover'}" style="--tint:${colors[c.color]}">${c.cover ? `<img src="${imageUrl(esc(c.cover))}" alt="">` : ''}</div>
+    return `<div class="cg-cover ${c.cover ? '' : 'cg-no-cover'}" style="--tint:${colors[c.color]}">${c.cover ? imagen(imageUrl(c.cover), { forma: 960 / 304 }) : ''}</div>
     <div class="cg-inner"><div class="cg-head">${badge(c)}<div class="cg-title"><h1>${label(c)}</h1>
     ${creator ? `<a href="#perfil/${creator.userId || creator.id}">De ${markedName(creator.handle, creator)}</a>` : `<small>${c.private ? 'Con aprobación' : 'Comunidad abierta'}</small>`}</div>${join}${more}</div>
     <div class="cg-pills">
@@ -594,11 +597,11 @@ export async function communityPage({
   function imageField(kind, title) {
     const hint = kind === 'icon'
       ? ''
-      : 'La foto de portada debe usar formato panorámico (720×228 o 1440×456)';
+      : 'La foto de portada es panorámica. Para que se vea nítida, súbela de 1920×608 o más';
     return `<section class="cg-block cg-media-card"><h2>${title}</h2>
       ${hint ? `<small class="cg-subcopy">${hint}</small>` : ''}
       <label title="PNG, JPG o WebP" class="cg-drop ${kind === 'cover' ? 'cg-drop-wide' : ''}" data-drop="${kind}">
-        <div data-caption="${title}">${c[kind] ? `<img src="${imageUrl(esc(c[kind]))}" alt="${title}">` : kind === 'icon' ? badge(c) : icon('group')}</div>
+        <div data-caption="${title}">${c[kind] ? imagen(imageUrl(c[kind]), { forma: kind === 'icon' ? 1 : 960 / 304, ancho: '175px', alt: title }) : kind === 'icon' ? badge(c) : icon('group')}</div>
         <div>Arrastrar una imagen aquí<small>- o -</small><span class="cg-upload-choice">Selecciona una imagen en tu equipo<input type="file" aria-label="Selecciona una imagen para ${title}" accept="image/png,image/jpeg,image/webp" data-image="${kind}"></span></div>
       </label>
       <div class="cg-save"><button class="btn primary" type="button" data-caction="upload" data-target="${kind}" disabled>Guardar</button>${c[kind] ? action('clear', 'Eliminar', kind) : ''}</div></section>`;
@@ -1042,7 +1045,8 @@ export async function communityPage({
 
     const pics = {};
     const selections = {};
-    let pendingPostImage = '';
+    let pendingPostImage = null;
+    const subir = (kind, archivo) => subirFoto(c.id, kind, archivo, get().token, toast);
     let blockedWords = [...(c?.words || [])];
 
     function renderBlockedWords() {
@@ -1234,11 +1238,10 @@ export async function communityPage({
       const button = node(`[data-caction=upload][data-target="${kind}"]`);
       const attempt = (selections[kind] = Symbol());
       button.disabled = true;
-      const encoded = await encodeImage(file, kind).catch(() => null);
-      if (!valid() || selections[kind] !== attempt) return;
-      if (!encoded) return toast('Elige una imagen JPG, PNG o WebP de hasta 4 MB y vuelve a intentarlo.');
-      pics[kind] = encoded;
-      node(`[data-drop="${kind}"]>div`).innerHTML = `<img src="${imageUrl(encoded)}" alt="Vista previa">`;
+      const archivo = await prepararFoto(file, kind).catch((err) => toast(err.message));
+      if (!archivo || !valid() || selections[kind] !== attempt) return;
+      pics[kind] = archivo;
+      node(`[data-drop="${kind}"]>div`).innerHTML = `<img src="${vista(kind, archivo)}" alt="Vista previa">`;
       button.disabled = false;
     }
 
@@ -1370,13 +1373,13 @@ export async function communityPage({
       if (el.hasAttribute('data-post-image')) {
         const file = el.files?.[0];
         if (!file) return;
-        const encoded = await encodeImage(file, 'post').catch(() => null);
-        if (!encoded) return toast('Elige una imagen JPG, PNG o WebP de hasta 4 MB.');
-        pendingPostImage = encoded;
+        const archivo = await prepararFoto(file, 'post').catch((err) => toast(err.message));
+        if (!archivo || !valid()) return;
+        pendingPostImage = { archivo };
         const preview = el.closest('.cg-editor-shell')?.querySelector('[data-post-preview]');
         if (preview) {
           preview.hidden = false;
-          preview.innerHTML = `<img src="${imageUrl(encoded)}" alt="Adjunto"><button type="button" class="btn" data-clear-post-img>Quitar imagen</button>`;
+          preview.innerHTML = `<img src="${vista('post', archivo)}" alt="Adjunto"><button type="button" class="btn" data-clear-post-img>Quitar imagen</button>`;
         }
         return;
       }
@@ -1426,13 +1429,20 @@ export async function communityPage({
             announcement: isAd,
             ...(isAd || chosen === 'general' ? {} : { category: chosen }),
           };
-          try {
-            await api('forumPost', img ? { ...payload, image: img } : payload);
-          } catch (err) {
-            if (img && err.status === 400) return toast('No se pudo subir la imagen. Prueba con otra o quítala.');
-            throw err;
+          // Si ya se subio y fallo lo demas, no la volvemos a subir
+          if (img && !img.nombre) {
+            const subida = await subir('post', img.archivo);
+            if (!subida) return;
+            img.nombre = subida.image;
           }
-          pendingPostImage = '';
+          try {
+            await api('forumPost', img ? { ...payload, image: img.nombre } : payload);
+          } catch (err) {
+            if (!img || err.status !== 400) throw err;
+            delete img.nombre;
+            return toast('No se pudo publicar la imagen. Vuelve a intentarlo o quítala.');
+          }
+          pendingPostImage = null;
           if (valid()) {
             foro.elegir(chosen);
             location.hash = path(isAd ? '' : 'publicaciones');
@@ -1636,7 +1646,7 @@ export async function communityPage({
       }
 
       if (e.target.closest('[data-clear-post-img]')) {
-        pendingPostImage = '';
+        pendingPostImage = null;
         const preview = e.target.closest('[data-post-preview]');
         if (preview) {
           preview.hidden = true;
@@ -1955,23 +1965,11 @@ export async function communityPage({
       if (op === 'clear') return save('clubImage', { kind: target, clear: true });
       if (op === 'upload')
         return handle(async () => {
-          const upload = crypto.randomUUID().replaceAll('-', '').slice(0, 24);
-          const parts = pics[target].match(/.{1,3400}/g);
           b.disabled = true;
+          b.textContent = 'Subiendo…';
           try {
-            for (let part = 0; part < parts.length; part++) {
-              if (!valid()) return;
-              b.textContent = `Subiendo ${Math.round((100 * (part + 1)) / parts.length)} %`;
-              await api('clubImage', {
-                id: c.id,
-                kind: target,
-                upload,
-                part,
-                chunk: parts[part],
-                last: part === parts.length - 1,
-              });
-            }
-            if (valid()) {
+            const subida = await subir(target, pics[target]);
+            if (subida && valid()) {
               await again();
               toast('Imagen actualizada');
             }

@@ -1,8 +1,8 @@
-import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=11';
+import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=12';
 import { icon } from './icons.js?v=8';
-import { escapeHtml as esc } from './accounts.js?v=7';
-import { previewProduct } from './items.js?v=6';
-import { imagen, paraSubir } from './imagen.js?v=1';
+import { escapeHtml as esc } from './accounts.js?v=8';
+import { previewProduct } from './items.js?v=7';
+import { imagen, paraSubir } from './imagen.js?v=2';
 
 const format = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
 const number = (value) => (Number.isFinite(value) ? format.format(value) : '—');

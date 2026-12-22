@@ -1,4 +1,4 @@
-import { markedName, escapeHtml } from './accounts.js?v=7';
+import { markedName, escapeHtml } from './accounts.js?v=8';
 import {
   character,
   creatorSku,
@@ -9,12 +9,13 @@ import {
   names,
   normalize,
 } from './appearance.js?v=8';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=5';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=6';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { icon } from './icons.js?v=8';
-import { imagen, fondo } from './imagen.js?v=1';
-import { paintItems } from './items.js?v=6';
-import { proEnabled, inventoryPrice } from './pro.js?v=7';
+import { imageUrl } from './comunidad-comun.js?v=3';
+import { imagen, fondo } from './imagen.js?v=2';
+import { paintItems } from './items.js?v=7';
+import { proEnabled, inventoryPrice } from './pro.js?v=8';
 import { localLooks } from './local-looks.js?v=5';
 
 export function presenceKind(p) {
@@ -851,7 +852,7 @@ export async function profilePage({
   const groups = (p.communities || [])
     .map((c) => {
       const image = c.icon
-        ? `<img src="data:image/webp;base64,${esc(c.icon)}" loading="lazy" alt="">`
+        ? imagen(imageUrl(c.icon), { ancho: '140px' })
         : badge(c);
       const role = { owner: 'Propietario', member: 'Miembro', mod: 'Moderador' }[c.role];
       return `<a class="profile-item" href="#comunidad/${c.clubId || c.id}"><span>${image}${c.role === 'owner' ? '<em>Propietario</em>' : ''}</span>
