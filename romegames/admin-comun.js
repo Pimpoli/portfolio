@@ -1,5 +1,5 @@
-import { escapeHtml as esc, markedName } from './accounts.js?v=10';
-import { character } from './appearance.js?v=10';
+import { escapeHtml as esc, markedName } from './accounts.js?v=11';
+import { character } from './appearance.js?v=11';
 import { icon as base } from './icons.js?v=8';
 
 // Iconos que solo usa el panel

@@ -1,4 +1,4 @@
-import { esc, icon, ventana, motivo, frases, ponerFrases, plazo, fallo } from './admin-comun.js?v=5';
+import { esc, icon, ventana, motivo, frases, ponerFrases, plazo, fallo } from './admin-comun.js?v=6';
 
 const Tipos = [
   ['aviso', 'Advertir', 'Ve el motivo la próxima vez que entre. No pierde nada.', 'warn'],

@@ -1,17 +1,19 @@
 // Piezas hechas en Blender y las zonas que se pueden teñir.
 // La zona 1 usa la clave de siempre en tints. Las demás llevan su número, como "jacket7:2".
 export const zonas = {
-  hair1: [['Pelo', 'pelo'], ['Mechas', 'mecha']],
+  hair1: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
   hair2: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
   hair3: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
   hair4: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gomas', 'accent'], ['Puntas', 'punta']],
   hair5: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
+  hair6: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gomas', 'accent'], ['Puntas', 'punta']],
+  hair7: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gomas', 'accent'], ['Puntas', 'punta']],
   hair8: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
   hair9: [['Pelo', 'pelo'], ['Puntas', 'punta'], ['Rapado', 'rapado']],
   hair10: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
   hair11: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
-  hair12: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Goma', '#e04b83']],
-  hair13: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gorro', '#3d63c9'], ['Doblez', '#f2ead9']],
+  hair12: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Goma', '#e04b83'], ['Puntas', 'punta']],
+  hair13: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gorro', '#3d63c9'], ['Doblez', '#f2ead9'], ['Puntas', 'punta']],
   jacket7: [['Cuerpo', '#aa8af3'], ['Mangas', '#8365d4'], ['Ribetes', '#f6f3ff']],
   shoulder4: [['Cuerpo', '#ffb3c7'], ['Branquias', '#f0588a'], ['Barriga', '#fff1ea']],
 };

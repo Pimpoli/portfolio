@@ -1,4 +1,4 @@
-import { esc, icon } from './admin-comun.js?v=5';
+import { esc, icon } from './admin-comun.js?v=6';
 
 const seguro = (n, tope) => (Number.isFinite(n) && n >= 0 && n <= tope ? n : null);
 

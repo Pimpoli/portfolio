@@ -1,4 +1,4 @@
-import { markedName, escapeHtml } from './accounts.js?v=10';
+import { markedName, escapeHtml } from './accounts.js?v=11';
 import {
   character,
   creatorSku,
@@ -8,15 +8,15 @@ import {
   items,
   names,
   normalize,
-} from './appearance.js?v=10';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=8';
+} from './appearance.js?v=11';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=9';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { icon } from './icons.js?v=8';
 import { imageUrl } from './comunidad-comun.js?v=3';
 import { imagen, fondo } from './imagen.js?v=2';
-import { paintItems } from './items.js?v=9';
-import { proEnabled, inventoryPrice } from './pro.js?v=10';
-import { localLooks } from './local-looks.js?v=7';
+import { paintItems } from './items.js?v=10';
+import { proEnabled, inventoryPrice } from './pro.js?v=11';
+import { localLooks } from './local-looks.js?v=8';
 
 export function presenceKind(p) {
   if (!p) return '';

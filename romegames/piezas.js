@@ -1,6 +1,6 @@
 import * as T from './three-core.js?v=2';
 import { grain } from './hebras.js?v=1';
-import { wornPieces } from './zonas.js?v=2';
+import { wornPieces } from './zonas.js?v=3';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.
@@ -29,11 +29,11 @@ function read(bytes) {
       w = t.hebras && take(Uint8Array, t.n),
       h = u && Float32Array.from({ length: t.n * 2 }, (_, k) => (k % 2 ? w[k >> 1] / 255 : u[k >> 1] / 1000));
     const v = Float32Array.from(q, (x, k) => t.min[k % 3] + (x / 65535) * (t.max[k % 3] - t.min[k % 3]));
-    return { hueso: t.hueso, libre: !!t.libre, zonas: t.zonas, v, i, n, s, h };
+    return { hueso: t.hueso, libre: t.libre === 1 ? [0.36, 0.17] : t.libre, zonas: t.zonas, v, i, n, s, h };
   });
 }
 async function load(sku) {
-  const url = new URL(`./piezas/${sku}.rpz?v=1`, import.meta.url);
+  const url = new URL(`./piezas/${sku}.rpz?v=2`, import.meta.url);
   // El horno del servidor las lee del disco
   if (url.protocol === 'file:') {
     const { readFile } = await import('node:fs/promises');
@@ -101,17 +101,19 @@ export function shape(part, side, rig, tucked) {
         n[k] *= -1;
       }
     } else if (bone === 'Head') {
-      let r = Math.hypot(v[k], v[k + 2]);
+      const r = Math.hypot(v[k], v[k + 2]);
       if (tucked && part.libre) {
-        v[k + 1] -= 0.36;
-        v[k + 2] -= 0.17;
+        v[k + 1] -= part.libre[0];
+        v[k + 2] -= part.libre[1];
       } else if (tucked && v[k + 1] > 0.72) {
         const f = Math.min(1, (v[k + 1] - 0.72) / 0.2),
           max = 0.625 + (1 - f) * 0.32;
         if (r > max) {
-          v[k] *= max / r;
-          v[k + 2] *= max / r;
-          r = max;
+          // Se aprieta sin que dos mechones acaben en el mismo sitio, que parpadea. Ya dentro del gorro da igual
+          const sobra = tucked === 'corona' ? 0.055 : 0.055 * Math.max(0, Math.min(1, (1 - v[k + 1]) / 0.1)),
+            x = (max + sobra * (1 - Math.exp((max - r) / 0.09))) / r;
+          v[k] *= x;
+          v[k + 2] *= x;
         }
         // Dentro de la corona baja sin quedar todo en un mismo plano, que parpadea
         v[k + 1] = tucked === 'corona' ? Math.min(v[k + 1], 1.18 + (v[k + 1] - 1.18) * 0.38) : Math.min(v[k + 1], 1.225);

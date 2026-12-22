@@ -1,16 +1,16 @@
-import {launchPanel,setupLaunch} from './studio-link.js?v=10';
-import { markedName, nameError } from './accounts.js?v=10';
-import { colors, names, character } from './appearance.js?v=10';
+import {launchPanel,setupLaunch} from './studio-link.js?v=11';
+import { markedName, nameError } from './accounts.js?v=11';
+import { colors, names, character } from './appearance.js?v=11';
 import { icon } from './icons.js?v=8';
 import { imagen, fondo } from './imagen.js?v=2';
-import { dressing, preview } from './dressing.js?v=15';
-import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=15';
+import { dressing, preview } from './dressing.js?v=16';
+import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=16';
 import { landscape, sceneLabels } from './escenas.js?v=3';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=8';
-import { mailbox, desktopChat } from './bandeja.js?v=12';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=9';
+import { mailbox, desktopChat } from './bandeja.js?v=13';
 import { readAccount } from './lecturas.js?v=4';
 import { request } from './api.js?v=12';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=23';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=24';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -379,7 +379,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=14');
+      const { communityPage } = await import('./comunidades.js?v=15');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }

@@ -1,4 +1,4 @@
-import { zonas, conGorro, zoneKey, zoneColors } from './zonas.js?v=2';
+import { zonas, conGorro, zoneKey, zoneColors } from './zonas.js?v=3';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -441,7 +441,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=4`;
+  const src = `./objetos/${part}${index}.webp?v=5`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -854,12 +854,12 @@ export function character(avatar, crop = false, part = '') {
         backHair += both(() => `<g transform="translate(53 ${y})">` + (style === 7
           ? circle(4, 0, 22, tone) + circle(6, -2, 16, light) + circle(8, -4, 10, mid)
           : p('M-6 4Q30 -24 27 26Q18 58 27 90L16 83L12 98L5 82Q-6 52 5 12Z', tone) +
-            stroke('M12 4Q20 8 16 32T17 76', light, 4)) + circle(-6, 3, 6, style === 4 ? paint.Gomas : a) + '</g>');
+            stroke('M12 4Q20 8 16 32T17 76', light, 4)) + circle(-6, 3, 6, paint.Gomas) + '</g>');
       }
       if (style === 6) fringe += both(() =>
-        p('M48 114Q59 123 52 134L40 127L44 114Z', tone) +
+        p('M48 114Q59 123 52 134L40 127L44 114Z', paint.Puntas) +
         repeat(6, (i) => circle(i%2 ? 50 : 46, 66 + i*9, 9, i%2 ? mid : tone) + circle(i%2 ? 47 : 49, 67 + i*9, 5, light)) +
-        r(39, 114, 18, 8, 4, a));
+        r(39, 114, 18, 8, 4, paint.Gomas));
     }
     if (punto)
       fringe += circle(110, -8, 12, paint.Doblez) + p('M58 46Q57 2 110 2T162 46Z', paint.Gorro) +
