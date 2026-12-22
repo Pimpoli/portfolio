@@ -953,6 +953,13 @@ export function chat(
   const byId = (id) => list.find((p) => p.id === id);
   const $ = (s) => root.querySelector(s);
   const lines = () => $('.chat-lines');
+  // Franja fija si la seguridad vio algo raro en la otra persona
+  function franja(p, on) {
+    const vieja = $('.chat-cuidado');
+    if (!on || !p) return vieja?.remove();
+    if (vieja) return;
+    lines().insertAdjacentHTML('beforebegin', `<p class="chat-cuidado" role="note"><b>Ten cuidado.</b> No le des tu teléfono, fotos ni dirección, y no sigas la charla en otra aplicación. <a href="${profile(p)}">Bloquear o denunciar</a></p>`);
+  }
   root.innerHTML = `<div class="messenger ${open || !me.chat ? 'conversation' : ''}"><section class="threads"><div class="split-head"><h2>Chats</h2><a href="#configuracion/privacidad/comunicacion" aria-label="Privacidad del chat" title="Privacidad">${icon('settings')}</a></div>
  <label class="inline-search">${icon('search')}<input type="search" placeholder="Buscar amigos" aria-label="Buscar amigos"></label><div class="threads-list"></div></section>
  <section class="talk"><div class="chat-top"></div><div class="chat-lines" role="log" aria-label="Conversación"></div>
@@ -988,6 +995,7 @@ export function chat(
     try {
       const data = await api('thread', { id: open, before: older ? rows[0]?.seq : 0 });
       if (!root.isConnected || !byId(open)?.chat || !active()) return;
+      franja(byId(open), data.care);
       const log = lines(),
         wasBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 65,
         oldHeight = log.scrollHeight;
@@ -1085,6 +1093,7 @@ export function chat(
       await read();
       form.elements.body.focus();
     } catch (e) {
+      if (e.code === 'chat') document.dispatchEvent(new Event('rome-sin-chat'));
       toast(
         e.code === 'chat'
           ? 'Tu chat está suspendido.'

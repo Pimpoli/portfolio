@@ -1,4 +1,4 @@
-import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Categorias, Gravedad, Lugares, Sanciones, plazo } from './admin-comun.js?v=1';
+import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Categorias, Gravedad, Lugares, Sanciones, plazo, quien } from './admin-comun.js?v=1';
 import { sancionar } from './admin-sancionar.js?v=1';
 
 const Tipos = { ia: 'Avisos de la IA', denuncia: 'Denuncias', apelacion: 'Apelaciones' };
@@ -45,7 +45,7 @@ export async function mostrar(ctx) {
 function estadoIA(ia) {
   if (!ia?.on) return 'La IA está apagada. El chat y la censura funcionan igual.';
   const total = ia.right + ia.wrong;
-  return `${ia.simulated ? 'IA simulada' : 'IA encendida'}. ${total ? `Acertó ${Math.round((100 * ia.right) / total)} % de ${total} avisos revisados.` : 'Todavía sin avisos revisados.'} Solo avisa: decide siempre una persona.`;
+  return `${ia.simulated ? 'IA simulada' : 'IA encendida'}. ${total ? `Acertó ${Math.round((100 * ia.right) / total)} % de ${total} avisos revisados.` : 'Todavía sin avisos revisados.'} ${ia.acts?.on ? 'Puede quitar el chat y, en lo muy grave, la cuenta hasta 24 horas.' : 'Solo avisa: decide siempre una persona.'}`;
 }
 
 function fila(x, key) {
@@ -61,6 +61,21 @@ function fila(x, key) {
     <span class="ad-fila-lado">${lado}</span></a>`;
 }
 
+const Hizo = {
+  aviso: 'Le puso una advertencia',
+  chat: 'Le quitó el chat',
+  cuenta: 'Le quitó el chat y suspendió la cuenta 24 horas',
+  ayuda: 'Le ofreció ayuda, sin castigo',
+};
+
+// Que decidio la IA potente con este aviso
+function medida(a) {
+  if (!a.review) return '';
+  if (a.review === 'espera') return `<p class="ad-nota">${icon('clock')}La IA lo está revisando.</p>`;
+  const titulo = Hizo[a.action] || (a.review === 'fallo' ? 'No pudo revisarlo: decide tú' : 'Lo revisó y no hizo nada');
+  return `<div class="ad-turno otro">${icon('shield')}<span><b>${titulo}</b>${a.action && a.action !== 'ayuda' && !a.active ? ' · ya se quitó' : ''}<small>${esc(a.verdict)}</small></span></div>`;
+}
+
 const persona = (ctx, p) =>
   p ? `<a class="ad-autor" href="#admin/usuarios/${p.id}">${cara(p)}<span>${nombre(p)}<small>Ver su historial</small></span></a>` : '';
 
@@ -74,11 +89,11 @@ async function detalle(ctx, ficha, id) {
       ${x.alerts
         .map(
           (a) => `<div class="ad-bloque ad-aviso" data-aviso="${a.id}"><div class="ad-entre"><h3>${esc(Categorias[a.category] || a.category)}</h3><span>${chip(Gravedad[a.severity], 'grave' + a.severity)} ${chip(Lugares[a.place] || a.place)}</span></div>
-        <p>${esc(a.why)}</p><div data-fragmento>${boton('ver', 'Ver el fragmento', { id: a.id, dibujo: 'eye' })}</div>
+        <p>${esc(a.why)}</p>${medida(a)}<div data-fragmento>${boton('ver', 'Ver el fragmento', { id: a.id, dibujo: 'eye' })}</div>
         <div class="ad-entre"><small>${fecha(a.stamp)}</small><span class="ad-juicio">${boton('juzgar', 'Falló', { id: a.id, valor: 'fallo', dibujo: 'close' })}${boton('juzgar', 'Acertó', { id: a.id, valor: 'acerto', dibujo: 'check' })}</span></div></div>`,
         )
         .join('')}
-      <p class="ad-nota">Ver un fragmento de un chat privado queda en el registro con tu nombre.</p>`;
+      <p class="ad-nota">Ver un fragmento de un chat privado queda en el registro con tu nombre. Si marcas «Falló», se quita lo que la IA puso por ese aviso.</p>`;
   if (x.type === 'denuncia')
     ficha.innerHTML = `${volver}<div class="ad-cabeza">${persona(ctx, x.person) || `<h2>${esc(x.name)}</h2>`}${x.person ? boton('sancionar', 'Tomar medidas', { dibujo: 'shield' }) : ''}</div>
       <div class="ad-bloque"><div class="ad-entre"><h3>${Objeto[x.kind]} denunciado</h3><small>${fecha(x.stamp)}</small></div><p class="ad-texto">${esc(x.reason)}</p>
@@ -90,8 +105,9 @@ async function detalle(ctx, ficha, id) {
   if (x.type === 'apelacion')
     ficha.innerHTML = `${volver}<div class="ad-cabeza">${persona(ctx, x.person)}</div>
       <div class="ad-bloque"><h3>Sanción</h3><p>${chip(Sanciones[x.sanction.kind], 'mal')} ${x.sanction.until ? 'hasta el ' + fecha(x.sanction.until) : x.sanction.kind === 'aviso' ? '' : 'para siempre'}</p>
-      <p class="ad-texto">${esc(x.sanction.reason)}</p><small>La puso @${esc(x.sanction.by)} · ${fecha(x.sanction.stamp)}</small></div>
+      <p class="ad-texto">${esc(x.sanction.reason)}</p><small>La puso ${quien(x.sanction.by)} · ${fecha(x.sanction.stamp)}</small></div>
       <div class="ad-bloque"><h3>Lo que dice</h3><p class="ad-texto">${esc(x.body)}</p></div>
+      ${x.ai ? `<div class="ad-turno otro">${icon('shield')}<span><b>La IA ${{ quitar: 'la quitaría', mantener: 'la mantendría', duda: 'no lo tiene claro' }[x.ai]}</b><small>${esc(x.aiWhy)}</small></span></div>` : ''}
       <div class="ad-decidir"><span>${x.blocked ? esc(x.blocked) : 'Solo se puede apelar una vez.'}</span>${boton('apelar', 'Mantener la sanción', { valor: 'rechazada', off: x.blocked })}${boton('apelar', 'Quitar la sanción', { valor: 'aceptada', estilo: 'primary', off: x.blocked })}</div>`;
 
   const lista = async () => {
@@ -111,9 +127,10 @@ async function detalle(ctx, ficha, id) {
     if (accion === 'juzgar')
       ctx.hacer(b, async () => {
         await api('judge', { id: b.dataset.id, verdict: b.dataset.valor });
-        toast(b.dataset.valor === 'acerto' ? 'Anotado: acertó' : 'Anotado: falló');
+        toast(b.dataset.valor === 'acerto' ? 'Anotado: acertó' : 'Anotado: falló. Lo que puso ya no cuenta');
         b.closest('[data-aviso]').remove();
         if (!ficha.querySelector('[data-aviso]')) await lista();
+        else if (b.dataset.valor === 'fallo') await detalle(ctx, ficha, id);
       });
     if (accion === 'sancionar') sancionar(ctx, x.person, { origen: x.id, alTerminar: () => {} });
     if (accion === 'cerrar') {

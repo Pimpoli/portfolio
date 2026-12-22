@@ -1,4 +1,4 @@
-import { esc, icon, chip, boton, nombre, cara, fecha, ventana, motivo, Niveles, Permisos } from './admin-comun.js?v=1';
+import { esc, icon, chip, boton, nombre, cara, fecha, ventana, motivo, Niveles, Permisos, quien as firma } from './admin-comun.js?v=1';
 
 export const mostrar = (ctx) => (ctx.parte === 'registro' ? registro(ctx) : equipo(ctx));
 
@@ -20,17 +20,28 @@ async function equipo(ctx) {
     ${Object.entries(Permisos)
       .map(([k, texto]) => `<tr><td>${texto}</td>${[1, 2, 3, 4].map((n) => `<td>${t.levels[n].includes(k) ? `<span class="bien" aria-label="Sí">${icon('check')}</span>` : '<span aria-label="No">—</span>'}</td>`).join('')}</tr>`)
       .join('')}</tbody></table></div><small>Nadie puede sancionar ni cambiar a alguien de su nivel o superior, ni subirse a sí mismo.</small></div>
-    <div class="ad-bloque"><div class="ad-entre"><h2>IA que avisa</h2>${chip(t.ia.on ? (t.ia.simulated ? 'Simulada' : 'Encendida') : 'Apagada', t.ia.on ? 'bien' : '')}</div>
-      <p>Lee mensajes, nombres y textos, y deja avisos en la bandeja. No puede sancionar, borrar ni ocultar nada.</p>
-      <dl class="ad-datos"><div><dt>Motor</dt><dd>${esc(t.ia.name)}</dd></div><div><dt>Gasto de este mes</dt><dd>${t.ia.spent.toFixed(2)} de ${t.ia.limit.toFixed(2)} USD</dd></div><div><dt>Textos leídos este mes</dt><dd>${t.ia.read.toLocaleString('es-MX')}</dd></div><div><dt>En espera</dt><dd>${t.ia.waiting}</dd></div></dl>
+    <div class="ad-bloque"><div class="ad-entre"><h2>IA de seguridad</h2>${chip(t.ia.on ? (t.ia.simulated ? 'Simulada' : 'Encendida') : 'Apagada', t.ia.on ? 'bien' : '')}</div>
+      <p>Lee mensajes, nombres y textos en cualquier idioma y deja avisos en la bandeja.</p>
+      <dl class="ad-datos"><div><dt>Lee todo</dt><dd>${esc(t.ia.name)}</dd></div><div><dt>Gasto de este mes</dt><dd>${t.ia.spent.toFixed(2)} de ${t.ia.limit.toFixed(2)} USD</dd></div><div><dt>Textos leídos este mes</dt><dd>${t.ia.read.toLocaleString('es-MX')}</dd></div><div><dt>En espera</dt><dd>${t.ia.waiting}</dd></div></dl>
       ${t.ia.error ? `<p class="ad-nota">${icon('warn')}${esc(t.ia.error)}</p>` : ''}
-      ${boton('ia', t.ia.on ? 'Apagar la IA' : 'Encender la IA', { valor: t.ia.on ? '' : '1', off: t.ia.ready ? '' : 'Falta elegir el motor en el servidor' })}</div></div>`;
+      ${boton('ia', t.ia.on ? 'Apagar la IA' : 'Encender la IA', { valor: t.ia.on ? '' : '1', off: t.ia.ready ? '' : 'Falta elegir el motor en el servidor' })}</div>
+    <div class="ad-bloque"><div class="ad-entre"><h2>Qué puede hacer sola</h2>${chip(t.ia.acts.on ? 'Actúa' : 'Solo avisa', t.ia.acts.on ? 'bien' : '')}</div>
+      <p>Una IA más potente confirma lo importante. Puede advertir, quitar el chat, avisar a la otra persona y, en lo muy grave, suspender la cuenta 24 horas como máximo. Nunca banea, borra ni toca a los trabajadores.</p>
+      <dl class="ad-datos"><div><dt>Decide</dt><dd>${esc(t.ia.acts.name)}</dd></div><div><dt>Su gasto de este mes</dt><dd>${t.ia.acts.spent.toFixed(2)} USD</dd></div><div><dt>Casos revisados este mes</dt><dd>${t.ia.acts.cases}</dd></div>
+      <div><dt>Últimos 30 días</dt><dd>${t.ia.acts.warned} advertencias, ${t.ia.acts.chat} sin chat, ${t.ia.acts.account} cuentas, ${t.ia.acts.undone} deshechas</dd></div></dl>
+      ${t.ia.acts.error ? `<p class="ad-nota">${icon('warn')}${esc(t.ia.acts.error)}</p>` : ''}
+      ${boton('actua', t.ia.acts.on ? 'Que solo avise' : 'Dejar que actúe', { valor: t.ia.acts.on ? '' : '1', off: !t.ia.acts.ready ? 'Falta la IA potente en el servidor' : t.ia.on ? '' : 'Primero enciende la IA' })}</div></div>`;
   cuerpo.onclick = (e) => {
     const b = e.target.closest('[data-ad]');
     if (!b) return;
     if (b.dataset.ad === 'ia')
       ctx.hacer(b, async () => {
         await api('setIA', { on: b.dataset.valor === '1' });
+        await otraVez();
+      });
+    if (b.dataset.ad === 'actua')
+      ctx.hacer(b, async () => {
+        await api('setGuardia', { on: b.dataset.valor === '1' });
         await otraVez();
       });
     if (b.dataset.ad === 'nivel') {
@@ -116,7 +127,7 @@ async function registro(ctx) {
     caja.insertAdjacentHTML(
       'beforeend',
       r.list
-        .map((x) => `<div class="ad-linea"><time>${fecha(x.stamp)}</time><span><b>@${esc(x.handle)}</b> ${chip(Niveles[x.level], 'nivel' + x.level)}<br>${esc(Acciones[x.action] || x.action)}${x.name ? ` · <b>${esc(x.name)}</b>` : ''}${x.detail ? `<small>${esc(x.detail)}</small>` : ''}</span></div>`)
+        .map((x) => `<div class="ad-linea"><time>${fecha(x.stamp)}</time><span><b>${firma(x.handle)}</b> ${chip(Niveles[x.level] || 'Automático', 'nivel' + x.level)}<br>${esc(Acciones[x.action] || x.action)}${x.name ? ` · <b>${esc(x.name)}</b>` : ''}${x.detail ? `<small>${esc(x.detail)}</small>` : ''}</span></div>`)
         .join('') || (limpio ? '<p class="ad-nota">Nada por aquí.</p>' : ''),
     );
     antes = r.list.at(-1)?.id || 0;

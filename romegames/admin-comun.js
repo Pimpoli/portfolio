@@ -47,6 +47,7 @@ export const Categorias = {
   acoso: 'Acoso',
   odio: 'Odio',
   datos: 'Datos personales',
+  fuera: 'Hablar fuera de la web',
   sexual: 'Sexual',
   estafa: 'Estafa o spam',
   otro: 'Otro',
@@ -60,6 +61,9 @@ export const Lugares = {
   juego: 'Ficha de juego',
   comunidad: 'Comunidad',
 };
+
+// La IA firma sin @ porque no es una cuenta
+export const quien = (h) => (h === 'IA de ROME' ? h : '@' + esc(h));
 
 export const Gravedad = ['', 'Baja', 'Media', 'Alta', 'Máxima'];
 

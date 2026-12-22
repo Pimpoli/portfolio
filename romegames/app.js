@@ -864,6 +864,8 @@ async function updateCounts(){
        else if(state.gifts>me.gifts)toast('Has recibido una tarjeta regalo.');
      }
      Object.assign(me,state);counts();
+     // Una sancion o un aviso nuevo no interrumpe la partida: sale al volver
+     if(!stop&&(state.sanctionId!==(social.sanction?.id||'')||state.care!==(social.care?.id||'')))await loadState();
      if(state.starStats)updateStars(main,me);
    }
   }catch{}
@@ -953,7 +955,7 @@ async function loadState() {
     social = { ...social, offline: true, retryAt: error.status === 429 ? Date.now() + 60000 : 0 };
   }
   refresh();
-  void sancion();
+  void sancion().then(cuidado);
   if (current && /^#(juego|creador)\//.test(location.hash)) void loadSeat(current);
 }
 let avisada = '';
@@ -965,10 +967,26 @@ async function sancion() {
   const antes = avisada;
   avisada = nueva;
   if (suspendida() || (antes && $('.sancion:not(dialog *)'))) return route();
-  if (!s) return;
-  const { avisar } = await import('./sancion.js?v=1');
-  if (social.sanction === s) avisar(s, { token, alCambiar: loadState });
+  if (s) return mostrarSancion(s);
 }
+async function mostrarSancion(s) {
+  const { avisar } = await import('./sancion.js?v=1');
+  avisar(s, { token, alCambiar: loadState });
+}
+let cuidada = '';
+async function cuidado() {
+  const nota = social.care;
+  if (!nota || nota.id === cuidada || stop || suspendida() || $('dialog.sancion-caja')) return;
+  cuidada = nota.id;
+  const { cuidar } = await import('./sancion.js?v=1');
+  cuidar(nota, { token, alVer: () => social.care?.id === nota.id && (social.care = null) });
+}
+// Quien intenta escribir con el chat suspendido vuelve a ver por que, y puede apelar
+document.addEventListener('rome-sin-chat', async () => {
+  if ($('dialog.sancion-caja')) return;
+  const r = await request('sancion', { op: 'mine' }, token).catch(() => null);
+  if (r?.sanction) mostrarSancion(r.sanction);
+});
 function detachAccount() {
   revision++;
   social = {};
@@ -1023,10 +1041,14 @@ function graphics() {
 // Lo que cambia según la IA que esté puesta en el servidor: nunca decimos algo que no pase
 function vigilancia() {
   const ia = {
-    propia: ' Un programa nuestro, en nuestro propio servidor, lee los mensajes y textos y avisa al equipo si ve algo peligroso. No castiga a nadie: decide siempre una persona.',
-    externa: ' Un programa de otra empresa, Anthropic, lee los mensajes, los textos y los nombres que eliges, y avisa al equipo si ve algo peligroso. No le decimos de qué cuenta es cada texto. No los usa para entrenar y los borra en 30 días como máximo, salvo lo que sus sistemas marquen como peligroso, que puede guardar hasta 2 años, o lo que le exija la ley. No castiga a nadie: decide siempre una persona.',
+    propia: ' Un programa nuestro, en nuestro propio servidor, lee los mensajes y textos y avisa al equipo si ve algo peligroso.',
+    externa: ' Un programa de otra empresa, Anthropic, lee los mensajes, los textos y los nombres que eliges, y avisa al equipo si ve algo peligroso. No le decimos de qué cuenta es cada texto. No los usa para entrenar y los borra en 30 días como máximo, salvo lo que sus sistemas marquen como peligroso, que puede guardar hasta 2 años, o lo que le exija la ley.',
   }[social.ia] || '';
+  const actua = !ia ? '' : social.iaActs
+    ? '<p><b>Qué puede hacer la IA.</b> Si ve algo peligroso, revisa los últimos mensajes de esa conversación. Puede avisar a la otra persona, poner una advertencia o quitar el chat por un tiempo. Solo en casos muy graves, como acosar a menores, puede suspender una cuenta, y nunca más de 24 horas. No puede borrar nada ni banear para siempre. Si crees que se equivocó, puedes apelar, y si no te da la razón decide una persona.</p>'
+    : '<p><b>Qué puede hacer la IA.</b> Solo avisa al equipo. No castiga a nadie: decide siempre una persona.</p>';
   return `<p><b>Quién puede leer tus mensajes.</b> Un filtro automático tapa las palabrotas en el chat, los muros, los perfiles y los juegos.${ia} Si alguien denuncia un mensaje${ia ? ' o el programa avisa' : ''}, una persona del equipo de ROME puede ver ese mensaje y hasta tres de antes y tres de después. Cada vez que lo hace queda apuntado. ${ia ? 'El aviso guarda una copia de ese texto y se borra 90 días después de cerrarse.' : ''}</p>
+    ${actua}
     <p>Si incumples las normas, guardamos la sanción, su motivo y tu apelación para poder revisarla. Si alguien te pide fotos, datos o que guardes un secreto, no contestes, denúncialo y cuéntaselo a un adulto de confianza.</p>`;
 }
 

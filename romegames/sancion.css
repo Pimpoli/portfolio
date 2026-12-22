@@ -91,3 +91,15 @@ dialog.sancion-caja::backdrop {
 dialog.sancion-caja .sancion {
   margin: 0;
 }
+.sancion ul {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding-left: 20px;
+}
+.sancion.cuidado {
+  border-top: 4px solid #ffb648;
+}
+.sancion.ayuda {
+  border-top: 4px solid #6fd3a8;
+}

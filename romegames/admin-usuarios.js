@@ -1,4 +1,4 @@
-import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Sanciones, Categorias, Gravedad, Niveles } from './admin-comun.js?v=1';
+import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Sanciones, Categorias, Gravedad, Niveles, quien } from './admin-comun.js?v=1';
 import { sancionar, quitar } from './admin-sancionar.js?v=1';
 
 let donde = 'personas',
@@ -90,7 +90,7 @@ async function detalle(ctx, ficha, id, buscar) {
   <div class="ad-bloque"><h3>Historial de sanciones</h3>${
     p.sanctions
       .map(
-        (s) => `<div class="ad-linea">${chip(Sanciones[s.kind], s.active ? 'mal' : '')}<span>${esc(s.reason)}<small>@${esc(s.by)} · ${fecha(s.stamp)}${s.kind === 'aviso' ? '' : s.lifted ? ` · quitada por @${esc(s.liftedBy)}: ${esc(s.liftReason)}` : s.until ? (s.active ? ' · hasta el ' : ' · terminó el ') + fecha(s.until) : ''}${s.appeal ? ' · apelación ' + esc(s.appeal) : ''}</small></span></div>`,
+        (s) => `<div class="ad-linea">${chip(Sanciones[s.kind], s.active ? 'mal' : '')}<span>${esc(s.reason)}<small>${quien(s.by)} · ${fecha(s.stamp)}${s.kind === 'aviso' ? '' : s.lifted ? ` · quitada por ${quien(s.liftedBy)}: ${esc(s.liftReason)}` : s.until ? (s.active ? ' · hasta el ' : ' · terminó el ') + fecha(s.until) : ''}${s.appeal ? ' · apelación ' + esc(s.appeal) : ''}</small></span></div>`,
       )
       .join('') || '<p class="ad-nota">Sin sanciones.</p>'
   }</div>`;

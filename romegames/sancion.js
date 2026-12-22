@@ -4,7 +4,7 @@ import { escapeHtml as esc } from './accounts.js?v=6';
 // Lo que ve quien recibe una sancion: que paso, por que, hasta cuando y como apelar
 const Textos = {
   aviso: ['Tienes una advertencia', 'No pierdes nada, pero otra falta puede acabar en una suspensión.'],
-  chat: ['Tu chat está suspendido', 'Puedes jugar, pero no escribir mensajes, publicaciones ni comentarios.'],
+  chat: ['Tu chat está suspendido', 'Puedes seguir jugando, pero no escribir mensajes, publicaciones ni comentarios.'],
   suspension: ['Tu cuenta está suspendida', 'Mientras dure no puedes publicar, chatear ni usar tu perfil. Tus partidas y tus cosas se conservan.'],
   ban: ['Tu cuenta está baneada', 'Ya no puedes publicar, chatear ni usar tu perfil en ROME Games.'],
 };
@@ -28,7 +28,7 @@ function estilos() {
 }
 
 const Apelacion = {
-  pendiente: 'Tu apelación está en espera. Te responderá una persona del equipo.',
+  pendiente: 'Tu apelación está en espera. Aquí verás la respuesta.',
   aceptada: 'Tu apelación se aceptó.',
   rechazada: 'Tu apelación se revisó y la sanción se mantiene.',
 };
@@ -36,13 +36,13 @@ const Apelacion = {
 export function tarjeta(s, { salir = false } = {}) {
   const [titulo, texto] = Textos[s.kind];
   return `<section class="sancion ${s.kind}"><h1>${titulo}</h1><p>${texto}</p>
-    <dl><div><dt>Motivo</dt><dd>${esc(s.reason)}</dd></div><div><dt>Desde</dt><dd>${dia(s.stamp)}</dd></div>
+    <dl><div><dt>Motivo</dt><dd>${esc(s.reason)}${s.auto ? '<small>La puso nuestra IA de seguridad.</small>' : ''}</dd></div><div><dt>Desde</dt><dd>${dia(s.stamp)}</dd></div>
     ${s.kind === 'aviso' ? '' : `<div><dt>Hasta</dt><dd>${s.until ? `${dia(s.until)} <small>${queda(s.until)}. Se quita sola.</small>` : 'Para siempre'}</dd></div>`}</dl>
     ${
       s.appeal
         ? `<div class="sancion-nota"><p>${Apelacion[s.appeal.status]}</p>${s.appeal.reply ? `<p>${esc(s.appeal.reply)}</p>` : ''}</div>`
         : `<details><summary>Creo que es un error</summary><form data-apelar="${s.id}"><label>Cuéntanos qué pasó
-        <textarea name="body" rows="4" minlength="10" maxlength="1000" required></textarea></label><small>Solo puedes apelar una vez. Lo leerá una persona, no una máquina.</small><p role="alert" hidden></p>
+        <textarea name="body" rows="4" minlength="10" maxlength="1000" required></textarea></label><small>Solo puedes apelar una vez. ${s.auto ? 'Una IA más potente puede quitarte la sanción si ve claro el error. Si no, decide una persona del equipo.' : 'Lo leerá una persona, no una máquina.'}</small><p role="alert" hidden></p>
         <button class="btn primary">Enviar apelación</button></form></details>`
     }
     <div class="sancion-pie">${s.kind === 'aviso' || s.kind === 'chat' ? `<button type="button" class="btn" data-visto="${s.id}">Entendido</button>` : ''}
@@ -85,11 +85,45 @@ export function pantalla(main, sancion, opciones) {
 export function avisar(sancion, opciones) {
   estilos();
   document.querySelector('dialog.sancion-caja')?.remove();
+  const caja = ventana(tarjeta(sancion));
+  manejar(caja, { ...opciones, alVer: () => caja.close(), alCambiar: () => { caja.close(); opciones.alCambiar?.(); } });
+}
+
+function ventana(html) {
   const caja = document.createElement('dialog');
   caja.className = 'sancion-caja';
-  caja.innerHTML = tarjeta(sancion);
+  caja.innerHTML = html;
   document.body.append(caja);
-  manejar(caja, { ...opciones, alVer: () => caja.close(), alCambiar: () => { caja.close(); opciones.alCambiar?.(); } });
   caja.addEventListener('close', () => caja.remove());
   caja.showModal();
+  return caja;
+}
+
+// Para quien puede estar en peligro. No es un castigo y no dice que escribio la otra persona
+export function cuidar(nota, { token, alVer }) {
+  estilos();
+  const quien = nota.handle ? '@' + esc(nota.handle) : 'esta persona';
+  const caja = ventana(
+    nota.kind === 'ayuda'
+      ? `<section class="sancion ayuda"><h1>¿Estás bien?</h1>
+        <p>Nuestro programa de seguridad vio un mensaje tuyo y pensó que quizá lo estás pasando mal. No te hemos castigado ni has hecho nada malo.</p>
+        <ul><li>Habla hoy con alguien de confianza: tus papás, un familiar o un profesor.</li>
+        <li>Si estás en peligro ahora, llama al número de emergencias de tu país.</li>
+        <li>También puedes hablar gratis con personas que saben ayudar.</li></ul>
+        <div class="sancion-pie"><a class="btn primary" href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">Encontrar ayuda en mi país</a><button type="button" class="btn" data-cuidado>Cerrar</button></div></section>`
+      : `<section class="sancion cuidado"><h1>Ten cuidado con ${quien}</h1>
+        <p>Nuestro programa de seguridad vio algo preocupante en tu conversación con esta persona. Puede que no tenga buenas intenciones.</p>
+        <ul><li>No le des tu teléfono, tu dirección, tu escuela, fotos ni contraseñas.</li>
+        <li>No sigas hablando en otra aplicación ni quedes en persona.</li>
+        <li>Si te pidió algo raro o guardar un secreto, cuéntaselo a un adulto de confianza. No has hecho nada malo.</li></ul>
+        <div class="sancion-pie"><button type="button" class="btn primary" data-cuidado>Entendido</button><a class="btn" href="#perfil/${nota.about}" data-cuidado>Bloquear o denunciar</a></div></section>`,
+  );
+  caja.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cuidado]')) caja.close();
+  });
+  // Tambien cuenta como vista si la cierra con Escape
+  caja.addEventListener('close', async () => {
+    await request('sancion', { op: 'careSeen', id: nota.id }, token).catch(() => {});
+    alVer?.();
+  });
 }
