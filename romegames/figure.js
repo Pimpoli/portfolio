@@ -1,10 +1,10 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=4';
-import { atelier, tint, hairstyle } from './atelier.js?v=1';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=5';
+import { atelier, tint, hairstyle } from './atelier.js?v=2';
 import * as T from './three-core.js?v=2';
-import { limbPose, studioScale } from './motion.js?v=3';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=8';
+import { limbPose, studioScale } from './motion.js?v=4';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=9';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=6';
+import { attachCreator, disposeItems } from './items.js?v=8';
 import { zonas, zoneColors, wornPieces } from './zonas.js?v=1';
 import { flatten, outline } from './plano.js?v=1';
 import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=1';
@@ -1288,8 +1288,15 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
 
 // El SDK acepta lotes en el espacio de cabeza y torso. Se usa la misma colección
 // sin WebGL y con menos segmentos en las curvas, respetando el límite de cada anclaje.
-export function gameCostume(look) {
+// El SDK dibuja su propia sudadera, siempre morada. Con la nueva solo hacen falta sus mangas del color elegido
+export function gameSleeves(look) {
+  const { sleeves } = fabrics(look);
+  if (!sleeves || (look.rig === 6 && !Object.keys(look.tints || {}).some((k) => k.startsWith('jacket7')))) return;
+  Object.assign(look, { jacket: 0, suit: sleeves, mark: 3 });
+}
+export async function gameCostume(look) {
   if (!look) return {};
+  await fetchPieces(look);
   const source = figure(null, undefined, undefined, true);
   const output = {},
     batches = { head: new Map(), back: new Map() },
@@ -1309,7 +1316,8 @@ export function gameCostume(look) {
           normals = [],
           indices = [],
           index = [],
-          seen = new Map();
+          seen = new Map(),
+          shade = new Map();
         // Unificar costuras de las primitivas trianguladas para cabellos y gorros apilados.
         for (let j = 0; j < position.count; j++) {
           const x = quantize(position.getX(j)),
@@ -1317,6 +1325,7 @@ export function gameCostume(look) {
             z = quantize(position.getZ(j));
           const key = x + ',' + y + ',' + z;
           if (!seen.has(key)) {
+            if (geo.attributes.color) shade.set(seen.size, geo.attributes.color.getX(j));
             seen.set(key, seen.size);
             vertices.push(x, y, z);
             normals.push(quantize(normal.getX(j)), quantize(normal.getY(j)), quantize(normal.getZ(j)));
@@ -1333,15 +1342,40 @@ export function gameCostume(look) {
         }
         geo.dispose();
         if (!indices.length || indices.length > vertices.length * 3 || seen.size > remaining[target]) return;
-        const color = '#' + obj.material.color.getHexString();
-        if (!batches[target].has(color))
-          batches[target].set(color, { color, center: [0, 0, 0], v: [], n: [], i: [] });
-        const batch = batches[target].get(color),
-          start = batch.v.length / 3;
-        batch.v.push(...vertices);
-        batch.n.push(...normals);
-        for (const i of indices) batch.i.push(i + start);
-        remaining[target] -= seen.size;
+        const add = (paint, v, n, list) => {
+          const color = '#' + paint.getHexString();
+          if (!batches[target].has(color))
+            batches[target].set(color, { color, center: [0, 0, 0], v: [], n: [], i: [] });
+          const batch = batches[target].get(color),
+            start = batch.v.length / 3;
+          for (const x of v) batch.v.push(x);
+          for (const x of n) batch.n.push(x);
+          for (const i of list) batch.i.push(i + start);
+          remaining[target] -= v.length / 3;
+        };
+        if (!shade.size) return add(obj.material.color, vertices, normals, indices);
+        // El SDK solo pinta un color por lote: la sombra de las piezas se reparte en unos pocos tonos
+        const tones = new Map();
+        for (let j = 0; j < indices.length; j += 3) {
+          const face = indices.slice(j, j + 3);
+          const tone = Math.max(3, Math.round(face.reduce((sum, i) => sum + shade.get(i), 0) * 2));
+          if (!tones.has(tone)) tones.set(tone, []);
+          tones.get(tone).push(...face);
+        }
+        for (const [tone, list] of tones) {
+          const own = new Map(),
+            v = [],
+            n = [];
+          const faces = list.map((i) => {
+            if (!own.has(i)) {
+              own.set(i, own.size);
+              v.push(...vertices.slice(i * 3, i * 3 + 3));
+              n.push(...normals.slice(i * 3, i * 3 + 3));
+            }
+            return own.get(i);
+          });
+          add(obj.material.color.clone().multiplyScalar(tone / 6), v, n, faces);
+        }
       });
     }
     for (const key of ['head', 'back']) if (batches[key].size) output[key] = [...batches[key].values()];

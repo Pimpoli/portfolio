@@ -1,8 +1,8 @@
-import { request } from './api.js?v=11';
-import { escapeHtml as esc } from './accounts.js?v=7';
-import { character, baseLook } from './appearance.js?v=8';
+import { request } from './api.js?v=12';
+import { escapeHtml as esc } from './accounts.js?v=9';
+import { character, baseLook } from './appearance.js?v=9';
 import { icon } from './icons.js?v=8';
-import { proEnabled, readLocal, storeLocal } from './pro.js?v=7';
+import { proEnabled, readLocal, storeLocal } from './pro.js?v=9';
 
 let nextRoom;
 const signals = { wave: '👋', bravo: '👏', go: '🚀', star: '⭐' };

@@ -1,4 +1,5 @@
-import { emojiList, imageUrl, plain } from './comunidad-comun.js?v=2';
+import { emojiList, imageUrl, plain } from './comunidad-comun.js?v=3';
+import { imagen } from './imagen.js?v=2';
 
 const caraMas =
   '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 3.2A9 9 0 1 0 20.8 10.5M18.5 2v7M15 5.5h7M8 14.5q4 4 8 0M9 9.5h.1M14.6 9.5h.1"/></svg>';
@@ -107,8 +108,13 @@ export function publicaciones({
     }
   }
 
-  function postImageFor(post) {
-    return post.image ? imageUrl(esc(post.image)) : '';
+  function fotoDe(post) {
+    if (!post.image || post.parent) return '';
+    const [w, h] = post.imageSize || [];
+    if (!w) return imagen(imageUrl(post.image));
+    // Con su hueco ya guardado, para que nada salte al cargar. De alto, 360 como mucho
+    const ancho = Math.round(Math.min(w, (360 * w) / h));
+    return imagen(post.image, { forma: w / h, ancho: ancho + 'px', mas: `style="width:${ancho}px;aspect-ratio:${w}/${h}"` });
   }
 
   function reacciones(post) {
@@ -138,7 +144,7 @@ export function publicaciones({
   function postCard(post, modo = 'fila') {
     const author = members.find((p) => p.id === post.person.id);
     const respuestas = repliesOf(post).length;
-    const imagen = post.parent ? '' : postImageFor(post);
+    const foto = fotoDe(post);
     const titulo = !post.title
       ? ''
       : modo === 'hilo'
@@ -151,7 +157,7 @@ export function publicaciones({
         <details class="cg-menu"><summary aria-label="Opciones de publicación">•••</summary><div>
         ${manage && !post.parent ? action('highlightPost', post.announcement ? 'Retirar de anuncios' : 'Destacar como anuncio', post.id, post.announcement ? '0' : '1') : ''}
         ${manage || post.person.id === me?.id ? btn('erasePost', 'Borrar publicación', post.id) : ''}${report('post', post.id)}</div></details></div>
-      ${imagen ? `<div class="cg-post-media"><img loading="lazy" src="${imagen}" alt=""></div>` : ''}
+      ${foto && `<div class="cg-post-media">${foto}</div>`}
       ${titulo}
       <div class="cg-post-text">${conFormato(post.body, esc)}</div>
       <div class="cg-response">${reacciones(post)}

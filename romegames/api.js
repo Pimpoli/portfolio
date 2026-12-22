@@ -24,7 +24,8 @@ export async function request(path, body, token, signal) {
 }
 
 async function fetchJson(path, body, headers, signal) {
-  const response = await fetch(base + path, {
+  // Con ?fotos=1 las imágenes de comunidades llegan como dirección y no en base64
+  const response = await fetch(base + path + (path === 'social' ? '?fotos=1' : ''), {
     method: body ? 'POST' : 'GET',
     headers,
     body: body ? JSON.stringify(body) : undefined,
@@ -85,10 +86,18 @@ export function mediaUrl(value, slug) {
     && /^[a-f0-9]{64}\.(?:png|webp|mp4)$/.test(value.slice(prefix.length)) ? value : '';
 }
 
-export async function uploadMedia(slug, kind, file, token) {
-  if (!token || !/^[a-z0-9-]{1,64}$/.test(slug) || !['icon','cover','video'].includes(kind))
+export function uploadMedia(slug, kind, file, token) {
+  if (!/^[a-z0-9-]{1,64}$/.test(slug) || !['icon','cover','video'].includes(kind))
     throw Object.assign(new Error('API'), { status: 403 });
-  const response = await fetch(base + 'media/' + slug + '/' + kind, {
+  return subir(slug + '/' + kind, file, token);
+}
+
+// kind: icon, cover o post
+export const uploadClub = (club, kind, file, token) => subir('clubs/' + club + '/' + kind, file, token);
+
+async function subir(ruta, file, token) {
+  if (!token) throw Object.assign(new Error('API'), { status: 403 });
+  const response = await fetch(base + 'media/' + ruta, {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': file.type },
     body: file, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',

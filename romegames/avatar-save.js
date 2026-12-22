@@ -1,5 +1,5 @@
-import { normalize } from './appearance.js?v=8';
-import { request } from './api.js?v=11';
+import { normalize } from './appearance.js?v=9';
+import { request } from './api.js?v=12';
 
 // Avatar e inventario comparten la cola incluso al volver a montar el editor.
 // Una petición en curso y, como máximo, la última edición pendiente.

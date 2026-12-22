@@ -168,24 +168,36 @@ async function ajustar({ urls, W, H, modo, px, py }) {
   }
 }
 
+// wall y post son la portada y las fotos de las comunidades
+const topes = { icon: [1024, 1024], cover: [1920, 1080], wall: [1920, 608] };
+
 // Recorta solo si la forma es otra, encoge solo si se pasa y nunca agranda
 async function preparar({ archivo, tipo }) {
-  const [topeW, topeH] = tipo === 'icon' ? [1024, 1024] : [1920, 1080];
   const foto = await createImageBitmap(archivo);
   try {
     const { width: w, height: h } = foto;
+    const cabe = archivo.size <= 8 * 1024 * 1024;
+    if (tipo === 'post') {
+      // Van enteras, con la forma que tengan
+      const k = Math.min(1, 1920 / Math.max(w, h), Math.sqrt(2.5e6 / (w * h)));
+      if (k === 1 && cabe) return { archivo, ancho: w, alto: h };
+      const W = Math.max(1, Math.floor(w * k));
+      const H = Math.max(1, Math.floor(h * k));
+      return { archivo: await png(reducir(foto, { x: 0, y: 0, w, h }, W, H), W, H), ancho: W, alto: H };
+    }
+    const [topeW, topeH] = topes[tipo];
     const forma = topeW / topeH;
     let cw = Math.min(w, Math.round(h * forma));
     let ch = Math.min(h, Math.round(w / forma));
     // 1366x768 y parecidas ya son 16:9, solo les baila un pixel
-    if (tipo !== 'icon' && w - cw < 2 && h - ch < 2) [cw, ch] = [w, h];
+    if (tipo === 'cover' && w - cw < 2 && h - ch < 2) [cw, ch] = [w, h];
     if (cw > topeW || ch > topeH) {
       const caja = { w: Math.min(w, h * forma), h: Math.min(h, w / forma) };
       caja.x = (w - caja.w) / 2;
       caja.y = (h - caja.h) / 2;
       return { archivo: await png(reducir(foto, caja, topeW, topeH), topeW, topeH), ancho: topeW, alto: topeH };
     }
-    if (cw === w && ch === h && archivo.size <= 8 * 1024 * 1024) return { archivo, ancho: w, alto: h };
+    if (cw === w && ch === h && cabe) return { archivo, ancho: w, alto: h };
     const lienzo = new OffscreenCanvas(cw, ch);
     lienzo.getContext('2d').drawImage(foto, -Math.floor((w - cw) / 2), -Math.floor((h - ch) / 2));
     return { archivo: await lienzo.convertToBlob({ type: 'image/png' }), ancho: cw, alto: ch };

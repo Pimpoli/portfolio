@@ -1,19 +1,19 @@
-import { readAccount } from './lecturas.js?v=3';
-import { flushAvatar, avatarState } from './avatar-save.js?v=3';
-import { accountMenu } from './account-menu.js?v=4';
+import { readAccount } from './lecturas.js?v=4';
+import { flushAvatar, avatarState } from './avatar-save.js?v=5';
+import { accountMenu } from './account-menu.js?v=6';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=28';
-import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=8';
-import { access, markedName, escapeHtml as escape } from './accounts.js?v=7';
+import {socialPages} from './social-ui.js?v=30';
+import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=9';
+import { access, markedName, escapeHtml as escape } from './accounts.js?v=9';
 
-import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=11';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=12';
-import { paintItems, registerThumbnails } from './items.js?v=6';
-import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=7';
-import { rooms, takeRoom } from './salas.js?v=7';
+import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=12';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=14';
+import { paintItems, registerThumbnails } from './items.js?v=8';
+import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=9';
+import { rooms, takeRoom } from './salas.js?v=9';
 import { icon } from './icons.js?v=8';
-import { imagen } from './imagen.js?v=1';
+import { imagen } from './imagen.js?v=2';
 import { fitNames } from './nombres.js?v=1';
 
 browserTheme();
@@ -713,7 +713,7 @@ async function manage(g, tab, id) {
     return;
   }
   try {
-    const { creator } = await import('./creator.js?v=6');
+    const { creator } = await import('./creator.js?v=8');
     if (id !== routeId || !canEdit(g)) return;
     const tokenAtOpen = token;
     creator(main, {
@@ -976,7 +976,7 @@ async function sancion() {
   if (s) return mostrarSancion(s);
 }
 async function mostrarSancion(s) {
-  const { avisar } = await import('./sancion.js?v=2');
+  const { avisar } = await import('./sancion.js?v=4');
   avisar(s, { token, alCambiar: loadState });
 }
 let cuidada = '';
@@ -984,7 +984,7 @@ async function cuidado() {
   const nota = social.care;
   if (!nota || nota.id === cuidada || stop || suspendida() || $('dialog.sancion-caja')) return;
   cuidada = nota.id;
-  const { cuidar } = await import('./sancion.js?v=2');
+  const { cuidar } = await import('./sancion.js?v=4');
   cuidar(nota, { token, alVer: () => social.care?.id === nota.id && (social.care = null) });
 }
 // Quien intenta escribir con el chat suspendido vuelve a ver por que, y puede apelar
@@ -1260,7 +1260,7 @@ function handle(button) {
       privacy();
       break;
     case 'pair':
-      import('./pair.js?v=5').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
+      import('./pair.js?v=7').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
       break;
     case 'settings':
       $('#settings').hidden = !$('#settings').hidden;
@@ -1281,7 +1281,7 @@ function handle(button) {
     case 'email':login('email');break;
     case 'mfa':
       if(social.provider!=='rome'||!logged())return;
-      import('./mfa-ui.js?v=3').then(({manageMfa})=>manageMfa({
+      import('./mfa-ui.js?v=4').then(({manageMfa})=>manageMfa({
         modal,dialog,get,toast,reload:async()=>{
           await loadState();
           if(location.hash==='#configuracion/seguridad'&&!modal.open)await route();
@@ -1541,7 +1541,7 @@ async function route(typing = false) {
     document.body.classList.remove('playing');
     document.body.dataset.page = 'sancion';
     document.title = 'Tu cuenta · ROME Games';
-    const { pantalla } = await import('./sancion.js?v=2');
+    const { pantalla } = await import('./sancion.js?v=4');
     if (id === routeId && suspendida()) pantalla(main, social.sanction, { token, alCambiar: loadState });
     return;
   }
@@ -1586,7 +1586,7 @@ async function route(typing = false) {
   wantSearch = false;
   if(page==='temas'){
     document.title='Temas · ROME Games';
-    const {themePage}=await import('./temas.js?v=5');
+    const {themePage}=await import('./temas.js?v=7');
     await initialState;
     const ownerToken=token;
     if(id===routeId)themePage({main,hash:slug,toast,dialog,me:social.profile,
@@ -1611,25 +1611,25 @@ async function route(typing = false) {
   }
   if (page === 'entrar') {
     document.title='Inicio de sesión rápido · ROME Games';
-    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=5')]);
+    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=7')]);
     if(id===routeId)confirmPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'studio') {
     document.title='Conectar ROME Studio · ROME Games';
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=7')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=9')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'envio') {
     document.title = 'Prueba tu juego · ROME Games';
-    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=2')]);
+    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=4')]);
     if (id === routeId) return envioPage({ main, get, login, slug, valid: () => id === routeId });
     return;
   }
   if (page === 'admin') {
     document.title = 'Admin · ROME Games';
-    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=2')]);
+    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=4')]);
     if (id === routeId) return adminPage({ main, get, login, slug, key, toast, valid: () => id === routeId });
     return;
   }
@@ -1671,7 +1671,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=27');
+    const { mount } = await import('./rome-player.js?v=29');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;

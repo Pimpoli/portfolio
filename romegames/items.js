@@ -1,5 +1,6 @@
-import { request, objectImage } from './api.js?v=11';
-import { creatorSku } from './appearance.js?v=8';
+import { request, objectImage } from './api.js?v=12';
+import { imagen } from './imagen.js?v=2';
+import { creatorSku } from './appearance.js?v=9';
 const engine = () => import('./three-core.js?v=2');
 const assets = new Map();
 const done = new WeakSet();
@@ -109,7 +110,7 @@ export function disposeItems(root) {
   });
   if (!root.parent) done.add(root);
 }
-// En el catálogo solo se transfiere el WebP. Cada imagen lleva la huella
+// En el catálogo solo se transfiere la imagen. Cada imagen lleva la huella
 // del encuadre publicado y se reutiliza entre mercado, inventario y perfil.
 const images = new Map();
 export function registerThumbnails(catalog) {
@@ -210,13 +211,11 @@ export function paintItems(root) {
       observer.observe(canvas);
       continue;
     }
-    const image = new Image(320, 320);
-    image.className = 'character rome-product';
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    image.alt = '';
-    image.addEventListener('error', () => unavailable(image), { once: true });
-    image.src = src;
+    const caja = document.createElement('template');
+    caja.innerHTML = imagen(src, { ancho: '212px', clase: 'character rome-product', mas: 'width="320" height="320"' });
+    const image = caja.content.firstChild;
+    // Si solo falla una copia, imagen.js pone la real
+    image.addEventListener('error', () => image.currentSrc === src && unavailable(image));
     canvas.replaceWith(image);
   }
 }

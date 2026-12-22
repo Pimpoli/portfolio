@@ -1,10 +1,10 @@
-import { tradePanel, comparison, starsText } from './panel-pro.js?v=5';
-import { request } from './api.js?v=11';
-import { escapeHtml as esc, markedName } from './accounts.js?v=7';
-import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=8';
+import { tradePanel, comparison, starsText } from './panel-pro.js?v=7';
+import { request } from './api.js?v=12';
+import { escapeHtml as esc, markedName } from './accounts.js?v=9';
+import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=9';
 import { icon } from './icons.js?v=8';
 import { modes, preference } from './graphics.js?v=2';
-import { playtime, proEnabled } from './pro.js?v=7';
+import { playtime, proEnabled } from './pro.js?v=9';
 
 function read(key) {
   try {

@@ -441,7 +441,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=2`;
+  const src = `./objetos/${part}${index}.webp?v=3`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -661,6 +661,15 @@ export function character(avatar, crop = false, part = '') {
   function pet() {
     const index = v.shoulder;
     if (!index) return '';
+    if (index === 4) {
+      const { Cuerpo, Branquias, Barriga } = zoneColors(v, 'shoulder4');
+      const side = (draw) => [-1, 1].map((i) => wrap('scale(' + i + ' 1)', draw())).join('');
+      return wrap('translate(173 93)',
+        side(() => p('M10 -10L25 -21 21 -10 31 -7 21 -2 27 6 10 4Z', Branquias)) +
+        side(() => circle(8, 16, 4, Cuerpo)) +
+        r(-9, 0, 18, 19, 8, Cuerpo) + r(-5, 6, 10, 12, 5, Barriga) + r(-15, -16, 30, 21, 10, Cuerpo) +
+        side(() => circle(7, -6, 2.3, ink) + circle(6.4, -6.8, 0.8, white)) + stroke('M-3 -2Q0 1 3 -2', ink, 1.4));
+    }
     const c = dyed('shoulder', ['#f99958', '#ffb42e', '#24b898'][index - 1]);
     const pair = (draw) => [-1, 1].map((i) => wrap('scale(' + i + ' 1)', draw())).join('');
     let art = pair(() =>
@@ -784,6 +793,8 @@ export function character(avatar, crop = false, part = '') {
   }
   function hairArt(style) {
     if (!style) return ['', ''];
+    const punto = style === 13,
+      paint = zoneColors(v, 'hair' + style, hairColors[v.hairColor]);
     const tone = dyed('hair',hairColors[v.hairColor],style);
     const mod = (factor) => {
       const rgb = tone.slice(1).match(/../g).map(hex => {
@@ -793,7 +804,7 @@ export function character(avatar, crop = false, part = '') {
       return `rgb(${rgb.join(',')})`;
     };
     const shadow = mod(-0.25), mid = mod(-0.09), light = mod(0.15), glint = mod(0.31);
-    const tucked = stack('cap').some(i => [1, 5, 6, 7, 9, 10, 12, 13].includes(i)) || hat === 1 || !!v.custom?.cap;
+    const tucked = punto || stack('cap').some(i => [1, 5, 6, 7, 9, 10, 12, 13].includes(i)) || hat === 1 || !!v.custom?.cap;
     const band = [2, 3, 8].includes(cap);
     const long = style === 3 || style === 8;
     let backHair = r(60, tucked ? 42 : 26, 100, long ? 94 : 69, 25, shadow);
@@ -812,9 +823,9 @@ export function character(avatar, crop = false, part = '') {
       fringe += both(()=>p('M0 24Q36 18 58 56L38 46 41 71 23 48 27 62Q5 55 0 24Z',tone)+stroke('M12 34L30 45',light,4));
     } else if (style === 12) {
       backHair += p('M111 22Q162 -29 176 31Q177 54 187 66L171 59 169 82Q150 67 151 50Q150 20 111 22Z',tone)
-        +stroke('M143 10Q165 9 167 41',light,5)+circle(132,16,10,a);
+        +stroke('M143 10Q165 9 167 41',light,5)+circle(132,16,10,paint.Goma);
       fringe += p('M62 61Q71 21 135 22L147 47Q124 40 105 52L113 44Q87 62 62 61Z',tone)+stroke('M83 46L117 32',glint,4);
-    } else if (style === 1) {
+    } else if (style === 1 || punto) {
       fringe += p('M60 61Q56 24 91 23L139 27L157 54L140 49L125 59L126 50L102 62L106 51L83 63L87 52Z', tone) +
         p('M61 58Q67 28 97 26L84 40Q88 35 107 31L80 49Z', light) +
         p('M111 56L124 34L142 32Q128 39 111 56', light);
@@ -850,6 +861,10 @@ export function character(avatar, crop = false, part = '') {
         repeat(6, (i) => circle(i%2 ? 50 : 46, 66 + i*9, 9, i%2 ? mid : tone) + circle(i%2 ? 47 : 49, 67 + i*9, 5, light)) +
         r(39, 114, 18, 8, 4, a));
     }
+    if (punto)
+      fringe += circle(110, -8, 12, paint.Doblez) + p('M58 46Q57 2 110 2T162 46Z', paint.Gorro) +
+        repeat(5, (i) => stroke('M' + (72 + i * 19) + ' 38L' + (91 + i * 9.5) + ' 9', '#0002', 3)) +
+        r(54, 35, 112, 20, 10, paint.Doblez);
     return [backHair, fringe];
   }
   const layers = stack('hair').map(hairArt);

@@ -3,7 +3,7 @@ import { medidas } from './medidas.js?v=1';
 // Cada imagen se enseña con los pixeles justos de su caja. El navegador, al encogerla el, la ablanda
 const escalera = [96, 160, 320, 480, 640, 960, 1280];
 const servidor = 'https://140-82-29-142.sslip.io/romegames-api/media/';
-const deJuego = new RegExp('^(' + servidor.replaceAll('.', '\\.') + '[a-z0-9-]{1,64}/[a-f0-9]{64})\\.(?:png|webp)$');
+const deJuego = new RegExp('^(' + servidor.replaceAll('.', '\\.') + '(?:(?:objects|clubs)/)?[a-z0-9-]{1,64}/[a-f0-9]{64})\\.(?:png|webp)$');
 // Ocupa como una foto grande, para que la caja mida lo mismo que tendra despues
 const hueco = (forma) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='${Math.round(1000 / forma)}'/%3E`;
@@ -63,7 +63,7 @@ function apagar() {
 function contratar() {
   const cuantos = Math.min(3, Math.max(1, (navigator.hardwareConcurrency || 2) >> 1));
   for (let i = 0; i < cuantos; i++) {
-    const obrero = new Worker(new URL('./imagen-obrero.js?v=2', import.meta.url));
+    const obrero = new Worker(new URL('./imagen-obrero.js?v=3', import.meta.url));
     const reloj = setTimeout(apagar, 8000);
     obrero.onerror = (e) => {
       e.preventDefault();
