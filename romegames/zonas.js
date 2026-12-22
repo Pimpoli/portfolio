@@ -2,6 +2,14 @@
 // La zona 1 usa la clave de siempre en tints. Las demás llevan su número, como "jacket7:2".
 export const zonas = {
   hair1: [['Pelo', 'pelo'], ['Mechas', 'mecha']],
+  hair2: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
+  hair3: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
+  hair4: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gomas', 'accent'], ['Puntas', 'punta']],
+  hair5: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
+  hair8: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
+  hair9: [['Pelo', 'pelo'], ['Puntas', 'punta'], ['Rapado', 'rapado']],
+  hair10: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
+  hair11: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
   hair12: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Goma', '#e04b83']],
   hair13: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gorro', '#3d63c9'], ['Doblez', '#f2ead9']],
   jacket7: [['Cuerpo', '#aa8af3'], ['Mangas', '#8365d4'], ['Ribetes', '#f6f3ff']],
@@ -15,13 +23,14 @@ export function claro(hex, n) {
   const c = hex.slice(1).match(/../g).map((x) => parseInt(x, 16));
   return '#' + c.map((x) => Math.round(x + (255 - x) * n).toString(16).padStart(2, '0')).join('');
 }
+const oscuro = (hex, n) => '#' + hex.slice(1).match(/../g).map((x) => Math.round(parseInt(x, 16) * (1 - n)).toString(16).padStart(2, '0')).join('');
 // v ya resuelto: accent, suit y legs son colores. pelo es el tinte general
 export function zoneColors(v, sku, pelo) {
   const out = {};
   for (const [i, [name, base]] of (zonas[sku] || []).entries())
     out[name] =
       v.tints?.[zoneKey(sku, i + 1)] ||
-      (base === 'pelo' ? pelo : base === 'mecha' ? claro(out.Pelo, 0.15) : v[base] || base);
+      (base === 'pelo' ? pelo : base === 'mecha' ? claro(out.Pelo, 0.15) : base === 'punta' ? claro(out.Pelo, 0.26) : base === 'rapado' ? oscuro(out.Pelo, 0.35) : v[base] || base);
   return out;
 }
 // Al elegir otro tinte general se sueltan los colores del pelo, pero no los del gorro o la goma
@@ -29,7 +38,7 @@ export function sinTinte(tints) {
   const out = { ...tints };
   for (const key of Object.keys(out)) {
     const [sku, n = 1] = key.split(':');
-    if (sku.startsWith('hair') && ['pelo', 'mecha', undefined].includes(zonas[sku]?.[n - 1]?.[1])) delete out[key];
+    if (sku.startsWith('hair') && ['pelo', 'mecha', 'punta', 'rapado', undefined].includes(zonas[sku]?.[n - 1]?.[1])) delete out[key];
   }
   return out;
 }

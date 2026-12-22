@@ -1,5 +1,6 @@
 import * as T from './three-core.js?v=2';
-import { wornPieces } from './zonas.js?v=1';
+import { grain } from './hebras.js?v=1';
+import { wornPieces } from './zonas.js?v=2';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.
@@ -23,8 +24,12 @@ function read(bytes) {
       i = take(Uint16Array, t.i),
       n = take(Int8Array, t.n * 3),
       s = take(Uint8Array, t.n);
+    // Los pelos nuevos traen además el sitio de cada vértice en su mechón
+    const u = t.hebras && take(Uint16Array, t.n),
+      w = t.hebras && take(Uint8Array, t.n),
+      h = u && Float32Array.from({ length: t.n * 2 }, (_, k) => (k % 2 ? w[k >> 1] / 255 : u[k >> 1] / 1000));
     const v = Float32Array.from(q, (x, k) => t.min[k % 3] + (x / 65535) * (t.max[k % 3] - t.min[k % 3]));
-    return { hueso: t.hueso, libre: !!t.libre, zonas: t.zonas, v, i, n, s };
+    return { hueso: t.hueso, libre: !!t.libre, zonas: t.zonas, v, i, n, s, h };
   });
 }
 async function load(sku) {
@@ -78,7 +83,7 @@ const bodies = {
     Foot: [0.5, -2, -1.717, 0.5],
   },
 };
-// Pasa un trozo del cuerpo maestro al que toca. tucked aplasta el pelo que queda bajo un gorro
+// Pasa un trozo del cuerpo maestro al que toca. tucked aplasta el pelo bajo un gorro. La corona es abierta y deja ver la coronilla
 export function shape(part, side, rig, tucked) {
   const v = part.v.slice(),
     n = Float32Array.from(part.n, (x) => x / 127),
@@ -108,14 +113,15 @@ export function shape(part, side, rig, tucked) {
           v[k + 2] *= max / r;
           r = max;
         }
-        v[k + 1] = Math.min(v[k + 1], 1.225);
+        // Dentro de la corona baja sin quedar todo en un mismo plano, que parpadea
+        v[k + 1] = tucked === 'corona' ? Math.min(v[k + 1], 1.18 + (v[k + 1] - 1.18) * 0.38) : Math.min(v[k + 1], 1.225);
       }
     }
   }
   const color = new Float32Array(v.length);
   for (let k = 0; k < color.length; k++) color[k] = part.s[(k / 3) | 0] / 255;
   // Las zonas comparten los vértices y cada una dibuja su tramo
-  const shared = Object.entries({ position: v, normal: n, color }).map(([k, list]) => [k, new T.Float32BufferAttribute(list, 3)]);
+  const shared = Object.entries({ position: v, normal: n, color, ...(part.h && { hebra: part.h, hilo: grain(v, part.i, part.h) }) }).map(([k, list]) => [k, new T.Float32BufferAttribute(list, k === 'hebra' ? 2 : 3)]);
   return part.zonas.map(([, , start, count]) => {
     const g = new T.BufferGeometry();
     for (const [k, list] of shared) g.setAttribute(k, list);

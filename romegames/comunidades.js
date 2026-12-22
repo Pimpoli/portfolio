@@ -1,5 +1,5 @@
-import { character, items, equip, baseLook } from './appearance.js?v=9';
-import { paintItems } from './items.js?v=8';
+import { character, items, equip, baseLook } from './appearance.js?v=10';
+import { paintItems } from './items.js?v=9';
 import { imagen } from './imagen.js?v=2';
 import { publicaciones } from './comunidad-publicaciones.js?v=3';
 import { ajustes } from './comunidad-ajustes.js?v=3';

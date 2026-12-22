@@ -1,4 +1,4 @@
-import { zonas, conGorro, zoneKey, zoneColors } from './zonas.js?v=1';
+import { zonas, conGorro, zoneKey, zoneColors } from './zonas.js?v=2';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -441,7 +441,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=3`;
+  const src = `./objetos/${part}${index}.webp?v=4`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -810,7 +810,7 @@ export function character(avatar, crop = false, part = '') {
     let backHair = r(60, tucked ? 42 : 26, 100, long ? 94 : 69, 25, shadow);
     const crown = tucked ? '' : p('M57 66Q51 15 110 15T163 66Q139 41 110 44T57 66Z', mid);
     const temples = both(() => p('M31 44Q62 29 45 91Q36 82 36 58Z', mid) + p('M36 45Q57 36 44 79Q38 66 36 45', tone));
-    let fringe = crown + temples;
+    let fringe = crown + (style === 9 ? temples.replaceAll(mid, paint.Rapado).replaceAll(tone, paint.Rapado) : temples);
     if (style === 9) {
       if (!tucked) fringe += p('M84 43L76 8 95 18 99 -13 114 3 130 -12 131 14 142 6 135 43Z',tone) + p('M99 28L102 1 110 23 126 0 120 37Z',light);
       fringe += p('M83 35Q111 28 138 36L127 51 121 47 112 64 102 51 98 55Z',tone);
@@ -843,18 +843,18 @@ export function character(avatar, crop = false, part = '') {
       fringe += both((sign) => p('M0 26Q10 43 39 60L37 48L49 66Q56 21 0 22Z', sign > 0 ? light : tone));
       if (long) {
         fringe += both(() => style === 3
-          ? p('M37 46Q61 53 51 92Q48 103 58 118L41 111L39 118Q31 85 37 46Z', tone) +
-            stroke('M45 58Q49 65 44 96', glint, 2)
-          : p('M41 44Q64 54 56 81Q51 93 62 104L55 104L66 116Q36 109 41 85Q46 72 38 60Z', tone) +
-            stroke('M48 57Q56 65 49 82Q46 93 54 99', glint, 2.6));
+          ? p('M33 44Q61 50 53 88Q50 108 58 126L50 146L44 132L38 140Q27 88 33 44Z', tone) +
+            p('M44 119L55 118L58 126L50 146L44 132L38 140L36 122Z', paint.Puntas) + stroke('M43 58Q48 72 44 108', glint, 2)
+          : p('M37 42Q64 50 56 76Q48 92 60 104Q64 114 54 130Q55 120 46 114Q30 100 38 82Q44 70 34 58Z', tone) +
+            p('M41 109L62 109Q62 118 54 130Q55 120 46 114Z', paint.Puntas) + stroke('M47 54Q55 63 47 80Q42 93 52 105', glint, 2.6));
         if (style === 8) fringe += p('M123 23Q109 23 92 60Q109 58 131 31Z', light);
       }
       if (style === 4 || style === 7) {
         const y = tucked ? 65 : style === 4 ? 46 : 26;
         backHair += both(() => `<g transform="translate(53 ${y})">` + (style === 7
           ? circle(4, 0, 22, tone) + circle(6, -2, 16, light) + circle(8, -4, 10, mid)
-          : p('M-6 5Q27 -19 21 22Q18 39 27 57Q7 53 7 37L5 52Q-9 36 5 12Z', tone) +
-            stroke('M10 6Q17 9 14 25T18 48', light, 4)) + circle(-6, 3, 6, a) + '</g>');
+          : p('M-6 4Q30 -24 27 26Q18 58 27 90L16 83L12 98L5 82Q-6 52 5 12Z', tone) +
+            stroke('M12 4Q20 8 16 32T17 76', light, 4)) + circle(-6, 3, 6, style === 4 ? paint.Gomas : a) + '</g>');
       }
       if (style === 6) fringe += both(() =>
         p('M48 114Q59 123 52 134L40 127L44 114Z', tone) +

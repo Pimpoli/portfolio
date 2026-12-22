@@ -1,13 +1,14 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=5';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=6';
 import { atelier, tint, hairstyle } from './atelier.js?v=2';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=9';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=10';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=8';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=1';
+import { attachCreator, disposeItems } from './items.js?v=9';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=2';
 import { flatten, outline } from './plano.js?v=1';
-import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=1';
+import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=2';
+import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
   const renderer =
@@ -82,11 +83,15 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     return obj;
   }
   // Una zona de una pieza: su color por la sombra que trae cada vértice
-  function shaded(parent, key, color) {
-    const mk = color + ':zone' + flat;
-    if (!mats.has(mk))
-      mats.set(mk, flat ? flatten(new T.MeshBasicMaterial({ color, vertexColors: true })) : new T.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.66 }));
+  function shaded(parent, key, color, base) {
+    const hair = !!meshes.get(key).attributes.hebra,
+      mk = color + ':zone' + flat + hair + (base || '');
+    if (!mats.has(mk)) {
+      const mat = flat ? flatten(new T.MeshBasicMaterial({ color, vertexColors: true })) : new T.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.66 });
+      mats.set(mk, hair ? strands(mat, base, flat) : mat);
+    }
     const obj = new T.Mesh(meshes.get(key), mats.get(mk));
+    obj.userData.base = base;
     obj.userData.layer = layer;
     parent.add(obj);
   }
@@ -1148,13 +1153,13 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
           : bone === 'Hombro' ? [[spine, 1]]
           : part.hueso.startsWith('Left') && !parts.some((p) => p.hueso === 'Right' + bone) ? [[limbs[bone][1], 1], [limbs[bone][0], -1]]
           : [[limbs[bone][part.hueso.startsWith('Left') ? 1 : 0], 1]];
-        const tucked = bone === 'Head' && closed;
+        const tucked = bone === 'Head' && closed && (hat === 1 && !caps.length && !v.custom?.cap ? 'corona' : 'gorro');
         for (const [host, side] of hosts) {
           const node = group(host);
           const key = ['pz', sku, j, skeleton, side, tucked].join(':');
           if (!meshes.has(key + ':0'))
             shape(part, side, skeleton, tucked).forEach((g, z) => meshes.set(key + ':' + z, g));
-          part.zonas.forEach(([name, color], z) => shaded(node, key + ':' + z, paint[name] || color));
+          part.zonas.forEach(([name, color], z) => shaded(node, key + ':' + z, paint[name] || color, part.h && name === 'Puntas' && paint.Pelo));
           if (bone === 'Hombro') {
             const [x, y, z, scale] = perch[skeleton];
             node.position.set(x, y, z);
@@ -1317,7 +1322,8 @@ export async function gameCostume(look) {
           indices = [],
           index = [],
           seen = new Map(),
-          shade = new Map();
+          shade = new Map(),
+          tip = new Map();
         // Unificar costuras de las primitivas trianguladas para cabellos y gorros apilados.
         for (let j = 0; j < position.count; j++) {
           const x = quantize(position.getX(j)),
@@ -1326,6 +1332,7 @@ export async function gameCostume(look) {
           const key = x + ',' + y + ',' + z;
           if (!seen.has(key)) {
             if (geo.attributes.color) shade.set(seen.size, geo.attributes.color.getX(j));
+            if (obj.userData.base) tip.set(seen.size, geo.attributes.hebra.getY(j));
             seen.set(key, seen.size);
             vertices.push(x, y, z);
             normals.push(quantize(normal.getX(j)), quantize(normal.getY(j)), quantize(normal.getZ(j)));
@@ -1359,10 +1366,14 @@ export async function gameCostume(look) {
         for (let j = 0; j < indices.length; j += 3) {
           const face = indices.slice(j, j + 3);
           const tone = Math.max(3, Math.round(face.reduce((sum, i) => sum + shade.get(i), 0) * 2));
-          if (!tones.has(tone)) tones.set(tone, []);
-          tones.get(tone).push(...face);
+          // Las puntas pasan del color del pelo al suyo en tres pasos
+          const far = tip.size ? Math.min(1, Math.max(0, (face.reduce((sum, i) => sum + tip.get(i), 0) / 3 - 0.62) / 0.28)) : 1;
+          const key = tone + ':' + Math.round(far * 2) / 2;
+          if (!tones.has(key)) tones.set(key, []);
+          tones.get(key).push(...face);
         }
-        for (const [tone, list] of tones) {
+        for (const [key, list] of tones) {
+          const [tone, far] = key.split(':').map(Number);
           const own = new Map(),
             v = [],
             n = [];
@@ -1374,7 +1385,8 @@ export async function gameCostume(look) {
             }
             return own.get(i);
           });
-          add(obj.material.color.clone().multiplyScalar(tone / 6), v, n, faces);
+          const paint = obj.userData.base ? new T.Color(obj.userData.base).lerp(obj.material.color, far) : obj.material.color.clone();
+          add(paint.multiplyScalar(tone / 6), v, n, faces);
         }
       });
     }
