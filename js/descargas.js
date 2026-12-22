@@ -15,22 +15,60 @@
   const Formatos = {
     windows: /windows.*\.(exe|zip)$/i,
     linux: /linux.*\.(zip|tar\.gz|appimage|x86_64)$/i,
+    mac: /(macos|osx|darwin).*\.(zip|dmg)$/i,
+    android: /android.*\.apk$/i,
   };
 
   // Sistema de quien visita, para enseñar el aviso o el botón que le toca
-  const Agente = navigator.userAgent.toLowerCase();
-  const Plataforma = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
-  let Sistema = 'windows';
-  if (/android|iphone|ipad|ipod/.test(Agente)) Sistema = 'mobile';
-  else if (/mac/.test(Plataforma)) Sistema = 'mac';
-  else if (/linux|cros/.test(Plataforma)) Sistema = 'linux';
+  const { Sistema, Nombre: Aparato } = window.Dispositivo;
+  const Movil = Sistema === 'android' || Sistema === 'ios';
+  const leToca = (Lista) => Lista.split(' ').some((S) => S === Sistema || (Movil && S === 'mobile'));
 
-  document.querySelectorAll('[data-os-only]').forEach((Cosa) => {
-    Cosa.hidden = !Cosa.dataset.osOnly.split(' ').includes(Sistema);
-  });
+  document.querySelectorAll('[data-os-only]').forEach((Cosa) => { Cosa.hidden = !leToca(Cosa.dataset.osOnly); });
   document.querySelectorAll('[data-os-not]').forEach((Cosa) => {
-    if (Cosa.dataset.osNot.split(' ').includes(Sistema)) Cosa.hidden = true;
+    if (leToca(Cosa.dataset.osNot)) Cosa.hidden = true;
   });
+
+  // Los botones grandes de ROME Studio bajan la version del aparato de quien visita.
+  // El HTML ya trae la de Windows; las demas se activan solas cuando salen en GitHub
+  const Archivos = {};
+
+  function pintarDescarga() {
+    if (Sistema === 'windows') return;
+    const Archivo = Archivos[Sistema];
+    let Texto = t(Ns + '.hero.downloadSoon', 'Coming soon for {os}');
+    if (Archivo) Texto = t(Ns + '.hero.downloadFor', 'Download for {os}');
+    else if (Sistema === 'ios') Texto = t(Ns + '.hero.downloadNo', 'Not available on {os}');
+
+    document.querySelectorAll('[data-descarga]').forEach((Boton) => {
+      Boton.querySelector('[data-descarga-texto]').textContent = Texto.replace('{os}', Aparato);
+      Boton.classList.toggle('is-off', !Archivo);
+      if (Archivo) {
+        Boton.href = Archivo.url;
+        Boton.removeAttribute('aria-disabled');
+      } else {
+        Boton.removeAttribute('href');
+        Boton.setAttribute('aria-disabled', 'true');
+      }
+      const Peso = Boton.querySelector('.btn__size');
+      if (!Peso) return;
+      Peso.hidden = !Archivo;
+      if (Archivo) Peso.textContent = megas(Archivo.size);
+    });
+    if (Archivo) document.querySelectorAll('[data-pronto]').forEach((Nota) => { Nota.hidden = true; });
+  }
+
+  // La lista de otras plataformas pasa de Planeado a un enlace
+  function pintarFilas() {
+    for (const [Nombre, Archivo] of Object.entries(Archivos)) {
+      const Fila = document.querySelector(`[data-fila="${Nombre}"]`);
+      if (!Fila) continue;
+      const Nota = Fila.querySelector('.state-row__note');
+      Nota.removeAttribute('data-i18n');
+      Nota.textContent = `${Archivo.name} · ${megas(Archivo.size)}`;
+      Fila.querySelector('.state').replaceWith(el('a', { class: 'state', href: Archivo.url, 'data-i18n': Ns + '.nav.download', text: t(Ns + '.nav.download', 'Download') }));
+    }
+  }
 
   // Fechas en el idioma elegido
   function pintarFechas() {
@@ -126,7 +164,16 @@
     }
 
     const Ultima = Lista[0];
-    if (!Ultima || Ultima.tag === Pagina.dataset.tag) return;
+    if (!Ultima) return;
+    if (document.querySelector('[data-descarga]')) {
+      for (const Nombre of ['linux', 'mac', 'android']) {
+        const Archivo = Ultima.assets.find((A) => Formatos[Nombre].test(A.name));
+        if (Archivo) Archivos[Nombre] = Archivo;
+      }
+      pintarDescarga();
+      pintarFilas();
+    }
+    if (Ultima.tag === Pagina.dataset.tag) return;
     if (new Date(Ultima.date) <= new Date(Pagina.dataset.date)) return;
 
     const Encontrada = Ultima.tag.match(/(\d+\.\d+(?:\.\d+)*(?:-(?:alpha|beta|rc)\.?\d*)?)/i);
@@ -173,6 +220,10 @@
   }
 
   pintarFechas();
-  document.addEventListener('languageLoaded', pintarFechas);
+  pintarDescarga();
+  document.addEventListener('languageLoaded', () => {
+    pintarFechas();
+    pintarDescarga();
+  });
   buscarVersion();
 })();

@@ -1,4 +1,4 @@
-import {launchPanel,setupLaunch} from './studio-link.js?v=3';
+import {launchPanel,setupLaunch} from './studio-link.js?v=5';
 import { markedName, nameError } from './accounts.js?v=5';
 import { colors, names, character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';

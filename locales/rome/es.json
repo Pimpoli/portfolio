@@ -18,7 +18,11 @@
       "version": "Versión",
       "base": "Basado en",
       "osNote": "Por ahora ROME solo funciona en Windows. Las versiones para Linux, macOS y Android están en camino.",
-      "tag": "De Rocket Meteor"
+      "tag": "De Rocket Meteor",
+      "downloadFor": "Descargar para {os}",
+      "downloadSoon": "Próximamente para {os}",
+      "downloadNo": "No disponible en {os}",
+      "iosNote": "ROME Studio no se puede usar en iPhone ni iPad: Apple decide qué apps se instalan y pone reglas muy estrictas a las que crean y ejecutan otros juegos. Sí puedes jugar en ROME Games desde el navegador. Para crear, usa una computadora."
     },
     "stats": {
       "version": "Versión actual",
@@ -100,7 +104,9 @@
       "s3d": "La primera vez, ROME extrae sus componentes a una caché por usuario ligada a la versión. Los siguientes arranques reutilizan esa copia.",
       "s4t": "Crea tu experiencia",
       "s4d": "Elige una plantilla, guarda tus escenas y recursos dentro de la experiencia y pulsa F5 para probar el juego.",
-      "copied": "Copiado"
+      "copied": "Copiado",
+      "iosNote": "Las reglas de Apple no lo permiten. Puedes jugar en el navegador",
+      "no": "No disponible"
     },
     "up": {
       "title": "Siempre al día",

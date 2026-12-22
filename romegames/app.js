@@ -3,7 +3,7 @@ import { flushAvatar, avatarState } from './avatar-save.js?v=1';
 import { accountMenu } from './account-menu.js?v=2';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=23';
+import {socialPages} from './social-ui.js?v=24';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
 
@@ -1535,7 +1535,7 @@ async function route(typing = false) {
   }
   if (page === 'studio') {
     document.title='Conectar ROME Studio · ROME Games';
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=4')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=5')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
