@@ -59,7 +59,7 @@ export function camara(stage, frame, g, token) {
       stage.classList.remove('flash');
       void stage.offsetWidth;
       stage.classList.add('flash');
-      const r = await fetch(servidor + 'captura/' + g.id, {
+      const r = await fetch(servidor + 'media/captura/' + g.id, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'X-Rome-Ticket': ticket, 'Content-Type': foto.type },
         body: foto,

@@ -17,7 +17,7 @@ export function bajarCaptura(id, token) {
       bajadas.delete(vieja);
       url.then(URL.revokeObjectURL, () => {});
     }
-    const pedida = fetch(servidor + 'captura/' + id, {
+    const pedida = fetch(servidor + 'media/captura/' + id, {
       headers: { Authorization: 'Bearer ' + token },
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
