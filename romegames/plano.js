@@ -4,21 +4,18 @@ import * as T from './three-core.js?v=2';
 // Se hace al final, con los huesos y la animación ya puestos, y todos usan el mismo centro.
 const fondo = 0.04; // Cuánto fondo se conserva, para que la ropa siga delante del cuerpo
 const centro = { value: -10 }; // La cámara siempre está a 10 del personaje
-export const modo = { trazo: true };
 
 const aplasta = `mvPosition.z = centro + (mvPosition.z - centro) * ${fondo};
 gl_Position = projectionMatrix * mvPosition;`;
 
 export function flatten(material) {
-  const tonos = modo.trazo;
-  material.customProgramCacheKey = () => 'plano' + tonos;
+  material.customProgramCacheKey = () => 'plano';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.centro = centro;
     shader.vertexShader = ('uniform float centro;\nvarying vec3 cara;\n' + shader.vertexShader).replace(
       '#include <project_vertex>',
       `#include <project_vertex>\n${aplasta}\ncara = normalMatrix * normal;`,
     );
-    if (!tonos) return;
     // Dos tonos con la luz fija arriba a la izquierda de la pantalla
     shader.fragmentShader = ('varying vec3 cara;\n' + shader.fragmentShader).replace(
       '#include <color_fragment>',
@@ -73,7 +70,6 @@ function suaviza(geometry) {
   geometry.setAttribute('suave', new T.Float32BufferAttribute(keys.flatMap((k) => sums.get(k)), 3));
 }
 export function outline(root) {
-  if (!modo.trazo) return;
   const list = [];
   root.traverse((node) => {
     if (node.isMesh && !node.userData.borde) list.push(node);
