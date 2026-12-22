@@ -1,7 +1,7 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { character } from './appearance.js?v=20';
-import { markedName } from './accounts.js?v=21';
+import { character } from './appearance.js?v=22';
+import { markedName } from './accounts.js?v=23';
 import { icon } from './icons.js?v=9';
 import { readAccounts, saveAccounts, remembered } from './sesion.js?v=1';
 
@@ -105,7 +105,7 @@ export function accountMenu({ get, login, enter, toast }) {
       <small class="am-message" role="status"></small>
       ${guest ? '' : `<hr>
       <a href="#perfil">${icon('user')}${tr`Mi perfil`}</a>
-      <a href="#avatar">${icon('inventory')}${tr`Editar avatar`}</a>
+      <a href="#avatar">${icon('inventory')}${tr`Editar Personaje`}</a>
       <a href="#biblioteca">${icon('library')}${tr`Mis juegos`}</a>
       <a href="#configuracion">${icon('settings')}${tr`Configuración`}</a>
       <hr>

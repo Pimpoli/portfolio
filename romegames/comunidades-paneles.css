@@ -704,10 +704,33 @@
   background: transparent;
   padding-left: 2px;
 }
-.cg-swatches label {
+.cg-tinte {
+  display: grid;
+  gap: 7px;
+  margin: 4px 0 14px;
+}
+.cg-tinte button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-height: 42px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid var(--cg-edge);
+  border-radius: 10px;
+  background: var(--cg-card);
+  color: var(--ink);
+  font-weight: 600;
+}
+.cg-tinte button:hover {
+  background: var(--hover);
+}
+.cg-tinte i {
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  width: 30px;
-  height: 30px;
+  background: var(--tone);
+  box-shadow: inset 0 0 0 2px #ffffff40;
 }
 .cg-role-danger {
   margin-top: 8px;

@@ -1,7 +1,7 @@
 import { tr } from './idioma.js?v=1';
 import { icon } from './icons.js?v=9';
-import { servidor } from './chat-comun.js?v=7';
-import { olvidarUltimos } from './chat-juegos.js?v=7';
+import { servidor } from './chat-comun.js?v=9';
+import { olvidarUltimos } from './chat-juegos.js?v=9';
 
 const Fallos = {
   401: tr`Tu sesión caducó. Vuelve a entrar.`,

@@ -40,40 +40,73 @@
 .wd .wd-look .turntable canvas {
   pointer-events: none;
 }
-.wd .wd-colorlinks,
-.wd .wd-dye,
-.wd .wd-dye label,
+/* Los dos botones de color, siempre iguales */
+.wd .wd-colorlinks {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 7px;
+  margin: 12px 0 8px;
+}
+.wd .wd-colorlinks button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 9px;
+  border: 1px solid #ffffff12;
+  border-radius: 10px;
+  background: var(--wd-bar);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.wd .wd-colorlinks button > span:not(.wd-puntos) {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+.wd .wd-colorlinks svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  opacity: 0.6;
+}
+.wd .wd-puntos {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+}
+.wd .wd-puntos i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--wd-bar);
+  box-shadow: 0 0 0 1px #ffffff40;
+}
+.wd .wd-puntos i + i {
+  margin-left: -11px;
+}
 .wd .wd-zones,
-.wd .wd-pigments {
+.wd .wd-tonos {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 7px;
 }
-.wd .wd-colorlinks {
-  margin: 12px 0 6px;
-}
-.wd .wd-colorlinks button {
-  flex: 1;
-  font-size: 12px;
-}
-.wd :is(.wd-colorlinks, .wd-zones, .wd-dye) button,
-.wd .wd-anatomy > button,
-.wd .wd-dye label {
+.wd .wd-zones button,
+.wd .wd-anatomy > button {
+  border: 1px solid #ffffff12;
   min-height: 32px;
   padding: 7px 10px;
   border-radius: 7px;
   background: var(--wd-bar);
   font-weight: 600;
 }
-.wd :is(.wd-colorlinks, .wd-zones, .wd-dye) button:not(:disabled):hover,
-.wd .wd-dye label:hover,
+.wd :is(.wd-colorlinks, .wd-zones) button:hover,
 .wd .wd-anatomy > button:hover {
   background: #494967;
-}
-.wd .wd-dye button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 .wd .wd-body-colors,
 .wd .wd-tints {
@@ -157,18 +190,7 @@
 .wd .wd-body-colors :is(.wd-zones, .wd-anatomy) > button[aria-pressed='true'] {
   background: #644de6;
 }
-.wd .wd-pigments {
-  gap: 9px;
-  margin: 12px 0;
-}
-.wd .wd-pigments button {
-  width: 29px;
-  height: 29px;
-  background: var(--tone);
-  border-radius: 50%;
-  border: 1px solid #ffffff30;
-}
-.wd .wd-body-colors :is(.wd-bodymap, .wd-pigments) button[aria-pressed='true'] {
+.wd .wd-body-colors .wd-bodymap button[aria-pressed='true'] {
   outline: 2px solid white;
   outline-offset: 2px;
   z-index: 1;
@@ -179,56 +201,65 @@
   color: var(--muted);
   margin: 12px 0 0;
 }
-.wd .wd-dye {
-  margin: 10px 0;
-  font-size: 13px;
+/* Un color de una pieza. Al tocarlo se abre la rueda */
+.wd .wd-tonos {
+  margin: 9px 0 0;
 }
-.wd .wd-dye label {
-  cursor: pointer;
-  position: relative;
-  padding: 5px 9px;
-}
-.wd .wd-dye input[type='color'] {
-  width: 25px;
-  height: 24px;
-  cursor: pointer;
-  border: 0;
-  background: none;
-  padding: 0;
-}
-.wd .wd-dye input[type='color']::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-.wd .wd-dye input[type='color']::-webkit-color-swatch {
-  border: 1px solid #ffffff36;
-  border-radius: 6px;
-}
-.wd .wd-dye input[type='text'] {
-  width: 90px;
-  min-height: 34px;
-  padding: 5px 8px;
-  font: 14px monospace;
-  letter-spacing: 0.3px;
-}
-.wd .wd-parts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
-  gap: 7px 14px;
-  margin: 10px 0;
-}
-.wd .wd-parts .wd-dye {
-  margin: 0;
-  flex-wrap: nowrap;
-}
-.wd .wd-parts .wd-dye label {
-  flex: 1;
-  min-width: 0;
+.wd .wd-tonos .wd-tono {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 36px;
+  padding: 4px 12px 4px 5px;
+  border: 1px solid #ffffff12;
+  border-radius: 20px;
+  background: var(--wd-bar);
+  font-size: 12.5px;
+  font-weight: 600;
 }
-.wd .wd-dye input:invalid {
-  outline: 1px solid #f68b95;
+.wd .wd-tonos .wd-tono i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: inset 0 0 0 2px #ffffff38;
+}
+.wd .wd-tonos .wd-tono[data-puesto] i {
+  box-shadow:
+    inset 0 0 0 2px #ffffff38,
+    0 0 0 2px var(--accent);
+}
+.wd .wd-tonos .wd-original {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 19px;
+}
+.wd .wd-tonos button:hover {
+  background: #494967;
+}
+/* La rueda dentro de la pagina */
+.wd .wd-base {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.wd [data-rueda-fija] {
+  container-type: inline-size;
+}
+@container (min-width: 420px) {
+  .wd [data-rueda-fija] .rueda {
+    grid-template-columns: auto minmax(0, 330px);
+    justify-content: start;
+    align-items: center;
+    gap: 26px;
+    padding: 6px;
+  }
 }
 .wd .wd-fabric {
   display: flex;
@@ -252,8 +283,8 @@
   height: 100%;
   object-fit: contain;
 }
-.wd .wd-fabric .wd-dye {
-  margin-bottom: 0;
+.wd .wd-fabric > div {
+  min-width: 0;
 }
 @media (max-width: 670px) {
   .wd .wd-body-colors {
@@ -273,10 +304,11 @@
     font-size: 12px;
     padding: 5px 7px;
   }
-  .wd .wd-dye {
-    gap: 6px;
-  }
   .wd .wd-colorlinks button {
-    min-height: 38px;
+    gap: 7px;
+    padding-inline: 6px;
+  }
+  .wd .wd-colorlinks svg {
+    display: none;
   }
 }

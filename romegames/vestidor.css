@@ -627,13 +627,11 @@
   background: var(--ink);
   color: var(--chrome);
 }
-.wd-scale,
-.wd-colors {
+.wd-scale {
   background: var(--wd-bar);
   padding: 20px 11%;
 }
-.wd-scale h2,
-.wd-colors h2 {
+.wd-scale h2 {
   font-size: 13px;
 }
 .wd-scale .wd-row {
@@ -654,42 +652,6 @@
   margin: 0;
   padding: 0;
   accent-color: var(--ink);
-}
-.wd-colors {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  padding-inline: 12px;
-}
-.wd-colors > div {
-  width: min(100%, 380px);
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 18px;
-}
-.wd-colors button {
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-.wd-colors button[aria-pressed='true'] {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.wd-skin svg {
-  width: min(40%, 180px);
-}
-.wd-skin > div {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 25px;
-  width: min(72%, 230px);
-  margin: 20px 0;
-}
-.wd-skin:before {
-  content: '';
-  width: 100%;
-  border-top: 1px solid #eee;
-  grid-row: 2;
-  margin-top: 13px;
 }
 .wd-hairColor {
   margin-top: 12px;
@@ -1467,9 +1429,6 @@
   .wd-storage .wd-piece small {
     font-size: 11px;
   }
-  .wd-colors > div {
-    gap: 12px;
-  }
 }
 @container (max-width:440px) {
   .wd-market .wd-grid,
@@ -1777,26 +1736,6 @@
   display: block;
   margin-top: 9px;
   text-align: center;
-}
-.wd-chosen {
-  display: grid;
-  gap: 5px;
-  overflow: auto;
-  max-height: 202px;
-  margin: 8px 0;
-}
-.wd-chosen > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.wd-chosen button {
-  display: grid;
-  place-items: center;
-  padding: 4px;
 }
 .wd-storage .wd-art img {
   width: 100%;

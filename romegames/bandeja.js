@@ -1,9 +1,9 @@
 import { region, tr } from './idioma.js?v=1';
 import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
-import { markedName } from './accounts.js?v=21';
-import { face } from './friends.js?v=27';
-import { paginaChats } from './chat.js?v=7';
+import { markedName } from './accounts.js?v=23';
+import { face } from './friends.js?v=29';
+import { paginaChats } from './chat.js?v=9';
 
 const folders = { inbox: tr`Buzón`, sent: tr`Enviados`, news: tr`Noticias`, archive: tr`Archivo` };
 const stamp = (t) =>

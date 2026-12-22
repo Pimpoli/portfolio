@@ -1,6 +1,6 @@
 import { region, tr } from './idioma.js?v=1';
-import { escapeHtml as esc, markedName } from './accounts.js?v=21';
-import { character } from './appearance.js?v=20';
+import { escapeHtml as esc, markedName } from './accounts.js?v=23';
+import { character } from './appearance.js?v=22';
 import { icon as base } from './icons.js?v=9';
 
 // Iconos que solo usa el panel

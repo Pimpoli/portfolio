@@ -1,12 +1,12 @@
 import { idioma, idiomas, region, tr, trApi } from './idioma.js?v=1';
-import { tradePanel, comparison, starsText } from './panel-pro.js?v=19';
+import { tradePanel, comparison, starsText } from './panel-pro.js?v=21';
 import { request } from './api.js?v=13';
-import { paginaRegalos } from './regalos.js?v=7';
-import { escapeHtml as esc, markedName } from './accounts.js?v=21';
-import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=20';
+import { paginaRegalos } from './regalos.js?v=9';
+import { escapeHtml as esc, markedName } from './accounts.js?v=23';
+import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=22';
 import { icon } from './icons.js?v=9';
 import { modes, preference } from './graphics.js?v=2';
-import { playtime, proEnabled } from './pro.js?v=22';
+import { playtime, proEnabled } from './pro.js?v=24';
 
 function read(key) {
   try {
@@ -358,7 +358,7 @@ export async function portalAccount(ctx) {
         heading(tr`Servidores públicos`) +
         switchRow(
           'publicRoster',
-          tr`Mostrar mi nombre y avatar a otros jugadores`,
+          tr`Mostrar mi nombre y Personaje a otros jugadores`,
           tr`Permite aparecer en la lista de jugadores de un servidor público mientras juegas.`,
           !!me.publicRoster,
           'visibility',
@@ -445,7 +445,7 @@ export async function portalAccount(ctx) {
         ) +
         card(
           tr`Resumen del perfil`,
-          tr`Descarga tu perfil, avatar, inventario, ajustes de privacidad y juegos favoritos en un archivo JSON.`,
+          tr`Descarga tu perfil, Personaje, inventario, ajustes de privacidad y juegos favoritos en un archivo JSON.`,
           `<button data-download-profile>${tr`Descargar`}</button>`,
         ) +
         card(
@@ -596,7 +596,7 @@ export async function portalAccount(ctx) {
     privacidad: privacy,
     notificaciones: announcements,
     pagos: () =>
-      card(tr`Al crear tu cuenta`, tr`Empiezas con 20 Stars de bienvenida para personalizar tu avatar.`) +
+      card(tr`Al crear tu cuenta`, tr`Empiezas con 20 Stars de bienvenida para personalizar tu Personaje.`) +
       sublink('#descubrir', tr`Jugando`, tr`El tiempo que juegas se suma entre juegos. Cada minuto completo te da 1 Star.`) +
       sublink('#crear', tr`Como creador`, tr`Cada minuto que un jugador pasa en uno de tus juegos te da 1 Star. También gana 1 Star por jugar.`) +
       sublink('#configuracion/estrellas', tr`Ver mi saldo y progreso`),
@@ -606,7 +606,7 @@ export async function portalAccount(ctx) {
       sublink('#intercambio/completado', tr`Intercambios completados`),
     herramientas: () =>
       sublink('#temas', tr`Temas del sitio`) +
-      sublink('#avatar/sandbox', tr`Sandbox de avatares`) +
+      sublink('#avatar/sandbox', tr`Sandbox de Personajes`) +
       sublink('#biblioteca/siguiendo', tr`Creadores que sigo`),
     familia: () =>
       `<p>${tr`Los ajustes se aplican a esta cuenta. El acceso con una cuenta parental independiente aún no está disponible.`}</p>` +
@@ -617,9 +617,9 @@ export async function portalAccount(ctx) {
     permisos: () =>
       heading(tr`Partidas en la nube`) +
       games.map((g) => sublink('#partida/' + g.id, esc(g.title))).join('') +
-      heading(tr`Datos del avatar`) +
+      heading(tr`Datos del Personaje`) +
       card(tr`Aspecto del personaje`, tr`Los juegos compatibles reciben tu aspecto al iniciar la partida.`) +
-      sublink('#avatar', tr`Editar avatar`) +
+      sublink('#avatar', tr`Editar Personaje`) +
       action('privacy', tr`Más sobre tus datos`),
     navegador:
       () => `${me ? '' : idiomaDeLaWeb(tr`Se guarda en este navegador.`)}<label class="cfg-mode">${note(tr`Modo`, tr`Este cambio solo se aplica en este navegador.`)}<select data-pref="mode">

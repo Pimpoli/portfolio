@@ -1,5 +1,5 @@
 import { tr } from './idioma.js?v=1';
-import { normalize } from './appearance.js?v=20';
+import { normalize } from './appearance.js?v=22';
 import { request } from './api.js?v=13';
 
 // Avatar e inventario comparten la cola incluso al volver a montar el editor.
@@ -79,7 +79,7 @@ function send(s) {
         schedule(s, wait);
       }
       const message = status === 401 ? tr`La sesión caducó. Vuelve a iniciar sesión.`
-        : s.rejected ? tr`No se guardó el avatar. Revisa las prendas y vuelve a intentarlo.`
+        : s.rejected ? tr`No se guardó el Personaje. Revisa las prendas y vuelve a intentarlo.`
         : tr`Guardado pendiente. Se reintentará al recuperar la conexión.`;
       notify(s, message);
       if (!s.report && (s.rejected || s.failures === 1)) s.toast(message);

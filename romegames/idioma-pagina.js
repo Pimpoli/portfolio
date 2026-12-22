@@ -35,7 +35,7 @@
     'Invitado': 'Guest',
     'Principal': 'Main',
     'Perfil': 'Profile',
-    'Avatar': 'Character',
+    'Personaje': 'Character',
     'Inventario': 'Inventory',
     'Comunidades': 'Communities',
     'Temas': 'Themes',
@@ -64,7 +64,7 @@
     'Mis juegos': 'My games',
     'Más': 'More',
     'ROME Games · Juega desde el navegador': 'ROME Games · Play in your browser',
-    'Juega gratis en tu navegador, personaliza tu avatar en 3D o 2D, consigue accesorios y encuentra comunidades en ROME Games.':
+    'Juega gratis en tu navegador, personaliza tu Personaje en 3D o 2D, consigue accesorios y encuentra comunidades en ROME Games.':
       'Play for free in your browser, customize your Character in 3D or 2D, get accessories and find communities on ROME Games.',
     'Press the Button, Meteor Miner y más juegos hechos con ROME, gratis en tu navegador.': 'Press the Button, Meteor Miner and more games made with ROME, free in your browser.',
     'Captura de Meteor Miner: un asteroide con vetas brillantes junto a la tienda de mejoras.': 'Meteor Miner screenshot: an asteroid with glowing veins next to the upgrade store.',

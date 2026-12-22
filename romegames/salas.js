@@ -1,9 +1,9 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { escapeHtml as esc } from './accounts.js?v=21';
-import { character, baseLook } from './appearance.js?v=20';
+import { escapeHtml as esc } from './accounts.js?v=23';
+import { character, baseLook } from './appearance.js?v=22';
 import { icon } from './icons.js?v=9';
-import { proEnabled, readLocal, storeLocal } from './pro.js?v=22';
+import { proEnabled, readLocal, storeLocal } from './pro.js?v=24';
 
 let nextRoom;
 const signals = { wave: '👋', bravo: '👏', go: '🚀', star: '⭐' };
@@ -176,7 +176,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     if (!room || !access()) return;
     dialog(
       tr`Unirme a ${short(room.id)}`,
-      `<p>${tr`El nombre y el avatar se muestran según tu configuración de privacidad. En salas privadas solo los verán tus amigos autorizados. Cada persona controla su propia partida.`}</p><button class="btn primary" data-go-room>${tr`Unirme y jugar`}</button>`,
+      `<p>${tr`El nombre y el Personaje se muestran según tu configuración de privacidad. En salas privadas solo los verán tus amigos autorizados. Cada persona controla su propia partida.`}</p><button class="btn primary" data-go-room>${tr`Unirme y jugar`}</button>`,
     );
     document.querySelector('dialog [data-go-room]').onclick = () => {
       if (!root.isConnected || token !== get().token) return;

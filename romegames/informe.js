@@ -118,7 +118,7 @@ export function vigilar(frame, g) {
     report(kind) {
       const labels = {
         imagen: tr`Primer fotograma`,
-        avatar: tr`Avatar aplicado`,
+        avatar: tr`Personaje aplicado`,
         aviso: tr`Aviso del motor`,
         fallo: tr`Error de inicio`,
         'WebGL 2': 'WebGL 2',

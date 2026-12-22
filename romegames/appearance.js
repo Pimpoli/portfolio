@@ -1,5 +1,5 @@
 import { tr } from './idioma.js?v=1';
-import { zonas, conGorro, zoneKey, zoneColors, claro, oscuro } from './zonas.js?v=12';
+import { zonas, conGorro, zoneKey, zoneColors, claro, oscuro } from './zonas.js?v=13';
 import { gratis, precios } from './precios.js?v=1';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
@@ -16,6 +16,15 @@ export const colors = [
   '#cab3ff',
   '#c12340',
 ];
+// El color de una comunidad o de un rol: el numero de la paleta, o uno libre desde 0x1000000
+export const tinta = (n) => (n >= 0x1000000 ? '#' + (n - 0x1000000).toString(16).padStart(6, '0') : colors[n] || colors[0]);
+export const deTinta = (color) => (colors.includes(color) ? colors.indexOf(color) : 0x1000000 + parseInt(color.slice(1), 16));
+// Los muy oscuros se aclaran para que el nombre se lea
+export function legible(color) {
+  const luz = (c) => c.slice(1).match(/../g).reduce((n, x, i) => n + parseInt(x, 16) * [0.3, 0.59, 0.11][i], 0);
+  while (luz(color) < 110) color = claro(color, 0.15);
+  return color;
+}
 export const names = [
   'Violeta',
   'Turquesa',
@@ -118,6 +127,11 @@ const piezas = [
   ['cap', 4, 'Halo orbital'],
   ['cap', 5, 'Casco del botón', 'press-the-button'],
   ['cap', 6, 'Gorro polar'],
+  ['cap', 15, 'Gorro de cocinero', 'hamburgueseria'],
+  ['jacket', 17, 'Chaqueta de cocinero 3D', 'hamburgueseria'],
+  ['pants', 7, 'Pantalón de cocina 3D', 'hamburgueseria'],
+  ['back', 10, 'Espátula gigante', 'hamburgueseria'],
+  ['neck', 5, 'Pañuelo de cocina', 'hamburgueseria'],
   ['back', 1, 'Propulsores'],
   ['back', 2, 'Alas del alba'],
   ['back', 3, 'Mochila urbana'],
@@ -153,11 +167,11 @@ const limits = {
   hair: hairStyles.length - 1,
   hairColor: hairColors.length - 1,
   mark: 3,
-  cap: 14,
-  back: 9,
-  jacket: 16,
-  pants: 6,
-  neck: 4,
+  cap: 15,
+  back: 10,
+  jacket: 17,
+  pants: 7,
+  neck: 5,
   shoulder: 7,
   front: 3,
   waist: 3,
@@ -176,6 +190,7 @@ export const attachmentSlots = ['cap','hat','hair','glasses','neck','shoulder','
 export const wearLimits = { cap:3, hair:2 };
 export const maxAccessories = 10;
 const tintSlots = [...Object.keys(slots), 'hair'];
+export const libres = ['suit','legs','accent'];
 const colorValue = c => typeof c === 'string' && /^#[\da-f]{6}$/i.test(c);
 export function attachmentCount(v) {
   return attachmentSlots.filter(s => v[s] || v.custom?.[s]).length + (v.extraWear?.length || 0);
@@ -199,6 +214,7 @@ function addDetails(look,data) {
       count[key]++;
     }
   }
+  for (const k of libres) if (colorValue(data?.tints?.[k])) (look.tints ??= {})[k]=data.tints[k];
   for (const sku of [...[...tintSlots,'hat'].filter(k=>look[k] && (k!=='hat' || zonas['hat'+look.hat])).map(k=>k+look[k]),...(look.extraWear||[])]) {
     const color=data?.tints?.[sku];
     if (colorValue(color)) (look.tints ??= {})[sku]=color;
@@ -239,7 +255,7 @@ export function currentAvatar(profile) {
 }
 export function resolve(avatar) {
   const v = normalize(avatar);
-  for (const k of ['skin', 'suit', 'accent', 'legs']) v[k] = (k === 'skin' ? skins : colors)[v[k]];
+  for (const k of ['skin', 'suit', 'accent', 'legs']) v[k] = v.tints?.[k] || (k === 'skin' ? skins : colors)[v[k]];
   return v;
 }
 export function gameAvatar(profile) {
@@ -459,7 +475,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=11`;
+  const src = `./objetos/${part}${index}.webp?v=12`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -555,6 +571,10 @@ export function character(avatar, crop = false, part = '') {
       return both(() => wrap('rotate(46 0 146)', p('M-7 85H7L5 233 0 253-5 233Z', z.Filo) + p('M-3.5 85H3.5L2.5 230 0 243-2.5 230Z', z.Hoja) + r(-6, 29, 12, 62, 4, z['Empuñadura']) +
         repeat(5, (j) => stroke('M-6 ' + (42 + j * 8) + 'l12 -6', '#0003', 3)) + r(-24, 79, 48, 11, 4, z.Guarda) + circle(0, 29, 8, z.Guarda) + circle(0, 85, 5, z.Adornos))) +
         p('M91 132Q110 124 129 132V148Q127 162 110 171Q93 162 91 148Z', z.Guarda) + p('M96 136Q110 130 124 136V148Q122 158 110 165Q98 158 96 148Z', z['Empuñadura']) + p('m110 138 2.8 5.8 6.4.8-4.7 4.3 1.2 6.4-5.7-3.2-5.7 3.2 1.2-6.4-4.7-4.3 6.4-.8Z', z.Adornos);
+    if (back === 10)
+      return wrap('rotate(33 110 150)', p('M83 36Q82 28 90 27H130Q138 28 137 36L133 74Q129 90 117 96L114 124H106L103 96Q91 90 87 74Z', z.Hoja) + repeat(4, (i) => r(91.5 + i * 10.5, 36, 5, i % 3 ? 48 : 40, 2.5, oscuro(z.Hoja, 0.38))) +
+        circle(110, 59, 17, z.Carne) + wrap('rotate(28 110 59)', r(96, 45, 28, 28, 3, z.Queso)) + r(103, 122, 14, 9, 3, z.Remates) + p('M104 130H116L115 172 118 214Q110 224 102 214L105 172Z', z.Mango) +
+        [146, 172, 198].map((y) => circle(110, y, 2.2, z.Remates)).join('') + `<circle cx="110" cy="226" r="6" fill="none" stroke="${z.Remates}" stroke-width="3"/>`);
     return '';
   }
   const metalGray = '#bfd1ed';
@@ -659,6 +679,14 @@ export function character(avatar, crop = false, part = '') {
         both(() => stroke('M17 156L25 171', zone['Canesú'], 5) + stroke('M17 156L25 171', zone.Cremallera, 1.6)) +
         circle(133, 122, 7, zone.Cremallera) + circle(133, 122, 6, zone.Parche) + p('M128 125L132 118 134 121 135 120 138 125Z', zone['Canesú'])
       );
+    if (jacket === 17)
+      return (
+        p('M89 103H131L125 113H95Z', claro(s, 0.3)) + stroke('M89 103.5L95 112M131 103.5L125 112', zone.Vivos, 1.8) + stroke('M134 110L131 164', zone.Vivos, 1.8) +
+        both(() => [120, 133, 146].map((y) => circle(12, y, 3, zone.Botones)).join('')) + r(137, 127, 10, 11, 2, claro(s, 0.35)) + r(137, 127, 10, 2.4, 1, zone.Vivos) +
+        p('M68 166H152L160 226H112L111 196H109L108 226H60Z', zone.Delantal) + r(66, 160, 88, 10, 2, claro(zone.Delantal, 0.1)) + stroke('M68 162.5H152M68 167.5H152', zone.Costuras, 0.9) +
+        both(() => stroke('M4 222H45', zone.Costuras, 0.9) + r(13, 204, 22, 15, 3, claro(zone.Delantal, 0.12)) + r(12.5, 203, 23, 3, 1, zone.Vivos)) +
+        r(76, 167, 15, 27, 2, s) + r(76, 185, 15, 1.8, 0, zone.Vivos) + r(76, 188.5, 15, 1.8, 0, zone.Vivos)
+      );
     return '';
   }
   const ivory = '#fff5e2';
@@ -728,10 +756,14 @@ export function character(avatar, crop = false, part = '') {
     if (index === 4)
       return stroke('M78 110Q110 121 142 110', z.Collar, 8) + stroke('M78 107Q110 118 142 107M78 113.4Q110 124.4 142 113.4', z.Ribete, 1.2) + both(() => p('M1 121L19 144 13 146 9.5 151 0 126Z', claro(z.Lazo, 0.08)) + stroke('M3 123L19 144M0 128L9.5 151', z.Ribete, 1.2) +
         `<path d="M1 119Q14 105 27 109Q31 119 27 131Q13 131 1 122Z" fill="${z.Lazo}" stroke="${z.Ribete}" stroke-width="1.4"/>` + stroke('M5 119.5L15 116M5 121.5L14 124', oscuro(z.Lazo, 0.25), 1.4)) + r(105, 114.5, 10, 12, 4, claro(z.Lazo, 0.16)) + circle(110, 133, 7, z.Cascabel) + r(102.4, 131.6, 15.2, 2.4, 1.2, claro(z.Cascabel, 0.4)) + stroke('M106 136.5Q110 138.5 114 136.5', ink, 1.4);
+    if (index === 5)
+      return stroke('M77 109Q110 122 143 109', z['Pañuelo'], 12) + repeat(9, (i) => circle(80 + i * 7.5, 110.5 + 5.4 * Math.sin((i / 8) * Math.PI) + (i % 2 ? 2.4 : -2.4), 1.4, z.Lunares)) +
+        both(() => p('M0 122L16 131 19 142 9 145 2 152Z', z['Pañuelo']) + stroke('M15 131.5L18 141 9 144 3 150', z.Ribete, 1.4) + circle(8, 133, 1.5, z.Lunares) + circle(12, 139, 1.5, z.Lunares) + circle(5, 141, 1.5, z.Lunares)) +
+        r(102.5, 113, 15, 14, 6, claro(z['Pañuelo'], 0.12)) + stroke('M107 116Q106 120 107.5 124M112.5 116Q113.5 120 112 124', oscuro(z['Pañuelo'], 0.25), 1.3);
     return '';
   }
   function bag() {
-    const c = dyed('front', v.front === 1 ? '#f0a848' : '#ff4467');
+    const c = dyed('front', '#f0a848');
     if (v.front === 1)
       return (
         stroke('M84 114L95 151H126L136 114', ink, 3) +
@@ -742,13 +774,17 @@ export function character(avatar, crop = false, part = '') {
         circle(110, 156, 6, '#23558f') +
         circle(108, 153, 2, white)
       );
-    if (v.front === 2)
+    if (v.front === 2) {
+      const { Fresa, Hojas, Semillas, Correa, Flor, Herrajes } = zoneColors(v, 'front2');
+      const hoja = (a) => `<path d="M93 141Q87 149 93 157Q99 149 93 141Z" fill="${Hojas}" transform="rotate(${a} 93 140)"/>`;
       return (
-        stroke('M137 116L88 163', '#317265', 6) +
-        p('M79 150Q98 138 112 150Q114 168 95 180Q76 170 79 150Z', c) +
-        p('M78 149L89 146 94 138 99 146 110 149 103 153 95 150 89 155Z', mint) +
-        repeat(5, (j) => circle(85 + j * 5, 158 + (j % 2) * 7, 1.8, ivory))
+        stroke('M142 114L68 154', Correa, 6) + `<g transform="rotate(-28 119 126.5)">${r(114.5, 121.5, 9, 10, 2, Herrajes)}${r(117, 124, 4, 5, 1, Correa)}</g>` +
+        p('M93 141C109 137 113 149 108 161C104 171 97 177 93 178C89 177 82 171 78 161C73 149 77 137 93 141', Fresa) +
+        [[84, 160], [93, 164], [102, 160], [88, 169], [98, 169], [79.5, 153], [106.5, 153]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.2" ry="1.9" fill="${Semillas}"/>`).join('') +
+        stroke('M93 142V136', Hojas, 3.4) + circle(93, 136, 2.6, Herrajes) + [-74, 74, -38, 38, 0].map(hoja).join('') +
+        [0, 72, 144, 216, 288].map((a) => circle(93 + 3.4 * Math.sin((a * Math.PI) / 180), 155 - 3.4 * Math.cos((a * Math.PI) / 180), 2.5, Flor)).join('') + circle(93, 155, 1.9, Herrajes)
       );
+    }
     if (v.front === 3) {
       const z = zoneColors(v, 'front3');
       return both(() => stroke('M8 150Q26 146 27 113', z.Pelaje, 9) + stroke('M8 170Q24 178 32 166', z.Pelaje, 9) + stroke('M24 112V107M28 112V107', z.Garras, 2) + stroke('M32 164L35 159', z.Garras, 2)) +
@@ -758,22 +794,29 @@ export function character(avatar, crop = false, part = '') {
     return '';
   }
   function belt() {
-    const c = dyed('waist', v.waist === 1 ? '#fb8336' : '#995238');
-    if (v.waist === 1)
+    if (v.waist === 1) {
+      const { Bolso, Gajos, Ribete, Correa, Hebilla, Hoja } = zoneColors(v, 'waist1');
+      const gajo = (a) => p(`M112 184L${112 + 21 * Math.cos(a - 0.23)} ${184 + 14 * Math.sin(a - 0.23)}Q${112 + 23 * Math.cos(a)} ${184 + 16 * Math.sin(a)} ${112 + 21 * Math.cos(a + 0.23)} ${184 + 14 * Math.sin(a + 0.23)}Z`, Gajos);
       return (
-        r(66, 175, 88, 11, 4, ink) +
-        r(96, 171, 51, 22, 7, c) +
-        r(102, 176, 36, 3, 1, ivory) +
-        circle(135, 185, 6, ivory) +
-        circle(135, 185, 4, c)
+        r(66, 173, 88, 12, 4, Correa) + r(66, 178, 88, 2, 0, Ribete) +
+        r(70, 171, 13, 16, 3, Hebilla) + r(73, 175, 7, 8, 2, Correa) +
+        `<g transform="rotate(4 112 184)">${p('M82 180Q82 173 90 173H134Q142 173 142 180C142 195 129 204 112 204S82 195 82 180', Bolso)}
+        ${stroke('M84 181C84 194 96 202 112 202S140 194 140 181', Ribete, 1.6)}${stroke('M88 178H136', Correa, 3)}${stroke('M88 178H136', Hebilla, 1.4)}
+        ${p('M88 183H136C136 193 125 200 112 200S88 193 88 183', Ribete)}${[0.31, 0.94, 1.57, 2.2, 2.83].map(gajo).join('')}
+        ${p('M93 179Q100 185 96 194Q88 189 93 179', Hoja)}</g>`
       );
-    if (v.waist === 2)
+    }
+    if (v.waist === 2) {
+      const { Correa, Hebilla, Gema, 'Poción redonda': uno, 'Poción cónica': dos, Tapones } = zoneColors(v, 'waist2');
+      const boca = (x) => r(x - 4, 169, 8, 7, 2, Tapones) + r(x - 3, 175, 6, 12, 1, '#e6f1fb');
       return (
-        r(66, 175, 88, 11, 4, c) +
-        r(99, 173, 22, 15, 3, gold) +
-        r(103, 177, 14, 7, 2, c) +
-        both((i) => r(21, 168, 10, 11, 2, gold) + circle(26, 185, 8, i > 0 ? '#3fcbaf' : '#b774e9'))
+        r(66, 173, 88, 13, 4, Correa) + r(69, 170, 6, 19, 2, Correa) + r(145, 170, 6, 19, 2, Correa) +
+        boca(86) + circle(86, 194, 9, '#e6f1fb') + p('M77 193H95A9 9 0 0 1 77 193', uno) +
+        boca(134) + p('M131 184H137L144 200Q144 203 140 203H128Q124 203 124 200Z', '#e6f1fb') + p('M128 191H140L144 200Q144 203 140 203H128Q124 203 124 200Z', dos) +
+        [86, 134].map((x) => r(x - 6, 178, 12, 5, 2, Correa) + r(x - 4, 184, 8, 2, 1, Hebilla)).join('') +
+        p('M104 169H116L122 179 116 190H104L98 179Z', Hebilla) + p('M106 172H114L118 179 114 187H106L102 179Z', Gema)
       );
+    }
     return '';
   }
   function holidayCap(cap) {
@@ -804,7 +847,7 @@ export function character(avatar, crop = false, part = '') {
     };
     const shadow = mod(-0.25), mid = mod(-0.09), light = mod(0.15), glint = mod(0.31);
     if (style > 13) return hatHair(style, paint, { tone, shadow, mid, light, glint });
-    const tucked = punto || stack('cap').some(i => [1, 5, 6, 7, 9, 10, 12, 13].includes(i)) || hat === 1 || !!v.custom?.cap;
+    const tucked = punto || stack('cap').some(i => [1, 5, 6, 7, 9, 10, 12, 13, 15].includes(i)) || hat === 1 || !!v.custom?.cap;
     const band = [2, 3, 8].includes(cap);
     const long = style === 3 || style === 8;
     let backHair = r(60, tucked ? 42 : 26, 100, long ? 94 : 69, 25, shadow);
@@ -980,6 +1023,11 @@ export function character(avatar, crop = false, part = '') {
           alas.map((d) => p(d, z.Alas) + stroke(d, z.Bordes, 3.2)).join('') + circle(60, -28, 3.6, z.Manchas) + circle(27, -24, 3.2, z.Manchas) + circle(54, -20, 2.4, z.Manchas) + circle(35, -16, 2, z.Manchas) + circle(54, -3, 2.6, z.Manchas) + circle(37, -1, 2.2, z.Manchas) +
           stroke('M45 -20V4M45 -20Q46 -32 53 -34M45 -20Q43 -31 37 -33', z.Bordes, 3.4) + circle(45, -21, 4, z.Bordes) + circle(53, -34, 2.2, z.Muelles) + circle(37, -33, 2.2, z.Muelles));
     }
+    if (cap === 15)
+      return p('M65 32Q66 12 54 0Q40 -18 57 -28Q66 -42 85 -36Q101 -47 118 -37Q138 -46 151 -33Q174 -30 169 -9Q167 3 157 8Q153 18 155 32Z', z.Tela) +
+        stroke('M84 30Q84 6 73 -12M103 30Q105 4 98 -20M121 30Q122 6 130 -18M140 30Q141 14 152 -2', oscuro(z.Tela, 0.14), 2.4) +
+        r(59, 28, 102, 23, 5, z.Banda) + stroke('M61 30.5H159M61 48.5H159', z.Filos, 2.8) + circle(91, 39.5, 12.5, z.Filos) + circle(91, 39.5, 9.8, z.Tela) +
+        p('M83.5 38.5Q83.5 31.5 91 31.5T98.5 38.5Z', z.Pan) + r(82.5, 38, 17, 2.4, 1.2, z.Banda) + r(83.5, 40, 15, 3, 1.2, z.Carne) + p('M84 43H98Q97.500 47 94 47H88Q84.500 47 84 43Z', z.Pan);
     return '';
   }
   function capArt(cap) {
@@ -1043,7 +1091,7 @@ export function character(avatar, crop = false, part = '') {
   ][jacket >= 5 ? 3 : mark];
   // Miniaturas y respaldo accesible si el navegador no puede crear un contexto WebGL.
   // El borde de cada manga
-  const cuff = zone && { 1: zone['Elásticos'], 2: zone.Filos, 3: zone.Camisa, 4: zone.Paneles, 5: zone.Filos, 6: zone.Cuadros, 7: zone.Ribetes, 9: zone.Franja, 10: zone.Olas, 11: zone.Vivos, 12: zone.Ribetes, 13: zone.Llamas, 14: zone.Ribetes, 15: zone.Rayas, 16: zone['Canesú'] }[jacket];
+  const cuff = zone && { 1: zone['Elásticos'], 2: zone.Filos, 3: zone.Camisa, 4: zone.Paneles, 5: zone.Filos, 6: zone.Cuadros, 7: zone.Ribetes, 9: zone.Franja, 10: zone.Olas, 11: zone.Vivos, 12: zone.Ribetes, 13: zone.Llamas, 14: zone.Ribetes, 15: zone.Rayas, 16: zone['Canesú'], 17: zone.Vivos }[jacket];
   const legTrim =
     pants === 3
       ? r(30, 190, 6, 63, 0, pantalon.Franja) + r(28, 190, 1.8, 63, 0, pantalon.Filos) + r(36.2, 190, 1.8, 63, 0, pantalon.Filos) +
@@ -1069,7 +1117,10 @@ export function character(avatar, crop = false, part = '') {
                 ? r(7, 214, 24, 25, 3, pantalon.Rodilleras) + repeat(4, (j) => r(9, 217 + j * 5.5, 20, 2.4, 1, claro(pantalon.Rodilleras, 0.2))) +
                   stroke('M8 196L16 203', pantalon.Metal, 1.8) + stroke('M12 192Q30 212 42 196', pantalon.Metal, 2) +
                   repeat(2, (j) => r(-1, 243 + j * 7, 41, 4, 1, pantalon.Correas) + r(25, 241.5 + j * 7, 8, 7, 1, pantalon.Metal))
-                : '';
+                : pants === 7
+                  ? repeat(40, (j) => ((j % 5) + Math.floor(j / 5)) % 2 ? '' : r((j % 5) * 7.8, 188 + Math.floor(j / 5) * 7.8, 7.8, 7.8, 0, pantalon.Cuadros)) +
+                    r(0, 187, 40, 6, 1, pantalon.Cinturilla) + r(-1, 247, 42, 12, 3, pantalon.Vuelta) + stroke('M0 250H40', pantalon.Cuadros, 1)
+                  : '';
   const legs = both(
         (i) =>
           `<g data-leg="${i}">${
@@ -1170,13 +1221,13 @@ export function character(avatar, crop = false, part = '') {
     }
     const scale = 0.6;
     const reach = wide ? 88 : cap === 7 ? 76 : 68;
-    const radius = Math.ceil(Math.max((reach + (caps.length - 1) * 4) * width / 100, (tall ? (caps.includes(14) ? 106 : 95) + lift / 2 : hat === 1 ? 84 : 72) * height / 100) * scale);
-    const center = pivot - (tall ? (caps.includes(14) ? 26 : 20) + lift / 2 : hat === 1 ? 15 : 5) * scale * height / 100;
+    const radius = Math.ceil(Math.max((reach + (caps.length - 1) * 4) * width / 100, (tall ? (caps.some((i) => i > 13) ? 106 : 95) + lift / 2 : hat === 1 ? 84 : 72) * height / 100) * scale);
+    const center = pivot - (tall ? (caps.some((i) => i > 13) ? 26 : 20) + lift / 2 : hat === 1 ? 15 : 5) * scale * height / 100;
     return [110 - radius, center - radius, 2 * radius, 2 * radius].join(' ');
   }
   const view = standalone?.[0] || framing();
   const transform = `translate(110 ${pivot}) scale(${width / 100} ${height / 100}) translate(-110 ${-pivot})`;
-  return `<svg class="character" role="img" aria-label="${tr`Avatar Clásico R${rig}`}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
+  return `<svg class="character" role="img" aria-label="${tr`Personaje Clásico R${rig}`}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
   <defs><linearGradient id="${id}" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#170932" stop-opacity=".19"/></linearGradient></defs>
   ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${270}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${tail}${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}${dedos}</g></g>`}</svg>`;
 }

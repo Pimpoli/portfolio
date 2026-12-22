@@ -1,5 +1,5 @@
 import { idioma, region, tr, trApi } from './idioma.js?v=1';
-import { esc, icon, chip, boton, nombre, cara, fecha, ventana, motivo, Niveles, Permisos, quien as firma } from './admin-comun.js?v=16';
+import { esc, icon, chip, boton, nombre, cara, fecha, ventana, motivo, Niveles, Permisos, quien as firma } from './admin-comun.js?v=18';
 
 export const mostrar = (ctx) => (ctx.parte === 'registro' ? registro(ctx) : equipo(ctx));
 

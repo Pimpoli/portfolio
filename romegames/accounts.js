@@ -1,7 +1,7 @@
 import { idioma, tr } from './idioma.js?v=1';
 import { request, application } from './api.js?v=13';
 import { icon } from './icons.js?v=9';
-import { baseLook, character } from './appearance.js?v=20';
+import { baseLook, character } from './appearance.js?v=22';
 import { authWall } from './auth-wall.js?v=1';
 import { wantsRemember, chooseRemember } from './sesion.js?v=1';
 export const escapeHtml = (s) =>
@@ -186,7 +186,7 @@ export function access({ modal, dialog, get, enter, toast }) {
     ${
       register
         ? invitation +
-          `<fieldset class="auth-rig"><legend>${tr`Avatar inicial`} <small>${tr`(opcional)`}</small></legend><div>${[15, 6].map((r) => `<label><input type="radio" name="rig" value="${r}" ${r === 15 ? 'checked' : ''}><span>${character({ ...baseLook, hat: 0, rig: r })}${tr`R${r}`}</span></label>`).join('')}</div></fieldset>
+          `<fieldset class="auth-rig"><legend>${tr`Personaje inicial`} <small>${tr`(opcional)`}</small></legend><div>${[15, 6].map((r) => `<label><input type="radio" name="rig" value="${r}" ${r === 15 ? 'checked' : ''}><span>${character({ ...baseLook, hat: 0, rig: r })}${tr`R${r}`}</span></label>`).join('')}</div></fieldset>
     <p class="auth-legal">${tr`Tu usuario de acceso es privado. Podrás elegir un nombre público después. ${actionLink('privacy', tr`Consulta la privacidad de ROME.`)}`}</p>`
         : ''
     }`;
@@ -278,7 +278,7 @@ export function access({ modal, dialog, get, enter, toast }) {
         const legal = next.closest('p');
         next.remove();
         legal.append(
-          tr`La fecha solo se usa en este formulario. Guardamos tu cuenta y tu avatar para que puedas jugar en distintos dispositivos. El chat se activa desde tu perfil.`,
+          tr`La fecha solo se usa en este formulario. Guardamos tu cuenta y tu Personaje para que puedas jugar en distintos dispositivos. El chat se activa desde tu perfil.`,
         );
         return;
       }
@@ -309,7 +309,7 @@ export function access({ modal, dialog, get, enter, toast }) {
           }
           if (register && formElement.elements.rig?.value === '6') {
             await request('social', { op: 'avatar', avatar: { ...baseLook, rig: 6 } }, response.token).catch(
-              () => toast(tr`Puedes elegir R6 desde el editor de avatar.`),
+              () => toast(tr`Puedes elegir R6 desde el editor de Personaje.`),
             );
           }
           await enter(response.token, remember);

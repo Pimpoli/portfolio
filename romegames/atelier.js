@@ -130,44 +130,6 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
         disc(body, color, 0, 0.014, z, r, 0.049);
       bead(body, ivory, -0.033, 0.049, 0.261, 0.028);
       animate((p) => (body.rotation.z = -p.lean * 0.42));
-    } else if (index === 2) {
-      const c = main || '#ff4467';
-      cord(
-        node,
-        '#2c695a',
-        [
-          [-0.515, 0.391, 0.41],
-          [-0.236, 0.686, 0.425],
-          [0.331, 1.135, 0.42],
-          [0.364, 1.154, -0.298],
-        ],
-        0.052,
-      );
-      const purse = group(node, -0.176, 0.499, 0.535);
-      purse.rotation.z = -0.187;
-      orb(purse, c, 0, 0, 0, 0.305, 0.276, 0.131);
-      orb(purse, c, 0, -0.123, 0, 0.224, 0.207, 0.119);
-      for (let i = -2; i < 3; i++) {
-        const a = i * 0.523;
-        bead(
-          purse,
-          '#54b161',
-          Math.sin(a) * 0.137,
-          0.221 - Math.abs(i) * 0.036,
-          0.109,
-          0.074,
-          0.128,
-          0.043,
-        ).rotation.z = -a;
-      }
-      for (let i = -2; i < 3; i++)
-        for (let j = 0; j < (i % 2 ? 2 : 1); j++) {
-          const y = i % 2 ? 0.066 - j * 0.164 : -0.034;
-          bead(purse, ivory, i * 0.099, y, 0.142 - 0.009 * i * i, 0.022, 0.035, 0.015);
-        }
-      bead(purse, ivory, 0, -0.197, 0.114, 0.02, 0.031, 0.014);
-      ring(purse, gold, 0.186, 0.178, 0.025, 0.069, 0.016);
-      animate((p) => (purse.rotation.z = -0.187 + p.lean));
     }
   }
 
@@ -349,57 +311,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
       animate((p) => (tail.rotation.z = p.head * 1.51));
     }
   }
-  function belt(node, index, main) {
-    const c = main || (index === 1 ? '#fb8336' : '#8b4a38');
-    const base = tint(c, -0.52);
-    box(node, base, 0, 0.102, 0, 1.264, 0.162, 0.794, 0.069);
-    if (index === 1) {
-      const purse = group(node, 0.135, 0.071, 0.443);
-      purse.rotation.z = 0.096;
-      box(purse, c, 0, 0, 0, 0.742, 0.346, 0.201, 0.088);
-      box(purse, ivory, 0, 0.075, 0.106, 0.578, 0.031, 0.022, 0.011);
-      ring(purse, gold, -0.194, 0.044, 0.134, 0.045, 0.012);
-      const fruit = group(purse, 0.188, -0.011, 0.121);
-      disc(fruit, ivory, 0, 0, 0, 0.103, 0.045);
-      for (let j = 0; j < 6; j++) {
-        const wedge = group(fruit);
-        wedge.rotation.z = (j * tau) / 6;
-        cut(
-          wedge,
-          c,
-          [
-            [-0.033, 0.073],
-            [0, 0.01],
-            [0.032, 0.073],
-          ],
-          0,
-          0,
-          0.026,
-          0.005,
-        );
-      }
-      bead(fruit, '#449557', 0.061, 0.084, 0.034, 0.066, 0.031, 0.015).rotation.z = 0.59;
-      box(node, gold, -0.426, 0.083, 0.411, 0.213, 0.183, 0.074, 0.032);
-      box(node, base, -0.426, 0.083, 0.451, 0.145, 0.111, 0.019, 0.009);
-    } else if (index === 2) {
-      box(node, gold, 0, 0.091, 0.413, 0.278, 0.191, 0.066, 0.036, true);
-      box(node, c, 0, 0.091, 0.45, 0.199, 0.116, 0.047, 0.017);
-      gem(node, mint, 0, 0.089, 0.489, 0.054, 0.096);
-      for (const i of signs) {
-        const tube = group(node, i * 0.376, 0.058, 0.445);
-        tube.rotation.z = i * -0.172;
-        const dye = i < 0 ? '#bc65e4' : '#23cec8';
-        orb(tube, dye, 0, -0.067, 0.017, 0.118, 0.126, 0.117);
-        bead(tube, '#faedff', -0.056, -0.035, 0.117, 0.019, 0.032, 0.013);
-        cyl(tube, tint(dye, 0.57), 0, 0.076, 0.018, 0.057, 0.107);
-        cyl(tube, gold, 0, 0.125, 0.018, 0.074, 0.042);
-        cyl(tube, c, 0, 0.173, 0.018, 0.058, 0.06, 0.052);
-        ring(tube, gold, 0, -0.091, 0.019, 0.118, 0.014).rotation.x = 1.571;
-        box(node, c, 0.557 * i, 0.107, 0.264, 0.111, 0.241, 0.348, 0.041);
-      }
-    }
-  }
-  return { backpiece, front, companion, belt };
+  return { backpiece, front, companion };
 }
 
 // Mechones de sección variable. Las raíces se recortan bajo los sombreros.
@@ -409,7 +321,7 @@ export function hairstyle({ sweep, oval }, v, col) {
     shine = tint(col, 0.215),
     gleam = tint(col, 0.4);
   const wide = 0.606;
-  const hat = [1, 5, 6, 7, 9, 10, 12, 13].includes(v.cap) || v.hat === 1 || v.custom?.cap;
+  const hat = [1, 5, 6, 7, 9, 10, 12, 13, 15].includes(v.cap) || v.hat === 1 || v.custom?.cap;
   const brim = hat ? 1.085 : 1.376;
   if (!hat) {
     oval(mid, 0, 1.086, -0.029, wide + 0.076, 0.354, 0.739, 24, 0.88);

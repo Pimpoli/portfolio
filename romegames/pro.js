@@ -1,8 +1,8 @@
 import { region, tr } from './idioma.js?v=1';
-import {applySkin} from './temas.js?v=20';
-import { escapeHtml as esc } from './accounts.js?v=21';
+import {applySkin} from './temas.js?v=22';
+import { escapeHtml as esc } from './accounts.js?v=23';
 import { icon } from './icons.js?v=9';
-import { character, baseLook, items } from './appearance.js?v=20';
+import { character, baseLook, items } from './appearance.js?v=22';
 import { imagen } from './imagen.js?v=2';
 
 const labels = {
@@ -44,7 +44,7 @@ export function optionsPage({ main, toast, me }) {
   main.innerHTML = `<section class="rp-settings cfg"><h1>${tr`Herramientas`}</h1>
  <p>${tr`Elige las funciones que quieres usar en este navegador.`}</p>
  <a href="#temas" class="cfg-go">${tr`Temas`} <span>›</span></a>
- <a href="#avatar/sandbox" class="cfg-go">${tr`Sandbox de avatar`} <span>›</span></a>
+ <a href="#avatar/sandbox" class="cfg-go">${tr`Sandbox de Personaje`} <span>›</span></a>
  <h2>${tr`Opciones del navegador`}</h2>
  ${Object.keys(labels)
    .map((k) => line(k, cfg[k] !== false))

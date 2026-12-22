@@ -14,7 +14,7 @@ export default {
   'Toca el asteroide': 'Tap the asteroid',
   'Aventura de botones': 'Button adventure',
   'Pulsa el botón, junta oro, mejora tu equipo y renace para llegar más lejos.': 'Press the button, collect gold, upgrade your gear and get reborn to go further.',
-  'Pulsa el botón rojo para conseguir oro, mejora tus ganancias y renace para empezar otra ronda con ventaja. Personaliza tu avatar de ROME antes de entrar. La primera pulsación manual con sesión iniciada desbloquea las Antenas de Pulso. Con tu cuenta, el progreso se guarda en el dispositivo y en la nube.': 'Press the red button to get gold, upgrade your earnings and get reborn to start another round with a boost. Customize your ROME Character before you go in. Your first manual press while logged in unlocks the Pulse Antennae. With an account, your progress saves on your device and in the cloud.',
+  'Pulsa el botón rojo para conseguir oro, mejora tus ganancias y renace para empezar otra ronda con ventaja. Personaliza tu Personaje de ROME antes de entrar. La primera pulsación manual con sesión iniciada desbloquea las Antenas de Pulso. Con tu cuenta, el progreso se guarda en el dispositivo y en la nube.': 'Press the red button to get gold, upgrade your earnings and get reborn to start another round with a boost. Customize your ROME Character before you go in. Your first manual press while logged in unlocks the Pulse Antennae. With an account, your progress saves on your device and in the cloud.',
   'Usa el ratón o toca la pantalla.': 'Use the mouse or tap the screen.',
   'Mueve el ratón y haz clic en los botones y en el botón rojo.': 'Move the mouse and click the buttons and the red button.',
   'Toca el botón rojo y los menús.': 'Tap the red button and the menus.',

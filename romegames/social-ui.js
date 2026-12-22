@@ -1,19 +1,20 @@
 import { region, tr, trApi } from './idioma.js?v=1';
-import {launchPanel,setupLaunch} from './studio-link.js?v=21';
-import { markedName, nameError } from './accounts.js?v=21';
-import { colors, names, character } from './appearance.js?v=20';
+import {launchPanel,setupLaunch} from './studio-link.js?v=23';
+import { markedName, nameError } from './accounts.js?v=23';
+import { colors, tinta, character } from './appearance.js?v=22';
 import { icon } from './icons.js?v=9';
 import { imagen, fondo } from './imagen.js?v=2';
-import { dressing, preview } from './dressing.js?v=27';
-import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=27';
+import { dressing } from './dressing.js?v=29';
+import { preview } from './visor.js?v=1';
+import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=29';
 import { landscape, sceneLabels } from './escenas.js?v=3';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=20';
-import { mailbox } from './bandeja.js?v=24';
-import { central } from './chat-comun.js?v=7';
-import { muelle } from './chat-muelle.js?v=7';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=22';
+import { mailbox } from './bandeja.js?v=26';
+import { central } from './chat-comun.js?v=9';
+import { muelle } from './chat-muelle.js?v=9';
 import { readAccount } from './lecturas.js?v=5';
 import { request } from './api.js?v=13';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=35';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=37';
 
 const pages = {
   amigos: tr`Mis amistades`,
@@ -24,7 +25,7 @@ const pages = {
   personas: tr`Buscar personas`,
   perfil: tr`Perfil`,
   editar: tr`Mi perfil`,
-  avatar: tr`Mi avatar`,
+  avatar: tr`Mi Personaje`,
   comunidades: tr`Comunidades`,
   comunidad: tr`Comunidad`,
   crear: tr`Crear`,
@@ -100,7 +101,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     box(
       `<h2>${tr`Tu perfil de jugador`}</h2><p>${tr`Con un nombre público puedes hacer amigos, seguir a otros jugadores y participar en comunidades.`}</p>${editPrompt()}`,
     );
-  const badge = c => `<span class="club-emblem" style="--ink:${colors[c.color]}">${icon(['game','bolt','trophy','group','build','heart','compass','star'][c.emblem] || 'group')}</span>`;
+  const badge = c => `<span class="club-emblem" style="--ink:${tinta(c.color)}">${icon(['game','bolt','trophy','group','build','heart','compass','star'][c.emblem] || 'group')}</span>`;
   const profile = (id,me,view)=>profilePage({id,me,view,get,api,editHelp,nav,rel,report,editPrompt,esc,badge});
   // Las comunidades se cargan al entrar para no retrasar el resto del portal.
   async function create(me) {
@@ -116,7 +117,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         .join('')}</div>
       <p>${tr`En la propuesta describe los controles, plataformas y permisos sobre los recursos. El equipo revisa el arranque, el guardado y el paquete de distribución antes de publicarlo. Conserva en privado el proyecto editable y las credenciales.`}</p>
     </details>`)}
-    ${box(`<details><summary>${tr`Cómo usar el avatar en tu juego`}</summary><p>${tr`Guarda ambos archivos .gd del SDK en la misma carpeta. En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.`}</p><p>${tr`En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes los colores en hexadecimal, la vista <code>dim</code> (2 o 3), <code>motion</code> (0 a 3), la expresión y el emblema. Los campos <code>cap</code>, <code>back</code>, <code>glasses</code> y <code>jacket</code> corresponden a artículos del inventario. Cero indica una ranura vacía. El SDK monta la ropa y los accesorios en los cuerpos R6 y R15, incluida la proyección plana. En JavaScript, getWearables() entrega las mallas de creador indicadas por custom. Para premiar a un jugador usa <code>JugadorROME.conceder("res://premios/visera.glb")</code>. El recolector del SDK prepara los modelos referenciados y su manifiesto para revisión junto al juego. El pelo <code>hair</code> y su tinte <code>hairColor</code> se pueden combinar con gorros. Conserva <code>costume</code> para montar las piezas incluidas. El campo <code>hat</code> mantiene la compatibilidad con los accesorios básicos. El juego no recibe los datos de tu cuenta.`}</p></details>`)}`;
+    ${box(`<details><summary>${tr`Cómo usar el Personaje en tu juego`}</summary><p>${tr`Guarda ambos archivos .gd del SDK en la misma carpeta. En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.`}</p><p>${tr`En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes los colores en hexadecimal, la vista <code>dim</code> (2 o 3), <code>motion</code> (0 a 3), la expresión y el emblema. Los campos <code>cap</code>, <code>back</code>, <code>glasses</code> y <code>jacket</code> corresponden a artículos del inventario. Cero indica una ranura vacía. El SDK monta la ropa y los accesorios en los cuerpos R6 y R15, incluida la proyección plana. En JavaScript, getWearables() entrega las mallas de creador indicadas por custom. Para premiar a un jugador usa <code>JugadorROME.conceder("res://premios/visera.glb")</code>. El recolector del SDK prepara los modelos referenciados y su manifiesto para revisión junto al juego. El pelo <code>hair</code> y su tinte <code>hairColor</code> se pueden combinar con gorros. Conserva <code>costume</code> para montar las piezas incluidas. El campo <code>hat</code> mantiene la compatibilidad con los accesorios básicos. El juego no recibe los datos de tu cuenta.`}</p></details>`)}`;
     if (!me) return instructions + invite;
     const dash = await game('dashboard');
     return (
@@ -237,7 +238,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
           <span class="pe-val"><span class="pe-bio-clip" data-pe-val="bio">${esc(me.bio || tr`Añade una biografía`)}</span>${icon('next')}</span>
         </button>
         <a class="pe-row" href="#avatar" role="listitem">
-          <span class="pe-label">${tr`Editar avatar`}</span>
+          <span class="pe-label">${tr`Editar Personaje`}</span>
           <span class="pe-val">${icon('next')}</span>
         </a>
       </div>
@@ -383,8 +384,8 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=25');
-      return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
+      const { communityPage } = await import('./comunidades.js?v=27');
+      return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
     if (!me)

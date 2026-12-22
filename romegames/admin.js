@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { esc, icon, chip, fallo, Niveles, vacio } from './admin-comun.js?v=16';
+import { esc, icon, chip, fallo, Niveles, vacio } from './admin-comun.js?v=18';
 
 const Partes = [
   { id: 'revision', texto: tr`Revisión`, dibujo: 'game', permiso: 'revisar', cuenta: 'review' },
@@ -13,13 +13,13 @@ const Partes = [
 ];
 
 const Modulos = {
-  revision: () => import('./admin-revision.js?v=16'),
-  bandeja: () => import('./admin-bandeja.js?v=16'),
-  usuarios: () => import('./admin-usuarios.js?v=16'),
-  juegos: () => import('./admin-juegos.js?v=16'),
-  censura: () => import('./admin-censura.js?v=16'),
-  equipo: () => import('./admin-equipo.js?v=16'),
-  registro: () => import('./admin-equipo.js?v=16'),
+  revision: () => import('./admin-revision.js?v=18'),
+  bandeja: () => import('./admin-bandeja.js?v=18'),
+  usuarios: () => import('./admin-usuarios.js?v=18'),
+  juegos: () => import('./admin-juegos.js?v=18'),
+  censura: () => import('./admin-censura.js?v=18'),
+  equipo: () => import('./admin-equipo.js?v=18'),
+  registro: () => import('./admin-equipo.js?v=18'),
 };
 
 function estilos() {
