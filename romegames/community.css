@@ -67,12 +67,12 @@
 }
 .social-links a[aria-current],
 .social-links a:hover {
-  background: #38295f;
+  background: #403d48;
   color: #eee9ff;
 }
 .social-page .surface {
   padding: clamp(16px, 2vw, 24px);
-  border: 1px solid #3c3553;
+  border: 1px solid #403d48;
   border-radius: 19px;
   background: linear-gradient(132deg, #241f34ef, #191725f5);
   gap: 14px;
@@ -94,7 +94,7 @@
 .social-page .btn:not(.primary),
 .boot .btn:not(.primary),
 .cluster .btn:not(.primary) {
-  background: #353148;
+  background: #383740;
 }
 .social-page .btn:hover,
 .cluster .btn:hover,
@@ -228,7 +228,7 @@ a.id-card:hover,
   border-radius: 10px;
   font: inherit;
   font-weight: 400;
-  background: #11101b;
+  background: #141317;
   border: 1px solid #504960;
   color: var(--ink);
   resize: vertical;
@@ -369,7 +369,7 @@ dialog:has(.auth-box) {
   outline-offset: 2px;
 }
 .option {
-  background: #302a44;
+  background: #34323a;
   border-radius: 9px;
   padding: 0 12px;
   height: 38px;
@@ -411,7 +411,7 @@ dialog:has(.auth-box) {
   overflow: hidden;
 }
 .boot progress::-webkit-progress-bar {
-  background: #494059;
+  background: #494551;
 }
 .boot progress::-webkit-progress-value {
   background: linear-gradient(90deg, #8455ff, #60e5df);

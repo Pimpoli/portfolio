@@ -1,24 +1,22 @@
 /* ROME • navegación y superficies compartidas */
 :root {
-  --bg: #0e1018;
-  --chrome: #171a25;
-  --panel: #222637;
-  --hover: #31364d;
-  --ink: #f5f6ff;
-  --muted: #b1b7cd;
-  --line: #30354a;
+  --bg: #131215;
+  --chrome: #1a1b1f;
+  --panel: #27292f;
+  --hover: #3d3f45;
+  --ink: #f7f7f8;
+  --muted: #b4b6bd;
+  --line: #303238;
   --accent: #644df3;
   --accent-text: #b2a6ff;
   --accent-hover: #7660ff;
   --accent-glow: #7660ff40;
   --mint: #6ae2d3;
-  --slab: #1c2030;
-  --subtle: #252a3d;
+  --slab: #1d1e22;
+  --subtle: #2a2c32;
 }
 body:not(.playing) {
-  background:
-    linear-gradient(157deg, #17192b, transparent 560px) fixed,
-    var(--bg);
+  background: var(--bg);
 }
 #sidebar {
   border-right: 1px solid #ffffff0e;
@@ -119,7 +117,7 @@ header:not(.hero) {
 }
 .social-page .btn:not(.primary),
 .cluster .btn:not(.primary) {
-  background: #32374d;
+  background: #393b43;
 }
 .social-page .btn:not(.primary):hover,
 .cluster .btn:not(.primary):hover {
@@ -141,9 +139,9 @@ header:not(.hero) {
 .piece-search select,
 .composer input,
 .composer select {
-  border: 1px solid #3a4159;
+  border: 1px solid #42454e;
   border-radius: 11px;
-  background: #121622;
+  background: #17181c;
   color: var(--ink);
   min-height: 42px;
   font: inherit;
@@ -397,8 +395,8 @@ header:not(.hero) {
   border-radius: 50%;
   background: linear-gradient(#b8b4fe2b, #b3cffb35);
   box-shadow:
-    0 4px 0 #13172e40,
-    0 12px 24px #1a1c394d;
+    0 4px 0 #1d1e2240,
+    0 12px 24px #25262c4d;
 }
 .turntable canvas,
 .flat-rig {
@@ -445,7 +443,7 @@ header:not(.hero) {
 .switch-flat,
 .viewport-btn {
   border-radius: 12px;
-  background: #121531b8;
+  background: #1e1f23b8;
   color: #fff;
   backdrop-filter: blur(10px);
 }
@@ -460,7 +458,7 @@ header:not(.hero) {
 }
 .switch-flat button[aria-pressed='true'] {
   background: white;
-  color: #201d35;
+  color: #26252b;
   box-shadow: none;
 }
 .viewport-btn {
@@ -487,18 +485,18 @@ header:not(.hero) {
 .view-instruction {
   padding: 3px 8px;
   border-radius: 9px;
-  background: #16132ea6;
+  background: #1e1d22a6;
   bottom: 6px;
   left: 50%;
   transform: translateX(-50%);
   color: #dbdef8;
   white-space: nowrap;
-  text-shadow: 0 1px 3px #121124;
+  text-shadow: 0 1px 3px #18181c;
   font-size: 12px;
   pointer-events: none;
 }
 .poses {
-  background: #212536;
+  background: #27292e;
   padding: 4px;
   border-radius: 13px;
   gap: 3px;
@@ -542,12 +540,12 @@ header:not(.hero) {
 .piece-tabs button {
   font-size: 14px;
   padding: 10px 13px;
-  background: #222638;
+  background: #292a30;
   border-radius: 20px;
 }
 .piece-tabs button[aria-pressed='true'] {
   background: white;
-  color: #211f38;
+  color: #28272e;
   box-shadow: none;
 }
 .piece-search label {
@@ -644,7 +642,7 @@ header:not(.hero) {
   padding: 12px 14px;
   border: 1px solid #66628c;
   border-radius: 16px;
-  background: #272b42f5;
+  background: #2f3138f5;
   backdrop-filter: blur(16px);
 }
 .fit-card > div {
@@ -878,7 +876,7 @@ header:not(.hero) {
   background: #a855f7;
 }
 .face-ball.add-ball {
-  background: #24273b;
+  background: #2b2c32;
   border: 1px dashed #8e88b3;
   color: #c8c1ec;
   font-size: 24px;
@@ -995,7 +993,7 @@ a:hover > .face-ball {
 }
 .club-art,
 .club-hero {
-  --tone: color-mix(in srgb, var(--ink), #181933 52%);
+  --tone: color-mix(in srgb, var(--ink), #222228 52%);
   background:
     repeating-radial-gradient(ellipse at 70% 165%, transparent 0 21px, #fff1 22px 23px, transparent 24px 40px),
     linear-gradient(125deg, var(--tone), #12142c);
@@ -1172,7 +1170,7 @@ a:hover > .face-ball {
 }
 .threads-list > a:hover,
 .threads-list > a[aria-current] {
-  background: #33394f;
+  background: #3b3d45;
 }
 .threads-list > a[aria-current] {
   box-shadow: inset 3px 0 #a391ff;
@@ -1189,13 +1187,13 @@ a:hover > .face-ball {
   border-width: 2px;
 }
 .talk {
-  background: #151927;
+  background: #1b1c20;
 }
 .chat-top {
   padding: 11px 18px;
   min-height: 66px;
   border-bottom: 1px solid var(--line);
-  background: #1c2030;
+  background: #1d1e22;
 }
 .chat-top .id-card {
   min-width: 0;
@@ -1227,7 +1225,7 @@ a:hover > .face-ball {
   justify-items: end;
 }
 .bubble {
-  background: #2a3147;
+  background: #33353c;
   border-radius: 16px 16px 16px 4px;
   padding: 10px 15px;
   white-space: pre-wrap;
@@ -1252,7 +1250,7 @@ a:hover > .face-ball {
   align-items: center;
   gap: 10px;
   padding: 7px;
-  background: #11182f66;
+  background: #1d1e2266;
   border-radius: 11px;
 }
 .chat-game img {
@@ -1267,7 +1265,7 @@ a:hover > .face-ball {
 }
 .composer input {
   flex: 1;
-  background: #24293c;
+  background: #2b2d33;
 }
 .composer select {
   width: 23%;
@@ -1621,8 +1619,8 @@ a:hover > .face-ball {
   font-size: clamp(13px, 2.2vw, 16px);
   font-weight: 550;
   padding: 10px 18px;
-  background: #16182cf0;
-  box-shadow: 0 4px 32px #12132859;
+  background: #1e1e23f0;
+  box-shadow: 0 4px 32px #1a1a1f59;
   border: 1px solid #ffd56a55;
   color: #ffe088;
   border-radius: 14px;

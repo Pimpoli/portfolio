@@ -2,19 +2,35 @@ import { request } from './api.js?v=7';
 import { markedName } from './accounts.js?v=6';
 import { character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
+import '../js/dispositivo.js';
+
+const { Sistema, Nombre, Listo } = window.Dispositivo;
 
 const account = (me) =>
   `<div class="id-card"><span class="portrait">${character(me.avatar, true)}</span><span><b>${markedName('@' + me.handle, me)}</b><small>Cuenta de ROME Games</small></span></div>`;
+// En iPhone y iPad no hay ROME Studio, y en lo demas depende de lo que ya este publicado
+function descarga() {
+  if (Listo[Sistema])
+    return `<a class="btn primary" data-open-studio href="romestudio://open">${icon('external')} Abrir Studio</a>
+<a class="btn" href="../ROME-Studio/#download">${icon('download')} Descargar para ${Nombre}</a>`;
+  if (Sistema === 'ios') return `<button class="btn" disabled>${icon('download')} No disponible en ${Nombre}</button>`;
+  return `<a class="btn" href="../ROME-Studio/#download">${icon('download')} Próximamente para ${Nombre}</a>`;
+}
+function motivo() {
+  if (Listo[Sistema]) return '';
+  if (Sistema === 'ios')
+    return `<p>ROME Studio no se puede usar en ${Nombre}: Apple decide qué apps se instalan y pone reglas muy estrictas a las que crean y ejecutan otros juegos. Aquí sí puedes jugar. Para crear, usa una computadora.</p>`;
+  return `<p>Por ahora ROME Studio solo está para Windows. La versión para ${Nombre} está en camino.</p>`;
+}
 export function launchPanel(me) {
   return `<section class="studio-cover">
 <div><span class="studio-label"><img alt="" src="./rome.svg" width="34" height="30"> ROME Studio</span>
 <h2>Crea tu próximo juego</h2><p>Prueba tu avatar, trabaja con tu comunidad y envía tu juego a revisión desde el editor.</p>
-<div class="cluster"><a class="btn primary" data-open-studio href="romestudio://open">${icon('external')} Abrir Studio</a>
-<a class="btn" href="../ROME-Studio/#download">${icon('download')} Descargar para Windows</a></div></div></section>
+${motivo()}<div class="cluster">${descarga()}</div></div></section>
 <div class="surface studio-connect"><div>${me?.handle ? account(me) : '<b>Conecta tu cuenta al editor</b>'}
 <p data-studio-state>Inicia sesión desde el menú de cuentas de Studio.</p></div>
 <div class="cluster"><a href="#studio" class="btn">${icon('link')} Introducir código</a><button class="btn" hidden data-revoke>Desconectar Studio</button></div></div>
-<details class="surface studio-help"><summary>¿No se abrió ROME Studio?</summary>
+<details class="surface studio-help"${Listo[Sistema] ? '' : ' hidden'}><summary>¿No se abrió ROME Studio?</summary>
 <p>En Windows, abre un proyecto con una versión compatible. En la barra superior, pulsa tu nombre o «Iniciar sesión» y elige «Activar apertura desde la web». Acepta el aviso del navegador al pulsar «Abrir Studio».</p>
 <p>Si tienes una versión anterior, abre el programa directamente desde tu equipo. La conexión a la cuenta requiere una versión que incluya el menú de inicio de sesión.</p></details>
 <div class="studio-steps">
@@ -26,9 +42,8 @@ export function launchPanel(me) {
 }
 
 export async function setupLaunch(root, get) {
-  const open = root.querySelector('[data-open-studio]');
-  if (!open) return;
-  open.addEventListener('click', () =>
+  if (!root.querySelector('.studio-cover')) return;
+  root.querySelector('[data-open-studio]')?.addEventListener('click', () =>
     setTimeout(() => {
       if (root.isConnected && !document.hidden) root.querySelector('.studio-help').open = true;
     }, 1600),
@@ -68,7 +83,7 @@ async function studioConnection(root, get, justApproved = false) {
   if (!justApproved) await sync('status');
 }
 
-export function studioPage({ main, get, login, slug, valid }) {
+export async function studioPage({ main, get, login, slug, valid }) {
   const { token, social } = get(),
     me = social.profile;
   const code = /^[A-HJ-NP-Z2-9]{8}$/.test(slug) ? slug : '';
@@ -103,11 +118,19 @@ ${content}</div></section>`;
     };
     return;
   }
+  // Un Studio o un servicio anteriores no lo indican y mantienen el acceso de 8 horas.
+  render('<h1>Comprobando el código…</h1>');
+  let info = {};
+  try {
+    info = await request('studio', { op: 'look', code }, token);
+  } catch {}
+  if (!valid() || get().token !== token) return;
+  const remember = info.remember === true;
   render(`<h1>¿Conectar ROME Studio?</h1>${account(me)}
 <p>Comprueba el código en tu editor. Caduca en 3 minutos. Si alguien te lo envió, cancela.</p>
 <output aria-label="Código">${code.slice(0, 4)} ${code.slice(4)}</output>
-<p>Durante un máximo de <strong>8 horas</strong>, Studio podrá usar tu perfil público y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión.</p>
-<p>Podrá crear, descargar y actualizar <strong>proyectos privados</strong> en la nube y gestionar quién edita los tuyos. Esta conexión sustituye a la anterior.</p>
+<p>${remember ? '<strong>Studio recordará esta cuenta</strong> en ese equipo hasta que cierres la sesión o pasen 60 días sin usarla. ' : 'Durante un máximo de <strong>8 horas</strong>, '}Studio podrá usar tu perfil público y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión.</p>
+<p>Podrá crear, descargar y actualizar <strong>proyectos privados</strong> en la nube y gestionar quién edita los tuyos.${remember ? ' Puedes desconectarlo desde Configuración → Seguridad.' : ' Esta conexión sustituye a la anterior.'}</p>
 <label><input type="checkbox">El código coincide y autorizo este acceso</label>
 <p role="alert"></p><div class="cluster"><button class="btn" data-deny>Cancelar</button><button class="btn primary" disabled data-accept>Conectar Studio</button></div>`);
   const check = main.querySelector('.studio-pair input'),
@@ -120,7 +143,7 @@ ${content}</div></section>`;
     if ((approve && !check.checked) || get().token !== token || !valid()) return;
     accept.disabled = deny.disabled = check.disabled = true;
     try {
-      await request('studio', { op: approve ? 'approve' : 'deny', confirmed: true, code }, token);
+      await request('studio', { op: approve ? 'approve' : 'deny', confirmed: true, code, remember }, token);
       if (!valid() || get().token !== token) return;
       history.replaceState(null, '', location.pathname + location.search + '#studio');
       render(

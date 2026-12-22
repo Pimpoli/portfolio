@@ -9,9 +9,9 @@
   display: none;
 }
 .wd {
-  --wd-bar: color-mix(in srgb, var(--panel) 70%, #26282f);
+  --wd-bar: color-mix(in srgb, var(--panel) 70%, #26282d);
   --wd-tile: color-mix(in srgb, var(--hover) 38%, #40424b);
-  --wd-gray: color-mix(in srgb, var(--chrome) 55%, #23242a);
+  --wd-gray: color-mix(in srgb, var(--chrome) 55%, #232429);
   color: var(--ink);
   margin-inline: auto;
   min-width: 0;
@@ -196,7 +196,7 @@
 .wd .floor-halo {
   border: none;
   box-shadow: none;
-  background: #100d261e;
+  background: #17171b1e;
   bottom: 4%;
   height: 10%;
 }
@@ -213,7 +213,7 @@
   gap: 5px;
 }
 .wd .turntable :is(.switch-flat, .viewport-btn) {
-  background: #141422a8;
+  background: #18181da8;
   border-radius: 6px;
 }
 .wd .turntable .viewport-btn {
@@ -538,7 +538,7 @@
   height: 14px;
   background: #fff;
   border-radius: 100%;
-  color: #1d1b2a;
+  color: #201f25;
   z-index: 1;
 }
 .wd-tick svg.ico {
@@ -550,7 +550,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: #08070fc4;
+  background: #0a0a0cc4;
 }
 .wd-piece strong,
 .wd-piece small {
@@ -908,7 +908,7 @@
   background: linear-gradient(146deg, #fff6c5 1%, #ffd16a 49%, #ffb12b 50%, #ee942a);
   box-shadow:
     0 4px 0 #9a4b17,
-    0 9px 13px #18122b66,
+    0 9px 13px #1d1b2066,
     0 0 34px #ffbb393d,
     inset 0 0 0 2px #ffe794;
 }
@@ -1135,7 +1135,7 @@
 .wd .wd-filterrow button[aria-expanded='true'],
 .wd .wd-tags [aria-pressed='true'] {
   background: #f7f6fb;
-  color: #17151f;
+  color: #18171c;
 }
 .wd-filterrow button:focus-visible,
 .wd-tags button:focus-visible {
@@ -1211,7 +1211,7 @@
   padding: 0;
 }
 .wd-market .wd-art {
-  background: color-mix(in srgb, var(--chrome), #1a1d20 60%);
+  background: color-mix(in srgb, var(--chrome), #1a1c1f 60%);
   margin-bottom: 5px;
 }
 .wd-market .wd-piece strong {
@@ -1559,7 +1559,7 @@
   right: 3px;
   display: grid;
   place-items: center;
-  background: #181921eb;
+  background: #1a1a1eeb;
   color: #fff;
   border-radius: 50%;
   width: 26px;
@@ -1801,7 +1801,7 @@
   border-color: var(--accent-text);
 }
 .wd-avatar .wd-piece[aria-pressed='true'] [data-scene]:after {
-  background: #12151c52;
+  background: #15161852;
 }
 /* Fondos del probador, independientes de los datos del avatar que reciben los juegos. */
 .wd .wd-art[data-scene='0'] {
@@ -1924,7 +1924,7 @@
   min-width: 100px;
 }
 .wd-sandbox .wd-piece .wd-art {
-  background-color: #3b3849;
+  background-color: #3c3a44;
 }
 /* Selección local y filtros del mercado */
 .wd-market .wd-cart-tile {
@@ -1944,7 +1944,7 @@
   left: 6px;
   right: 6px;
   bottom: 6px;
-  color: #10101e;
+  color: #151518;
   background: #fff;
   min-height: 25px;
   border-radius: 6px;
@@ -2006,7 +2006,7 @@
 .wd .wd-pop input[type='radio'] {
   appearance: none;
   display: block;
-  background: #393d48;
+  background: #3a3d44;
   border: 1px solid #494d57;
   padding: 0;
   border-radius: 50%;
@@ -2025,7 +2025,7 @@
     min-height: 22px;
     padding: 3px 6px;
     font-size: 10px;
-    background: #161526dd;
+    background: #1b1b1fdd;
     color: #fff;
   }
 }
@@ -2150,7 +2150,7 @@
   display: grid;
   place-items: center;
   list-style: none;
-  background: #14151d80;
+  background: #16171a80;
   border-radius: 50%;
   width: 22px;
   height: 22px;

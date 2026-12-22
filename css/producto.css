@@ -16,6 +16,7 @@
 .hero-meta li + li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); margin-right: 10px; }
 .hero-meta b { color: var(--text); font-weight: 600; }
 .os-note { font-size: 14px; color: var(--studio); }
+.btn.is-off { opacity: .55; cursor: not-allowed; box-shadow: none; pointer-events: none; }
 
 .btn__size { font-weight: 600; opacity: .75; }
 .btn svg { flex-shrink: 0; }

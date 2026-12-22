@@ -573,6 +573,7 @@ export async function portalAccount(ctx) {
             'Gestiona la seguridad de acceso directamente desde tu cuenta de ' + provider + '.',
           )) +
       heading('Dónde has iniciado sesión') +
+      card('Conectar otro dispositivo', 'Escribe el código o escanea el QR que aparece en la otra pantalla.', action('pair', 'Inicio rápido')) +
       card('Este dispositivo', 'Tu sesión actual.', action('logout', 'Cerrar sesión')) +
       '<div data-sessions aria-live="polite">Consultando sesiones…</div>' +
       sublink('#denuncias', 'Mis denuncias') +
@@ -702,16 +703,24 @@ export async function portalAccount(ctx) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
-  async function sessions(op) {
+  function deviceCard(d) {
+    const last = d.seen ? new Date(d.seen * 1000).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const detail = (last ? 'Última actividad · ' + last : 'Iniciada antes de esta versión') + (d.remember ? '' : ' · temporal');
+    return card(esc(d.name), detail, `<button class="btn" data-end-session="${esc(d.id)}" aria-label="Cerrar la sesión de ${esc(d.name)}">Cerrar</button>`);
+  }
+  async function sessions(op, extra) {
     const line = root.querySelector('[data-sessions]');
     try {
-      const { others } = await api(op);
+      const { others, devices = [] } = await api(op, extra);
       if (op === 'closeOthers') window.dispatchEvent(new Event('rome:closeOthers'));
-      if (valid())
+      if (valid()) {
+        const list = devices.filter((d) => !d.current);
+        const total = devices.length ? list.length : Number(others);
         line.innerHTML = row(
-          'Otras sesiones activas · ' + Number(others),
-          others ? '<button data-end>Cerrar las demás sesiones</button>' : 'Solo esta sesión',
-        );
+          'Otras sesiones activas · ' + total,
+          total ? '<button data-end>Cerrar las demás sesiones</button>' : 'Solo esta sesión',
+        ) + (list.length ? `<div class="device-list">${list.map(deviceCard).join('')}</div>` : '');
+      }
     } catch {
       if (valid()) line.textContent = 'No se pudo consultar el estado de tus sesiones.';
     }
@@ -756,8 +765,13 @@ export async function portalAccount(ctx) {
       }
       return;
     }
+    if (b.dataset.endSession) {
+      b.disabled = true;
+      sessions('endSession', { id: b.dataset.endSession });
+      return;
+    }
     if (b.hasAttribute('data-end')) {
-      if (!confirm('¿Cerrar todas las demás sesiones de ROME Games?')) return;
+      if (!confirm('¿Cerrar todas las demás sesiones de ROME Games, incluidas las de ROME Studio?')) return;
       b.disabled = true;
       sessions('closeOthers');
       return;

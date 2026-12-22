@@ -598,7 +598,7 @@ body[data-page='mensajes'] #portal-footer {
     top: 22px;
     left: 0;
     right: 0;
-    align-items: flex-start;
+    align-items: center;
     gap: 2px;
     font-size: 9px;
     pointer-events: none;
@@ -719,7 +719,7 @@ body[data-page='mensajes'] #portal-footer {
   width: min(390px, 92vw);
   border-radius: 16px;
   border: 1px solid #ffffff26;
-  background: #181925;
+  background: #1b1c20;
   color: #fafaff;
   padding: 24px;
   overflow-wrap: anywhere;
@@ -851,9 +851,9 @@ body[data-page='mensajes'] #portal-footer {
 }
 
 :root[data-mode='contraste'] {
-  --bg: #06060a;
-  --panel: #292b40;
-  --chrome: #171726;
+  --bg: #070708;
+  --panel: #2f3038;
+  --chrome: #1b1b20;
   --line: #717ca0;
   --ink: #fff;
   --muted: #e9ebff;

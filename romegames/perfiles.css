@@ -327,7 +327,7 @@
   position: absolute;
   z-index: 2;
   top: 47px;
-  background: #131728d9;
+  background: #1b1b1fd9;
   border: 1px solid var(--line);
   width: 30px;
   height: 30px;
@@ -367,7 +367,7 @@
   width: 100%;
   display: grid;
   place-items: center;
-  background: #31354a;
+  background: #373941;
   aspect-ratio: 1;
   border-radius: 6px;
   overflow: hidden;
@@ -1308,7 +1308,7 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   top: 6px;
   line-height: 1.2;
   padding: 3px 6px;
-  background: #080914d9;
+  background: #0d0d0fd9;
   color: white;
   font-size: 10px;
   border-radius: 9px;
@@ -1341,10 +1341,10 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   height: 90%;
   display: grid;
   place-items: center;
-  background: #252c42;
+  background: #2e3037;
   border-radius: 50%;
   border: 5px solid #8a9bce;
-  box-shadow: 0 0 0 3px #111327;
+  box-shadow: 0 0 0 3px #191a1e;
 }
 .earned-badge [data-tier='1'] {
   border-color: #be83fd;
@@ -2353,7 +2353,7 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   color: var(--ink);
 }
 .pe-dialog::backdrop {
-  background: #05070fb8;
+  background: #09090bb8;
   backdrop-filter: blur(2px);
 }
 .pe-bg-dialog {

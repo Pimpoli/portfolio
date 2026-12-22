@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/producto.css" />
+  <link rel="stylesheet" href="../css/producto.css?v=2" />
 </head>
 <body class="product-page">
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -88,9 +88,9 @@
           <h1 class="hero-title reveal">ROME <span class="hero-accent">Studio</span></h1>
           <p class="hero-lead reveal" data-i18n="rome.hero.lead">ROME Studio is an open-source game engine built on Godot. Its editor takes inspiration from Roblox Studio and supports Luau through GodotLuau.</p>
           <div class="hero-cta reveal">
-            <a class="btn btn--primary" data-asset="windows" href="https://github.com/Pimpoli/ROME-Engine/releases/download/v0.1.0-alpha.4/ROME-Studio-0.1.0-alpha.4-windows-x86_64.exe">
+            <a class="btn btn--primary" data-descarga data-asset="windows" href="https://github.com/Pimpoli/ROME-Engine/releases/download/v0.1.0-alpha.4/ROME-Studio-0.1.0-alpha.4-windows-x86_64.exe">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-              <span data-i18n="rome.hero.download">Download for Windows</span>
+              <span data-descarga-texto data-i18n="rome.hero.download">Download for Windows</span>
               <span class="btn__size" data-asset-size="windows">178 MB</span>
             </a>
             <a class="btn btn--ghost" href="https://github.com/Pimpoli/ROME-Engine" target="_blank" rel="noopener">
@@ -104,7 +104,8 @@
             <li>Windows x86_64</li>
             <li><span data-i18n="rome.hero.base">Based on</span> <b>Godot 4.8 beta 1</b></li>
           </ul>
-          <p class="os-note reveal" data-os-only="linux mac mobile" hidden data-i18n="rome.hero.osNote">For now ROME only runs on Windows. Linux, macOS and Android builds are on the way.</p>
+          <p class="os-note reveal" data-os-only="linux mac android" data-pronto hidden data-i18n="rome.hero.osNote">For now ROME only runs on Windows. Linux, macOS and Android builds are on the way.</p>
+          <p class="os-note reveal" data-os-only="ios" hidden data-i18n="rome.hero.iosNote">ROME Studio can't be used on iPhone or iPad: Apple decides which apps can be installed and has very strict rules for apps that create and run other games. You can still play on ROME Games from the browser. To create, use a computer.</p>
         </div>
 
         <div class="product-visual reveal" data-tilt>
@@ -290,17 +291,21 @@
           <article class="note-card reveal">
             <h3 data-i18n="rome.dl.otherTitle">Other platforms</h3>
             <div class="state-list">
-              <div class="state-row">
+              <div class="state-row" data-fila="linux">
                 <span class="state-row__name">Linux x86_64<span class="state-row__note" data-i18n="rome.dl.linuxNote">Builds through CI; attached once the workflow passes</span></span>
                 <span class="state state--part" data-i18n="rome.dl.inProgress">In progress</span>
               </div>
-              <div class="state-row">
+              <div class="state-row" data-fila="mac">
                 <span class="state-row__name">macOS<span class="state-row__note" data-i18n="rome.dl.macNote">No validated ROME build yet</span></span>
                 <span class="state state--soon" data-i18n="rome.dl.planned">Planned</span>
               </div>
-              <div class="state-row">
+              <div class="state-row" data-fila="android">
                 <span class="state-row__name">Android<span class="state-row__note" data-i18n="rome.dl.androidNote">No validated ROME APK yet</span></span>
                 <span class="state state--soon" data-i18n="rome.dl.planned">Planned</span>
+              </div>
+              <div class="state-row">
+                <span class="state-row__name">iPhone · iPad<span class="state-row__note" data-i18n="rome.dl.iosNote">Apple's rules don't allow it. You can play in the browser</span></span>
+                <span class="state state--no" data-i18n="rome.dl.no">Not available</span>
               </div>
             </div>
             <p class="disclaimer" data-i18n="rome.dl.otherText">Godot can export to many more platforms, but they haven't been tested specifically for ROME yet.</p>
@@ -493,7 +498,7 @@
             <span data-i18n="rome.cta.text">Download the alpha and tell us what you think on the Discord server.</span>
           </span>
           <div class="hero-cta">
-            <a class="btn btn--primary" data-asset="windows" href="https://github.com/Pimpoli/ROME-Engine/releases/download/v0.1.0-alpha.4/ROME-Studio-0.1.0-alpha.4-windows-x86_64.exe" data-i18n="rome.nav.download">Download</a>
+            <a class="btn btn--primary" data-descarga data-asset="windows" href="https://github.com/Pimpoli/ROME-Engine/releases/download/v0.1.0-alpha.4/ROME-Studio-0.1.0-alpha.4-windows-x86_64.exe"><span data-descarga-texto data-i18n="rome.nav.download">Download</span></a>
             <a class="btn btn--ghost" href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Discord</a>
           </div>
         </div>
@@ -516,7 +521,8 @@
   <script src="../js/utils.js"></script>
   <script src="../js/i18n.js" defer></script>
   <script src="../js/main.js" defer></script>
-  <script src="../js/descargas.js" defer></script>
+  <script src="../js/dispositivo.js?v=1" defer></script>
+  <script src="../js/descargas.js?v=2" defer></script>
   <script src="../js/destroygame.js" defer></script>
 </body>
 </html>
