@@ -1,5 +1,5 @@
 import { icon } from './icons.js?v=8';
-import { request } from './api.js?v=5';
+import { request } from './api.js?v=10';
 
 const Maximo = 80; // Lineas de consola que se guardan
 const Discord = 'https://discord.gg/SgjguUvTwE';

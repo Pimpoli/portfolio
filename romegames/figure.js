@@ -4,7 +4,7 @@ import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=3';
 import { fabrics, faceArt, hairColors } from './appearance.js?v=7';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=4';
+import { attachCreator, disposeItems } from './items.js?v=5';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
   const renderer =

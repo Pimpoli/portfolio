@@ -9,11 +9,11 @@ import {
   names,
   normalize,
 } from './appearance.js?v=7';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=3';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=4';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { icon } from './icons.js?v=8';
-import { paintItems } from './items.js?v=4';
-import { proEnabled, inventoryPrice } from './pro.js?v=4';
+import { paintItems } from './items.js?v=5';
+import { proEnabled, inventoryPrice } from './pro.js?v=6';
 import { localLooks } from './local-looks.js?v=4';
 
 export function presenceKind(p) {

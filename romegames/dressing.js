@@ -21,10 +21,10 @@ import {
   equip,
 } from './appearance.js?v=7';
 import { pose, mixPose } from './motion.js?v=3';
-import { paintItems } from './items.js?v=4';
+import { paintItems } from './items.js?v=5';
 import { icon } from './icons.js?v=8';
 import { localLooks, stages } from './local-looks.js?v=4';
-import { avatarEditor } from './avatar-save.js?v=1';
+import { avatarEditor } from './avatar-save.js?v=2';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
 const options = {
@@ -192,7 +192,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=6');
+      const { figure } = await import('./figure.js?v=7');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,

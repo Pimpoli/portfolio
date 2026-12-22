@@ -1,4 +1,4 @@
-import { emojiList, imageUrl, localPostMedia, plain } from './comunidad-comun.js?v=1';
+import { emojiList, imageUrl, plain } from './comunidad-comun.js?v=2';
 
 const caraMas =
   '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 3.2A9 9 0 1 0 20.8 10.5M18.5 2v7M15 5.5h7M8 14.5q4 4 8 0M9 9.5h.1M14.6 9.5h.1"/></svg>';
@@ -108,10 +108,7 @@ export function publicaciones({
   }
 
   function postImageFor(post) {
-    if (post.image) return imageUrl(esc(post.image));
-    const media = localPostMedia(c.id);
-    const sig = (post.title || '') + '|' + String(post.body || '').slice(0, 40);
-    return media[post.id] ? imageUrl(esc(media[post.id])) : media[sig] ? imageUrl(esc(media[sig])) : '';
+    return post.image ? imageUrl(esc(post.image)) : '';
   }
 
   function reacciones(post) {

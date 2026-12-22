@@ -1,4 +1,4 @@
-import {applySkin} from './temas.js?v=3';
+import {applySkin} from './temas.js?v=4';
 import { escapeHtml as esc } from './accounts.js?v=6';
 import { icon } from './icons.js?v=8';
 import { character, baseLook, items } from './appearance.js?v=7';

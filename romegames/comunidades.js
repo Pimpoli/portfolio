@@ -1,7 +1,7 @@
 import { character, items, equip, baseLook } from './appearance.js?v=7';
-import { paintItems } from './items.js?v=4';
-import { publicaciones } from './comunidad-publicaciones.js?v=1';
-import { ajustes } from './comunidad-ajustes.js?v=1';
+import { paintItems } from './items.js?v=5';
+import { publicaciones } from './comunidad-publicaciones.js?v=2';
+import { ajustes } from './comunidad-ajustes.js?v=2';
 import {
   symbols,
   symbolsEs,
@@ -20,8 +20,7 @@ import {
   encodeImage,
   localPolicy,
   saveLocalPolicy,
-  saveLocalPostMedia,
-} from './comunidad-comun.js?v=1';
+} from './comunidad-comun.js?v=2';
 
 // Al cambiar de pestaña en la misma comunidad se usa lo que ya esta cargado
 let salto = null;
@@ -1430,10 +1429,9 @@ export async function communityPage({
           try {
             await api('forumPost', img ? { ...payload, image: img } : payload);
           } catch (err) {
-            if (img && err.status === 400) await api('forumPost', payload);
-            else throw err;
+            if (img && err.status === 400) return toast('No se pudo subir la imagen. Prueba con otra o quítala.');
+            throw err;
           }
-          if (img) saveLocalPostMedia(c.id, title + '|' + body.slice(0, 40), img);
           pendingPostImage = '';
           if (valid()) {
             foro.elegir(chosen);

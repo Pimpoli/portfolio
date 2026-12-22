@@ -1,17 +1,17 @@
-import { readAccount } from './lecturas.js?v=1';
-import { flushAvatar, avatarState } from './avatar-save.js?v=1';
-import { accountMenu } from './account-menu.js?v=2';
+import { readAccount } from './lecturas.js?v=2';
+import { flushAvatar, avatarState } from './avatar-save.js?v=2';
+import { accountMenu } from './account-menu.js?v=3';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=25';
+import {socialPages} from './social-ui.js?v=26';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=6';
 
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=10';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=10';
-import { paintItems, registerThumbnails } from './items.js?v=4';
-import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=5';
-import { rooms, takeRoom } from './salas.js?v=5';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=11';
+import { paintItems, registerThumbnails } from './items.js?v=5';
+import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=6';
+import { rooms, takeRoom } from './salas.js?v=6';
 import { icon } from './icons.js?v=8';
 import { fitNames } from './nombres.js?v=1';
 
@@ -1254,7 +1254,7 @@ function handle(button) {
       privacy();
       break;
     case 'pair':
-      import('./pair.js?v=3').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
+      import('./pair.js?v=4').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
       break;
     case 'settings':
       $('#settings').hidden = !$('#settings').hidden;
@@ -1275,7 +1275,7 @@ function handle(button) {
     case 'email':login('email');break;
     case 'mfa':
       if(social.provider!=='rome'||!logged())return;
-      import('./mfa-ui.js?v=1').then(({manageMfa})=>manageMfa({
+      import('./mfa-ui.js?v=2').then(({manageMfa})=>manageMfa({
         modal,dialog,get,toast,reload:async()=>{
           await loadState();
           if(location.hash==='#configuracion/seguridad'&&!modal.open)await route();
@@ -1580,7 +1580,7 @@ async function route(typing = false) {
   wantSearch = false;
   if(page==='temas'){
     document.title='Temas · ROME Games';
-    const {themePage}=await import('./temas.js?v=3');
+    const {themePage}=await import('./temas.js?v=4');
     await initialState;
     const ownerToken=token;
     if(id===routeId)themePage({main,hash:slug,toast,dialog,me:social.profile,
@@ -1605,13 +1605,13 @@ async function route(typing = false) {
   }
   if (page === 'entrar') {
     document.title='Inicio de sesión rápido · ROME Games';
-    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=3')]);
+    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=4')]);
     if(id===routeId)confirmPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'studio') {
     document.title='Conectar ROME Studio · ROME Games';
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=5')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=6')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
@@ -1659,7 +1659,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=24');
+    const { mount } = await import('./rome-player.js?v=25');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;

@@ -1,4 +1,4 @@
-import { request } from './api.js?v=7';
+import { request } from './api.js?v=10';
 import { escapeHtml, markedName } from './accounts.js?v=6';
 import { character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';

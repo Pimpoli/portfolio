@@ -95,6 +95,9 @@
   min-height: 25px;
   text-align: center;
 }
+.cfg.cfg-settings .cfg-row > span + span button {
+  max-width: none;
+}
 .cfg-identity .cfg-card {
   padding-inline: 8px;
 }

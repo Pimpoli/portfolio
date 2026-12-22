@@ -220,7 +220,7 @@
   margin: 4px 0 0;
 }
 #main .cg-post-media {
-  width: 360px;
+  width: fit-content;
   max-width: 100%;
   margin: 6px auto;
   border-radius: 5px;

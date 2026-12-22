@@ -95,13 +95,33 @@ export function validSocialUrl(url) {
     /^https:\/\/(?:www\.)?roblox\.com\/(?:[a-z]{2}\/)?(?:communities|groups|games|users)\/[a-zA-Z0-9_/-]{1,90}$/.test(url);
 }
 
+// Las de publicaciones van enteras, solo se achican si no caben
+function encodePost(bitmap) {
+  const canvas = document.createElement('canvas');
+  let scale = Math.min(1, 960 / bitmap.width, 720 / bitmap.height);
+  for (let i = 0; i < 6; i++, scale *= 0.8) {
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#181a1e'; // El mismo color de la tarjeta, por si trae transparencia
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.86, 0.73, 0.6]) {
+      const result = canvas.toDataURL('image/webp', quality);
+      if (!result.startsWith('data:image/webp;base64,')) return;
+      if (result.length < 81500) return bitmap.close(), result.split(',')[1];
+    }
+  }
+}
+
 export async function encodeImage(file, kind) {
   if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 4 * 1024 * 1024)
     return;
   const bitmap = await createImageBitmap(file);
+  if (kind === 'post') return encodePost(bitmap);
   const canvas = document.createElement('canvas');
-  canvas.width = kind === 'icon' ? 192 : kind === 'post' ? 640 : 960;
-  canvas.height = kind === 'icon' ? 192 : kind === 'post' ? 360 : 304;
+  canvas.width = kind === 'icon' ? 192 : 960;
+  canvas.height = kind === 'icon' ? 192 : 304;
   const ctx = canvas.getContext('2d');
   const { width: w, height: h } = canvas;
   const scale = Math.max(w / bitmap.width, h / bitmap.height);
@@ -132,21 +152,4 @@ export function saveLocalPolicy(clubId, patch) {
   } catch {
     return patch;
   }
-}
-
-export function localPostMedia(clubId) {
-  try {
-    return JSON.parse(localStorage.getItem('rg.clubPostMedia.' + clubId) || '{}') || {};
-  } catch {
-    return {};
-  }
-}
-
-export function saveLocalPostMedia(clubId, key, data) {
-  try {
-    const cur = localPostMedia(clubId);
-    cur[key] = data;
-    const entries = Object.entries(cur).slice(-24);
-    localStorage.setItem('rg.clubPostMedia.' + clubId, JSON.stringify(Object.fromEntries(entries)));
-  } catch {}
 }
