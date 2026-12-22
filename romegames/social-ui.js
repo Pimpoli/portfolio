@@ -1,18 +1,18 @@
-import {launchPanel,setupLaunch} from './studio-link.js?v=20';
-import { markedName, nameError } from './accounts.js?v=20';
-import { colors, names, character } from './appearance.js?v=19';
+import {launchPanel,setupLaunch} from './studio-link.js?v=21';
+import { markedName, nameError } from './accounts.js?v=21';
+import { colors, names, character } from './appearance.js?v=20';
 import { icon } from './icons.js?v=9';
 import { imagen, fondo } from './imagen.js?v=2';
-import { dressing, preview } from './dressing.js?v=25';
-import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=25';
+import { dressing, preview } from './dressing.js?v=26';
+import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=26';
 import { landscape, sceneLabels } from './escenas.js?v=3';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=18';
-import { mailbox } from './bandeja.js?v=22';
-import { central } from './chat-comun.js?v=5';
-import { muelle } from './chat-muelle.js?v=5';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=19';
+import { mailbox } from './bandeja.js?v=23';
+import { central } from './chat-comun.js?v=6';
+import { muelle } from './chat-muelle.js?v=6';
 import { readAccount } from './lecturas.js?v=5';
 import { request } from './api.js?v=13';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=33';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=34';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -382,7 +382,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=24');
+      const { communityPage } = await import('./comunidades.js?v=25');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }

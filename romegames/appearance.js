@@ -1,4 +1,5 @@
-import { zonas, conGorro, zoneKey, zoneColors, claro, oscuro } from './zonas.js?v=11';
+import { zonas, conGorro, zoneKey, zoneColors, claro, oscuro } from './zonas.js?v=12';
+import { gratis, precios } from './precios.js?v=1';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -31,6 +32,8 @@ export const names = [
 export const skins = ['#ffe3c5', '#efb783', '#c88358', '#8d523b', '#5b352b', '#77cfc9'];
 export const hairStyles = ['Sin pelo', 'Flequillo', 'Rizos', 'Melena', 'Coletas', 'Puntas', 'Trenzas', 'Moños', 'Ondas', 'Cresta', 'Bob asimétrico', 'Melena de león', 'Cola alta', 'Gorro de punto', 'Gorra al revés', 'Osito dormido', 'Sombrero pescador', 'Visera y coleta', 'Boina y trenza'];
 export const faceNames = ['Sonrisa','Guiño','Alegre','Sombra','Estrellitas','Carcajada','Asombro','Sonrojo','Decisión','Somnolencia','Corazones','Reno de Navidad','Pecas','Michi','Hipnosis','Rock','Nube triste','Pixel feliz'];
+export const hatNames = ['Sin accesorio', 'Corona', 'Cabello clásico', 'Báculo'];
+export const markNames = ['Rayo', 'Estrella', 'Órbita', 'Sin emblema'];
 export const hairNames = ['Azabache', 'Chocolate', 'Avellana', 'Cobre', 'Miel', 'Platino', 'Nieve', 'Rosa', 'Violeta', 'Índigo', 'Menta', 'Cereza'];
 export const hairColors = ['#252039', '#60382c', '#985735', '#cb522c', '#efac49', '#ffdf9e', '#e9edff', '#fa80ad', '#965beb', '#4165dc', '#48d7be', '#ac2045'];
 export const baseLook = {
@@ -60,8 +63,8 @@ export const baseLook = {
   waist: 0,
 };
 export const slots = { cap: 'Cabeza', back: 'Espalda', jacket: 'Camisetas', pants: 'Pantalones', glasses: 'Cara', neck: 'Cuello', shoulder: 'Hombros', front: 'Frente', waist: 'Cintura' };
-// Los estilos incluidos se pueden guardar sin comprarlos, también como invitado.
-const wardrobePlus = [
+// El cuarto dato es el juego que la da de premio
+const piezas = [
   ['cap', 11, 'Corona del arrecife'],
   ['cap', 12, 'Boina de artista'],
   ['cap', 13, 'Sombrero de medianoche'],
@@ -101,9 +104,6 @@ const wardrobePlus = [
   ['waist', 1, 'Riñonera cítrica'],
   ['waist', 2, 'Cinturón de alquimia'],
   ['waist', 3, 'Cola de zorro'],
-];
-const included = [
-  ...wardrobePlus,
   ['cap', 7, 'Gorro de Navidad'],
   ['cap', 8, 'Astas de reno'],
   ['cap', 9, 'Gorro de duende'],
@@ -111,32 +111,37 @@ const included = [
   ['back', 5, 'Mochila de regalo'],
   ['back', 6, 'Bastones de caramelo'],
   ['glasses', 4, 'Gafas de estrella'],
-].map(([slot, index, name]) => ({ slot, index, name, sku: slot + index, price: 0, included: true }));
-export const items = [
-  ['cap', 1, 'Gorra del equipo', 0],
-  ['cap', 2, 'Orejas de lince', 10],
-  ['cap', 3, 'Auriculares Pulse', 15],
-  ['cap', 4, 'Halo orbital', 25],
-  ['cap', 5, 'Casco del botón', null, 'press-the-button'],
-  ['cap', 6, 'Gorro polar', 0],
-  ['back', 1, 'Propulsores', 20],
-  ['back', 2, 'Alas del alba', 25],
-  ['back', 3, 'Mochila urbana', 0],
-  ['back', 4, 'Cristales de mena', null, 'meteor-miner'],
-  ['jacket', 1, 'Universitaria', 0],
-  ['jacket', 2, 'Órbita', 15],
-  ['jacket', 3, 'Gala', 10],
-  ['jacket', 4, 'Circuito', 20],
-  ['jacket', 5, 'Camiseta Órbita 2D', 0],
-  ['jacket', 6, 'Camiseta Meta 2D', 0],
-  ['jacket', 7, 'Sudadera Aurora 3D', 0],
-  ['jacket', 8, 'Chaleco Expedición 3D', 0],
-  ['pants', 1, 'Vaqueros Índigo 2D', 0],
-  ['pants', 2, 'Cargo 3D', 0],
-  ['glasses', 1, 'Gafas redondas', 0],
-  ['glasses', 2, 'Visor solar', 10],
-  ['glasses', 3, 'Píxel', 20],
-].map(([slot, index, name, price, game]) => ({ slot, index, name, price, game, sku: slot + index })).concat(included);
+  ['cap', 1, 'Gorra del equipo'],
+  ['cap', 2, 'Orejas de lince'],
+  ['cap', 3, 'Auriculares Pulse'],
+  ['cap', 4, 'Halo orbital'],
+  ['cap', 5, 'Casco del botón', 'press-the-button'],
+  ['cap', 6, 'Gorro polar'],
+  ['back', 1, 'Propulsores'],
+  ['back', 2, 'Alas del alba'],
+  ['back', 3, 'Mochila urbana'],
+  ['back', 4, 'Cristales de mena', 'meteor-miner'],
+  ['jacket', 1, 'Universitaria'],
+  ['jacket', 2, 'Órbita'],
+  ['jacket', 3, 'Gala'],
+  ['jacket', 4, 'Circuito'],
+  ['jacket', 5, 'Camiseta Órbita 2D'],
+  ['jacket', 6, 'Camiseta Meta 2D'],
+  ['jacket', 7, 'Sudadera Aurora 3D'],
+  ['jacket', 8, 'Chaleco Expedición 3D'],
+  ['pants', 1, 'Vaqueros Índigo 2D'],
+  ['pants', 2, 'Cargo 3D'],
+  ['glasses', 1, 'Gafas redondas'],
+  ['glasses', 2, 'Visor solar'],
+  ['glasses', 3, 'Píxel'],
+];
+const basicas = Object.entries({ hat: hatNames, hair: hairStyles, face: faceNames, mark: markNames }).flatMap(([slot, labels]) =>
+  labels.map((name, index) => [slot, index, name]).filter(([, index]) => slot === 'face' || (slot === 'mark' ? index !== 3 : index)),
+);
+export const items = [...piezas, ...basicas].map(([slot, index, name, game], n) => {
+  const sku = slot + index;
+  return { slot, index, name, sku, game, price: game ? null : precios[sku] ?? 0, included: gratis.has(sku), basic: n >= piezas.length };
+});
 const limits = {
   suit: 11,
   accent: 11,
@@ -453,7 +458,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=10`;
+  const src = `./objetos/${part}${index}.webp?v=11`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -501,22 +506,13 @@ export function character(avatar, crop = false, part = '') {
       `translate(${x} ${y}) scale(${size})`,
       repeat(5, (i) => wrap('rotate(' + 72 * i + ')', circle(0, -3, 2.3, color))) + circle(0, 0, 1.7, gold),
     );
-  function modernCap(index) {
-    const main = dyed('cap', '#eb4f92', index);
-    if (index === 14)
-      return (
-        stroke('M60 71Q51 19 110 19T160 71', ink, 6) +
-        both(
-          () =>
-            stroke('M34 28Q36 0 52 -8', gold, 3) +
-            circle(52, -8, 5, main) +
-            p('M41 8Q56 -16 66 -5Q74 8 48 11Q66 14 57 24Q46 27 41 8', main) +
-            circle(58, 3, 3, frost) +
-            circle(52, 18, 2.4, gold) +
-            circle(41, 10, 4, '#70efc5'),
-        )
-      );
-    return '';
+  // La Corona de siempre
+  function crownArt() {
+    const z = zoneColors(v, 'hat1'), filo = 'M58 40L53 5Q60 26 68 29Q76 26 81 12Q86 26 94 28Q105 22 110 -8Q115 22 126 28Q134 26 139 12Q144 26 152 29Q160 26 167 5L162 40';
+    return p('M64 38L74 8 88 28 98 4 110 26 122 4 132 28 146 8 156 38Z', oscuro(z.Corona, 0.3)) + p(filo + 'Z', z.Corona) + stroke(filo, z.Filos, 3) + r(57, 35, 106, 19, 5, z.Corona) +
+      stroke('M58 36H162M58 53H162', z.Filos, 3.6) + circle(110, -11, 6, z.Perlas) + both(() => circle(29, 9, 4.2, z.Perlas) + circle(57, 2, 5, z.Perlas) + circle(18, 44.5, 2.6, z.Perlas) + circle(41, 44.5, 2.6, z.Perlas) + p('M30 37.5L36 44.5 30 51.5 24 44.5Z', z.Filos) + p('M30 40L34 44.5 30 49 26 44.5Z', z.Gemas)) +
+      p('M110 5Q117 16 117 20A7 7 0 0 1 103 20Q103 16 110 5Z', z.Filos) + p('M110 9.5Q114.5 17 114.5 20A4.5 4.5 0 0 1 105.5 20Q105.5 17 110 9.5Z', z.Gemas) +
+      `<ellipse cx="110" cy="44.5" rx="11" ry="8.6" fill="${z.Filos}"/><ellipse cx="110" cy="44.5" rx="8.4" ry="6.2" fill="${z.Gemas}"/>` + p('M104 43Q106 40 110 39.8L108 43Z', claro(z.Gemas, 0.5));
   }
   function modernBack() {
     const c = dyed('back', '#2869c5');
@@ -976,17 +972,23 @@ export function character(avatar, crop = false, part = '') {
       return p('M62 40L86 0 104 -26 134 -30 124 -16 146 12 158 40Z', z.Sombrero) + p('M66 25Q110 34 153 25L158 41H62Z', z.Cinta) + stroke('M67 25Q110 34 152 25', z.Oro, 2.4) +
         p('M36 45Q105 33 184 45Q182 57 110 54T36 45Z', z.Sombrero) + stroke('M36 46Q46 53 110 55T184 46', z.Oro, 2.6) + p('M114 24A9 9 0 1 0 117 38A8 8 0 0 1 114 24Z', z.Oro) +
         p('M133 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM98 -2l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6Z', z.Estrellas);
+    if (cap === 14) {
+      const alas = ['M47 -16Q50 -42 66 -40Q76 -29 64 -15Q56 -9 47 -13Z', 'M43 -15Q32 -38 21 -32Q15 -19 29 -11Q38 -7 43 -12Z', 'M46 -12Q61 -11 62 -1Q61 7 55 11Q48 3 46 -8Z', 'M43 -11Q31 -8 30 1Q33 8 39 10Q44 2 45 -7Z'];
+      return stroke('M62 74Q54 25 110 25T158 74', z.Diadema, 9) + stroke('M64 70Q59 29 110 28.5T156 70', z.Muelles, 1.8) +
+        both(() => stroke('M33 28L41 25 33 21 42 18 35 14 44 11 37 8 45 4 41 1', z.Muelles, 2.6) + repeat(5, (i) => circle(34 + 5 * Math.cos(i * 1.257), 30 + 5 * Math.sin(i * 1.257), 3.6, z.Manchas)) + circle(34, 30, 3, z.Muelles) +
+          alas.map((d) => p(d, z.Alas) + stroke(d, z.Bordes, 3.2)).join('') + circle(60, -28, 3.6, z.Manchas) + circle(27, -24, 3.2, z.Manchas) + circle(54, -20, 2.4, z.Manchas) + circle(35, -16, 2, z.Manchas) + circle(54, -3, 2.6, z.Manchas) + circle(37, -1, 2.2, z.Manchas) +
+          stroke('M45 -20V4M45 -20Q46 -32 53 -34M45 -20Q43 -31 37 -33', z.Bordes, 3.4) + circle(45, -21, 4, z.Bordes) + circle(53, -34, 2.2, z.Muelles) + circle(37, -33, 2.2, z.Muelles));
+    }
     return '';
   }
   function capArt(cap) {
     if (zonas['cap' + cap]) return zoneCap(cap);
-    if (cap >= 11) return modernCap(cap);
     const tint = dyed('cap',null,cap);
     const primary = [a,,,a,a,,,red,'#9e5132',pine,'#3862c8'][cap];
     return (cap >= 7 ? holidayCap(cap) : [
     [
       '',
-      p('M74 52 65 20l23 13 22-26 22 26 23-13-9 32q-35 8-72 0Z', a) + p('m110 25 7 10-7 9-7-9z', s),
+      hat === 1 ? crownArt() : '',
       hat === 2 ? pelado() : '',
       '',
     ][hat],
@@ -1167,8 +1169,8 @@ export function character(avatar, crop = false, part = '') {
     }
     const scale = 0.6;
     const reach = wide ? 88 : cap === 7 ? 76 : 68;
-    const radius = Math.ceil(Math.max((reach + (caps.length - 1) * 4) * width / 100, (tall ? 95 + lift / 2 : 72) * height / 100) * scale);
-    const center = pivot - (tall ? 20 + lift / 2 : 5) * scale * height / 100;
+    const radius = Math.ceil(Math.max((reach + (caps.length - 1) * 4) * width / 100, (tall ? (caps.includes(14) ? 106 : 95) + lift / 2 : hat === 1 ? 84 : 72) * height / 100) * scale);
+    const center = pivot - (tall ? (caps.includes(14) ? 26 : 20) + lift / 2 : hat === 1 ? 15 : 5) * scale * height / 100;
     return [110 - radius, center - radius, 2 * radius, 2 * radius].join(' ');
   }
   const view = standalone?.[0] || framing();

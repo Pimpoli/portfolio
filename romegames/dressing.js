@@ -1,5 +1,5 @@
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=14';
-import { sinTinte, pasaColores } from './zonas.js?v=11';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=15';
+import { sinTinte, pasaColores } from './zonas.js?v=12';
 import {
   baseLook,
   faceNames,
@@ -18,22 +18,24 @@ import {
   hairColors,
   hairNames,
   hairStyles,
+  hatNames,
+  markNames,
   skins,
   equip,
-} from './appearance.js?v=19';
+} from './appearance.js?v=20';
 import { pose, mixPose } from './motion.js?v=4';
-import { paintItems } from './items.js?v=19';
+import { paintItems } from './items.js?v=20';
 import { icon } from './icons.js?v=9';
-import { localLooks, stages } from './local-looks.js?v=16';
-import { avatarEditor } from './avatar-save.js?v=16';
+import { localLooks, stages } from './local-looks.js?v=17';
+import { avatarEditor } from './avatar-save.js?v=17';
 import { imagen } from './imagen.js?v=2';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
 const options = {
-  hat: ['Sin accesorio', 'Corona', 'Cabello clásico', 'Báculo'],
+  hat: hatNames,
   hair: hairStyles,
   face: faceNames,
-  mark: ['Rayo', 'Estrella', 'Órbita', 'Sin emblema'],
+  mark: markNames,
 };
 const palette = {
   suit: 'Camiseta',
@@ -187,7 +189,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=21');
+      const { figure } = await import('./figure.js?v=22');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,
@@ -315,12 +317,6 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     },
   };
 }
-// Las opciones básicas también forman parte del inventario, sin crear compras ni registros.
-const basics = Object.entries(options).flatMap(([slot, labels]) =>
-  labels
-    .map((name, index) => ({ slot, index, name, sku: slot + index, basic: true, price: 0 }))
-    .filter(({ index }) => slot === 'face' || (slot === 'mark' ? index !== 3 : index !== 0)),
-);
 const groupNames = { ...slots, hat: 'Complementos', hair: 'Pelo', mark: 'Emblemas', face: 'Expresiones' };
 const categoryNames = {
   recent: 'Añadido recientemente',
@@ -546,16 +542,14 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     (i) =>
       creatorSku(i.sku) && i.slot !== 'pants' && Object.hasOwn(slots, i.slot) && typeof i.name === 'string',
   );
-  const complimentary = builtins.filter((i) => i.included === true);
-  const holiday = complimentary.filter((i) => /^(cap(7|8|9|10)|back[56]|glasses4)$/.test(i.sku));
-  const items = [...complimentary, ...builtins.filter((i) => !i.included), ...catalog, ...basics];
+  const holiday = builtins.filter((i) => /^(cap(7|8|9|10)|back[56]|glasses4)$/.test(i.sku));
+  const items = [...builtins.filter((i) => !i.basic), ...catalog, ...builtins.filter((i) => i.basic)];
   const bySku = (sku) => items.find((i) => i.sku === sku);
-  const owned = (i) => basics.includes(i) || !!i.included || !!me?.owned?.includes(i.sku);
+  const owned = (i) => !!i.included || !!me?.owned?.includes(i.sku);
   const author = (i) => games.get(i.game)?.author || (creatorSku(i.sku) ? 'Creador del juego' : 'ROME');
-  const included = (i) => basics.includes(i) || !!i.included;
   const price = (i) =>
-    included(i)
-      ? 'Incluido'
+    i.included
+      ? 'Gratis'
       : owned(i)
         ? 'En inventario'
         : i.game
@@ -949,7 +943,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     return grid(
       options[key]
         .map((name, index) => {
-          if (key === 'hair' && index) return tile(bySku('hair' + index), false);
+          const pieza = bySku(key + index);
+          if (pieza && (key === 'hair' || !owned(pieza))) return tile(pieza, !owned(pieza));
           const i = { slot: key, index, basic: true };
           const active =
             index === v[key] &&
@@ -1066,7 +1061,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       'Tipo de venta',
       {
         all: 'Tipo de venta',
-        included: 'Incluidos',
+        included: 'Gratis para todos',
         store: 'En el mercado',
         game: 'En juegos',
         creator: 'De creadores',
@@ -1239,9 +1234,9 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
           (price === 'low' && i.price > 0 && i.price <= 10) ||
           (price === 'high' && i.price > 10)) &&
         (sale === 'all' ||
-          (sale === 'included' && included(i)) ||
+          (sale === 'included' && i.included) ||
           (sale === 'game' && i.game) ||
-          (sale === 'store' && !i.game && !included(i)) ||
+          (sale === 'store' && !i.game && !i.included) ||
           (sale === 'creator' && creatorSku(i.sku))) &&
         (state === 'all' ||
           (state === 'new' && !owned(i)) ||

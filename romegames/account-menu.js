@@ -1,6 +1,6 @@
 import { request } from './api.js?v=13';
-import { character } from './appearance.js?v=19';
-import { markedName } from './accounts.js?v=20';
+import { character } from './appearance.js?v=20';
+import { markedName } from './accounts.js?v=21';
 import { icon } from './icons.js?v=9';
 import { readAccounts, saveAccounts, remembered } from './sesion.js?v=1';
 

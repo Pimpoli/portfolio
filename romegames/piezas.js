@@ -1,6 +1,6 @@
 import * as T from './three-core.js?v=2';
 import { grain } from './hebras.js?v=1';
-import { wornPieces } from './zonas.js?v=11';
+import { wornPieces } from './zonas.js?v=12';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.
@@ -157,7 +157,13 @@ export function shape(part, side, rig, tucked, debajo) {
       }
     } else if (bone === 'Head') {
       const r = Math.hypot(v[k], v[k + 2]);
-      if (tucked && part.libre) {
+      if (tucked === 'diadema') {
+        // El pelo es más redondo que la cabeza
+        const y = v[k + 1] - 0.72,
+          f = y > 0 ? 1 - 0.1 * ((2 * v[k] * y) / (v[k] ** 2 + y ** 2)) ** 2 : 1;
+        v[k] *= f;
+        v[k + 1] = 0.72 + y * f;
+      } else if (tucked && part.libre) {
         v[k + 1] -= part.libre[0];
         v[k + 2] -= part.libre[1];
       } else if (tucked && v[k + 1] > 0.72) {

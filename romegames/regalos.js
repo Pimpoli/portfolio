@@ -1,9 +1,9 @@
-import { escapeHtml as esc, markedName } from './accounts.js?v=20';
-import { baseLook, character, equip, items } from './appearance.js?v=19';
-import { face } from './friends.js?v=25';
+import { escapeHtml as esc, markedName } from './accounts.js?v=21';
+import { baseLook, character, equip, items } from './appearance.js?v=20';
+import { face } from './friends.js?v=26';
 import { icon } from './icons.js?v=9';
-import { resaltar } from './texto.js?v=5';
-import { ajustarReloj, cuenta, fechaCorta, nombre, ventana } from './chat-comun.js?v=5';
+import { resaltar } from './texto.js?v=6';
+import { ajustarReloj, cuenta, fechaCorta, nombre, ventana } from './chat-comun.js?v=6';
 
 export const stars = (n) => `${n.toLocaleString('es-MX')} ${n === 1 ? 'Star' : 'Stars'}`;
 const pieza = (sku) => items.find((i) => i.sku === sku);

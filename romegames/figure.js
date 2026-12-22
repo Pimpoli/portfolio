@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=15';
-import { atelier, tint, hairstyle } from './atelier.js?v=7';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=16';
+import { atelier, tint, hairstyle } from './atelier.js?v=8';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=19';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=20';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=19';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=11';
+import { attachCreator, disposeItems } from './items.js?v=20';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=12';
 import { flatten, outline } from './plano.js?v=1';
-import { bulto, copete, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=11';
+import { bulto, copete, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=12';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -33,8 +33,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     return obj;
   };
   const player = group(scene),
-    headColor = '#201c37',
-    snow = '#f6f6ff';
+    headColor = '#201c37';
   const anchors = new Map();
   const anchor = (slot) => anchors.get(slot);
   let revision = 0,
@@ -563,29 +562,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       batches(locks, b.finish());
       exports.push([locks, head, 'head']);
     }
-    layer = 'hat';
-    if (hat === 1) {
-      const crown = group(head, 0, 1.13, 0);
-      cyl(crown, a, 0, 0, 0, 0.782, 0.161, 0.758);
-      for (let j = 0; j < 9; j++) {
-        const point = group(crown);
-        point.rotation.y = (j * 2 * Math.PI) / 9;
-        cut(
-          point,
-          a,
-          [
-            [-0.256, 0.045],
-            [0, j ? 0.381 : 0.454],
-            [0.256, 0.045],
-          ],
-          0,
-          0,
-          0.713,
-          0.042,
-        );
-        gem(point, j ? s : snow, 0, 0.086, 0.77, 0.072, 0.105);
-      }
-    }
     layer = 'cap';
     const capHost = head;
     // Varios gorros a la vez van uno encima de otro
@@ -602,8 +578,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         s = paint || cloth.shirt;
       apila(head, cap, j);
       if (cap >= 7 || j) exports.push([head, capHost, 'head']);
-      if (cap >= 11) art.headwear(head, cap, paint, v);
-      else if (cap >= 7) {
+      if (cap >= 7) {
         const b = builder();
         holidayHead(b, { ...v, cap });
         batches(head, b.finish(), paint);
@@ -676,6 +651,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     const tapa = v.custom?.cap ? 0 : encima.every((k) => k === 1) ? 0.3 * encima.length : 9;
     const limbs = { UpperArm: arms, LowerArm: block ? arms : lower, Hand: block ? arms : hands, UpperLeg: legs, LowerLeg: block ? legs : knees, Foot: block ? legs : feet };
     const largo = worn.some((sku) => sku.startsWith('jacket') && piece(sku)?.some((p) => p.hueso === 'LeftUpperLeg'));
+    // Lo que sube el pelo bajo una diadema
+    const alto = caps.includes(3) || caps.includes(14) ? Math.max(0, ...worn.filter((k) => k.startsWith('hair') && k !== 'hair9').map(copete)) : 0;
     for (const sku of worn) {
       const parts = piece(sku);
       if (!parts) continue;
@@ -695,6 +672,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         const tucked =
           slot === 'hair' ? closed && (cerrado ? 'gorro' : 'corona')
           : slot === 'back' ? bulky && (gorda ? 0.11 : 0.075)
+          : sku === 'cap14' ? alto > 1.3 && !part.libre && 'diadema'
           : largo && slot === 'pants' && bone === 'UpperLeg' ? 'abrigo'
           : sku === 'pants5' && bone === 'LowerTorso' && ([11, 12].includes(jacket) ? 'falda' : block && 'corta');
         const debajo = slot === 'hair' && [7, 16].includes(jacket) && bulto('jacket' + jacket);
@@ -714,9 +692,20 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
           if (slot === 'hair') node.userData = { tapa, extra: sku !== 'hair' + v.hair };
           if (slot === 'cap') apila(node, +sku.slice(3), caps.indexOf(+sku.slice(3)));
           if (sku === 'cap3') {
-            const crece = Math.min(1.24, Math.max(1, (Math.max(0, ...worn.filter((k) => k.startsWith('hair') && k !== 'hair9').map(copete)) - 0.6) / 0.75));
+            const crece = Math.min(1.24, Math.max(1, (alto - 0.6) / 0.75));
             node.scale.multiplyScalar(crece);
             node.position.y += 0.64 * (1 - crece);
+          }
+          if (sku === 'cap14') {
+            // La diadema se estira sobre el pelo y cada mariposa sube con ella
+            const sube = Math.min(1.8, Math.max(1, ((worn.includes('hair13') ? 1.6 : alto) - 0.66) / 0.6)),
+              abre = 1 + Math.min(0.34, (sube - 1) * 0.6),
+              baja = alto > 1.3 ? 0.91 : 1;
+            if (part.libre) node.position.add({ x: part.libre[0] * 0.42 * (abre * baja - 1), y: 0.08 * (sube - 1) + 0.52 * (sube * baja - 1), z: 0 });
+            else {
+              node.scale.multiply({ x: abre, y: sube, z: 1 + (abre - 1) * 0.6 });
+              node.position.y += 0.64 * (1 - sube);
+            }
           }
           if (sku === 'cap1') {
             const panel = group(node, 0, 1.25, 0.664);

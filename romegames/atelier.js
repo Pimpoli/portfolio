@@ -48,57 +48,6 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
         ),
       color,
     );
-  function headwear(node, index, main, v) {
-    if (index === 14) {
-      const c = main || '#eb4f92',
-        second = tint(c, 0.51);
-      const width = 0.694;
-      line(
-        node,
-        dark,
-        0,
-        0,
-        0.035,
-        [
-          [-width, 0.649],
-          [-width, 1.13],
-          [-0.346, 1.358],
-          [0.34, 1.358],
-          [width, 1.13],
-          [width, 0.649],
-        ],
-        0.048,
-      );
-      for (const i of signs) {
-        const wing = group(node, i * 0.508, 1.296, 0.029);
-        wing.rotation.z = i * -0.27;
-        cord(
-          wing,
-          gold,
-          [
-            [0, -0.05, 0],
-            [i * 0.034, 0.208, 0.027],
-            [i * 0.15, 0.389, 0.114],
-            [i * 0.227, 0.463, 0.14],
-          ],
-          0.023,
-        );
-        bead(wing, c, 0, -0.001, 0.021, 0.062);
-        bead(wing, c, i * 0.226, 0.468, 0.14, 0.093);
-        for (const dir of signs) {
-          const u = group(wing, i * 0.047, 0.27, 0.13);
-          u.rotation.z = i * (dir === 1 ? -0.49 : -1.93);
-          if (dir === -1) u.scale.setScalar(0.79);
-          orb(u, dark, 0, 0.15, 0, 0.132, 0.229, 0.044);
-          orb(u, dir < 0 ? second : c, 0, 0.158, 0.01, 0.11, 0.201, 0.049);
-          bead(u, ivory, 0.02, 0.256, 0.061, 0.044, 0.073, 0.015);
-          bead(u, gold, 0, 0.045, 0.06, 0.035);
-        }
-        gem(wing, mint, i * 0.039, 0.254, 0.193, 0.046, 0.111);
-        animate((p) => (wing.rotation.y = i * p.head * 1.8));
-      }
-    }
-  }
   function backpiece(node, main) {
     // Se mira desde atrás. La base es la misma para R6 y R15.
     node.rotation.y = Math.PI;
@@ -450,7 +399,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
       }
     }
   }
-  return { headwear, backpiece, front, companion, belt };
+  return { backpiece, front, companion, belt };
 }
 
 // Mechones de sección variable. Las raíces se recortan bajo los sombreros.

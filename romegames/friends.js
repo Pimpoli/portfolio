@@ -1,22 +1,20 @@
-import { markedName, escapeHtml } from './accounts.js?v=20';
+import { markedName, escapeHtml } from './accounts.js?v=21';
 import {
   character,
   creatorSku,
   equippedItem,
-  hairStyles,
-  faceNames,
   items,
   names,
   normalize,
-} from './appearance.js?v=19';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=18';
+} from './appearance.js?v=20';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=19';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { icon } from './icons.js?v=9';
 import { imageUrl } from './comunidad-comun.js?v=4';
 import { imagen, fondo } from './imagen.js?v=2';
-import { paintItems } from './items.js?v=19';
-import { proEnabled, inventoryPrice } from './pro.js?v=20';
-import { localLooks } from './local-looks.js?v=16';
+import { paintItems } from './items.js?v=20';
+import { proEnabled, inventoryPrice } from './pro.js?v=21';
+import { localLooks } from './local-looks.js?v=17';
 
 export function presenceKind(p) {
   if (!p) return '';
@@ -392,37 +390,23 @@ function outfit(look, catalog, esc) {
     extraWear: undefined,
     custom: undefined,
   };
-  const tile = (art, name, label = 'Incluido', href = '#avatar') =>
+  const tile = (art, name, label = 'Gratis', href = '#avatar') =>
     `<a class="profile-item" href="${href}"><span>${art}</span><b>${esc(name)}</b><small>${label}</small></a>`;
   const pieces = [...catalog, ...items]
-    .filter((i) => equippedItem(v, i))
+    .filter((i) => i.slot !== 'mark' && equippedItem(v, i))
     .map((i) =>
       tile(
         creatorSku(i.sku)
           ? `<canvas data-piece-sku="${i.sku}"></canvas>`
           : character({ ...bare, [i.slot]: i.index }, false, i.slot),
         i.name,
-        i.included ? 'Incluido' : i.game ? 'Premio de juego' : i.price ? icon('star') + i.price : 'Gratis',
+        i.game ? 'Premio de juego' : i.price ? icon('star') + i.price : 'Gratis',
         '#mercado/' + i.sku,
       ),
     );
-  if (v.hat)
-    pieces.push(
-      tile(
-        character({ ...bare, hat: v.hat }, v.hat !== 3, 'hat'),
-        ['', 'Corona', 'Cabello clásico', 'Báculo'][v.hat],
-      ),
-    );
-  const hair = [
-    v.hair,
-    ...(v.extraWear || []).filter((sku) => sku.startsWith('hair')).map((sku) => Number(sku.slice(4))),
-  ];
-  for (const index of hair)
-    if (index) pieces.push(tile(character({ ...bare, hair: index }, true, 'hair'), hairStyles[index]));
   if (!v.jacket && !v.custom?.jacket)
     pieces.push(tile(character(bare, false, 'jacket'), 'Camiseta · ' + names[v.suit]));
   if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), 'Pantalón · ' + names[v.legs]));
-  pieces.push(tile(character(bare, true, 'face'), faceNames[v.face]));
   pieces.push(tile(character(bare), 'Clásico R' + v.rig));
   const moves = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
   pieces.push(
@@ -927,7 +911,7 @@ export function wireProfile(root, toast, context) {
   if (gift)
     gift.onclick = async () => {
       more.open = false;
-      const { regalar } = await import('./regalos.js?v=5');
+      const { regalar } = await import('./regalos.js?v=6');
       void regalar(context.view.person, { api, get: context.get, refresh: context.refresh, alMandar: () => toast('Regalo enviado. Sale en su chat.') });
     };
   root.querySelector('[data-copy-profile]').onclick = async (e) => {

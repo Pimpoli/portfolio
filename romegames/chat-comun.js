@@ -1,5 +1,5 @@
-import { escapeHtml as esc } from './accounts.js?v=20';
-import { localDisplayName } from './friends.js?v=25';
+import { escapeHtml as esc } from './accounts.js?v=21';
+import { localDisplayName } from './friends.js?v=26';
 import { icon } from './icons.js?v=9';
 
 export const servidor = 'https://140-82-29-142.sslip.io/romegames-api/';

@@ -1,6 +1,6 @@
 import { request } from './api.js?v=13';
-import { escapeHtml, markedName } from './accounts.js?v=20';
-import { character } from './appearance.js?v=19';
+import { escapeHtml, markedName } from './accounts.js?v=21';
+import { character } from './appearance.js?v=20';
 import { icon } from './icons.js?v=9';
 import { qrSvg } from './qr.js?v=1';
 import { wantsRemember } from './sesion.js?v=1';

@@ -1,6 +1,6 @@
 // Cada pieza sale de una serie de secciones transversales. El visor y Godot
 // consumen los mismos vértices, colores y normales en el espacio local de la cabeza o el torso.
-import { hairColors } from './appearance.js?v=19';
+import { hairColors } from './appearance.js?v=20';
 
 const tau = 2 * Math.PI,
   gold = '#ffba36',

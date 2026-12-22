@@ -1,10 +1,10 @@
-import { escapeHtml as esc, markedName } from './accounts.js?v=20';
-import { face } from './friends.js?v=25';
+import { escapeHtml as esc, markedName } from './accounts.js?v=21';
+import { face } from './friends.js?v=26';
 import { icon } from './icons.js?v=9';
-import { ajustarReloj, esPersona, estado, fechaCorta, fechaDia, hora, nombre, sello } from './chat-comun.js?v=5';
-import { adjunto, hojaJuegos, olvidarUltimos, ponerCapturas, tarjetaJuego, verCaptura } from './chat-juegos.js?v=5';
-import { liso, mensaje } from './texto.js?v=5';
-import { abrirCaja, regalar, responderRegalo, tarjetaRegalo } from './regalos.js?v=5';
+import { ajustarReloj, esPersona, estado, fechaCorta, fechaDia, hora, nombre, sello } from './chat-comun.js?v=6';
+import { adjunto, hojaJuegos, olvidarUltimos, ponerCapturas, tarjetaJuego, verCaptura } from './chat-juegos.js?v=6';
+import { liso, mensaje } from './texto.js?v=6';
+import { abrirCaja, regalar, responderRegalo, tarjetaRegalo } from './regalos.js?v=6';
 
 const perfil = (p) => `#perfil/${p.userId || p.id}`;
 const plano = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/^@/, '');

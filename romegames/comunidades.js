@@ -1,8 +1,8 @@
-import { character, items, equip, baseLook } from './appearance.js?v=19';
-import { paintItems } from './items.js?v=19';
+import { character, items, equip, baseLook } from './appearance.js?v=20';
+import { paintItems } from './items.js?v=20';
 import { imagen } from './imagen.js?v=2';
-import { publicaciones } from './comunidad-publicaciones.js?v=8';
-import { resaltar } from './texto.js?v=5';
+import { publicaciones } from './comunidad-publicaciones.js?v=9';
+import { resaltar } from './texto.js?v=6';
 import { ajustes } from './comunidad-ajustes.js?v=4';
 import {
   symbols,
