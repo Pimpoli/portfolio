@@ -334,10 +334,10 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
           box(pad, dark, 0.039 * j, 0, 0.115, 0.022, j === 0 ? 0.132 : 0.072, 0.02, 0.009);
       }
     }
-    if ([7, 8, 11, 12].includes(v.jacket)) node.position.z = 0.05;
+    if ([7, 8, 11, 12, 13, 14, 15, 16].includes(v.jacket)) node.position.z = 0.05;
   }
   function front(node, index, main, v) {
-    node.position.z = v.jacket === 8 ? 0.204 : [7, 9, 11, 12].includes(v.jacket) ? 0.123 : 0.035;
+    node.position.z = [8, 15, 16].includes(v.jacket) ? 0.204 : [7, 9, 11, 12, 13, 14].includes(v.jacket) ? 0.123 : 0.035;
     if (index === 1) {
       const c = main || '#f0a848';
       cord(

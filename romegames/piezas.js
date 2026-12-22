@@ -1,6 +1,6 @@
 import * as T from './three-core.js?v=2';
 import { grain } from './hebras.js?v=1';
-import { wornPieces } from './zonas.js?v=7';
+import { wornPieces } from './zonas.js?v=8';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.
@@ -83,9 +83,34 @@ const bodies = {
     Foot: [0.5, -2, -1.717, 0.5],
   },
 };
+// Lo que sobresale una prenda por delante y por detrás, en casillas de 0,05: el pelo largo cae por encima
+const Lado = 45,
+  casilla = (x, y) => Math.max(0, Math.min(Lado - 1, Math.round((x + 1.1) / 0.05))) + Lado * Math.max(0, Math.min(Lado - 1, Math.round(y / 0.05)));
+const bultos = new Map();
+export function bulto(sku) {
+  const parts = piece(sku);
+  if (!parts || bultos.has(sku)) return bultos.get(sku);
+  let mapa = [new Float32Array(Lado * Lado), new Float32Array(Lado * Lado)];
+  for (const { hueso, v, i } of parts) {
+    if (hueso !== 'UpperTorso') continue;
+    for (let k = 0; k < i.length; k += 3)
+      for (let a = 0; a <= 8; a++)
+        for (let b = 0; b <= 8 - a; b++) {
+          const [x, y, z] = [0, 1, 2].map((c) => (v[i[k] * 3 + c] * a + v[i[k + 1] * 3 + c] * b + v[i[k + 2] * 3 + c] * (8 - a - b)) / 8);
+          const at = casilla(x, y),
+            m = mapa[z < 0 ? 0 : 1];
+          m[at] = Math.max(m[at], Math.abs(z));
+        }
+  }
+  // Los bordes se suavizan para que ningún mechón dé un salto
+  for (let paso = 0; paso < 6; paso++)
+    mapa = mapa.map((m) => m.map((h, k) => Math.max(h, ...[-1, 1, -Lado, Lado].map((d) => (m[k + d] || 0) - 0.05))));
+  bultos.set(sku, mapa);
+  return mapa;
+}
 // Pasa un trozo del cuerpo maestro al que toca. tucked aplasta el pelo bajo un gorro o los bolsillos bajo un abrigo largo.
 // La corona es abierta y deja ver la coronilla
-export function shape(part, side, rig, tucked) {
+export function shape(part, side, rig, tucked, debajo) {
   const v = part.v.slice(),
     n = Float32Array.from(part.n, (x) => x / 127),
     bone = part.hueso.replace(/^(Left|Right)/, '');
@@ -98,6 +123,15 @@ export function shape(part, side, rig, tucked) {
       if (tucked > 0) {
         v[k + 1] += Math.max(0, Math.min(1, (v[k + 1] - 1.9) / 0.15)) * tucked * 0.8;
         v[k + 2] += Math.max(-1, Math.min(1, v[k + 2] / 0.42)) * tucked;
+      } else if (tucked === 'corta') {
+        // En R6 la pierna no dobla: falda mas corta y con mas fondo abajo
+        const abajo = Math.max(0, Math.min(1, (0.1 - v[k + 1]) / 0.25));
+        v[k] *= 1 + 0.02 * abajo;
+        v[k + 1] = 0.39 - (0.39 - v[k + 1]) * 0.8;
+        v[k + 2] *= 1 + 0.11 * abajo;
+      } else if (tucked === 'falda') {
+        // Bajo un abrigo largo la falda no abre
+        for (const [c, m] of [[k, from[0]], [k + 2, from[3]]]) if (Math.abs(v[c]) > m) v[c] = Math.sign(v[c]) * (m + (Math.abs(v[c]) - m) * 0.25);
       } else if (tucked && Math.abs(v[k]) > 0.56) v[k] = Math.sign(v[k]) * (0.56 + (Math.abs(v[k]) - 0.56) * 0.32);
       v[k] *= to[0] / from[0];
       v[k + 1] = to[1] + ((v[k + 1] - from[1]) * (to[2] - to[1])) / (from[2] - from[1]);
@@ -123,6 +157,12 @@ export function shape(part, side, rig, tucked) {
         }
         // Dentro de la corona baja sin quedar todo en un mismo plano, que parpadea
         v[k + 1] = tucked === 'corona' ? Math.min(v[k + 1], 1.18 + (v[k + 1] - 1.18) * 0.38) : Math.min(v[k + 1], 1.225);
+      }
+      if (debajo && v[k + 1] < 0.7) {
+        const z = Math.abs(v[k + 2]),
+          hay = debajo[v[k + 2] < 0 ? 0 : 1][casilla(v[k], v[k + 1] + 2.042)],
+          sale = hay + 0.02 + (z - 0.4) * 0.7 - z;
+        if (hay && z > 0.4 && sale > 0) v[k + 2] += Math.sign(v[k + 2]) * sale * Math.min(1, (0.7 - v[k + 1]) / 0.35);
       }
     }
   }

@@ -1,4 +1,4 @@
-import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=7';
+import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=8';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -76,8 +76,14 @@ const wardrobePlus = [
   ['jacket', 10, 'Camiseta Marea 2D'],
   ['jacket', 11, 'Gabardina lunar 3D'],
   ['jacket', 12, 'Kimono Sakura 3D'],
+  ['jacket', 13, 'Motera en llamas 3D'],
+  ['jacket', 14, 'Cárdigan Fresa 3D'],
+  ['jacket', 15, 'Peto vaquero 3D'],
+  ['jacket', 16, 'Plumífero Glaciar 3D'],
   ['pants', 3, 'Deportivo retro 3D'],
   ['pants', 4, 'Vaqueros Sakura 2D'],
+  ['pants', 5, 'Falda plisada 3D'],
+  ['pants', 6, 'Cuero rockero 3D'],
   ['neck', 1, 'Bufanda de rayas'],
   ['neck', 2, 'Colgante solar'],
   ['neck', 3, 'Auriculares al cuello'],
@@ -137,8 +143,8 @@ const limits = {
   mark: 3,
   cap: 14,
   back: 9,
-  jacket: 12,
-  pants: 4,
+  jacket: 16,
+  pants: 6,
   neck: 3,
   shoulder: 4,
   front: 2,
@@ -281,8 +287,8 @@ export function fabrics(v) {
     pantalon,
     sleeves: zone && (zone.Mangas || zone.Camiseta || Object.values(zone)[0]),
     shirt: zone ? Object.values(zone)[0] : v.suit,
-    trousers: pantalon ? Object.values(pantalon)[0] : v.legs,
-    short: [5, 6, 8, 10].includes(v.jacket),
+    trousers: pantalon ? pantalon.Medias || Object.values(pantalon)[0] : v.legs,
+    short: [5, 6, 8, 10, 15].includes(v.jacket),
   };
 }
 // Las mismas coordenadas locales que usa la cabeza en el SDK de ROME.
@@ -619,6 +625,43 @@ export function character(avatar, crop = false, part = '') {
         blossom(135, 137, 1.1, zone.Flores) +
         blossom(141, 149, 0.7, zone.Flores) +
         blossom(80, 124, 0.8, zone.Flores)
+      );
+    if (jacket === 13)
+      return (
+        p('M94 109H126L110 138Z', zone.Interior) +
+        both(() => p('M0 177V168Q4 164 3 156Q10 163 10 170Q13 161 11 149Q20 158 20 170Q24 165 23 158Q29 164 29 171Q35 162 33 147Q41 156 41 168V177Z', zone.Llamas) +
+          p('M1 177Q2 170 5 168Q7 172 7 177ZM12 177Q12 166 15 163Q18 170 18 177ZM32 177Q32 164 36 160Q39 168 39 177Z', zone.Centro) +
+          p('M0 140L15 109H30L35 121 28 125 32 132 8 146Z', claro(s, 0.13)) + circle(29, 120, 1.5, zone.Metal) + circle(27, 131, 1.5, zone.Metal)) +
+        stroke('M112 143L120 158V176', zone.Metal, 2.4) +
+        r(69, 176, 82, 11, 2, claro(s, 0.1)) + r(113, 175, 13, 13, 2, zone.Metal) + r(116.5, 178.5, 6, 6, 1, s) +
+        [77, 87, 97, 140].map((x) => circle(x, 181.5, 1.7, zone.Metal)).join('')
+      );
+    if (jacket === 14)
+      return (
+        p('M92 109H128L110 164Z', zone.Blusa) +
+        both(() => stroke('M20 111L3 160V178', zone.Ribetes, 5) + stroke('M30 112l4 5-4 5 4 5-4 5 4 5', claro(s, 0.35), 2) +
+          p('M1 111Q2 125 14 125Q25 121 21 107H2Z', zone.Blusa) + p('M0 119L10 113V126Z', zone.Fresas) +
+          r(12, 150, 22, 19, 3, claro(s, 0.18)) + r(11, 148.5, 24, 4, 1.5, zone.Ribetes) +
+          p('M17 157Q23 153 29 157Q29 163 23 167Q17 163 17 157Z', zone.Fresas) + p('M18 157L23 152 28 157 23 158Z', zone.Hojas)) +
+        circle(110, 119.5, 2.6, zone.Fresas) + circle(113, 164, 2, zone.Fresas) + circle(113, 172, 2, zone.Fresas) +
+        r(69, 178, 82, 12, 3, zone.Ribetes)
+      );
+    if (jacket === 15)
+      return (
+        r(69, 109, 82, 52, 2, zone.Camiseta) + repeat(5, (j) => r(69, 113 + j * 10, 82, 5, 0, zone.Rayas)) + r(92, 105, 36, 5, 2.5, zone.Rayas) +
+        p('M92 130H128L133 159H87Z', s) + stroke('M94 132.5H126L130.5 159M94 132.5L89.5 159', zone.Costuras, 1) +
+        r(98, 139, 24, 17, 3, claro(s, 0.12)) + p('M110 153L103 146Q104 141 110 144.5Q116 141 117 146Z', zone.Rayas) +
+        both(() => r(11, 109, 8, 24, 1, claro(s, 0.08)) + r(9.5, 127, 11, 8, 2, zone.Hebillas) + circle(35, 164, 1.6, zone.Hebillas)) +
+        r(69, 159, 82, 31, 2, s) + stroke('M70 161H150M70 173H150M70 179H150', zone.Costuras, 1)
+      );
+    if (jacket === 16)
+      return (
+        repeat(4, (j) => r(68, 134 + j * 11.5, 84, 12.5, 6, j % 2 ? claro(s, 0.14) : s)) +
+        r(68, 107, 84, 14, 6, zone['Canesú']) + r(68, 119, 84, 14, 6, claro(zone['Canesú'], 0.08)) + r(69, 132.5, 82, 2, 0, zone.Cremallera) +
+        r(86, 100, 48, 10, 5, claro(zone['Canesú'], 0.14)) + r(69, 179, 82, 11, 3, zone['Canesú']) +
+        r(106.5, 105, 7, 74, 1, zone['Canesú']) + r(109, 105, 2, 74, 0, zone.Cremallera) + r(107.5, 114, 5, 8, 1, zone.Cremallera) +
+        both(() => stroke('M17 156L25 171', zone['Canesú'], 5) + stroke('M17 156L25 171', zone.Cremallera, 1.6)) +
+        circle(133, 122, 7, zone.Cremallera) + circle(133, 122, 6, zone.Parche) + p('M128 125L132 118 134 121 135 120 138 125Z', zone['Canesú'])
       );
     return '';
   }
@@ -985,7 +1028,7 @@ export function character(avatar, crop = false, part = '') {
   ][jacket >= 5 ? 3 : mark];
   // Miniaturas y respaldo accesible si el navegador no puede crear un contexto WebGL.
   // El borde de cada manga
-  const cuff = zone && { 1: zone['Elásticos'], 2: zone.Filos, 3: zone.Camisa, 4: zone.Paneles, 5: zone.Filos, 6: zone.Cuadros, 7: zone.Ribetes, 9: zone.Franja, 10: zone.Olas, 11: zone.Vivos, 12: zone.Ribetes }[jacket];
+  const cuff = zone && { 1: zone['Elásticos'], 2: zone.Filos, 3: zone.Camisa, 4: zone.Paneles, 5: zone.Filos, 6: zone.Cuadros, 7: zone.Ribetes, 9: zone.Franja, 10: zone.Olas, 11: zone.Vivos, 12: zone.Ribetes, 13: zone.Llamas, 14: zone.Ribetes, 15: zone.Rayas, 16: zone['Canesú'] }[jacket];
   const legTrim =
     pants === 3
       ? r(30, 190, 6, 63, 0, pantalon.Franja) + r(28, 190, 1.8, 63, 0, pantalon.Filos) + r(36.2, 190, 1.8, 63, 0, pantalon.Filos) +
@@ -1002,7 +1045,16 @@ export function character(avatar, crop = false, part = '') {
               r(33, 200, 11, 18, 2, pantalon.Bolsillos) +
               r(32, 198, 13, 8, 2, claro(pantalon.Bolsillos, 0.14)) +
               r(37, 203, 4, 6, 1, pantalon.Hebillas)
-            : '';
+            : pants === 5
+              ? p('M-1 186H41L50 216H-1Z', pantalon.Falda) +
+                repeat(5, (j) => stroke(`M${3 + j * 8.6} 188L${3 + j * 10.6} 215`, pantalon.Cuadros, 2.6) + stroke(`M${5 + j * 8.6} 188L${5.4 + j * 10.6} 215`, pantalon['Líneas'], 0.8)) +
+                r(-1, 203, 48, 4, 0, pantalon.Cuadros) + r(-1, 204.4, 48, 1.2, 0, pantalon['Líneas']) +
+                r(-2, 236, 43, 24, 5, pantalon.Calentadores) + r(-2, 239, 43, 3, 1, pantalon.Falda) + stroke('M0 246H39M0 253H39', '#00000022', 1.4)
+              : pants === 6
+                ? r(7, 214, 24, 25, 3, pantalon.Rodilleras) + repeat(4, (j) => r(9, 217 + j * 5.5, 20, 2.4, 1, claro(pantalon.Rodilleras, 0.2))) +
+                  stroke('M8 196L16 203', pantalon.Metal, 1.8) + stroke('M12 192Q30 212 42 196', pantalon.Metal, 2) +
+                  repeat(2, (j) => r(-1, 243 + j * 7, 41, 4, 1, pantalon.Correas) + r(25, 241.5 + j * 7, 8, 7, 1, pantalon.Metal))
+                : '';
   const legs = both(
         (i) =>
           `<g data-leg="${i}">${

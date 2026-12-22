@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=11';
-import { atelier, tint, hairstyle } from './atelier.js?v=5';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=12';
+import { atelier, tint, hairstyle } from './atelier.js?v=6';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=15';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=16';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=14';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=7';
+import { attachCreator, disposeItems } from './items.js?v=15';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=8';
 import { flatten, outline } from './plano.js?v=1';
-import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=7';
+import { bulto, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=8';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -686,7 +686,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     }
     layer = 'back';
     // La ropa de Blender tiene grosor: lo que va encima se separa del cuerpo
-    const bulky = made('jacket') ? 0.055 : 0;
+    const bulky = made('jacket') ? 0.055 : 0,
+      gorda = [11, 12, 16].includes(jacket);
     {
       const paint = dye('back');
       if (back === 8) {
@@ -731,7 +732,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       const mount = group(parent);
       if (slot === 'waist') {
         mount.scale.copy(outfit.scale);
-        if (bulky) mount.scale.multiply({ x: jacket >= 11 ? 1.09 : 1.07, y: 1, z: jacket >= 11 ? 1.23 : 1.16 });
+        if (bulky) mount.scale.multiply({ x: gorda ? 1.09 : 1.07, y: 1, z: gorda ? 1.23 : 1.16 });
       }
       if (slot === 'neck' && v.neck === 2) mount.position.z = bulky;
       draw(mount, v[slot], dye(slot), v);
@@ -764,12 +765,17 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
           : bone === 'Hombro' ? [[spine, 1]]
           : part.hueso.startsWith('Left') && !parts.some((p) => p.hueso === 'Right' + bone) ? [[limbs[bone][1], 1], [limbs[bone][0], -1]]
           : [[limbs[bone][part.hueso.startsWith('Left') ? 1 : 0], 1]];
-        const tucked = slot === 'hair' ? closed && (cerrado ? 'gorro' : 'corona') : slot === 'back' ? bulky && (jacket >= 11 ? 0.11 : 0.075) : bone === 'Head' ? false : largo && slot === 'pants' && bone === 'UpperLeg' && 'abrigo';
+        const tucked =
+          slot === 'hair' ? closed && (cerrado ? 'gorro' : 'corona')
+          : slot === 'back' ? bulky && (gorda ? 0.11 : 0.075)
+          : largo && slot === 'pants' && bone === 'UpperLeg' ? 'abrigo'
+          : sku === 'pants5' && bone === 'LowerTorso' && ([11, 12].includes(jacket) ? 'falda' : block && 'corta');
+        const debajo = slot === 'hair' && [7, 16].includes(jacket) && bulto('jacket' + jacket);
         for (const [host, side] of hosts) {
           const node = group(host);
-          const key = ['pz', sku, j, skeleton, side, tucked].join(':');
+          const key = ['pz', debajo && jacket, sku, j, skeleton, side, tucked].join(':');
           if (!meshes.has(key + ':0'))
-            shape(part, side, skeleton, tucked).forEach((g, z) => meshes.set(key + ':' + z, g));
+            shape(part, side, skeleton, tucked, debajo).forEach((g, z) => meshes.set(key + ':' + z, g));
           part.zonas.forEach(([name, color], z) => shaded(node, key + ':' + z, paint[name] || color, part.h && name === 'Puntas' && paint.Pelo));
           if (bone === 'Hombro') {
             const [x, y, z, scale] = perch[skeleton];
@@ -785,6 +791,13 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
             mark(panel, paint.Emblema, m % 3, 0, 0, 0, 0.56);
           }
           if (sku === 'back2') dust = node;
+          if (sku === 'pants5' && bone === 'LowerTorso') {
+            // La falda se queda entre la cadera y las piernas
+            motion.push((pose) => {
+              node.position.x = -0.5 * pose.side;
+              node.rotation.y = (block ? -0.2 : 0.3) * pose.turn;
+            });
+          }
           if (bone === 'Head') exports.push([node, head, 'head']);
           else if (['UpperTorso', 'LowerTorso', 'Hombro'].includes(bone)) exports.push([node, outfit, 'back']);
         }

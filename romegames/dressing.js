@@ -1,5 +1,5 @@
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=10';
-import { sinTinte, pasaColores } from './zonas.js?v=7';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=11';
+import { sinTinte, pasaColores } from './zonas.js?v=8';
 import {
   baseLook,
   faceNames,
@@ -20,12 +20,12 @@ import {
   hairStyles,
   skins,
   equip,
-} from './appearance.js?v=15';
+} from './appearance.js?v=16';
 import { pose, mixPose } from './motion.js?v=4';
-import { paintItems } from './items.js?v=14';
+import { paintItems } from './items.js?v=15';
 import { icon } from './icons.js?v=8';
-import { localLooks, stages } from './local-looks.js?v=12';
-import { avatarEditor } from './avatar-save.js?v=11';
+import { localLooks, stages } from './local-looks.js?v=13';
+import { avatarEditor } from './avatar-save.js?v=12';
 import { imagen } from './imagen.js?v=2';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
@@ -187,7 +187,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=16');
+      const { figure } = await import('./figure.js?v=17');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,
@@ -1270,11 +1270,11 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (cat === 'classicLegs') return ['pants1', 'pants4'].includes(i.sku);
     if (cat === 'shirts')
       return (
-        ['jacket1', 'jacket2', 'jacket3', 'jacket4'].includes(i.sku) ||
+        ['jacket1', 'jacket2', 'jacket3', 'jacket4', 'jacket15'].includes(i.sku) ||
         (creatorSku(i.sku) && i.slot === 'jacket')
       );
-    if (cat === 'sweaters') return i.sku === 'jacket7';
-    if (cat === 'coats') return ['jacket8', 'jacket9', 'jacket11', 'jacket12'].includes(i.sku);
+    if (cat === 'sweaters') return ['jacket7', 'jacket14'].includes(i.sku);
+    if (cat === 'coats') return ['jacket8', 'jacket9', 'jacket11', 'jacket12', 'jacket13', 'jacket16'].includes(i.sku);
     if (cat === 'torso' || cat === 'arms') return i.slot === 'jacket';
     if (cat === 'lower') return i.slot === 'pants';
     if (cat === 'holiday') return holiday.includes(i);
@@ -1282,7 +1282,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (cat === 'classic') return ['jacket5', 'jacket6', 'jacket10', 'pants1', 'pants4'].includes(i.sku);
     if (cat === 'layers')
       return (
-        ['jacket7', 'jacket8', 'jacket9', 'jacket11', 'jacket12', 'pants3', 'pants2'].includes(i.sku) ||
+        ['jacket7', 'jacket8', 'jacket9', 'jacket11', 'jacket12', 'jacket13', 'jacket14', 'jacket15', 'jacket16', 'pants3', 'pants2', 'pants5', 'pants6'].includes(i.sku) ||
         (creatorSku(i.sku) && i.slot === 'jacket')
       );
     return cat === 'all' || cat === 'recent' || cat === i.slot;
