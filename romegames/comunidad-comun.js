@@ -1,4 +1,4 @@
-import { region, tr } from './idioma.js?v=1';
+import { region, tr, trApi } from './idioma.js?v=1';
 import { uploadClub } from './api.js?v=13';
 import { paraSubir } from './imagen.js?v=2';
 
@@ -83,6 +83,8 @@ export const adminPages = [
 export const revenuePages = ['ingresos', 'ventas', 'fondos'];
 export const plain = (value) => String(value || '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/^@/, '');
 export const active = (condition) => (condition ? 'aria-current="page"' : '');
+// Solo la comunidad oficial tiene su texto en los dos idiomas
+export const sobre = (c) => (c.verified ? trApi(c.about) : c.about);
 export const count = (c, cap = false) => `${Number(c.members || 0).toLocaleString(region)} ${c.members === 1 ? (cap ? tr`Miembro` : tr`miembro`) : cap ? tr`Miembros` : tr`miembros`}`;
 // Las de antes vienen dentro, en base64. Las nuevas son una direccion
 export const imageUrl = (data) => (/^https:/.test(data) ? data : `data:image/webp;base64,${data}`);
@@ -168,5 +170,20 @@ export function saveLocalPolicy(clubId, patch) {
     return next;
   } catch {
     return patch;
+  }
+}
+
+const opened = new Set();
+export async function openCommunity(api, id, key) {
+  if (adminPages.includes(key) || opened.has(id)) return api('club', { id });
+  opened.add(id);
+  try {
+    const club = await api('club', { id, visit: true });
+    opened.add(club.id);
+    if (club.clubId) opened.add(String(club.clubId));
+    return club;
+  } catch (error) {
+    opened.delete(id);
+    throw error;
   }
 }

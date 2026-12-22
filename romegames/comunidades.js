@@ -1,4 +1,4 @@
-import { region, tr, trApi } from './idioma.js?v=1';
+import { region, tr } from './idioma.js?v=1';
 import { character, items, equip, baseLook, tinta, deTinta, legible } from './appearance.js?v=23';
 import { paintItems } from './items.js?v=23';
 import { imagen } from './imagen.js?v=2';
@@ -16,6 +16,7 @@ import {
   revenuePages,
   plain,
   active,
+  sobre,
   count,
   imageUrl,
   detectPlatform,
@@ -25,31 +26,15 @@ import {
   vista,
   localPolicy,
   saveLocalPolicy,
+  openCommunity,
 } from './comunidad-comun.js?v=5';
 import { abrirRueda } from './rueda.js?v=2';
 
 // Al cambiar de pestaña en la misma comunidad se usa lo que ya esta cargado
 let salto = null;
 
-// Solo la comunidad oficial tiene su texto en los dos idiomas
-const sobre = (c) => (c.verified ? trApi(c.about) : c.about);
 const calendario =
   '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.500h14q1.500 0 1.500 1.500v13q0 1.500-1.500 1.500H5q-1.500 0-1.500-1.500V6q0-1.500 1.500-1.500ZM8 2.500v4m8-4v4M3.500 9.500h17m-8.500 2 1 2.100 2.300.300-1.700 1.600.400 2.300-2-1.100-2 1.100.400-2.300-1.700-1.600 2.300-.300Z"/></svg>';
-
-const opened = new Set();
-async function openCommunity(api, id, key) {
-  if (adminPages.includes(key) || opened.has(id)) return api('club', { id });
-  opened.add(id);
-  try {
-    const club = await api('club', { id, visit: true });
-    opened.add(club.id);
-    if (club.clubId) opened.add(String(club.clubId));
-    return club;
-  } catch (error) {
-    opened.delete(id);
-    throw error;
-  }
-}
 
 export async function communityPage({
   page,
