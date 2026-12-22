@@ -1,5 +1,5 @@
 import { sceneLabels } from './escenas.js?v=3';
-import { normalize } from './appearance.js?v=14';
+import { normalize } from './appearance.js?v=15';
 
 export const stages = [
   'Estudio ROME',

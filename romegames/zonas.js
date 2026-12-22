@@ -14,6 +14,11 @@ export const zonas = {
   hair11: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
   hair12: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Goma', '#e04b83'], ['Puntas', 'punta']],
   hair13: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gorro', '#3d63c9'], ['Doblez', '#f2ead9'], ['Puntas', 'punta']],
+  hair14: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gorra', '#2f3763'], ['Visera', '#ff8a3c'], ['Puntas', 'punta']],
+  hair15: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gorro', '#f3e4cc'], ['Detalles', '#c07f4f'], ['Puntas', 'punta']],
+  hair16: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Sombrero', '#5f9e86'], ['Cinta', '#fff0cf'], ['Puntas', 'punta']],
+  hair17: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Visera', '#f04f86'], ['Detalles', '#ffffff'], ['Puntas', 'punta']],
+  hair18: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Boina', '#e8a93a'], ['Lazo', '#33406e'], ['Puntas', 'punta']],
   jacket1: [['Cuerpo', 'suit'], ['Mangas', 'accent'], ['Elásticos', '#f5f4ff'], ['Rayas', 'accent']],
   jacket2: [['Cuerpo', 'suit'], ['Banda', 'accent'], ['Filos', '#f5f6ff']],
   jacket3: [['Traje', 'suit'], ['Solapas', 'hondo'], ['Camisa', '#f5f6ff'], ['Corbata', 'accent']],
@@ -47,7 +52,7 @@ export const zonas = {
   shoulder4: [['Cuerpo', '#ffb3c7'], ['Branquias', '#f0588a'], ['Barriga', '#fff1ea']],
 };
 // Pelos que ya traen gorro, con el peinado que queda al ponerse otro
-export const conGorro = { 13: 1 };
+export const conGorro = { 13: 1, 14: 1, 15: 3, 16: 10, 17: 12, 18: 8 };
 export const zoneKey = (sku, n) => (n > 1 ? sku + ':' + n : sku);
 
 export function claro(hex, n) {

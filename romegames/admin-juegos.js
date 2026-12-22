@@ -1,4 +1,4 @@
-import { esc, icon, chip, boton, ventana, motivo, fecha } from './admin-comun.js?v=9';
+import { esc, icon, chip, boton, ventana, motivo, fecha } from './admin-comun.js?v=10';
 
 const Modos = { public: ['Público', 'bien'], invite: ['Por invitación', ''], private: ['Privado', ''], suspended: ['Oculto', 'mal'] };
 
