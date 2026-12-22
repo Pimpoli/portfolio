@@ -2,6 +2,7 @@ import { character, items, equip, baseLook } from './appearance.js?v=15';
 import { paintItems } from './items.js?v=15';
 import { imagen } from './imagen.js?v=2';
 import { publicaciones } from './comunidad-publicaciones.js?v=4';
+import { resaltar } from './texto.js?v=1';
 import { ajustes } from './comunidad-ajustes.js?v=4';
 import {
   symbols,
@@ -352,7 +353,7 @@ export async function communityPage({
       ${
         upcoming
           .map(
-            (e) => `<article class="cg-post cg-pinned"><small>${when(e.stamp)}</small><h3>${esc(e.title)}</h3><p>${esc(e.body)}</p><div class="cg-line">${person(e.person)}
+            (e) => `<article class="cg-post cg-pinned"><small>${when(e.stamp)}</small><h3>${esc(e.title)}</h3><p>${resaltar(e.body)}</p><div class="cg-line">${person(e.person)}
       ${manage || me?.id === e.person.id ? action('cancelClubEvent', 'Cancelar evento', e.id) : ''}</div></article>`,
           )
           .join('') ||

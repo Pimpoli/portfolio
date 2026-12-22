@@ -3,6 +3,7 @@ import { face } from './friends.js?v=21';
 import { icon } from './icons.js?v=9';
 import { ajustarReloj, esPersona, estado, fechaCorta, fechaDia, hora, nombre, sello } from './chat-comun.js?v=1';
 import { adjunto, hojaJuegos, olvidarUltimos, ponerCapturas, tarjetaJuego, verCaptura } from './chat-juegos.js?v=1';
+import { liso, mensaje } from './texto.js?v=1';
 import { abrirCaja, regalar, responderRegalo, tarjetaRegalo } from './regalos.js?v=1';
 
 const perfil = (p) => `#perfil/${p.userId || p.id}`;
@@ -22,7 +23,7 @@ function resumen(p, games) {
   if (!m) return 'Dile hola';
   const juego = games.find((g) => g.id === m.game)?.title || 'un juego';
   if (m.gift) return m.mine ? 'Mandaste un regalo' : 'Te mandó un regalo';
-  const texto = m.body || (m.shot ? 'Captura de ' + juego : 'Compartió ' + juego);
+  const texto = liso(m.body) || (m.shot ? 'Captura de ' + juego : 'Compartió ' + juego);
   return (m.mine ? 'Tú: ' : '') + texto;
 }
 
@@ -82,7 +83,7 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
     <form class="ch-escribir" hidden><div class="ch-adjunto" hidden></div>
       <div class="ch-teclas"><button type="button" class="ch-boton" data-abrir="juegos" aria-label="Compartir un juego" title="Compartir un juego">${icon('game')}</button>
       <button type="button" class="ch-boton" data-abrir="regalo" aria-label="Mandar un regalo" title="Mandar un regalo">${icon('gift')}</button>
-      <div class="ch-caja"><textarea name="body" rows="1" maxlength="400" placeholder="Enviar un mensaje" aria-label="Mensaje" enterkeyhint="send"></textarea><button class="ch-enviar" aria-label="Enviar" disabled>${icon('send')}</button></div></div>
+      <div class="ch-caja"><textarea name="body" rows="1" maxlength="400" data-resaltar placeholder="Enviar un mensaje" aria-label="Mensaje" enterkeyhint="send"></textarea><button class="ch-enviar" aria-label="Enviar" disabled>${icon('send')}</button></div></div>
       <small class="ch-politica">Duran 30 días. No des tus datos. <button type="button" data-act="privacy">Quién puede leerlos</button></small></form>`;
   const $ = (s) => el.querySelector(s);
   const registro = $('.ch-registro'),
@@ -147,7 +148,7 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
     return (
       (m.gift ? tarjetaRegalo(m.gift, persona(), m.mine) : '') +
       (m.game ? tarjetaJuego(g, m.shot) : '') +
-      (m.body ? `<div class="ch-globo">${esc(m.body)}</div>` : '')
+      (m.body ? `<div class="ch-globo">${mensaje(m.body)}</div>` : '')
     );
   }
   function trozos() {

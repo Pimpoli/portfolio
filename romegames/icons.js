@@ -3,6 +3,7 @@ const paths = {
   resetView: 'M3 4v6h6M4 9a8.5 8.5 0 1 1 0 7',
   orbit: 'M9 7C1 8-1 14 9 16m-3-4 3 4-4 2M14 7c10 1 11 8 0 9M12 2v4m0 12v4',
   message: 'M3 8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H9l-6 3Zm5 3h.2m3.7 0h.2m3.7 0h.2',
+  eye: 'M2 12q4-7 10-7t10 7q-4 7-10 7T2 12ZM12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6',
   send: 'M3 3l18 9-18 9 3-9Zm3 9h14',
   store: 'M3 9l2-6h14l2 6q0 6-6 2-3 0-6 0-6 4-6-2Zm2 4v8h14v-8m-9 8v5h4v-5',
   inventory: 'M3 8l3-4h12l3 4v12H3ZM3 8h18M10 12h4',

@@ -1,5 +1,6 @@
 import { emojiList, imageUrl, plain } from './comunidad-comun.js?v=4';
 import { imagen } from './imagen.js?v=2';
+import { resaltar } from './texto.js?v=1';
 
 const caraMas =
   '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 3.2A9 9 0 1 0 20.8 10.5M18.5 2v7M15 5.5h7M8 14.5q4 4 8 0M9 9.5h.1M14.6 9.5h.1"/></svg>';
@@ -25,14 +26,8 @@ function hace(stamp) {
 }
 
 // La API guarda el texto en una sola linea, por eso las listas se sacan de sus marcas
-function conFormato(texto, esc) {
-  const estilo = (t) =>
-    esc(t.trim())
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-      .replace(/__([^_]+)__/g, '<u>$1</u>')
-      .replace(/~~([^~]+)~~/g, '<s>$1</s>')
-      .replace(/(^|[\s(>])_([^_]+)_(?=$|[\s.,;:!?)<])/g, '$1<i>$2</i>');
+function conFormato(texto) {
+  const estilo = (t) => resaltar(t.trim());
 
   let siguiente = 1;
   const marcado = String(texto || '')
@@ -159,7 +154,7 @@ export function publicaciones({
         ${manage || post.person.id === me?.id ? btn('erasePost', 'Borrar publicación', post.id) : ''}${report('post', post.id)}</div></details></div>
       ${foto && `<div class="cg-post-media">${foto}</div>`}
       ${titulo}
-      <div class="cg-post-text">${conFormato(post.body, esc)}</div>
+      <div class="cg-post-text">${conFormato(post.body)}</div>
       <div class="cg-response">${reacciones(post)}
         ${modo === 'fila' ? `<a class="cg-reply-link" href="${enlace(post)}">${responder}${c.canPost ? 'Responder' : 'Respuestas'}${respuestas ? ` (${respuestas})` : ''}</a>` : ''}
       </div>
@@ -175,7 +170,7 @@ export function publicaciones({
       ${
         c.canPost
           ? `<form data-cform="forumPost" class="cg-comment-form"><input type="hidden" name="target" value="${post.id}">
-              <textarea name="body" rows="1" maxlength="440" required aria-label="Escribe un comentario" placeholder="Escribe un comentario" data-comment></textarea>
+              <textarea name="body" rows="1" maxlength="440" required aria-label="Escribe un comentario" placeholder="Escribe un comentario" data-comment data-resaltar></textarea>
               <button class="btn primary" disabled>Publicar</button></form>`
           : ''
       }

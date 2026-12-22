@@ -2,6 +2,7 @@ import { escapeHtml as esc, markedName } from './accounts.js?v=16';
 import { baseLook, character, equip, items } from './appearance.js?v=15';
 import { face } from './friends.js?v=21';
 import { icon } from './icons.js?v=9';
+import { resaltar } from './texto.js?v=1';
 import { ajustarReloj, cuenta, fechaCorta, nombre, ventana } from './chat-comun.js?v=1';
 
 export const stars = (n) => `${n.toLocaleString('es-MX')} ${n === 1 ? 'Star' : 'Stars'}`;
@@ -42,7 +43,7 @@ function premio(g) {
 
 export function tarjetaRegalo(g, p, mia) {
   const quien = p ? markedName(nombre(p), p) : 'Alguien';
-  const nota = g.note ? `<p class="rg-nota">${esc(g.note)}</p>` : '';
+  const nota = g.note ? `<p class="rg-nota">${resaltar(g.note)}</p>` : '';
   const boton = (op, texto, clase = '') => `<button type="button" class="btn ${clase}" data-regalo="${op}" data-id="${g.id}">${texto}</button>`;
   const cierre = (dibujo, texto, clase = '') => `<p class="rg-estado ${clase}">${icon(dibujo)}<span>${texto}</span></p>`;
   let dentro;

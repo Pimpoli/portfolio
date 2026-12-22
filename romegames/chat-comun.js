@@ -35,7 +35,8 @@ let desfase = 0;
 export const ajustarReloj = (t) => Number.isFinite(t) && (desfase = t - Date.now() / 1000);
 export function quedan(fin) {
   const s = Math.max(0, fin - Date.now() / 1000 - desfase);
-  if (s >= 7200) return Math.floor(s / 3600) + ' horas';
+  // Recien mandado tiene que decir 48 y no 47
+  if (s >= 7200) return Math.round(s / 3600) + ' horas';
   if (s >= 3600) return '1 hora';
   if (s >= 120) return Math.floor(s / 60) + ' minutos';
   return s >= 60 ? '1 minuto' : 'menos de un minuto';
