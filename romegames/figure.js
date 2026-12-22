@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=16';
 import { atelier, tint, hairstyle } from './atelier.js?v=8';
 import * as T from './three-core.js?v=2';
@@ -416,7 +417,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     if (!forced && wornPieces(v).some((sku) => !piece(sku))) {
       ready = fetchPieces(v)
         .catch(() => {
-          if (build === revision) notify('Una pieza no se pudo cargar. Comprueba tu conexión.');
+          if (build === revision) notify(tr`Una pieza no se pudo cargar. Comprueba tu conexión.`);
         })
         .then(() => {
           if (build !== revision) return;
@@ -768,7 +769,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         })
         .catch(() => {
           if (build === revision)
-            notify('Una prenda del creador no se pudo mostrar. Tu inventario sigue intacto.');
+            notify(tr`Una prenda del creador no se pudo mostrar. Tu inventario sigue intacto.`);
         });
     }
   }

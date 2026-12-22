@@ -1,18 +1,19 @@
+import { tr } from './idioma.js?v=1';
 export const sceneLabels = {
-  rome: 'Órbita',
-  marea: 'Marea',
-  noche: 'Noche',
-  ambar: 'Atardecer',
-  bosque: 'Bosque',
-  galaxia: 'Galaxia',
-  neon: 'Ciudad neón',
-  dunas: 'Dunas',
-  coral: 'Arrecife',
-  cerezos: 'Cerezos',
-  polar: 'Luz polar',
-  pradera: 'Pradera',
-  volcan: 'Caldera',
-  puerto: 'El faro',
+  rome: tr`Órbita`,
+  marea: tr`Marea`,
+  noche: tr`Noche`,
+  ambar: tr`Atardecer`,
+  bosque: tr`Bosque`,
+  galaxia: tr`Galaxia`,
+  neon: tr`Ciudad neón`,
+  dunas: tr`Dunas`,
+  coral: tr`Arrecife`,
+  cerezos: tr`Cerezos`,
+  polar: tr`Luz polar`,
+  pradera: tr`Pradera`,
+  volcan: tr`Caldera`,
+  puerto: tr`El faro`,
 };
 
 // Fondos rasterizados al publicarse. El orden de sceneLabels también identifica

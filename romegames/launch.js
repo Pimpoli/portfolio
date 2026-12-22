@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 import { escapeHtml as esc } from './accounts.js?v=21';
 import { appleTouch, chooseMode, modes, validMode, graphicsHistory } from './graphics.js?v=2';
 import { request } from './api.js?v=13';
@@ -98,11 +99,11 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
   const overlay = document.createElement('div');
   overlay.className = 'boot';
   overlay.innerHTML = `<div class="boot-body">${imagen(game.icon, { ancho: '112px' })}<h2>${esc(game.title)}</h2>
-    <p role="status"></p><small data-boot="api" hidden></small><progress aria-label="Carga del juego" max="100"></progress><small></small>
-    <div class="boot-buttons" hidden><button class="btn primary" data-boot="retry">Reintentar</button>
-    <button class="btn" data-boot="safe">Usar WebGL 2</button><a class="btn" href="#juego/${game.gameId || game.id}">Salir</a></div>
+    <p role="status"></p><small data-boot="api" hidden></small><progress aria-label="${tr`Carga del juego`}" max="100"></progress><small></small>
+    <div class="boot-buttons" hidden><button class="btn primary" data-boot="retry">${tr`Reintentar`}</button>
+    <button class="btn" data-boot="safe">${tr`Usar WebGL 2`}</button><a class="btn" href="#juego/${game.gameId || game.id}">${tr`Salir`}</a></div>
     <div class="boot-choice" hidden><button class="btn primary" data-boot="cloud"></button>
-    <button class="btn" data-boot="device"></button><a class="btn" href="#juego/${game.gameId || game.id}">Salir</a></div></div>`;
+    <button class="btn" data-boot="device"></button><a class="btn" href="#juego/${game.gameId || game.id}">${tr`Salir`}</a></div></div>`;
   frame.after(overlay);
   const $ = (s) => overlay.querySelector(s),
     title = $('p'),
@@ -163,7 +164,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     location.hash = restartWithGL ? '#jugar/' + (game.gameId || game.id) + '/webgl2' : '#juego/' + (game.gameId || game.id);
   }
   function waitForExit() {
-    title.textContent = 'Cerrando la partida…';
+    title.textContent = tr`Cerrando la partida…`;
     note.textContent = '';
     buttons.hidden = choice.hidden = bar.hidden = true;
     overlay.hidden = false;
@@ -225,20 +226,20 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     choice.hidden = true;
     buttons.hidden = false;
     title.textContent = message;
-    note.textContent = 'Puedes reintentar o volver a la ficha del juego.';
+    note.textContent = tr`Puedes reintentar o volver a la ficha del juego.`;
     info.report('fallo');
     frame.src = 'about:blank';
   }
   function explainDelay() {
     if (readyOnce || !choice.hidden || signal.aborted || performance.now() - startedAt < 12000) return;
     const waiting = performance.now() - progressAt > 10000;
-    const cause = !navigator.onLine && phase !== 'scene' ? 'El navegador indica que no hay conexión. Comprueba tu red.'
-      : !active ? 'Aún faltan el acceso o los datos de la partida.'
-      : phase === 'scene' ? 'El motor está preparando la escena y la primera imagen.'
-      : phase === 'download' ? (waiting ? 'El porcentaje de descarga lleva unos segundos sin cambiar. Comprueba tu conexión.'
-        : 'Aún se están descargando los archivos del juego.')
-      : 'El navegador aún está iniciando el motor gráfico.';
-    const message = 'La carga está tardando más de lo habitual. ' + cause + ' Seguiremos esperando.';
+    const cause = !navigator.onLine && phase !== 'scene' ? tr`El navegador indica que no hay conexión. Comprueba tu red.`
+      : !active ? tr`Aún faltan el acceso o los datos de la partida.`
+      : phase === 'scene' ? tr`El motor está preparando la escena y la primera imagen.`
+      : phase === 'download' ? (waiting ? tr`El porcentaje de descarga lleva unos segundos sin cambiar. Comprueba tu conexión.`
+        : tr`Aún se están descargando los archivos del juego.`)
+      : tr`El navegador aún está iniciando el motor gráfico.`;
+    const message = tr`La carga está tardando más de lo habitual. ${cause} Seguiremos esperando.`;
     if (note.textContent !== message) note.textContent = message;
     buttons.hidden = false;
   }
@@ -283,7 +284,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       if (![502, 503, 504].includes(error.status) && !(error instanceof TypeError) && error.name !== 'TimeoutError')
         throw error;
       if (run !== serial || signal.aborted) throw error;
-      note.textContent = 'Reconectando con ROME Games…';
+      note.textContent = tr`Reconectando con ROME Games…`;
       await new Promise((resolve) => setTimeout(resolve, 850));
       if (run !== serial || signal.aborted) throw error;
       return play('launch');
@@ -315,7 +316,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         const notice = document.createElement('div');
         notice.className = 'game-gift';
         notice.setAttribute('role', 'status');
-        notice.textContent = '★ ' + name + ' en tu inventario';
+        notice.textContent = tr`★ ${name} en tu inventario`;
         frame.parentElement.querySelector('.game-gift')?.remove();
         frame.after(notice);
         setTimeout(() => notice.remove(), 5200);
@@ -357,7 +358,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
               if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
               else return joinAutomatic(play, startedTicket, signal);
             }).catch(() => {
-              if (selected && !signal.aborted) toast('No se pudo abrir la sala. Puedes seguir jugando.');
+              if (selected && !signal.aborted) toast(tr`No se pudo abrir la sala. Puedes seguir jugando.`);
             });
           }
           pulsed = true;
@@ -371,7 +372,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           message.setAttribute('role', 'status');
           message.textContent =
             [gained ? '★ +' + gained + (gained === 1 ? ' Star' : ' Stars') : '',
-              item ? item.name + ' en tu inventario' : ''].filter(Boolean).join(' · ');
+              item ? tr`${item.name} en tu inventario` : ''].filter(Boolean).join(' · ');
           frame.after(message);
           setTimeout(() => message.remove(), 4600);
         })
@@ -398,9 +399,9 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       if (run !== serial || signal.aborted) return;
       if (e.status === 409) {
         cloud = false;
-        toast('Hay una partida más reciente en la nube. Vuelve a entrar para elegir cuál conservar.');
+        toast(tr`Hay una partida más reciente en la nube. Vuelve a entrar para elegir cuál conservar.`);
       } else {
-        toast('No se sincronizó la última partida. Se conserva la copia del dispositivo.');
+        toast(tr`No se sincronizó la última partida. Se conserva la copia del dispositivo.`);
         setTimeout(() => {
           if (run === serial && !signal.aborted) tell('retrySync');
         }, 20000);
@@ -432,9 +433,9 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     buttons.hidden = true;
     choice.hidden = true;
     $('[data-boot=safe]').hidden = !game.gpuBytes || (compat && !navigator.gpu);
-    $('[data-boot=safe]').textContent = compat ? 'Probar WebGPU' : 'Usar WebGL 2';
-    title.textContent = fallback ? 'Probando otro motor gráfico…' : 'Preparando la partida…';
-    note.textContent = 'Comprobando acceso';
+    $('[data-boot=safe]').textContent = compat ? tr`Probar WebGPU` : tr`Usar WebGL 2`;
+    title.textContent = fallback ? tr`Probando otro motor gráfico…` : tr`Preparando la partida…`;
+    note.textContent = tr`Comprobando acceso`;
     frame.src = 'about:blank';
     cloud = !!token && cloudOn(profile, game);
     accessRequest = new AbortController();
@@ -460,18 +461,18 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
         loadModel(look),
         garments(look).catch(() => {
           if (run === serial && !signal.aborted)
-            toast('No se pudo descargar un accesorio. Vuelve a entrar para reintentarlo.');
+            toast(tr`No se pudo descargar un accesorio. Vuelve a entrar para reintentarlo.`);
           return {};
         }),
       ]);
       if (run !== serial || signal.aborted) return;
       if (cloud && !copy) {
         cloud = false;
-        toast('La nube no está disponible. Esta sesión usará el guardado local.');
+        toast(tr`La nube no está disponible. Esta sesión usará el guardado local.`);
       }
       saveScope = token && cloudSupported(game) ? access?.saveScope : '';
       if (token && cloudSupported(game) && !/^[a-f0-9]{64}$/.test(saveScope))
-        return fail('Actualiza la página para abrir la partida de tu cuenta de forma segura.');
+        return fail(tr`Actualiza la página para abrir la partida de tu cuenta de forma segura.`);
       save = copy?.rev ? copy.data : token ? {} : legacy;
       legacySave = token && copy && !copy.rev ? legacy : {};
       rev = copy?.rev || 0;
@@ -481,20 +482,20 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       wearables = equipped;
       ticket = access?.ticket;
       if (typeof ticket !== 'string' || !/^[\w-]{32}$/.test(ticket))
-        return fail('El servidor no devolvió un permiso de juego válido. Vuelve a intentarlo.');
+        return fail(tr`El servidor no devolvió un permiso de juego válido. Vuelve a intentarlo.`);
       shop = gameShop(frame, play, tell, toast, game, ticket, userId, inventory);
       active = true;
-      note.textContent = 'Iniciando el motor';
+      note.textContent = tr`Iniciando el motor`;
       explainDelay();
       frame.src = origin + '/run/' + game.id + '/' + ticket + '/index.html';
     } catch (e) {
       if (run !== serial || signal.aborted) return;
-      if (e.status === 403) return fail('Solo las cuentas autorizadas pueden entrar en este juego.');
-      if (e.status === 401) return fail('Tu sesión caducó. Vuelve a iniciar sesión.');
-      if (e.status === 429) return fail('Demasiados intentos. Espera un minuto antes de volver a jugar.');
-      if (e.status >= 500) return fail('El servidor de juegos está temporalmente fuera de servicio.');
-      if (e.status) return fail('No se pudo iniciar la partida (HTTP ' + e.status + ').');
-      fail('No se pudo contactar con ROME Games. Comprueba tu conexión y vuelve a intentarlo.');
+      if (e.status === 403) return fail(tr`Solo las cuentas autorizadas pueden entrar en este juego.`);
+      if (e.status === 401) return fail(tr`Tu sesión caducó. Vuelve a iniciar sesión.`);
+      if (e.status === 429) return fail(tr`Demasiados intentos. Espera un minuto antes de volver a jugar.`);
+      if (e.status >= 500) return fail(tr`El servidor de juegos está temporalmente fuera de servicio.`);
+      if (e.status) return fail(tr`No se pudo iniciar la partida (HTTP ${e.status}).`);
+      fail(tr`No se pudo contactar con ROME Games. Comprueba tu conexión y vuelve a intentarlo.`);
     }
   }
   function handle(e) {
@@ -502,7 +503,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (!active || e.origin !== origin || e.source !== frame.contentWindow || data?.rome !== 1) return;
     if (data.type === 'hello' && !initialized) {
       if (saveScope && data.scopedSaves !== true)
-        return fail('Actualiza la página para abrir la partida de tu cuenta de forma segura.');
+        return fail(tr`Actualiza la página para abrir la partida de tu cuenta de forma segura.`);
       initialized = true;
       frameTouch = data.frameTouch === true;
       gracefulExit = data.gracefulExit === true;
@@ -538,12 +539,12 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     }
     if (data.type === 'storageError') {
       cloud = false;
-      toast('El navegador no permite guardar esta partida. Revisa el almacenamiento del sitio.');
+      toast(tr`El navegador no permite guardar esta partida. Revisa el almacenamiento del sitio.`);
     }
     if (data.type === 'warning') info.report('aviso');
     if (data.type === 'failed' && exitTimer) return;
     if (data.type === 'failed') {
-      if (!readyOnce && data.reason === 'download') return fail('Se interrumpió la descarga de los archivos del juego.');
+      if (!readyOnce && data.reason === 'download') return fail(tr`Se interrumpió la descarga de los archivos del juego.`);
       if (simple && !data.gpu && (renderer === 'WebGL 2' || data.reason === 'engine')) {
         history.failed('webgl2');
         if (automatic && !readyOnce && !retried && game.gpuBytes && navigator.gpu && window.isSecureContext)
@@ -552,22 +553,22 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       if (data.gpu && !simple) history.failed('webgpu');
       if (!readyOnce && !retried && game.gpuBytes && data.gpu && !simple && (automatic || appleTouch)) return start(true, true);
       if (data.gpu && !simple) {
-        if (data.reason === 'device-lost') return fail('El navegador perdió la conexión con la GPU. Vuelve a iniciar el juego.');
-        if (data.reason === 'unavailable') return fail('WebGPU no está disponible en esta sesión. Revisa la aceleración gráfica del navegador.');
-        if (data.reason === 'device') return fail('WebGPU no pudo abrir un dispositivo gráfico. Prueba a reiniciar el navegador.');
-        return fail('El juego no pudo iniciar con WebGPU. Puedes reintentar o elegir WebGL 2.');
+        if (data.reason === 'device-lost') return fail(tr`El navegador perdió la conexión con la GPU. Vuelve a iniciar el juego.`);
+        if (data.reason === 'unavailable') return fail(tr`WebGPU no está disponible en esta sesión. Revisa la aceleración gráfica del navegador.`);
+        if (data.reason === 'device') return fail(tr`WebGPU no pudo abrir un dispositivo gráfico. Prueba a reiniciar el navegador.`);
+        return fail(tr`El juego no pudo iniciar con WebGPU. Puedes reintentar o elegir WebGL 2.`);
       }
-      return fail('El motor del juego no pudo continuar.');
+      return fail(tr`El motor del juego no pudo continuar.`);
     }
     if (readyOnce) {
       if (data.type === 'graphics' && game.gpuBytes && validMode(data.mode)) {
         if (appleTouch && data.mode === 'webgpu') {
-          toast('Para comprobar la imagen, elige Probar WebGPU en Opciones para jugar.');
+          toast(tr`Para comprobar la imagen, elige Probar WebGPU en Opciones para jugar.`);
           return;
         }
         const saved = chooseMode(data.mode);
         mode = data.mode;
-        toast(modes[mode] + (saved ? ' se usará en la próxima partida.' : ' se usará en esta pestaña.'));
+        toast(modes[mode] + (saved ? tr` se usará en la próxima partida.` : tr` se usará en esta pestaña.`));
         return;
       }
       if (data.type === 'fps') {
@@ -586,12 +587,12 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (data.type === 'choose') {
       clearTimers();
       const importing = data.importGuest === true;
-      title.textContent = importing ? '¿La partida anterior es tuya?' : 'Hay dos partidas distintas';
+      title.textContent = importing ? tr`¿La partida anterior es tuya?` : tr`Hay dos partidas distintas`;
       note.textContent = importing
-        ? 'Este navegador tiene una partida sin cuenta. Cópiala solo si es tuya. La original se conservará en este dispositivo.'
-        : 'Elige la partida que quieres conservar en este dispositivo y en la nube. Se reemplazará la otra copia.';
-      $('[data-boot=cloud]').textContent = importing ? 'Empezar de cero' : 'Usar la nube';
-      $('[data-boot=device]').textContent = importing ? 'Copiar mi partida' : 'Usar la local';
+        ? tr`Este navegador tiene una partida sin cuenta. Cópiala solo si es tuya. La original se conservará en este dispositivo.`
+        : tr`Elige la partida que quieres conservar en este dispositivo y en la nube. Se reemplazará la otra copia.`;
+      $('[data-boot=cloud]').textContent = importing ? tr`Empezar de cero` : tr`Usar la nube`;
+      $('[data-boot=device]').textContent = importing ? tr`Copiar mi partida` : tr`Usar la local`;
       bar.hidden = true;
       buttons.hidden = true;
       choice.hidden = false;
@@ -601,10 +602,10 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       renderer = data.name === 'WebGPU' ? 'WebGPU' : 'WebGL 2';
       let explanation = renderer;
       if (renderer === 'WebGL 2' && game.gpuBytes) {
-        if (retried) explanation = 'WebGL 2 · WebGPU no pudo iniciar esta partida';
-        else if (!simple) explanation = 'WebGL 2 · El navegador no ofrece WebGPU en esta sesión';
-        else if (automatic) explanation = appleTouch ? 'WebGL 2 · Compatibilidad con iPhone y iPad' : 'WebGL 2 · Selección automática';
-        else explanation = 'WebGL 2 · Selección manual';
+        if (retried) explanation = tr`WebGL 2 · WebGPU no pudo iniciar esta partida`;
+        else if (!simple) explanation = tr`WebGL 2 · El navegador no ofrece WebGPU en esta sesión`;
+        else if (automatic) explanation = appleTouch ? tr`WebGL 2 · Compatibilidad con iPhone y iPad` : tr`WebGL 2 · Selección automática`;
+        else explanation = tr`WebGL 2 · Selección manual`;
       }
       apiNote.textContent = explanation;
       apiNote.hidden = false;
@@ -615,7 +616,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       }
       if (renderer === 'WebGL 2' && game.gpuBytes && (retried || !simple)) toast(explanation);
       info.report(renderer);
-      note.textContent = 'Iniciando el motor';
+      note.textContent = tr`Iniciando el motor`;
       explainDelay();
     }
     if (data.type === 'phase') {
@@ -626,12 +627,12 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       lastProgress = part;
       if (phase === 'download') {
         bar.value = part;
-        title.textContent = 'Descargando el juego · ' + part + ' %';
+        title.textContent = tr`Descargando el juego · ${part} %`;
       } else {
         bar.removeAttribute('value');
-        title.textContent = phase === 'scene' ? 'Abriendo la escena…' : 'Iniciando el motor…';
+        title.textContent = phase === 'scene' ? tr`Abriendo la escena…` : tr`Iniciando el motor…`;
       }
-      if (buttons.hidden) note.textContent = phase === 'scene' ? 'Esperando la primera imagen' : '';
+      if (buttons.hidden) note.textContent = phase === 'scene' ? tr`Esperando la primera imagen` : '';
       explainDelay();
     }
     if (data.type === 'ready') {
@@ -666,7 +667,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       choice.hidden = true;
       bar.hidden = false;
       watch();
-      title.textContent = 'Cargando la partida…';
+      title.textContent = tr`Cargando la partida…`;
       note.textContent = '';
     },
     { signal },

@@ -1,8 +1,9 @@
 // Ganancias, ventas y pagos en Stars de la comunidad. El servidor valida propiedad e idempotencia.
+import { region, tr } from './idioma.js?v=1';
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
 const integer = (s) => (/^[1-9][0-9]{0,15}$/.test(s) && positive(Number(s)) ? Number(s) : null);
-const stars = (n) => Number(n || 0).toLocaleString('es-MX') + (Number(n) === 1 ? ' Star' : ' Stars');
-const num = (n) => Number(n || 0).toLocaleString('es-MX');
+const stars = (n) => Number(n || 0).toLocaleString(region) + (Number(n) === 1 ? ' Star' : ' Stars');
+const num = (n) => Number(n || 0).toLocaleString(region);
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const ringColors = ['#4f8cff', '#8158ff', '#36d5cf', '#ff8c55', '#f94d88', '#ffd264'];
 
@@ -33,22 +34,22 @@ export function panel(icon, mode = 'fondos', esc = (s) => String(s ?? '')) {
   if (mode === 'ingresos') {
     return `<section class="cg-funds cg-revenue" data-funds data-funds-mode="ingresos" aria-labelledby="rev-title">
       <div class="cg-line">
-        <h2 id="rev-title">Resumen</h2>
+        <h2 id="rev-title">${tr`Resumen`}</h2>
         <div class="cg-tools">
-          <select data-rev-period aria-label="Periodo">
-            <option value="1">Día anterior</option>
-            <option value="7" selected>Últimos 7 días</option>
-            <option value="30">Últimos 30 días</option>
+          <select data-rev-period aria-label="${tr`Periodo`}">
+            <option value="1">${tr`Día anterior`}</option>
+            <option value="7" selected>${tr`Últimos 7 días`}</option>
+            <option value="30">${tr`Últimos 30 días`}</option>
           </select>
         </div>
       </div>
-      <div class="cg-rev-table" role="table" aria-label="Resumen de ganancias">
-        <div class="cg-rev-head" role="row"><span>Categorías</span><span>Monto de la comunidad</span></div>
-        <div class="cg-rev-row" role="row"><span>Venta de objetos y pases</span><b class="cg-star-amt">${icon('star')}<span data-rev="sales">0</span></b></div>
-        <div class="cg-rev-row" role="row"><span>Retribuciones por tiempo jugado</span><b class="cg-star-amt">${icon('star')}<span data-rev="play">0</span></b></div>
-        <div class="cg-rev-row" role="row"><span>Pagos enviados a colaboradores</span><b class="cg-star-amt">${icon('star')}<span data-rev="payouts">0</span></b></div>
-        <div class="cg-rev-row cg-rev-total" role="row"><span>Total neto del periodo</span><b class="cg-star-amt">${icon('star')}<span data-rev="net">0</span></b></div>
-        <div class="cg-rev-row cg-rev-funds" role="row"><span>Fondos actuales de la comunidad</span><b class="cg-star-amt">${icon('star')}<span data-balance>—</span></b></div>
+      <div class="cg-rev-table" role="table" aria-label="${tr`Resumen de ganancias`}">
+        <div class="cg-rev-head" role="row"><span>${tr`Categorías`}</span><span>${tr`Monto de la comunidad`}</span></div>
+        <div class="cg-rev-row" role="row"><span>${tr`Venta de objetos y pases`}</span><b class="cg-star-amt">${icon('star')}<span data-rev="sales">0</span></b></div>
+        <div class="cg-rev-row" role="row"><span>${tr`Retribuciones por tiempo jugado`}</span><b class="cg-star-amt">${icon('star')}<span data-rev="play">0</span></b></div>
+        <div class="cg-rev-row" role="row"><span>${tr`Pagos enviados a colaboradores`}</span><b class="cg-star-amt">${icon('star')}<span data-rev="payouts">0</span></b></div>
+        <div class="cg-rev-row cg-rev-total" role="row"><span>${tr`Total neto del periodo`}</span><b class="cg-star-amt">${icon('star')}<span data-rev="net">0</span></b></div>
+        <div class="cg-rev-row cg-rev-funds" role="row"><span>${tr`Fondos actuales de la comunidad`}</span><b class="cg-star-amt">${icon('star')}<span data-balance>—</span></b></div>
       </div>
       <p data-message role="status" aria-live="polite" aria-atomic="true"></p>
     </section>`;
@@ -56,20 +57,20 @@ export function panel(icon, mode = 'fondos', esc = (s) => String(s ?? '')) {
   if (mode === 'ventas') {
     return `<section class="cg-funds cg-sales" data-funds data-funds-mode="ventas" aria-labelledby="sales-title">
       <div class="cg-line">
-        <h2 id="sales-title">Venta de objetos</h2>
-        <button type="button" class="btn" data-sales-csv title="Descargar CSV">${icon('download')} Descargar CSV</button>
+        <h2 id="sales-title">${tr`Venta de objetos`}</h2>
+        <button type="button" class="btn" data-sales-csv title="${tr`Descargar CSV`}">${icon('download')} ${tr`Descargar CSV`}</button>
       </div>
-      <div class="cg-info-banner">${icon('info')}<span>Las ventas de pases y artículos en las experiencias oficiales de la comunidad se acreditan directamente en Stars en los fondos del grupo.</span></div>
+      <div class="cg-info-banner">${icon('info')}<span>${tr`Las ventas de pases y artículos en las experiencias oficiales de la comunidad se acreditan directamente en Stars en los fondos del grupo.`}</span></div>
       <div class="cg-sales-table">
-        <div class="cg-sales-head"><b>Fecha</b><b>Origen</b><b>Descripción</b><b>Monto de la comunidad</b></div>
+        <div class="cg-sales-head"><b>${tr`Fecha`}</b><b>${tr`Origen`}</b><b>${tr`Descripción`}</b><b>${tr`Monto de la comunidad`}</b></div>
         <div data-sales-rows></div>
       </div>
       <div class="cg-line" data-sales-foot hidden>
         <small data-sales-count></small>
         <div class="cg-pager">
-          <button type="button" data-sales-step="-1" aria-label="Anterior" disabled>‹</button>
-          <span>Página <b data-sales-page>1</b></span>
-          <button type="button" data-sales-step="1" aria-label="Siguiente" disabled>›</button>
+          <button type="button" data-sales-step="-1" aria-label="${tr`Anterior`}" disabled>‹</button>
+          <span>${tr`Página <b data-sales-page>1</b>`}</span>
+          <button type="button" data-sales-step="1" aria-label="${tr`Siguiente`}" disabled>›</button>
         </div>
       </div>
       <p data-message role="status" aria-live="polite" aria-atomic="true"></p>
@@ -77,36 +78,36 @@ export function panel(icon, mode = 'fondos', esc = (s) => String(s ?? '')) {
   }
   return `<section class="cg-funds" data-funds data-funds-mode="fondos" aria-labelledby="funds-title">
     <div>
-      <h2 id="funds-title">Pagos</h2>
-      <p class="cg-subcopy">Los pagos de grupo te permiten distribuir Stars ganadas con los colaboradores que te ayudaron a desarrollar contenido en ROME.</p>
+      <h2 id="funds-title">${tr`Pagos`}</h2>
+      <p class="cg-subcopy">${tr`Los pagos de grupo te permiten distribuir Stars ganadas con los colaboradores que te ayudaron a desarrollar contenido en ROME.`}</p>
     </div>
     <div class="cg-pay-cards">
       <article class="cg-pay-card">
         <div class="cg-line">
-          <h3>Fondos del grupo</h3>
-          <button class="btn" data-refresh type="button">${icon('restart')} Actualizar</button>
+          <h3>${tr`Fondos del grupo`}</h3>
+          <button class="btn" data-refresh type="button">${icon('restart')} ${tr`Actualizar`}</button>
         </div>
-        <small>Stars en la cuenta de tu grupo</small>
+        <small>${tr`Stars en la cuenta de tu grupo`}</small>
         <strong class="cg-big-stars">${icon('star')} <span data-balance>—</span></strong>
       </article>
       <article class="cg-pay-card">
-        <h3>Enviar un pago único</h3>
-        <small>Da Stars a tus colaboradores</small>
+        <h3>${tr`Enviar un pago único`}</h3>
+        <small>${tr`Da Stars a tus colaboradores`}</small>
         <div class="cg-pay-cta">
-          <button class="btn primary" type="button" data-open-payout>Enviar Stars</button>
+          <button class="btn primary" type="button" data-open-payout>${tr`Enviar Stars`}</button>
         </div>
       </article>
     </div>
 
     <section data-review hidden class="cg-review-card" aria-labelledby="funds-review">
-      <h3 id="funds-review" tabindex="-1">Confirmar pago</h3>
+      <h3 id="funds-review" tabindex="-1">${tr`Confirmar pago`}</h3>
       <div class="cg-recipient">
         <div><div data-person></div><span data-number></span></div>
         <strong data-total></strong>
       </div>
       <p data-hint></p>
       <div class="cg-payout-actions">
-        <button type="button" class="btn" data-edit>Cancelar</button>
+        <button type="button" class="btn" data-edit>${tr`Cancelar`}</button>
         <button type="button" class="btn primary" data-pay></button>
       </div>
     </section>
@@ -114,17 +115,17 @@ export function panel(icon, mode = 'fondos', esc = (s) => String(s ?? '')) {
     <p data-message role="status" aria-live="polite" aria-atomic="true"></p>
 
     <section class="cg-splits">
-      <div class="cg-rights-tabs" role="tablist" aria-label="Ámbito de divisiones">
-        <button type="button" data-split-scope="group" aria-pressed="true">Grupo</button>
-        <button type="button" data-split-scope="games" aria-pressed="false">Experiencias</button>
+      <div class="cg-rights-tabs" role="tablist" aria-label="${tr`Ámbito de divisiones`}">
+        <button type="button" data-split-scope="group" aria-pressed="true">${tr`Grupo`}</button>
+        <button type="button" data-split-scope="games" aria-pressed="false">${tr`Experiencias`}</button>
       </div>
       <div class="cg-splits-grid">
         <div class="cg-splits-list">
           <div class="cg-line">
-            <h3>Divisiones</h3>
-            <button type="button" class="btn" data-add-split>+ Añadir colaborador</button>
+            <h3>${tr`Divisiones`}</h3>
+            <button type="button" class="btn" data-add-split>${tr`+ Añadir colaborador`}</button>
           </div>
-          <p class="cg-subcopy" data-split-desc>Configura porcentajes de referencia para repartir los fondos de la comunidad entre colaboradores.</p>
+          <p class="cg-subcopy" data-split-desc>${tr`Configura porcentajes de referencia para repartir los fondos de la comunidad entre colaboradores.`}</p>
           <div data-split-rows></div>
         </div>
         <div class="cg-donut-box">
@@ -136,42 +137,42 @@ export function panel(icon, mode = 'fondos', esc = (s) => String(s ?? '')) {
 
     <dialog class="cg-modal cg-payout-modal" data-payout-modal aria-labelledby="payout-modal-title">
       <div class="cg-modal-head">
-        <h3 id="payout-modal-title">Enviar un pago único</h3>
-        <button type="button" class="square" data-close-payout aria-label="Cerrar">${icon('close')}</button>
+        <h3 id="payout-modal-title">${tr`Enviar un pago único`}</h3>
+        <button type="button" class="square" data-close-payout aria-label="${tr`Cerrar`}">${icon('close')}</button>
       </div>
       <form data-payout autocomplete="off">
         <label class="cg-search cg-payout-search">
           ${icon('search')}
-          <input type="search" data-user-search placeholder="Buscar por nombre de usuario o ID" aria-label="Buscar destinatario por nombre de usuario o ID" maxlength="26">
+          <input type="search" data-user-search placeholder="${tr`Buscar por nombre de usuario o ID`}" aria-label="${tr`Buscar destinatario por nombre de usuario o ID`}" maxlength="26">
         </label>
         <div class="cg-search-results" data-user-results hidden></div>
         <div class="cg-selected-recipient" data-selected-box hidden>
           <div data-selected-card></div>
-          <button type="button" class="btn" data-clear-recipient>Cambiar</button>
+          <button type="button" class="btn" data-clear-recipient>${tr`Cambiar`}</button>
         </div>
         <input type="hidden" name="recipient">
         <div class="cg-payout-fields">
-          <label>Modo de cálculo
+          <label>${tr`Modo de cálculo`}
             <select name="calcMode" data-calc-mode>
-              <option value="amount">Monto fijo (Stars)</option>
-              <option value="percent">Porcentaje del saldo (%)</option>
+              <option value="amount">${tr`Monto fijo (Stars)`}</option>
+              <option value="percent">${tr`Porcentaje del saldo (%)`}</option>
             </select>
           </label>
-          <label><span data-amount-label>Cantidad de Stars</span>
-            <input name="amount" inputmode="numeric" maxlength="16" required placeholder="Cantidad entera">
+          <label><span data-amount-label>${tr`Cantidad de Stars`}</span>
+            <input name="amount" inputmode="numeric" maxlength="16" required placeholder="${tr`Cantidad entera`}">
           </label>
         </div>
         <small class="cg-calc-preview" data-calc-preview></small>
         <div class="cg-payout-actions">
-          <button type="button" class="btn" data-self>${icon('user')} Usar mi cuenta</button>
-          <button class="btn primary" type="submit">Siguiente</button>
+          <button type="button" class="btn" data-self>${icon('user')} ${tr`Usar mi cuenta`}</button>
+          <button class="btn primary" type="submit">${tr`Siguiente`}</button>
         </div>
       </form>
     </dialog>
   </section>`;
 }
 
-export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], games = [], ownerId, ownerHandle = '', person, esc = (s) => String(s ?? ''), icon, valid }) {
+export function bind(root, { api, clubId, clubName = tr`Comunidad`, members = [], games = [], ownerId, ownerHandle = '', person, esc = (s) => String(s ?? ''), icon, valid }) {
   const find = (sel) => root.querySelector(sel);
   const mode = root.dataset.fundsMode || 'fondos';
   const key = 'rg.starPayout.' + ownerId + '.' + clubId;
@@ -209,8 +210,8 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
   }
 
   function denied(status) {
-    if (status === 401) message('Tu sesión caducó. Inicia sesión otra vez.', 'error');
-    else if (status === 403) message('Solo el propietario activo puede consultar fondos o enviar pagos.', 'error');
+    if (status === 401) message(tr`Tu sesión caducó. Inicia sesión otra vez.`, 'error');
+    else if (status === 403) message(tr`Solo el propietario activo puede consultar fondos o enviar pagos.`, 'error');
     else return false;
     return true;
   }
@@ -241,17 +242,17 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     const pages = Math.max(1, Math.ceil(rows.length / perPage));
     salesPage = Math.min(Math.max(1, salesPage), pages);
     if (!rows.length) {
-      box.innerHTML = '<p class="cg-empty">Aún no hay ventas de objetos o pases registradas para esta comunidad.</p>';
+      box.innerHTML = `<p class="cg-empty">${tr`Aún no hay ventas de objetos o pases registradas para esta comunidad.`}</p>`;
       const foot = find('[data-sales-foot]');
       if (foot) foot.hidden = true;
       return;
     }
     const slice = rows.slice((salesPage - 1) * perPage, salesPage * perPage);
     box.innerHTML = slice.map((r) => {
-      const date = new Date(r.stamp * 1000).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
-      const who = r.buyerHandle ? `@${esc(r.buyerHandle)}` : `Cuenta #${r.buyer}`;
+      const date = new Date(r.stamp * 1000).toLocaleString(region, { dateStyle: 'short', timeStyle: 'short' });
+      const who = r.buyerHandle ? `@${esc(r.buyerHandle)}` : tr`Cuenta #${r.buyer}`;
       const gameTitle = games.find((g) => g.id === r.game)?.title || r.game || '';
-      const kindLabel = { gamepass: 'Pase', product: 'Producto', asset: 'Objeto', bundle: 'Paquete' }[r.kind] || 'Objeto';
+      const kindLabel = { gamepass: tr`Pase`, product: tr`Producto`, asset: tr`Objeto`, bundle: tr`Paquete` }[r.kind] || tr`Objeto`;
       return `<div class="cg-sales-row">
         <small>${esc(date)}</small>
         <span>${who}</span>
@@ -262,7 +263,7 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     const foot = find('[data-sales-foot]');
     if (foot) {
       foot.hidden = rows.length <= perPage;
-      find('[data-sales-count]').textContent = `${rows.length} ${rows.length === 1 ? 'transacción' : 'transacciones'}`;
+      find('[data-sales-count]').textContent = `${rows.length} ${rows.length === 1 ? tr`transacción` : tr`transacciones`}`;
       find('[data-sales-page]').textContent = `${salesPage} / ${pages}`;
       find('[data-sales-step="-1"]').disabled = salesPage <= 1;
       find('[data-sales-step="1"]').disabled = salesPage >= pages;
@@ -296,12 +297,12 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     if (desc) {
       desc.textContent = splitMode === 'games'
         ? (games.length
-            ? `Experiencias asociadas: ${games.map((g) => g.title).join(', ')}. Los ingresos netos se consolidan en los fondos del grupo.`
-            : 'Esta comunidad aún no tiene experiencias oficiales publicadas.')
-        : 'Asigna porcentajes de referencia a tus colaboradores y envía pagos con un clic desde el saldo actual.';
+            ? tr`Experiencias asociadas: ${games.map((g) => g.title).join(', ')}. Los ingresos netos se consolidan en los fondos del grupo.`
+            : tr`Esta comunidad aún no tiene experiencias oficiales publicadas.`)
+        : tr`Asigna porcentajes de referencia a tus colaboradores y envía pagos con un clic desde el saldo actual.`;
     }
     const reserveRow = `<div class="cg-split-row cg-split-reserve">
-      <div><b>${esc(clubName)}</b><small>Reserva del grupo</small></div>
+      <div><b>${esc(clubName)}</b><small>${tr`Reserva del grupo`}</small></div>
       <div class="cg-split-controls"><b>${reserve} %</b></div>
     </div>`;
     const itemsHtml = list.map((item, idx) => {
@@ -309,12 +310,12 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
       return `<div class="cg-split-row" data-split-user="${item.userId}">
         <div>
           <b>${esc(item.handle ? '@' + item.handle : 'ID ' + item.userId)}</b>
-          <small>ID ${item.userId}${balance !== null ? ` · equivale a ${stars(share)}` : ''}</small>
+          <small>ID ${item.userId}${balance !== null ? tr` · equivale a ${stars(share)}` : ''}</small>
         </div>
         <div class="cg-split-controls">
-          <label class="cg-pct-input"><input type="number" min="1" max="100" value="${item.pct}" data-split-pct="${idx}" aria-label="Porcentaje para ${esc(item.handle || item.userId)}"><span>%</span></label>
-          ${share > 0 ? `<button type="button" class="btn" data-pay-split="${idx}">Enviar ${num(share)}</button>` : ''}
-          <button type="button" class="btn" data-del-split="${idx}" aria-label="Quitar colaborador">✕</button>
+          <label class="cg-pct-input"><input type="number" min="1" max="100" value="${item.pct}" data-split-pct="${idx}" aria-label="${tr`Porcentaje para ${esc(item.handle || item.userId)}`}"><span>%</span></label>
+          ${share > 0 ? `<button type="button" class="btn" data-pay-split="${idx}">${tr`Enviar ${num(share)}`}</button>` : ''}
+          <button type="button" class="btn" data-del-split="${idx}" aria-label="${tr`Quitar colaborador`}">✕</button>
         </div>
       </div>`;
     }).join('');
@@ -334,7 +335,7 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
         return circle;
       }).join('') +
       `<text x="60" y="57" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">${used ? used + '%' : '100%'}</text>
-       <text x="60" y="72" text-anchor="middle" fill="var(--muted)" font-size="9">${used ? 'asignado' : 'grupo'}</text>`;
+       <text x="60" y="72" text-anchor="middle" fill="var(--muted)" font-size="9">${used ? tr`asignado` : tr`grupo`}</text>`;
     legend.innerHTML = segments.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.label)} · <b>${s.pct}%</b></span>`).join('');
   }
 
@@ -342,7 +343,7 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     if (busy || !live()) return;
     busy = true;
     root.setAttribute('aria-busy', 'true');
-    message('Consultando fondos…');
+    message(tr`Consultando fondos…`);
     try {
       const result = await play('starFunds', { ledger: true }).catch((err) =>
         err.status === 400 ? play('starFunds') : Promise.reject(err),
@@ -353,10 +354,10 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
       if (mode === 'fondos') {
         const saved = pending();
         if (saved) showReview(saved);
-        else if (!balance) message('La comunidad todavía no tiene Stars disponibles para enviar.');
+        else if (!balance) message(tr`La comunidad todavía no tiene Stars disponibles para enviar.`);
       }
     } catch (err) {
-      if (live() && !denied(err.status)) message('No se pudo consultar el saldo de la comunidad. Vuelve a intentarlo.', 'error');
+      if (live() && !denied(err.status)) message(tr`No se pudo consultar el saldo de la comunidad. Vuelve a intentarlo.`, 'error');
     } finally {
       busy = false;
       if (live()) root.setAttribute('aria-busy', 'false');
@@ -393,7 +394,7 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
       if (e.target.closest('[data-sales-csv]')) {
         const rows = ledger?.sales || [];
         const csv = [
-          'Fecha UTC,Comprador ID,Usuario,Juego,Tipo,Articulo,Stars',
+          tr`Fecha UTC,Comprador ID,Usuario,Juego,Tipo,Articulo,Stars`,
           ...rows.map((r) => [new Date(r.stamp * 1000).toISOString(), r.buyer, r.buyerHandle || '', r.game || '', r.kind || '', `"${String(r.name || r.item).replaceAll('"', '""')}"`, r.price].join(',')),
         ].join('\r\n');
         const a = document.createElement('a');
@@ -431,13 +432,13 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     selectedBox.hidden = false;
     selectedCard.innerHTML = profile.handle
       ? `${person(profile, false)}<small>ID ${profile.userId}</small>`
-      : `<b>Cuenta #${profile.userId}</b>`;
+      : `<b>${tr`Cuenta #${profile.userId}`}</b>`;
     if (pickingSplit) {
       const list = readSplits();
       if (!list.some((x) => x.userId === profile.userId)) {
         const used = list.reduce((a, b) => a + b.pct, 0);
         if (used >= 100) {
-          message('Reduce otro porcentaje antes de añadir un colaborador nuevo.', 'error');
+          message(tr`Reduce otro porcentaje antes de añadir un colaborador nuevo.`, 'error');
         } else {
           list.push({ userId: profile.userId, handle: profile.handle || '', pct: Math.min(10, 100 - used) });
           writeSplits(list);
@@ -477,20 +478,20 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     const label = find('[data-amount-label]');
     const preview = find('[data-calc-preview]');
     const pct = calcMode.value === 'percent';
-    label.textContent = pct ? 'Porcentaje del fondo (1 a 100 %)' : 'Cantidad de Stars';
-    amount.placeholder = pct ? 'Ej. 25' : 'Cantidad entera';
+    label.textContent = pct ? tr`Porcentaje del fondo (1 a 100 %)` : tr`Cantidad de Stars`;
+    amount.placeholder = pct ? tr`Ej. 25` : tr`Cantidad entera`;
     if (pickingSplit) {
-      preview.textContent = 'Busca y pulsa un usuario para añadirlo a las divisiones del grupo.';
+      preview.textContent = tr`Busca y pulsa un usuario para añadirlo a las divisiones del grupo.`;
       return;
     }
     const val = computedStars();
     if (!val || balance === null) {
-      preview.textContent = balance !== null ? `Disponible en el grupo: ${stars(balance)}` : '';
+      preview.textContent = balance !== null ? tr`Disponible en el grupo: ${stars(balance)}` : '';
       return;
     }
     preview.textContent = val > balance
-      ? `Supera el saldo disponible (${stars(balance)}).`
-      : `Se enviarán ${stars(val)} · Quedarán ${stars(balance - val)} en el grupo.`;
+      ? tr`Supera el saldo disponible (${stars(balance)}).`
+      : tr`Se enviarán ${stars(val)} · Quedarán ${stars(balance - val)} en el grupo.`;
   }
 
   function showReview(payment, profile) {
@@ -498,16 +499,16 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     const retry = !!draft.requestId;
     if (modal.open) modal.close();
     review.hidden = false;
-    find('#funds-review').textContent = retry ? 'Pago pendiente de confirmación' : 'Confirmar pago único';
+    find('#funds-review').textContent = retry ? tr`Pago pendiente de confirmación` : tr`Confirmar pago único`;
     find('[data-person]').innerHTML = profile?.handle ? person(profile, false) : '';
-    find('[data-number]').textContent = 'ID ' + payment.userId + (payment.userId === ownerId ? ' · Tu cuenta' : '');
+    find('[data-number]').textContent = 'ID ' + payment.userId + (payment.userId === ownerId ? tr` · Tu cuenta` : '');
     find('[data-total]').textContent = stars(payment.amount);
     find('[data-hint]').textContent = retry
-      ? 'No se recibió la confirmación. Reintenta este mismo pago para comprobar el resultado sin duplicarlo.'
-      : (profile?.handle ? '' : 'El perfil no es visible públicamente. Verifica el ID antes de pagar. ') +
-        (balance !== null ? 'Tras el pago quedarían ' + stars(Math.max(0, balance - payment.amount)) + ' en la comunidad.' : '');
+      ? tr`No se recibió la confirmación. Reintenta este mismo pago para comprobar el resultado sin duplicarlo.`
+      : (profile?.handle ? '' : tr`El perfil no es visible públicamente. Verifica el ID antes de pagar. `) +
+        (balance !== null ? tr`Tras el pago quedarían ${stars(Math.max(0, balance - payment.amount))} en la comunidad.` : '');
     edit.hidden = retry;
-    pay.textContent = retry ? 'Reintentar el mismo pago' : 'Enviar ' + stars(payment.amount);
+    pay.textContent = retry ? tr`Reintentar el mismo pago` : tr`Enviar ${stars(payment.amount)}`;
     find('#funds-review').focus();
   }
 
@@ -574,7 +575,7 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
   find('[data-open-payout]').onclick = () => {
     if (busy || !review.hidden) return;
     pickingSplit = false;
-    find('#payout-modal-title').textContent = 'Enviar un pago único';
+    find('#payout-modal-title').textContent = tr`Enviar un pago único`;
     form.querySelector('.cg-payout-fields').hidden = false;
     form.querySelector('button[type="submit"]').hidden = false;
     clearRecipient();
@@ -605,7 +606,7 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     if (e.target.closest('[data-add-split]')) {
       if (busy) return;
       pickingSplit = true;
-      find('#payout-modal-title').textContent = 'Añadir colaborador a divisiones';
+      find('#payout-modal-title').textContent = tr`Añadir colaborador a divisiones`;
       clearRecipient();
       form.querySelector('.cg-payout-fields').hidden = true;
       form.querySelector('button[type="submit"]').hidden = true;
@@ -655,11 +656,11 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     const value = computedStars();
     if (!userId || !value || value > balance) {
       (!userId ? searchInput : amount).focus();
-      return message(!userId ? 'Selecciona un usuario o escribe un ID público válido.' : !value
-        ? 'Escribe una cantidad válida mayor que cero.' : 'El pago supera los fondos disponibles del grupo.', 'error');
+      return message(!userId ? tr`Selecciona un usuario o escribe un ID público válido.` : !value
+        ? tr`Escribe una cantidad válida mayor que cero.` : tr`El pago supera los fondos disponibles del grupo.`, 'error');
     }
     lock(true);
-    message('Comprobando destinatario…');
+    message(tr`Comprobando destinatario…`);
     try {
       const profile = selectedProfile?.userId === userId && selectedProfile.handle
         ? selectedProfile
@@ -672,7 +673,7 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
       message('');
       showReview({ userId, amount: value }, profile);
     } catch (err) {
-      if (live() && !denied(err.status)) message('No se pudo consultar el perfil del destinatario. Inténtalo otra vez.', 'error');
+      if (live() && !denied(err.status)) message(tr`No se pudo consultar el perfil del destinatario. Inténtalo otra vez.`, 'error');
     } finally {
       if (live()) lock(false);
     }
@@ -696,14 +697,14 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
         return;
       }
       if (!saved && draft.requestId) {
-        message('Este pago ya se revisó en otra pestaña. Actualiza el saldo.', 'error');
+        message(tr`Este pago ya se revisó en otra pestaña. Actualiza el saldo.`, 'error');
         review.hidden = true;
         return;
       }
       const confirmed = saved || { ...draft, requestId: crypto.randomUUID() };
       if (!saved) localStorage.setItem(key, JSON.stringify(confirmed));
       payment = confirmed;
-      message('Enviando Stars…');
+      message(tr`Enviando Stars…`);
       const result = await play('starPayout', payment);
       if (result?.userId !== payment.userId || result.amount !== payment.amount) throw new Error('receipt');
       if (live()) showBalance(result);
@@ -712,22 +713,22 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
       draft = null;
       review.hidden = true;
       form.reset();
-      message('Enviaste ' + stars(payment.amount) + ' a la cuenta con ID ' + payment.userId + '.', 'success');
+      message(tr`Enviaste ${stars(payment.amount)} a la cuenta con ID ${payment.userId}.`, 'success');
     } catch (err) {
       if (!live()) return;
       if (!payment) {
-        message('El navegador no permite guardar la referencia del pago. Revisa el almacenamiento.', 'error');
+        message(tr`El navegador no permite guardar la referencia del pago. Revisa el almacenamiento.`, 'error');
       } else if (!denied(err.status)) {
         if ([400, 404, 409].includes(err.status)) {
           clearPending(payment.requestId);
           draft = null;
           review.hidden = true;
-          message(err.status === 404 ? 'No se encontró una cuenta activa con ese ID.' :
-            err.status === 409 ? 'No se pudo completar el pago. Actualiza el saldo y comprueba la cantidad.' :
-              'Revisa el destinatario y la cantidad antes de enviar.', 'error');
+          message(err.status === 404 ? tr`No se encontró una cuenta activa con ese ID.` :
+            err.status === 409 ? tr`No se pudo completar el pago. Actualiza el saldo y comprueba la cantidad.` :
+              tr`Revisa el destinatario y la cantidad antes de enviar.`, 'error');
         } else {
           showReview(payment);
-          message(err.status === 429 ? 'Espera un minuto antes de reintentar.' : '', 'error');
+          message(err.status === 429 ? tr`Espera un minuto antes de reintentar.` : '', 'error');
         }
       }
     } finally {
@@ -735,6 +736,6 @@ export function bind(root, { api, clubId, clubName = 'Comunidad', members = [], 
     }
   };
 
-  if (!positive(clubId) || !positive(ownerId)) message('No se pudo identificar la comunidad o la cuenta.', 'error');
+  if (!positive(clubId) || !positive(ownerId)) message(tr`No se pudo identificar la comunidad o la cuenta.`, 'error');
   else load();
 }

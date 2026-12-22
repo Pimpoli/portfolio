@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
 import { character } from './appearance.js?v=20';
 import { markedName } from './accounts.js?v=21';
@@ -20,11 +21,11 @@ function same(a, b) {
 }
 
 function identity(profile, active) {
-  const name = profile.handle || (Number.isSafeInteger(profile.userId) ? 'Cuenta ' + profile.userId : 'Cuenta ROME');
+  const name = profile.handle || (Number.isSafeInteger(profile.userId) ? tr`Cuenta ${profile.userId}` : tr`Cuenta ROME`);
   const avatar = profile.avatar ? character(profile.avatar, true) : icon('user');
   return `<span class="am-avatar" aria-hidden="true">${avatar}</span>
     <span class="am-name"><strong>${markedName(name, profile)}</strong>
-    ${active ? '<small>Cuenta activa</small>' : ''}</span>
+    ${active ? `<small>${tr`Cuenta activa`}</small>` : ''}</span>
     ${active ? icon('check') : icon('next')}`;
 }
 
@@ -95,20 +96,20 @@ export function accountMenu({ get, login, enter, toast }) {
     menu.className = 'account-menu';
     menu.id = 'rome-accounts';
     menu.setAttribute('role', 'menu');
-    menu.setAttribute('aria-label', 'Cambiar de cuenta');
+    menu.setAttribute('aria-label', tr`Cambiar de cuenta`);
     menu.innerHTML = `
-      ${guest ? '<small class="am-help">Elige una cuenta para entrar.</small>' : `<div class="am-person am-current">${identity(sessions.get(current), true)}</div>`}
+      ${guest ? `<small class="am-help">${tr`Elige una cuenta para entrar.`}</small>` : `<div class="am-person am-current">${identity(sessions.get(current), true)}</div>`}
       <div class="am-accounts"></div>
-      <button type="button" data-add-account>${plus}Añadir cuenta</button>
-      <small class="am-help">Se recuerdan las cuentas en las que elegiste «Recordarme».</small>
+      <button type="button" data-add-account>${plus}${tr`Añadir cuenta`}</button>
+      <small class="am-help">${tr`Se recuerdan las cuentas en las que elegiste «Recordarme».`}</small>
       <small class="am-message" role="status"></small>
       ${guest ? '' : `<hr>
-      <a href="#perfil">${icon('user')}Mi perfil</a>
-      <a href="#avatar">${icon('inventory')}Editar avatar</a>
-      <a href="#biblioteca">${icon('library')}Mis juegos</a>
-      <a href="#configuracion">${icon('settings')}Configuración</a>
+      <a href="#perfil">${icon('user')}${tr`Mi perfil`}</a>
+      <a href="#avatar">${icon('inventory')}${tr`Editar avatar`}</a>
+      <a href="#biblioteca">${icon('library')}${tr`Mis juegos`}</a>
+      <a href="#configuracion">${icon('settings')}${tr`Configuración`}</a>
       <hr>
-      <button type="button" data-act="logout">${exit}Cerrar sesión</button>`}`;
+      <button type="button" data-act="logout">${exit}${tr`Cerrar sesión`}</button>`}`;
     const list = menu.querySelector('.am-accounts');
     const message = menu.querySelector('.am-message');
     const controls = () => Array.from(menu.querySelectorAll('a, button'));
@@ -179,11 +180,11 @@ export function accountMenu({ get, login, enter, toast }) {
         sessions.delete(key);
         saveAccounts(sessions);
         button.remove();
-        message.textContent = 'La sesión caducó. Añade la cuenta para volver a entrar.';
+        message.textContent = tr`La sesión caducó. Añade la cuenta para volver a entrar.`;
         menu.querySelector('[data-add-account]').focus();
       };
       menu.setAttribute('aria-busy', 'true');
-      message.textContent = 'Comprobando sesión…';
+      message.textContent = tr`Comprobando sesión…`;
       try {
         const state = await request('state', null, key);
         if (!valid()) return;
@@ -191,7 +192,7 @@ export function accountMenu({ get, login, enter, toast }) {
       } catch (error) {
         if (!valid()) return;
         if ([401,403].includes(error.status)) return invalid();
-        message.textContent = 'No se pudo comprobar la sesión. Revisa tu conexión y vuelve a intentarlo.';
+        message.textContent = tr`No se pudo comprobar la sesión. Revisa tu conexión y vuelve a intentarlo.`;
         return;
       } finally {
         menu.removeAttribute('aria-busy');
@@ -200,7 +201,7 @@ export function accountMenu({ get, login, enter, toast }) {
       try {
         await enter(key);
       } catch {
-        toast('No se pudo cambiar de cuenta. Vuelve a intentarlo.');
+        toast(tr`No se pudo cambiar de cuenta. Vuelve a intentarlo.`);
       }
     }
 

@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 import { escapeHtml as esc } from './accounts.js?v=21';
 import { launch } from './launch.js?v=35';
 import { appleTouch } from './graphics.js?v=2';
@@ -6,9 +7,9 @@ import { vigilar } from './informe.js?v=8';
 import { camara } from './captura.js?v=7';
 
 const Modos = {
-  auto: 'Giro automático',
-  landscape: 'Horizontal',
-  portrait: 'Vertical',
+  auto: tr`Giro automático`,
+  landscape: tr`Horizontal`,
+  portrait: tr`Vertical`,
 };
 
 // Juegos hechos con ROME: la exportacion web va en un iframe de un origen exclusivo de cada juego
@@ -22,21 +23,21 @@ export async function mount(main, g, options) {
     if (libre) Modo = localStorage.getItem('rg.orient.' + g.id) || 'auto';
   } catch {}
 
-  const foto = `<button data-player="photo" title="Sacar captura" aria-label="Sacar captura" class="square">${icon('camera')}</button>`;
-  main.innerHTML = `<div class="hud"><a href="#juego/${g.gameId || g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a><h1>${esc(g.title)}</h1><small data-active-api hidden></small>
-  <div class="actions">${options.token ? foto : ''}<button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
-  <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
+  const foto = `<button data-player="photo" title="${tr`Sacar captura`}" aria-label="${tr`Sacar captura`}" class="square">${icon('camera')}</button>`;
+  main.innerHTML = `<div class="hud"><a href="#juego/${g.gameId || g.id}" class="square" aria-label="${tr`Salir del juego`}">${icon('back')}</a><h1>${esc(g.title)}</h1><small data-active-api hidden></small>
+  <div class="actions">${options.token ? foto : ''}<button data-player="report" title="${tr`Informe de errores`}" aria-label="${tr`Informe de errores`}" class="square">${icon('info')}</button>
+  <button data-player="expand" title="${tr`Pantalla completa`}" aria-label="${tr`Pantalla completa`}" class="square">${icon('expand')}</button></div></div>
   <div class="stage rome${movil ? ' phone' : ''}"><iframe title="${esc(g.title)}" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
-  ${appleTouch && g.gpuBytes ? `<div data-picture hidden role="group" aria-label="Comprobar imagen de WebGPU">
-    <span>¿Ves el juego?</span><button data-visible>Sí</button><button data-recover>Pantalla negra · Usar WebGL 2</button></div>` : ''}
-  <div class="actions"><button data-player="more" class="square handle" aria-label="Opciones del reproductor" aria-expanded="false" title="Opciones">${icon('menu')}</button>
-  ${g.gpuBytes ? '<button data-player="compat" class="square" title="Reiniciar con WebGL 2" aria-label="Reiniciar con WebGL 2" hidden>GL</button>' : ''}
-  <a href="#juego/${g.gameId || g.id}" class="square" aria-label="Salir del juego">${icon('back')}</a>
+  ${appleTouch && g.gpuBytes ? `<div data-picture hidden role="group" aria-label="${tr`Comprobar imagen de WebGPU`}">
+    <span>${tr`¿Ves el juego?`}</span><button data-visible>${tr`Sí`}</button><button data-recover>${tr`Pantalla negra · Usar WebGL 2`}</button></div>` : ''}
+  <div class="actions"><button data-player="more" class="square handle" aria-label="${tr`Opciones del reproductor`}" aria-expanded="false" title="${tr`Opciones`}">${icon('menu')}</button>
+  ${g.gpuBytes ? `<button data-player="compat" class="square" title="${tr`Reiniciar con WebGL 2`}" aria-label="${tr`Reiniciar con WebGL 2`}" hidden>GL</button>` : ''}
+  <a href="#juego/${g.gameId || g.id}" class="square" aria-label="${tr`Salir del juego`}">${icon('back')}</a>
   ${movil && libre ? `<button data-player="orient" class="square" aria-label="${Modos[Modo]}" title="${Modos[Modo]}">${icon('rotate')}</button>` : ''}
-  ${options.token ? foto : ''}<button data-player="report" title="Informe de errores" aria-label="Informe de errores" class="square">${icon('info')}</button>
-  <button data-player="expand" title="Pantalla completa" aria-label="Pantalla completa" class="square">${icon('expand')}</button></div></div>
+  ${options.token ? foto : ''}<button data-player="report" title="${tr`Informe de errores`}" aria-label="${tr`Informe de errores`}" class="square">${icon('info')}</button>
+  <button data-player="expand" title="${tr`Pantalla completa`}" aria-label="${tr`Pantalla completa`}" class="square">${icon('expand')}</button></div></div>
   <p class="hint">${g.controls}</p>
-  ${!movil && g.orientation === 'landscape' ? `<div class="narrow-game"><p>Para ver mejor los controles, gira la pantalla o amplía el juego.</p><button class="btn primary" data-player="expand">${icon('expand')}Ampliar juego</button></div>` : ''}`;
+  ${!movil && g.orientation === 'landscape' ? `<div class="narrow-game"><p>${tr`Para ver mejor los controles, gira la pantalla o amplía el juego.`}</p><button class="btn primary" data-player="expand">${icon('expand')}${tr`Ampliar juego`}</button></div>` : ''}`;
   const stage = main.querySelector('.stage'),
     // El navegador anula los giros CSS en el propio elemento a pantalla completa.
     // En móvil, ampliar el contenedor deja que la partida siga girando con los toques.

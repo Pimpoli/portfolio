@@ -1,3 +1,4 @@
+import { tr, trApi } from './idioma.js?v=1';
 import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Sanciones, Categorias, Gravedad, Niveles, quien } from './admin-comun.js?v=16';
 import { sancionar, quitar } from './admin-sancionar.js?v=16';
 
@@ -7,7 +8,7 @@ let donde = 'personas',
 export async function mostrar(ctx) {
   const { cuerpo, api, key } = ctx;
   cuerpo.innerHTML = `<div class="ad-doble ${key ? 'abierto' : ''}"><div class="ad-lista">
-    <form class="ad-buscar"><span class="ad-donde" role="group" aria-label="Qué buscar"><button type="button" data-donde="personas">Personas</button><button type="button" data-donde="comunidades">Comunidades</button></span>
+    <form class="ad-buscar"><span class="ad-donde" role="group" aria-label="${tr`Qué buscar`}"><button type="button" data-donde="personas">${tr`Personas`}</button><button type="button" data-donde="comunidades">${tr`Comunidades`}</button></span>
     <label>${icon('search')}<input type="search" name="q" maxlength="40" autocomplete="off" value="${esc(ultima)}"></label></form>
     <div data-lista></div></div><div class="ad-ficha"></div></div>`;
   const form = cuerpo.querySelector('form'),
@@ -20,15 +21,15 @@ export async function mostrar(ctx) {
     const este = ++turno;
     ultima = form.q.value.trim();
     cuerpo.querySelectorAll('[data-donde]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.donde === donde));
-    form.q.placeholder = donde === 'personas' ? 'Nombre o número de usuario' : 'Nombre o número de comunidad';
+    form.q.placeholder = donde === 'personas' ? tr`Nombre o número de usuario` : tr`Nombre o número de comunidad`;
     form.q.setAttribute('aria-label', form.q.placeholder);
     try {
       const r = await api(donde === 'personas' ? 'people' : 'clubs', { query: ultima });
       if (este !== turno || !ctx.valid()) return;
       lista.innerHTML =
-        (ultima ? '' : `<h2>${donde === 'personas' ? 'Con sanción activa' : 'Comunidades recientes'}</h2>`) +
+        (ultima ? '' : `<h2>${donde === 'personas' ? tr`Con sanción activa` : tr`Comunidades recientes`}</h2>`) +
         (r.list.map((x) => (donde === 'personas' ? fila(x, key) : comunidad(ctx, x))).join('') ||
-          `<p class="ad-nota">${ultima ? 'No se encontró nada con ese nombre.' : 'No hay ninguna. Busca a alguien por su nombre.'}</p>`);
+          `<p class="ad-nota">${ultima ? tr`No se encontró nada con ese nombre.` : tr`No hay ninguna. Busca a alguien por su nombre.`}</p>`);
     } catch (e) {
       ctx.error(e);
     }
@@ -53,46 +54,46 @@ export async function mostrar(ctx) {
   });
   await buscar();
   if (key) {
-    ficha.innerHTML = '<div class="loading">Cargando…</div>';
+    ficha.innerHTML = `<div class="loading">${tr`Cargando…`}</div>`;
     await detalle(ctx, ficha, key, buscar);
-  } else ficha.innerHTML = vacio('user', 'Elige a alguien', 'Verás su perfil, sus juegos, las denuncias y su historial.');
+  } else ficha.innerHTML = vacio('user', tr`Elige a alguien`, tr`Verás su perfil, sus juegos, las denuncias y su historial.`);
 }
 
 const estado = (s) => (s ? chip(Sanciones[s.kind], s.kind === 'ban' || s.kind === 'suspension' ? 'mal' : 'medio') : '');
 
 const fila = (p, key) => `<a class="ad-fila" href="#admin/usuarios/${p.id}" ${p.id === key ? 'aria-current="true"' : ''}>${cara(p)}
-  <span class="ad-fila-texto"><strong>${nombre(p)}</strong><small>N.º ${p.userId}${p.level ? ' · ' + Niveles[p.level] : ''}</small></span><span class="ad-fila-lado">${estado(p.sanction)}</span></a>`;
+  <span class="ad-fila-texto"><strong>${nombre(p)}</strong><small>${tr`N.º ${p.userId}${p.level ? ' · ' + Niveles[p.level] : ''}`}</small></span><span class="ad-fila-lado">${estado(p.sanction)}</span></a>`;
 
-const comunidad = (ctx, c) => `<div class="ad-fila"><span class="ad-mini">${icon('group')}</span><span class="ad-fila-texto"><strong>${esc(c.name)}</strong><small>N.º ${c.clubId} · ${c.members} miembros</small></span>
-  <span class="ad-fila-lado">${ctx.puede('insignias') ? boton('marcaClub', c.verified ? 'Quitar verificación' : 'Verificar', { id: c.id, valor: c.verified ? '' : '1' }).replace('data-ad', `data-nombre="${esc(c.name)}" data-ad`) : c.verified ? chip('Verificada', 'bien') : ''}</span></div>`;
+const comunidad = (ctx, c) => `<div class="ad-fila"><span class="ad-mini">${icon('group')}</span><span class="ad-fila-texto"><strong>${esc(c.name)}</strong><small>${tr`N.º ${c.clubId} · ${c.members} miembros`}</small></span>
+  <span class="ad-fila-lado">${ctx.puede('insignias') ? boton('marcaClub', c.verified ? tr`Quitar verificación` : tr`Verificar`, { id: c.id, valor: c.verified ? '' : '1' }).replace('data-ad', `data-nombre="${esc(c.name)}" data-ad`) : c.verified ? chip(tr`Verificada`, 'bien') : ''}</span></div>`;
 
 async function detalle(ctx, ficha, id, buscar) {
   const { api } = ctx;
   const p = await api('person', { id });
   if (!ctx.valid()) return;
-  const no = p.blocked || '';
+  const no = trApi(p.blocked) || '';
   const vigentes = p.sanctions.filter((s) => s.active);
-  ficha.innerHTML = `<a class="ad-volver" href="#admin/usuarios">${icon('back')}Volver a la búsqueda</a>
-  <div class="ad-cabeza">${cara(p)}<div class="ad-quien-es"><h2>${nombre(p)}</h2><p>N.º ${p.userId}${p.displayName ? ' · ' + esc(p.displayName) : ''}${p.level ? ' ' + chip(Niveles[p.level], 'nivel' + p.level) : ''}</p>
-    ${p.bio ? `<p class="ad-texto">${esc(p.bio)}</p>` : ''}</div><a class="btn" href="#perfil/${p.userId}">Ver perfil</a></div>
-  ${vigentes.map((s) => `<div class="ad-turno otro">${icon(s.kind === 'chat' ? 'message' : 'ban')}<span><b>${Sanciones[s.kind]}</b> ${s.until ? 'hasta el ' + fecha(s.until) : 'para siempre'}<small>${esc(s.reason)}</small></span>${boton('quitar', 'Quitar', { id: s.id, off: s.locked || no })}</div>`).join('')}
+  ficha.innerHTML = `<a class="ad-volver" href="#admin/usuarios">${icon('back')}${tr`Volver a la búsqueda`}</a>
+  <div class="ad-cabeza">${cara(p)}<div class="ad-quien-es"><h2>${nombre(p)}</h2><p>${tr`N.º ${p.userId}${p.displayName ? ' · ' + esc(p.displayName) : ''}${p.level ? ' ' + chip(Niveles[p.level], 'nivel' + p.level) : ''}`}</p>
+    ${p.bio ? `<p class="ad-texto">${esc(p.bio)}</p>` : ''}</div><a class="btn" href="#perfil/${p.userId}">${tr`Ver perfil`}</a></div>
+  ${vigentes.map((s) => `<div class="ad-turno otro">${icon(s.kind === 'chat' ? 'message' : 'ban')}<span><b>${Sanciones[s.kind]}</b> ${s.until ? tr`hasta el ${fecha(s.until)}` : tr`para siempre`}<small>${esc(trApi(s.reason))}</small></span>${boton('quitar', tr`Quitar`, { id: s.id, off: trApi(s.locked) || no })}</div>`).join('')}
   ${no ? `<p class="ad-nota">${esc(no)}</p>` : ''}
-  <div class="ad-medidas-fila">${boton('sancionar', 'Advertir', { valor: 'aviso', dibujo: 'warn', off: no })}${boton('sancionar', 'Suspender chat', { valor: 'chat', dibujo: 'message', off: no })}
-    ${boton('sancionar', 'Suspender cuenta', { valor: 'suspension', dibujo: 'lock', off: no })}${ctx.puede('banear') ? boton('sancionar', 'Banear', { valor: 'ban', dibujo: 'ban', estilo: 'peligro', off: no }) : ''}</div>
+  <div class="ad-medidas-fila">${boton('sancionar', tr`Advertir`, { valor: 'aviso', dibujo: 'warn', off: no })}${boton('sancionar', tr`Suspender chat`, { valor: 'chat', dibujo: 'message', off: no })}
+    ${boton('sancionar', tr`Suspender cuenta`, { valor: 'suspension', dibujo: 'lock', off: no })}${ctx.puede('banear') ? boton('sancionar', tr`Banear`, { valor: 'ban', dibujo: 'ban', estilo: 'peligro', off: no }) : ''}</div>
   ${
     ctx.puede('insignias')
-      ? `<div class="ad-bloque ad-entre"><div><h3>Verificación azul</h3><small>Publica juegos sin revisión y puede tener 100 amigos.</small></div>${boton('marca', p.verified ? 'Quitar' : 'Dar verificación', { valor: p.verified ? '' : '1', off: no })}</div>`
+      ? `<div class="ad-bloque ad-entre"><div><h3>${tr`Verificación azul`}</h3><small>${tr`Publica juegos sin revisión y puede tener 100 amigos.`}</small></div>${boton('marca', p.verified ? tr`Quitar` : tr`Dar verificación`, { valor: p.verified ? '' : '1', off: no })}</div>`
       : ''
   }
-  <div class="ad-bloque"><h3>Juegos</h3>${p.games.map((g) => `<div class="ad-linea"><span class="ad-mini">${g.icon ? `<img src="${esc(g.icon)}" alt="">` : icon('game')}</span><span>${esc(g.title)}<small>${esc(g.note)}</small></span></div>`).join('') || '<p class="ad-nota">No ha enviado juegos.</p>'}</div>
-  <div class="ad-bloque"><h3>Avisos de la IA</h3>${p.alerts.map((a) => `<div class="ad-linea">${chip(Gravedad[a.severity], 'grave' + a.severity)}<span>${esc(Categorias[a.category] || a.category)}<small>${esc(a.why)} · ${hace(a.stamp)}${a.status === 'fallo' ? ' · Falló' : a.status === 'acerto' ? ' · Acertó' : ''}</small></span></div>`).join('') || '<p class="ad-nota">Ninguno.</p>'}</div>
-  <div class="ad-bloque"><h3>Denuncias recibidas</h3>${p.reports.map((r) => `<div class="ad-linea">${chip(r.status)}<span>${esc(r.reason)}<small>${hace(r.stamp)}</small></span></div>`).join('') || '<p class="ad-nota">Ninguna.</p>'}</div>
-  <div class="ad-bloque"><h3>Historial de sanciones</h3>${
+  <div class="ad-bloque"><h3>${tr`Juegos`}</h3>${p.games.map((g) => `<div class="ad-linea"><span class="ad-mini">${g.icon ? `<img src="${esc(g.icon)}" alt="">` : icon('game')}</span><span>${esc(g.title)}<small>${esc(trApi(g.note))}</small></span></div>`).join('') || `<p class="ad-nota">${tr`No ha enviado juegos.`}</p>`}</div>
+  <div class="ad-bloque"><h3>${tr`Avisos de la IA`}</h3>${p.alerts.map((a) => `<div class="ad-linea">${chip(Gravedad[a.severity], 'grave' + a.severity)}<span>${esc(Categorias[a.category] || a.category)}<small>${esc(trApi(a.why))} · ${hace(a.stamp)}${a.status === 'fallo' ? tr` · Falló` : a.status === 'acerto' ? tr` · Acertó` : ''}</small></span></div>`).join('') || `<p class="ad-nota">${tr`Ninguno.`}</p>`}</div>
+  <div class="ad-bloque"><h3>${tr`Denuncias recibidas`}</h3>${p.reports.map((r) => `<div class="ad-linea">${chip(trApi(r.status))}<span>${esc(r.reason)}<small>${hace(r.stamp)}</small></span></div>`).join('') || `<p class="ad-nota">${tr`Ninguna.`}</p>`}</div>
+  <div class="ad-bloque"><h3>${tr`Historial de sanciones`}</h3>${
     p.sanctions
       .map(
-        (s) => `<div class="ad-linea">${chip(Sanciones[s.kind], s.active ? 'mal' : '')}<span>${esc(s.reason)}<small>${quien(s.by)} · ${fecha(s.stamp)}${s.kind === 'aviso' ? '' : s.lifted ? ` · quitada por ${quien(s.liftedBy)}: ${esc(s.liftReason)}` : s.until ? (s.active ? ' · hasta el ' : ' · terminó el ') + fecha(s.until) : ''}${s.appeal ? ' · apelación ' + esc(s.appeal) : ''}</small></span></div>`,
+        (s) => `<div class="ad-linea">${chip(Sanciones[s.kind], s.active ? 'mal' : '')}<span>${esc(trApi(s.reason))}<small>${quien(s.by)} · ${fecha(s.stamp)}${s.kind === 'aviso' ? '' : s.lifted ? tr` · quitada por ${quien(s.liftedBy)}: ${esc(trApi(s.liftReason))}` : s.until ? (s.active ? tr` · hasta el ` : tr` · terminó el `) + fecha(s.until) : ''}${s.appeal ? tr` · apelación ${esc(trApi(s.appeal))}` : ''}</small></span></div>`,
       )
-      .join('') || '<p class="ad-nota">Sin sanciones.</p>'
+      .join('') || `<p class="ad-nota">${tr`Sin sanciones.`}</p>`
   }</div>`;
   const otraVez = () => Promise.all([detalle(ctx, ficha, id, buscar), buscar?.()]);
   ficha.onclick = (e) => {
@@ -106,13 +107,13 @@ async function detalle(ctx, ficha, id, buscar) {
 
 function marca(ctx, kind, id, on, quien, alTerminar) {
   ventana(ctx.raiz, {
-    titulo: on ? 'Dar la verificación' : 'Quitar la verificación',
-    cuerpo: `<p>${on ? `${esc(quien)} tendrá la insignia azul.` : `${esc(quien)} perderá la insignia azul.`}</p>${motivo('Motivo', 'Solo lo ve el equipo, en el registro.')}`,
-    aceptar: on ? 'Verificar' : 'Quitar',
+    titulo: on ? tr`Dar la verificación` : tr`Quitar la verificación`,
+    cuerpo: `<p>${on ? tr`${esc(quien)} tendrá la insignia azul.` : tr`${esc(quien)} perderá la insignia azul.`}</p>${motivo(tr`Motivo`, tr`Solo lo ve el equipo, en el registro.`)}`,
+    aceptar: on ? tr`Verificar` : tr`Quitar`,
     estilo: on ? 'primary' : 'peligro',
     async alEnviar(datos) {
       await ctx.api('mark', { kind, id, on, reason: datos.get('reason') });
-      ctx.toast(on ? 'Verificación dada' : 'Verificación quitada');
+      ctx.toast(on ? tr`Verificación dada` : tr`Verificación quitada`);
       await alTerminar();
     },
   });

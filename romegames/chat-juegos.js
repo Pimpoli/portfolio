@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 import { escapeHtml as esc } from './accounts.js?v=21';
 import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
@@ -18,7 +19,7 @@ export function bajarCaptura(id, token) {
       url.then(URL.revokeObjectURL, () => {});
     }
     const pedida = fetch(servidor + 'media/captura/' + id, {
-      headers: { Authorization: 'Bearer ' + token },
+      headers: { Authorization: `Bearer ${token}` },
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
     }).then(async (r) => {
@@ -41,18 +42,18 @@ export function ponerCapturas(raiz, token) {
   }
 }
 export function verCaptura(id, titulo, token) {
-  const caja = ventana(titulo, 'ch-visor', `<img data-captura="${id}" alt="Captura de ${esc(titulo)}">`);
+  const caja = ventana(titulo, 'ch-visor', `<img data-captura="${id}" alt="${tr`Captura de ${esc(titulo)}`}">`);
   ponerCapturas(caja, token);
 }
 
 export function tarjetaJuego(g, foto) {
-  if (!g) return '<div class="cj cj-nada">Este juego ya no está disponible.</div>';
+  if (!g) return `<div class="cj cj-nada">${tr`Este juego ya no está disponible.`}</div>`;
   const alto = foto ? Math.min(1.25, Math.max(0.4, foto.h / foto.w)) : 0;
   return `<article class="cj${foto ? ' con-foto' : ''}">
-    ${foto ? `<button type="button" class="cj-foto" style="aspect-ratio:${(1 / alto).toFixed(3)}" data-ver-captura="${foto.id}" data-titulo="${esc(g.title)}" aria-label="Ver la captura en grande"><img data-captura="${foto.id}" alt="Captura de ${esc(g.title)}"></button>` : ''}
+    ${foto ? `<button type="button" class="cj-foto" style="aspect-ratio:${(1 / alto).toFixed(3)}" data-ver-captura="${foto.id}" data-titulo="${esc(g.title)}" aria-label="${tr`Ver la captura en grande`}"><img data-captura="${foto.id}" alt="${tr`Captura de ${esc(g.title)}`}"></button>` : ''}
     <a class="cj-portada" href="${pagina(g)}">${imagen(g.cover, { forma: 16 / 9, ancho: '300px' })}
       <span class="cj-datos">${icono(g, 48)}<span><b>${esc(g.title)}</b><small>${esc(g.author || g.genre)}</small></span></span></a>
-    <div class="cj-botones"><a class="btn primary" href="${jugar(g)}">${icon('play')}Jugar</a><a class="btn" href="${pagina(g)}">Ver página</a></div></article>`;
+    <div class="cj-botones"><a class="btn primary" href="${jugar(g)}">${icon('play')}${tr`Jugar`}</a><a class="btn" href="${pagina(g)}">${tr`Ver página`}</a></div></article>`;
 }
 
 let ultimos;
@@ -68,8 +69,8 @@ export const olvidarUltimos = () => (ultimos = null);
 
 // Hoja para elegir el juego: los 7 ultimos y un buscador para los demas
 export function hojaJuegos(hoja, { api, me, games, publicos, elegir, cerrar }) {
-  hoja.innerHTML = `<div class="ch-hoja-arriba"><b>Compartir un juego</b><button type="button" class="ch-boton" data-cerrar-hoja aria-label="Cerrar">${icon('close')}</button></div>
-    <label class="ch-buscar">${icon('search')}<input type="search" placeholder="Buscar un juego" aria-label="Buscar un juego" autocomplete="off"></label>
+  hoja.innerHTML = `<div class="ch-hoja-arriba"><b>${tr`Compartir un juego`}</b><button type="button" class="ch-boton" data-cerrar-hoja aria-label="${tr`Cerrar`}">${icon('close')}</button></div>
+    <label class="ch-buscar">${icon('search')}<input type="search" placeholder="${tr`Buscar un juego`}" aria-label="${tr`Buscar un juego`}" autocomplete="off"></label>
     <div class="ch-hoja-lista" aria-live="polite"></div>`;
   const lugar = hoja.querySelector('.ch-hoja-lista');
   const buscar = hoja.querySelector('input');
@@ -80,14 +81,14 @@ export function hojaJuegos(hoja, { api, me, games, publicos, elegir, cerrar }) {
     const todos = publicos();
     if (q) {
       const van = todos.filter((g) => plano(g.title + ' ' + (g.author || '')).includes(q)).slice(0, 12);
-      lugar.innerHTML = van.length ? `<div class="ch-juegos">${van.map(boton).join('')}</div>` : '<p>No hay ningún juego con ese nombre.</p>';
+      lugar.innerHTML = van.length ? `<div class="ch-juegos">${van.map(boton).join('')}</div>` : `<p>${tr`No hay ningún juego con ese nombre.`}</p>`;
       return;
     }
     const suyos = jugados.map((id) => todos.find((g) => g.id === id)).filter(Boolean);
     const otros = todos.filter((g) => !suyos.includes(g)).slice(0, 8);
     lugar.innerHTML =
-      (suyos.length ? `<small>Jugados hace poco</small><div class="ch-juegos">${suyos.map(boton).join('')}</div>` : '') +
-      (otros.length ? `<small>${suyos.length ? 'Otros juegos' : 'Juegos'}</small><div class="ch-juegos">${otros.map(boton).join('')}</div>` : '');
+      (suyos.length ? `<small>${tr`Jugados hace poco`}</small><div class="ch-juegos">${suyos.map(boton).join('')}</div>` : '') +
+      (otros.length ? `<small>${suyos.length ? tr`Otros juegos` : tr`Juegos`}</small><div class="ch-juegos">${otros.map(boton).join('')}</div>` : '');
   }
   buscar.oninput = pintar;
   hoja.onclick = (e) => {
@@ -114,7 +115,7 @@ export function adjunto(caja, { api, me, juego, foto, token, cambiar }) {
     return;
   }
   caja.hidden = false;
-  caja.innerHTML = `<div class="ch-adjunto-juego">${icono(juego, 36)}<b>${esc(juego.title)}</b><button type="button" class="ch-boton" data-quitar aria-label="Quitar el juego">${icon('close')}</button></div><div class="ch-fotos" hidden></div>`;
+  caja.innerHTML = `<div class="ch-adjunto-juego">${icono(juego, 36)}<b>${esc(juego.title)}</b><button type="button" class="ch-boton" data-quitar aria-label="${tr`Quitar el juego`}">${icon('close')}</button></div><div class="ch-fotos" hidden></div>`;
   const tira = caja.querySelector('.ch-fotos');
   caja.onclick = (e) => {
     if (e.target.closest('[data-quitar]')) return cambiar(null, null);
@@ -130,9 +131,9 @@ export function adjunto(caja, { api, me, juego, foto, token, cambiar }) {
       if (!tira.isConnected || !suyas.length) return;
       tira.hidden = false;
       tira.innerHTML =
-        '<small>Añade una captura tuya</small>' +
+        `<small>${tr`Añade una captura tuya`}</small>` +
         suyas
-          .map((s, i) => `<button type="button" data-foto="${s.id}" aria-pressed="${s.id === foto}" aria-label="Captura ${i + 1}"><img data-captura="${s.id}" alt=""></button>`)
+          .map((s, i) => `<button type="button" data-foto="${s.id}" aria-pressed="${s.id === foto}" aria-label="${tr`Captura ${i + 1}`}"><img data-captura="${s.id}" alt=""></button>`)
           .join('');
       ponerCapturas(tira, token);
     },

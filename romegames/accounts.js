@@ -1,3 +1,4 @@
+import { idioma, tr } from './idioma.js?v=1';
 import { request, application } from './api.js?v=13';
 import { icon } from './icons.js?v=9';
 import { baseLook, character } from './appearance.js?v=20';
@@ -17,7 +18,7 @@ export function markedName(name, record, community = false) {
   const verified = record?.verified === true;
   const staff = !community && record?.staff === true;
   if (!verified && !staff) return text;
-  const title = community ? 'Comunidad verificada' : 'Cuenta verificada';
+  const title = community ? tr`Comunidad verificada` : tr`Cuenta verificada`;
   const check = verified
     ? `<svg class="rome-check" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="${title}">
         <title>${title}</title>
@@ -28,80 +29,80 @@ export function markedName(name, record, community = false) {
       </svg>`
     : '';
   const logo = staff
-    ? '<img class="rome-staff" width="20" height="20" src="../img/RocketMeteor.svg" alt="Equipo de Rocket Meteor" title="Desarrollador de ROME · Rocket Meteor">'
+    ? `<img class="rome-staff" width="20" height="20" src="../img/RocketMeteor.svg" alt="${tr`Equipo de Rocket Meteor`}" title="${tr`Desarrollador de ROME · Rocket Meteor`}">`
     : '';
   return `<span class="rome-name"><bdi>${text}</bdi>${check}${logo}</span>`;
 }
 
 export function nameError(code) {
-  if (code === 'reserved') return 'Ese nombre está reservado. Elige otro nombre.';
-  if (code === 'words') return 'Tiene una palabra que no se permite aquí. Cámbiala y vuelve a intentarlo.';
-  if (code === 'chat') return 'Tu chat está suspendido. Mira el motivo y hasta cuándo en tu cuenta.';
-  if (code === 'taken') return 'Alguien ya usa ese nombre. Prueba con otro.';
+  if (code === 'reserved') return tr`Ese nombre está reservado. Elige otro nombre.`;
+  if (code === 'words') return tr`Tiene una palabra que no se permite aquí. Cámbiala y vuelve a intentarlo.`;
+  if (code === 'chat') return tr`Tu chat está suspendido. Mira el motivo y hasta cuándo en tu cuenta.`;
+  if (code === 'taken') return tr`Alguien ya usa ese nombre. Prueba con otro.`;
 }
 
 function accountError(e, op) {
   const name = nameError(e.code);
   if (name) return name;
   if (e.code === 'invite')
-    return 'El código de invitación no es válido o ya caducó. Revisa el código o solicita uno nuevo.';
-  if (e.status === 429) return 'Has hecho varios intentos. Espera un minuto y vuelve a intentarlo.';
-  if (e.status === 409) return 'Ese usuario o correo ya está en uso.';
+    return tr`El código de invitación no es válido o ya caducó. Revisa el código o solicita uno nuevo.`;
+  if (e.status === 429) return tr`Has hecho varios intentos. Espera un minuto y vuelve a intentarlo.`;
+  if (e.status === 409) return tr`Ese usuario o correo ya está en uso.`;
   if (e.status === 401 && op === 'login')
-    return 'El usuario o la contraseña son incorrectos. Si olvidaste tu contraseña, puedes recuperar tu cuenta.';
-  if (e.status === 401 && op === 'email') return 'Comprueba tu contraseña y que tu sesión siga abierta.';
+    return tr`El usuario o la contraseña son incorrectos. Si olvidaste tu contraseña, puedes recuperar tu cuenta.`;
+  if (e.status === 401 && op === 'email') return tr`Comprueba tu contraseña y que tu sesión siga abierta.`;
   if (e.status === 401 && op === 'google')
-    return 'No se pudo comprobar tu cuenta de Google. Vuelve a iniciar sesión.';
-  if (e.status === 401) return 'El enlace o código no es válido o ha caducado. Solicita uno nuevo.';
+    return tr`No se pudo comprobar tu cuenta de Google. Vuelve a iniciar sesión.`;
+  if (e.status === 401) return tr`El enlace o código no es válido o ha caducado. Solicita uno nuevo.`;
   if (e.status === 400 && op === 'signup')
-    return 'Usa de 3 a 24 caracteres para el usuario y al menos 12 para la contraseña.';
-  if (e.status === 400) return 'Revisa los datos del formulario y vuelve a intentarlo.';
-  if (e.status === 403) return 'Esta cuenta no tiene permiso para realizar la solicitud.';
-  if (e.status >= 500) return 'El servicio de cuentas no está disponible. Inténtalo de nuevo más tarde.';
-  return 'No pudimos conectar con el servicio de cuentas. Revisa tu conexión e inténtalo de nuevo.';
+    return tr`Usa de 3 a 24 caracteres para el usuario y al menos 12 para la contraseña.`;
+  if (e.status === 400) return tr`Revisa los datos del formulario y vuelve a intentarlo.`;
+  if (e.status === 403) return tr`Esta cuenta no tiene permiso para realizar la solicitud.`;
+  if (e.status >= 500) return tr`El servicio de cuentas no está disponible. Inténtalo de nuevo más tarde.`;
+  return tr`No pudimos conectar con el servicio de cuentas. Revisa tu conexión e inténtalo de nuevo.`;
 }
 
-const invitation = `<label hidden class="invitation">Código de invitación
-  <input type="password" name="invite" disabled autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="invite-hint" placeholder="Pega tu código de 43 caracteres">
-  <small id="invite-hint">Este nombre está reservado. Para registrarlo, usa tu invitación privada de un solo uso.</small>
+const invitation = `<label hidden class="invitation">${tr`Código de invitación`}
+  <input type="password" name="invite" disabled autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="invite-hint" placeholder="${tr`Pega tu código de 43 caracteres`}">
+  <small id="invite-hint">${tr`Este nombre está reservado. Para registrarlo, usa tu invitación privada de un solo uso.`}</small>
 </label>`;
 
 const email =
-  '<label class="auth-field">Correo electrónico<input type="email" autocomplete="email" name="email" required maxlength="254"></label>';
+  `<label class="auth-field">${tr`Correo electrónico`}<input type="email" autocomplete="email" name="email" required maxlength="254"></label>`;
 const actionLink = (mode, label) =>
   `<button type="button" data-auth="${mode}" class="auth-link">${label}</button>`;
 const credentials = (
   fresh,
   register = false,
-) => `<label class="auth-field"><span>${fresh ? 'Contraseña nueva' : 'Contraseña'}</span>
- <span class="auth-input"><input autocomplete="${fresh ? 'new' : 'current'}-password" type="password" name="password" minlength="12" maxlength="128" required placeholder="${fresh ? 'Por lo menos 12 caracteres' : 'Contraseña'}">
- <button type="button" data-reveal aria-label="Mostrar contraseña" aria-pressed="false">
+) => `<label class="auth-field"><span>${fresh ? tr`Contraseña nueva` : tr`Contraseña`}</span>
+ <span class="auth-input"><input autocomplete="${fresh ? 'new' : 'current'}-password" type="password" name="password" minlength="12" maxlength="128" required placeholder="${fresh ? tr`Por lo menos 12 caracteres` : tr`Contraseña`}">
+ <button type="button" data-reveal aria-label="${tr`Mostrar contraseña`}" aria-pressed="false">
  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3.2"/><path class="auth-slash" d="M4 4l16 16"/></svg></button></span>
  ${register ? '<span class="auth-strength" hidden><i></i><i></i><i></i><small></small></span>' : ''}</label>`;
-const otpField = `<label class="auth-field auth-otp">Código de verificación
-<input name="otp" autocomplete="one-time-code" required autocapitalize="off" maxlength="32" spellcheck="false" placeholder="6 cifras o código de respaldo">
-<small>Usa tu aplicación autenticadora o uno de tus códigos de respaldo de un solo uso.</small></label>`;
+const otpField = `<label class="auth-field auth-otp">${tr`Código de verificación`}
+<input name="otp" autocomplete="one-time-code" required autocapitalize="off" maxlength="32" spellcheck="false" placeholder="${tr`6 cifras o código de respaldo`}">
+<small>${tr`Usa tu aplicación autenticadora o uno de tus códigos de respaldo de un solo uso.`}</small></label>`;
 const rememberField = () => `<label class="auth-remember"><input type="checkbox" data-remember ${wantsRemember() ? 'checked' : ''}>
-<span>Recordarme en este dispositivo<small>Quita la marca si el equipo es compartido o prestado.</small></span></label>`;
+<span>${tr`Recordarme en este dispositivo`}<small>${tr`Quita la marca si el equipo es compartido o prestado.`}</small></span></label>`;
 const modes = {
-  login: 'Inicia sesión en ROME',
-  signup: '¡Regístrate y diviértete!',
-  reset: 'Recuperación de la cuenta',
-  forgot: 'Recuperar por correo',
-  email: 'Vincular correo',
-  verify: 'Confirmar el correo',
+  login: tr`Inicia sesión en ROME`,
+  signup: tr`¡Regístrate y diviértete!`,
+  reset: tr`Recuperación de la cuenta`,
+  forgot: tr`Recuperar por correo`,
+  email: tr`Vincular correo`,
+  verify: tr`Confirmar el correo`,
 };
-const again = actionLink('login', 'Volver al inicio de sesión');
+const again = actionLink('login', tr`Volver al inicio de sesión`);
 const brand = '<img src="./rome.svg" width="42" height="42" alt="">ROME <em>Games</em>';
 function birthday() {
   const last = new Date().getFullYear();
   const options = (total, fmt) =>
     Array.from({ length: total }, (_, i) => `<option value="${i + 1}">${fmt(i)}</option>`).join('');
-  return `<fieldset class="auth-date"><legend>Fecha de nacimiento <small>(opcional)</small></legend>
- <div><select aria-label="Día"><option value="">Día</option>${options(31, (i) => i + 1)}</select>
- <select aria-label="Mes"><option value="">Mes</option>${options(12, (i) => ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'][i])}</select>
- <select aria-label="Año"><option value="">Año</option>${options(121, (i) => last - i)}</select></div>
- <small data-age>Solo para darte consejos de privacidad. La fecha se queda en tu navegador.</small></fieldset>`;
+  return `<fieldset class="auth-date"><legend>${tr`Fecha de nacimiento`} <small>${tr`(opcional)`}</small></legend>
+ <div><select aria-label="${tr`Día`}"><option value="">${tr`Día`}</option>${options(31, (i) => i + 1)}</select>
+ <select aria-label="${tr`Mes`}"><option value="">${tr`Mes`}</option>${options(12, (i) => [tr`Enero`, tr`Febrero`, tr`Marzo`, tr`Abril`, tr`Mayo`, tr`Junio`, tr`Julio`, tr`Agosto`, tr`Septiembre`, tr`Octubre`, tr`Noviembre`, tr`Diciembre`][i])}</select>
+ <select aria-label="${tr`Año`}"><option value="">${tr`Año`}</option>${options(121, (i) => last - i)}</select></div>
+ <small data-age>${tr`Solo para darte consejos de privacidad. La fecha se queda en tu navegador.`}</small></fieldset>`;
 }
 function registrationTools(form) {
   const { login, password, invite } = form.elements;
@@ -119,17 +120,17 @@ function registrationTools(form) {
     const badName = name && !login.validity.valid;
     advice.hidden = !badName;
     advice.textContent = badName
-      ? 'Usa entre 3 y 24 caracteres. Empieza por una letra y usa letras sin acentos, números o «_».'
+      ? tr`Usa entre 3 y 24 caracteres. Empieza por una letra y usa letras sin acentos, números o «_».`
       : '';
     const size = password.value.length;
     const weak = size > 0 && (size < 12 || !password.value.trim());
     strength.hidden = !size;
     strength.dataset.level = weak ? 1 : size < 16 ? 2 : 3;
     strength.querySelector('small').textContent = weak
-      ? 'Usa al menos 12 caracteres.'
+      ? tr`Usa al menos 12 caracteres.`
       : size < 16
-        ? 'Longitud suficiente.'
-        : 'Buena longitud. Usa una clave única.';
+        ? tr`Longitud suficiente.`
+        : tr`Buena longitud. Usa una clave única.`;
     // Los selectores no tienen name. Ni la fecha ni una edad viajan a la API.
     const [day, month, yearIndex] = selects.map((el) => Number(el.value));
     const today = new Date();
@@ -139,9 +140,9 @@ function registrationTools(form) {
     const invalid = any && (!day || !month || !yearIndex || date > today || date.getMonth() !== month - 1);
     const young = new Date(year + 18, month - 1, day) > today;
     info.textContent = invalid
-      ? 'Completa una fecha válida o deja los tres campos en blanco.'
+      ? tr`Completa una fecha válida o deja los tres campos en blanco.`
       : any && young
-        ? 'Pide ayuda a un adulto de confianza y evita compartir tu nombre real, colegio o ubicación.'
+        ? tr`Pide ayuda a un adulto de confianza y evita compartir tu nombre real, colegio o ubicación.`
         : initial;
     info.classList.toggle('invalid', Boolean(invalid));
     selects[0].setCustomValidity(invalid ? info.textContent : '');
@@ -167,11 +168,11 @@ export function access({ modal, dialog, get, enter, toast }) {
     const fields = {
       login: '',
       signup: '',
-      verify: '<p>Confirma que deseas usar este correo para recuperar tu cuenta.</p>',
+      verify: `<p>${tr`Confirma que deseas usar este correo para recuperar tu cuenta.`}</p>`,
       reset:
         (code
           ? ''
-          : `<label class="auth-field">Código de recuperación<input name="code" required maxlength="80" autocomplete="off" spellcheck="false" placeholder="Escribe tu código personal"></label>`) +
+          : `<label class="auth-field">${tr`Código de recuperación`}<input name="code" required maxlength="80" autocomplete="off" spellcheck="false" placeholder="${tr`Escribe tu código personal`}"></label>`) +
         credentials(true),
       forgot: email,
       email: email + credentials(false) + (state.mfa ? otpField : ''),
@@ -179,57 +180,57 @@ export function access({ modal, dialog, get, enter, toast }) {
     const form = security
       ? fields[mode]
       : `${register ? birthday() : ''}
-    <label class="auth-field"><span>Usuario</span><input required name="login" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_]{2,23}" title="Empieza por una letra y usa letras sin acentos, números o guion bajo." placeholder="${register ? 'No uses tu nombre real' : 'Usuario de ROME'}">
+    <label class="auth-field"><span>${tr`Usuario`}</span><input required name="login" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_]{2,23}" title="${tr`Empieza por una letra y usa letras sin acentos, números o guion bajo.`}" placeholder="${register ? tr`No uses tu nombre real` : tr`Usuario de ROME`}">
     ${register ? '<small class="auth-user-tip invalid" hidden></small>' : ''}</label>
     ${credentials(register, register)}
     ${
       register
         ? invitation +
-          `<fieldset class="auth-rig"><legend>Avatar inicial <small>(opcional)</small></legend><div>${[15, 6].map((r) => `<label><input type="radio" name="rig" value="${r}" ${r === 15 ? 'checked' : ''}><span>${character({ ...baseLook, hat: 0, rig: r })}R${r}</span></label>`).join('')}</div></fieldset>
-    <p class="auth-legal">Tu usuario de acceso es privado. Podrás elegir un nombre público después. ${actionLink('privacy', 'Consulta la privacidad de ROME.')}</p>`
+          `<fieldset class="auth-rig"><legend>${tr`Avatar inicial`} <small>${tr`(opcional)`}</small></legend><div>${[15, 6].map((r) => `<label><input type="radio" name="rig" value="${r}" ${r === 15 ? 'checked' : ''}><span>${character({ ...baseLook, hat: 0, rig: r })}${tr`R${r}`}</span></label>`).join('')}</div></fieldset>
+    <p class="auth-legal">${tr`Tu usuario de acceso es privado. Podrás elegir un nombre público después. ${actionLink('privacy', tr`Consulta la privacidad de ROME.`)}`}</p>`
         : ''
     }`;
     const title = modes[mode];
     const cta = {
-      login: 'Iniciar sesión',
-      signup: 'Regístrate',
-      reset: 'Cambiar contraseña',
-      forgot: 'Enviar enlace',
-      email: 'Enviar enlace',
-      verify: 'Confirmar correo',
+      login: tr`Iniciar sesión`,
+      signup: tr`Regístrate`,
+      reset: tr`Cambiar contraseña`,
+      forgot: tr`Enviar enlace`,
+      email: tr`Enviar enlace`,
+      verify: tr`Confirmar correo`,
     }[mode];
     const extras = signIn
       ? `<div class="auth-methods">
-    ${actionLink('reset', '¿Olvidaste tu contraseña?')}
+    ${actionLink('reset', tr`¿Olvidaste tu contraseña?`)}
     <hr>
-    <button type="button" class="auth-alt" data-auth="discord">Usar un código de Discord</button>
-    <button type="button" class="auth-alt" data-act="pair">Inicio de sesión rápido</button>
-    <button type="button" class="auth-alt" aria-expanded="false" data-auth="methods">Otras opciones de inicio de sesión ${icon('downchev')}</button>
+    <button type="button" class="auth-alt" data-auth="discord">${tr`Usar un código de Discord`}</button>
+    <button type="button" class="auth-alt" data-act="pair">${tr`Inicio de sesión rápido`}</button>
+    <button type="button" class="auth-alt" aria-expanded="false" data-auth="methods">${tr`Otras opciones de inicio de sesión ${icon('downchev')}`}</button>
     <div data-options hidden>
-     ${state.oauth !== false ? '<button type="button" class="auth-alt auth-discord" data-act="authorize"><img src="../img/discord.svg" alt="">Continuar con Discord</button>' : ''}
+     ${state.oauth !== false ? `<button type="button" class="auth-alt auth-discord" data-act="authorize"><img src="../img/discord.svg" alt="">${tr`Continuar con Discord`}</button>` : ''}
      <div id="google-login"></div>
-     <button type="button" class="auth-alt" data-act="close">Continuar como invitado</button>
+     <button type="button" class="auth-alt" data-act="close">${tr`Continuar como invitado`}</button>
     </div>
-    <div data-discord hidden><p>Envía <b>rome</b> por privado a <a target="_blank" rel="noopener" href="https://discord.com/users/${application}">Rocket Meteor</a>. Tu código dura 5 minutos.</p>
-    <form id="code"><input aria-label="Código de Discord" autocomplete="one-time-code" placeholder="Código de Discord" required maxlength="14"><button class="auth-alt">Entrar</button></form></div>
-    <p>¿No tienes una cuenta? ${actionLink('signup', 'Regístrate')}</p>
+    <div data-discord hidden><p>${tr`Envía <b>rome</b> por privado a <a target="_blank" rel="noopener" href="https://discord.com/users/${application}">Rocket Meteor</a>. Tu código dura 5 minutos.`}</p>
+    <form id="code"><input aria-label="${tr`Código de Discord`}" autocomplete="one-time-code" placeholder="${tr`Código de Discord`}" required maxlength="14"><button class="auth-alt">${tr`Entrar`}</button></form></div>
+    <p>${tr`¿No tienes una cuenta? ${actionLink('signup', tr`Regístrate`)}`}</p>
    </div>`
       : register
         ? ''
-        : `<div class="auth-links">${mode === 'reset' && state.mail ? actionLink('forgot', 'Recuperar por correo') : ''}${mode === 'email' ? '' : again}</div>`;
-    const wordmark = `<button data-act="close" class="auth-brand" aria-label="Volver a ROME Games">${brand}</button>`;
+        : `<div class="auth-links">${mode === 'reset' && state.mail ? actionLink('forgot', tr`Recuperar por correo`) : ''}${mode === 'email' ? '' : again}</div>`;
+    const wordmark = `<button data-act="close" class="auth-brand" aria-label="${tr`Volver a ROME Games`}">${brand}</button>`;
     dialog(
       title,
       `<div class="auth-page auth-${mode}">${security ? '' : authWall()}
-    <div class="auth-nav">${register ? '' : wordmark}${signIn ? '<a href="#descubrir">Destacados</a><a href="#mercado">Mercado</a><a href="#crear">Crear</a>' : ''}
-    <div>${signIn ? actionLink('signup', 'Registro') : register ? actionLink('login', 'Iniciar sesión') : ''}
-    <button data-act="close" class="auth-close" aria-label="Cerrar">${icon('close')}</button></div></div>
+    <div class="auth-nav">${register ? '' : wordmark}${signIn ? `<a href="#descubrir">${tr`Destacados`}</a><a href="#mercado">${tr`Mercado`}</a><a href="#crear">${tr`Crear`}</a>` : ''}
+    <div>${signIn ? actionLink('signup', tr`Registro`) : register ? actionLink('login', tr`Iniciar sesión`) : ''}
+    <button data-act="close" class="auth-close" aria-label="${tr`Cerrar`}">${icon('close')}</button></div></div>
     <div class="auth-center">${register ? wordmark : ''}
     <div class="auth-card"><h1>${title}</h1>
     <form method="post" data-access="${mode}">${form}${security ? '' : rememberField()}
     <p role="alert" hidden></p><button type="submit" class="auth-submit">${cta}</button></form>
     ${extras}</div>
-    ${register ? '<div class="auth-platforms"><b>Juega desde el navegador</b><div><span>PC</span><span>Móvil</span><span>Tableta</span></div></div>' : ''}
+    ${register ? `<div class="auth-platforms"><b>${tr`Juega desde el navegador`}</b><div><span>PC</span><span>${tr`Móvil`}</span><span>${tr`Tableta`}</span></div></div>` : ''}
     </div></div>`,
     );
     const box = modal.querySelector('.auth-page');
@@ -261,7 +262,7 @@ export function access({ modal, dialog, get, enter, toast }) {
         const shown = input.type === 'password';
         input.type = shown ? 'text' : 'password';
         reveal.setAttribute('aria-pressed', shown);
-        reveal.setAttribute('aria-label', shown ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        reveal.setAttribute('aria-label', shown ? tr`Ocultar contraseña` : tr`Mostrar contraseña`);
       }
       const next = e.target.closest('[data-auth]');
       if (!next || busy) return;
@@ -277,7 +278,7 @@ export function access({ modal, dialog, get, enter, toast }) {
         const legal = next.closest('p');
         next.remove();
         legal.append(
-          'La fecha solo se usa en este formulario. Guardamos tu cuenta y tu avatar para que puedas jugar en distintos dispositivos. El chat se activa desde tu perfil.',
+          tr`La fecha solo se usa en este formulario. Guardamos tu cuenta y tu avatar para que puedas jugar en distintos dispositivos. El chat se activa desde tu perfil.`,
         );
         return;
       }
@@ -292,10 +293,12 @@ export function access({ modal, dialog, get, enter, toast }) {
       try {
         const remember = wantsRemember();
         if (['login', 'signup', 'reset', 'google'].includes(data.op)) data.remember = remember;
+        // El correo sale en el idioma que se esta viendo si la cuenta no tiene uno
+        if (['forgot', 'email'].includes(data.op)) data.lang = idioma;
         const response = await request('auth', data, data.op === 'email' ? get().token : null);
         if (response.needsOtp && ['login', 'reset'].includes(data.op)) {
           if (!formElement.elements.otp) b.insertAdjacentHTML('beforebegin', otpField);
-          b.textContent = 'Verificar y continuar';
+          b.textContent = tr`Verificar y continuar`;
           formElement.elements.otp.focus();
           return;
         }
@@ -306,22 +309,22 @@ export function access({ modal, dialog, get, enter, toast }) {
           }
           if (register && formElement.elements.rig?.value === '6') {
             await request('social', { op: 'avatar', avatar: { ...baseLook, rig: 6 } }, response.token).catch(
-              () => toast('Puedes elegir R6 desde el editor de avatar.'),
+              () => toast(tr`Puedes elegir R6 desde el editor de avatar.`),
             );
           }
           await enter(response.token, remember);
           if (response.recovery)
             dialog(
-              'Guarda este código',
-              `<p>Este código permite recuperar tu cuenta de ROME una sola vez. Cópialo y guárdalo en un lugar privado. No lo compartas.</p><input class="recovery" aria-label="Código de recuperación" readonly value="${escapeHtml(response.recovery)}">
-          <div class="cluster"><button class="btn" data-copy>Copiar</button><button class="btn primary" data-act="close">Ya lo guardé</button></div>`,
+              tr`Guarda este código`,
+              `<p>${tr`Este código permite recuperar tu cuenta de ROME una sola vez. Cópialo y guárdalo en un lugar privado. No lo compartas.`}</p><input class="recovery" aria-label="${tr`Código de recuperación`}" readonly value="${escapeHtml(response.recovery)}">
+          <div class="cluster"><button class="btn" data-copy>${tr`Copiar`}</button><button class="btn primary" data-act="close">${tr`Ya lo guardé`}</button></div>`,
             );
           const recovery = modal.querySelector('.recovery');
           if (recovery) modal.addEventListener('close', () => recovery.remove(), { once: true });
           modal.querySelector('[data-copy]')?.addEventListener('click', async () => {
             try {
               await navigator.clipboard.writeText(response.recovery);
-              toast('Código copiado');
+              toast(tr`Código copiado`);
             } catch {
               modal.querySelector('.recovery').select();
             }
@@ -330,15 +333,15 @@ export function access({ modal, dialog, get, enter, toast }) {
           modal.close();
           toast(
             data.op === 'verify'
-              ? 'Correo verificado.'
+              ? tr`Correo verificado.`
               : data.op === 'email'
-                ? 'Revisa el correo para confirmar el enlace.'
-                : 'Si tu correo está registrado, recibirás un enlace.',
+                ? tr`Revisa el correo para confirmar el enlace.`
+                : tr`Si tu correo está registrado, recibirás un enlace.`,
           );
         }
       } catch (e) {
         if (data.otp && [401, 403].includes(e.status)) {
-          showError('Comprueba los datos y usa un código nuevo de tu aplicación o de respaldo.');
+          showError(tr`Comprueba los datos y usa un código nuevo de tu aplicación o de respaldo.`);
           formElement.elements.otp.select();
         } else showError(accountError(e, data.op));
         if (e.code === 'invite') invite?.focus();
@@ -360,7 +363,7 @@ export function access({ modal, dialog, get, enter, toast }) {
         data.invite = invite.value.trim();
         if (!/^[A-Za-z0-9_-]{43}$/.test(data.invite)) {
           showError(
-            'Este nombre requiere una invitación. Pega el código completo de 43 caracteres o elige otro nombre.',
+            tr`Este nombre requiere una invitación. Pega el código completo de 43 caracteres o elige otro nombre.`,
           );
           invite.focus();
           return;
@@ -393,12 +396,12 @@ export function access({ modal, dialog, get, enter, toast }) {
             type: 'standard',
             theme: 'filled_black',
             size: 'large',
-            locale: 'es',
+            locale: idioma,
           });
         })
         .catch(() => {
           googleLoading = null;
-          toast('No se pudo iniciar Google.');
+          toast(tr`No se pudo iniciar Google.`);
         });
     }
   }

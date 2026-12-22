@@ -1,6 +1,7 @@
 // Preferencia local del navegador. Las rutas directas solo cambian una partida.
+import { tr } from './idioma.js?v=1';
 const key = 'rg.graphics';
-export const modes = Object.freeze({ auto: 'Automático', webgpu: 'WebGPU', webgl2: 'WebGL 2' });
+export const modes = Object.freeze({ auto: tr`Automático`, webgpu: 'WebGPU', webgl2: 'WebGL 2' });
 export const validMode = (id) => typeof id === 'string' && Object.hasOwn(modes, id);
 // En iOS el adaptador puede abrirse y Godot confirmar el dibujo sin que el
 // navegador presente el canvas. iPadOS también puede identificarse como Mac.

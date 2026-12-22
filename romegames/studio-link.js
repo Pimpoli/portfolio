@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
 import { markedName } from './accounts.js?v=21';
 import { character } from './appearance.js?v=20';
@@ -7,38 +8,38 @@ import '../js/dispositivo.js';
 const { Sistema, Nombre, Listo } = window.Dispositivo;
 
 const account = (me) =>
-  `<div class="id-card"><span class="portrait">${character(me.avatar, true)}</span><span><b>${markedName('@' + me.handle, me)}</b><small>Cuenta de ROME Games</small></span></div>`;
+  `<div class="id-card"><span class="portrait">${character(me.avatar, true)}</span><span><b>${markedName('@' + me.handle, me)}</b><small>${tr`Cuenta de ROME Games`}</small></span></div>`;
 // En iPhone y iPad no hay ROME Studio, y en lo demas depende de lo que ya este publicado
 function descarga() {
   if (Listo[Sistema])
-    return `<a class="btn primary" data-open-studio href="romestudio://open">${icon('external')} Abrir Studio</a>
-<a class="btn" href="../ROME-Studio/#download">${icon('download')} Descargar para ${Nombre}</a>`;
-  if (Sistema === 'ios') return `<button class="btn" disabled>${icon('download')} No disponible en ${Nombre}</button>`;
-  return `<a class="btn" href="../ROME-Studio/#download">${icon('download')} Próximamente para ${Nombre}</a>`;
+    return `<a class="btn primary" data-open-studio href="romestudio://open">${icon('external')} ${tr`Abrir Studio`}</a>
+<a class="btn" href="../ROME-Studio/#download">${icon('download')} ${tr`Descargar para ${Nombre}`}</a>`;
+  if (Sistema === 'ios') return `<button class="btn" disabled>${icon('download')} ${tr`No disponible en ${Nombre}`}</button>`;
+  return `<a class="btn" href="../ROME-Studio/#download">${icon('download')} ${tr`Próximamente para ${Nombre}`}</a>`;
 }
 function motivo() {
   if (Listo[Sistema]) return '';
   if (Sistema === 'ios')
-    return `<p>ROME Studio no se puede usar en ${Nombre}: Apple decide qué apps se instalan y pone reglas muy estrictas a las que crean y ejecutan otros juegos. Aquí sí puedes jugar. Para crear, usa una computadora.</p>`;
-  return `<p>Por ahora ROME Studio solo está para Windows. La versión para ${Nombre} está en camino.</p>`;
+    return `<p>${tr`ROME Studio no se puede usar en ${Nombre}: Apple decide qué apps se instalan y pone reglas muy estrictas a las que crean y ejecutan otros juegos. Aquí sí puedes jugar. Para crear, usa una computadora.`}</p>`;
+  return `<p>${tr`Por ahora ROME Studio solo está para Windows. La versión para ${Nombre} está en camino.`}</p>`;
 }
 export function launchPanel(me) {
   return `<section class="studio-cover">
 <div><span class="studio-label"><img alt="" src="./rome.svg" width="34" height="30"> ROME Studio</span>
-<h2>Crea tu próximo juego</h2><p>Prueba tu avatar, trabaja con tu comunidad y envía tu juego a revisión desde el editor.</p>
+<h2>${tr`Crea tu próximo juego`}</h2><p>${tr`Prueba tu avatar, trabaja con tu comunidad y envía tu juego a revisión desde el editor.`}</p>
 ${motivo()}<div class="cluster">${descarga()}</div></div></section>
-<div class="surface studio-connect"><div>${me?.handle ? account(me) : '<b>Conecta tu cuenta al editor</b>'}
-<p data-studio-state>Inicia sesión desde el menú de cuentas de Studio.</p></div>
-<div class="cluster"><a href="#studio" class="btn">${icon('link')} Introducir código</a><button class="btn" hidden data-revoke>Desconectar Studio</button></div></div>
-<details class="surface studio-help"${Listo[Sistema] ? '' : ' hidden'}><summary>¿No se abrió ROME Studio?</summary>
-<p>En Windows, abre un proyecto con una versión compatible. En la barra superior, pulsa tu nombre o «Iniciar sesión» y elige «Activar apertura desde la web». Acepta el aviso del navegador al pulsar «Abrir Studio».</p>
-<p>Si tienes una versión anterior, abre el programa directamente desde tu equipo. La conexión a la cuenta requiere una versión que incluya el menú de inicio de sesión.</p></details>
+<div class="surface studio-connect"><div>${me?.handle ? account(me) : `<b>${tr`Conecta tu cuenta al editor`}</b>`}
+<p data-studio-state>${tr`Inicia sesión desde el menú de cuentas de Studio.`}</p></div>
+<div class="cluster"><a href="#studio" class="btn">${icon('link')} ${tr`Introducir código`}</a><button class="btn" hidden data-revoke>${tr`Desconectar Studio`}</button></div></div>
+<details class="surface studio-help"${Listo[Sistema] ? '' : ' hidden'}><summary>${tr`¿No se abrió ROME Studio?`}</summary>
+<p>${tr`En Windows, abre un proyecto con una versión compatible. En la barra superior, pulsa tu nombre o «Iniciar sesión» y elige «Activar apertura desde la web». Acepta el aviso del navegador al pulsar «Abrir Studio».`}</p>
+<p>${tr`Si tienes una versión anterior, abre el programa directamente desde tu equipo. La conexión a la cuenta requiere una versión que incluya el menú de inicio de sesión.`}</p></details>
 <div class="studio-steps">
-<section><b>01</b><h3>Elige una cuenta</h3><p>Abre el menú bajo el logo de ROME Studio. Pulsa «Iniciar sesión» y confirma el código en tu navegador. También puedes trabajar en local.</p></section>
-<section><b>02</b><h3>Prueba con tu avatar</h3><p>Elige tu perfil o una comunidad autorizada. Al probar un proyecto compatible aparecerán tu nombre y tu avatar personal.</p></section>
-<section><b>03</b><h3>Envía tu juego</h3><p>Ve a Archivo → Exportar juego → ROME Games. Revisa la cuenta, la portada y los permisos. El paquete se envía en privado para revisión.</p></section></div>
-<div class="cluster"><a href="./sdk/rome-avatar.zip" download class="btn">${icon('download')} SDK de avatares y premios</a>
-<a class="cfg-creator-stars" href="#configuracion/estrellas">${icon('star')} Gana 1 Star por cada minuto que juega cada persona</a></div>`;
+<section><b>01</b><h3>${tr`Elige una cuenta`}</h3><p>${tr`Abre el menú bajo el logo de ROME Studio. Pulsa «Iniciar sesión» y confirma el código en tu navegador. También puedes trabajar en local.`}</p></section>
+<section><b>02</b><h3>${tr`Prueba con tu avatar`}</h3><p>${tr`Elige tu perfil o una comunidad autorizada. Al probar un proyecto compatible aparecerán tu nombre y tu avatar personal.`}</p></section>
+<section><b>03</b><h3>${tr`Envía tu juego`}</h3><p>${tr`Ve a Archivo → Exportar juego → ROME Games. Revisa la cuenta, la portada y los permisos. El paquete se envía en privado para revisión.`}</p></section></div>
+<div class="cluster"><a href="./sdk/rome-avatar.zip" download class="btn">${icon('download')} ${tr`SDK de avatares y premios`}</a>
+<a class="cfg-creator-stars" href="#configuracion/estrellas">${icon('star')} ${tr`Gana 1 Star por cada minuto que juega cada persona`}</a></div>`;
 }
 
 export async function setupLaunch(root, get) {
@@ -62,17 +63,17 @@ async function studioConnection(root, get, justApproved = false) {
     try {
       const { connected } = await request('studio', { op }, token);
       if (!label.isConnected || token !== get().token) return;
-      if (justApproved && !connected) root.querySelector('h1').textContent = 'Studio desconectado';
+      if (justApproved && !connected) root.querySelector('h1').textContent = tr`Studio desconectado`;
       label.textContent = connected
-        ? 'Studio vinculado a esta cuenta.'
+        ? tr`Studio vinculado a esta cuenta.`
         : op === 'revoke'
-          ? 'Acceso revocado.'
-          : 'No hay ninguna conexión activa.';
+          ? tr`Acceso revocado.`
+          : tr`No hay ninguna conexión activa.`;
       revoke.hidden = !connected;
     } catch {
       label.textContent = op === 'revoke'
-        ? 'No se pudo desconectar Studio. Vuelve a intentarlo.'
-        : 'No se pudo comprobar la conexión. Vuelve a intentarlo.';
+        ? tr`No se pudo desconectar Studio. Vuelve a intentarlo.`
+        : tr`No se pudo comprobar la conexión. Vuelve a intentarlo.`;
       revoke.hidden = false;
     } finally {
       revoke.disabled = false;
@@ -88,28 +89,28 @@ export async function studioPage({ main, get, login, slug, valid }) {
     me = social.profile;
   const code = /^[A-HJ-NP-Z2-9]{8}$/.test(slug) ? slug : '';
   function render(content) {
-    main.innerHTML = `<section class="social-page studio-pair"><a class="studio-back" href="#crear">${icon('back')} Crear</a><div class="surface">
+    main.innerHTML = `<section class="social-page studio-pair"><a class="studio-back" href="#crear">${icon('back')} ${tr`Crear`}</a><div class="surface">
 <div class="studio-orbit"><img src="./rome.svg" width="52" height="48" alt=""></div>
 ${content}</div></section>`;
   }
   if (!me) {
     render(
-      `<h1>Conecta ROME Studio</h1><p>Inicia sesión en ROME Games para revisar la solicitud del editor.</p><button class="btn primary" data-start>Iniciar sesión</button><a href="#crear">Cancelar</a>`,
+      `<h1>${tr`Conecta ROME Studio`}</h1><p>${tr`Inicia sesión en ROME Games para revisar la solicitud del editor.`}</p><button class="btn primary" data-start>${tr`Iniciar sesión`}</button><a href="#crear">${tr`Cancelar`}</a>`,
     );
     main.querySelector('[data-start]').onclick = () => login();
     return;
   }
   if (!me.handle || me.muted) {
     render(
-      `<h1>Perfil de jugador</h1>${me.muted ? '<p>Tu cuenta no está habilitada para publicar.</p>' : '<p>Elige un nombre público y vuelve a abrir el acceso desde Studio.</p><a href="#editar" class="btn primary">Elegir nombre</a>'}`,
+      `<h1>${tr`Perfil de jugador`}</h1>${me.muted ? `<p>${tr`Tu cuenta no está habilitada para publicar.`}</p>` : `<p>${tr`Elige un nombre público y vuelve a abrir el acceso desde Studio.`}</p><a href="#editar" class="btn primary">${tr`Elegir nombre`}</a>`}`,
     );
     return;
   }
   if (!code) {
-    render(`<h1>Vincular ROME Studio</h1>${account(me)}
-<div class="studio-connect"><p role="status" data-studio-state>Comprobando la conexión…</p><button class="btn" hidden data-revoke>Desconectar Studio</button></div>
-<p>Pulsa «Iniciar sesión» en Studio e introduce el código de ocho caracteres que aparece en el editor.</p>
-<form><input aria-label="Código de Studio" maxlength="8" required autocomplete="off" spellcheck="false" pattern="[A-HJ-NP-Za-hj-np-z2-9]{8}" placeholder="XXXXXXXX"><button class="btn primary">Continuar</button></form>`);
+    render(`<h1>${tr`Vincular ROME Studio`}</h1>${account(me)}
+<div class="studio-connect"><p role="status" data-studio-state>${tr`Comprobando la conexión…`}</p><button class="btn" hidden data-revoke>${tr`Desconectar Studio`}</button></div>
+<p>${tr`Pulsa «Iniciar sesión» en Studio e introduce el código de ocho caracteres que aparece en el editor.`}</p>
+<form><input aria-label="${tr`Código de Studio`}" maxlength="8" required autocomplete="off" spellcheck="false" pattern="[A-HJ-NP-Za-hj-np-z2-9]{8}" placeholder="${tr`XXXXXXXX`}"><button class="btn primary">${tr`Continuar`}</button></form>`);
     const form = main.querySelector('.studio-pair form');
     studioConnection(main.querySelector('.studio-pair'), get);
     form.onsubmit = (e) => {
@@ -119,20 +120,20 @@ ${content}</div></section>`;
     return;
   }
   // Un Studio o un servicio anteriores no lo indican y mantienen el acceso de 8 horas.
-  render('<h1>Comprobando el código…</h1>');
+  render(`<h1>${tr`Comprobando el código…`}</h1>`);
   let info = {};
   try {
     info = await request('studio', { op: 'look', code }, token);
   } catch {}
   if (!valid() || get().token !== token) return;
   const remember = info.remember === true;
-  render(`<h1>¿Conectar ROME Studio?</h1>${account(me)}
-<p>Comprueba el código en tu editor. Caduca en 3 minutos. Si alguien te lo envió, cancela.</p>
-<output aria-label="Código">${code.slice(0, 4)} ${code.slice(4)}</output>
-<p>${remember ? '<strong>Studio recordará esta cuenta</strong> en ese equipo hasta que cierres la sesión o pasen 60 días sin usarla. ' : 'Durante un máximo de <strong>8 horas</strong>, '}Studio podrá usar tu perfil público y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión.</p>
-<p>Podrá crear, descargar y actualizar <strong>proyectos privados</strong> en la nube y gestionar quién edita los tuyos.${remember ? ' Puedes desconectarlo desde Configuración → Seguridad.' : ' Esta conexión sustituye a la anterior.'}</p>
-<label><input type="checkbox">El código coincide y autorizo este acceso</label>
-<p role="alert"></p><div class="cluster"><button class="btn" data-deny>Cancelar</button><button class="btn primary" disabled data-accept>Conectar Studio</button></div>`);
+  render(`<h1>${tr`¿Conectar ROME Studio?`}</h1>${account(me)}
+<p>${tr`Comprueba el código en tu editor. Caduca en 3 minutos. Si alguien te lo envió, cancela.`}</p>
+<output aria-label="${tr`Código`}">${code.slice(0, 4)} ${code.slice(4)}</output>
+<p>${remember ? `${tr`<strong>Studio recordará esta cuenta</strong> en ese equipo hasta que cierres la sesión o pasen 60 días sin usarla.`} ` : `${tr`Durante un máximo de <strong>8 horas</strong>`}, `}${tr`Studio podrá usar tu perfil público y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión.`}</p>
+<p>${tr`Podrá crear, descargar y actualizar <strong>proyectos privados</strong> en la nube y gestionar quién edita los tuyos.${remember ? tr` Puedes desconectarlo desde Configuración → Seguridad.` : tr` Esta conexión sustituye a la anterior.`}`}</p>
+<label><input type="checkbox">${tr`El código coincide y autorizo este acceso`}</label>
+<p role="alert"></p><div class="cluster"><button class="btn" data-deny>${tr`Cancelar`}</button><button class="btn primary" disabled data-accept>${tr`Conectar Studio`}</button></div>`);
   const check = main.querySelector('.studio-pair input'),
     accept = main.querySelector('[data-accept]'),
     deny = main.querySelector('[data-deny]');
@@ -148,18 +149,18 @@ ${content}</div></section>`;
       history.replaceState(null, '', location.pathname + location.search + '#studio');
       render(
         approve
-          ? `<h1>Acceso autorizado</h1>${account(me)}<p role="status" data-studio-state>Vuelve al editor. Tu cuenta aparecerá en el menú cuando Studio reciba la confirmación.</p><div class="cluster studio-connect"><button class="btn" data-revoke>Desconectar Studio</button><a class="btn primary" href="#crear">Volver a Crear</a></div>`
-          : '<h1>Solicitud cancelada</h1><a class="btn" href="#crear">Volver a Crear</a>',
+          ? `<h1>${tr`Acceso autorizado`}</h1>${account(me)}<p role="status" data-studio-state>${tr`Vuelve al editor. Tu cuenta aparecerá en el menú cuando Studio reciba la confirmación.`}</p><div class="cluster studio-connect"><button class="btn" data-revoke>${tr`Desconectar Studio`}</button><a class="btn primary" href="#crear">${tr`Volver a Crear`}</a></div>`
+          : `<h1>${tr`Solicitud cancelada`}</h1><a class="btn" href="#crear">${tr`Volver a Crear`}</a>`,
       );
       if (approve) studioConnection(main.querySelector('.studio-pair'), get, true);
     } catch (e) {
       if (!valid() || get().token !== token) return;
       main.querySelector('.studio-pair [role=alert]').textContent =
         e.status === 403
-          ? 'El código ya no es válido. Solicita otro en Studio.'
+          ? tr`El código ya no es válido. Solicita otro en Studio.`
           : e.status === 429
-            ? 'Espera un minuto antes de volver a intentarlo.'
-            : 'No se pudo conectar. Revisa tu sesión y vuelve a intentarlo.';
+            ? tr`Espera un minuto antes de volver a intentarlo.`
+            : tr`No se pudo conectar. Revisa tu sesión y vuelve a intentarlo.`;
       deny.disabled = check.disabled = false;
       accept.disabled = !check.checked || e.status === 403;
       if (e.status === 403) {
@@ -167,7 +168,7 @@ ${content}</div></section>`;
         deny.onclick = () => {
           location.hash = 'studio';
         };
-        deny.textContent = 'Introducir otro código';
+        deny.textContent = tr`Introducir otro código`;
       }
     }
   }

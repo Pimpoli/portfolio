@@ -9,6 +9,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; frame-src 'self' https://*.140-82-29-142.sslip.io https://accounts.google.com/gsi/; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://accounts.google.com/gsi/ https://140-82-29-142.sslip.io/romegames-api/; style-src 'self' https://accounts.google.com/gsi/ 'unsafe-inline'; img-src 'self' data: blob: https://140-82-29-142.sslip.io/romegames-api/media/; media-src 'self' blob: https://140-82-29-142.sslip.io/romegames-api/media/; script-src-attr 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
     />
+    <script src="./idioma-pagina.js?v=1"></script>
     <title>ROME Games · Juega desde el navegador</title>
     <meta
       name="description"
@@ -51,7 +52,7 @@
     <link rel="stylesheet" href="./chat.css?v=1" />
     <link rel="stylesheet" href="./regalos.css?v=1" />
     <script defer src="./inicio-seguro.js?v=1"></script>
-    <script type="module" src="./app.js?v=76"></script>
+    <script type="module" src="./arranque.js?v=1"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -256,7 +257,13 @@
         <a href="../ROME-Studio/">ROME Studio</a><a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
         <a href="#configuracion/seguridad">Seguridad</a><button data-act="privacy">Privacidad</button>
         <a href="#configuracion/navegador">Preferencias del navegador</a></nav>
-      <div><span>Español</span> © Rocket Meteor · ROME Games</div>
+      <div>
+        <select data-idioma aria-label="Idioma">
+          <option value="es" lang="es">Español</option>
+          <option value="en" lang="en">English</option>
+        </select>
+        © Rocket Meteor · ROME Games
+      </div>
     </footer>
     <noscript>Activa JavaScript en tu navegador para jugar.</noscript>
     <nav class="mobile-links" aria-label="Accesos rápidos">

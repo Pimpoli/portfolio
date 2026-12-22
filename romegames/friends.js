@@ -1,3 +1,4 @@
+import { idioma, tr } from './idioma.js?v=1';
 import { markedName, escapeHtml } from './accounts.js?v=21';
 import {
   character,
@@ -55,32 +56,32 @@ export function localDisplayName(person) {
 const gameTitle = (games, p) => games.find((g) => g.id === p.playing)?.title;
 const profile = (p) => `#perfil/${p.userId || p.id}`;
 const lastActive = (p) =>
-  ({ minutes: 'Hace menos de una hora', hours: 'Hace unas horas', days: 'Hace más de un día' })[p.lastSeen] ||
+  ({ minutes: tr`Hace menos de una hora`, hours: tr`Hace unas horas`, days: tr`Hace más de un día` })[p.lastSeen] ||
   '';
 const covers = {
-  slate: 'Grafito',
-  aurora: 'Aurora',
-  sunset: 'Atardecer',
-  orbit: 'Órbita',
-  sakura: 'Flor de cerezo',
-  pixel: 'Arcade',
-  ocean: 'Océano',
-  eclipse: 'Eclipse',
+  slate: tr`Grafito`,
+  aurora: tr`Aurora`,
+  sunset: tr`Atardecer`,
+  orbit: tr`Órbita`,
+  sakura: tr`Flor de cerezo`,
+  pixel: tr`Arcade`,
+  ocean: tr`Océano`,
+  eclipse: tr`Eclipse`,
 };
-const frames = { none: 'Sin marco', comet: 'Cometa', solar: 'Sol', ice: 'Hielo', bloom: 'Flor' };
+const frames = { none: tr`Sin marco`, comet: tr`Cometa`, solar: tr`Sol`, ice: tr`Hielo`, bloom: tr`Flor` };
 const groupNames = {
-  friends: 'Amigos',
-  following: 'Siguiendo',
-  followers: 'Seguidores',
-  received: 'Solicitudes',
-  sent: 'Enviadas',
-  blocked: 'Bloqueados',
+  friends: tr`Amigos`,
+  following: tr`Siguiendo`,
+  followers: tr`Seguidores`,
+  received: tr`Solicitudes`,
+  sent: tr`Enviadas`,
+  blocked: tr`Bloqueados`,
 };
 export const direct = (p, label, style = '') =>
   `<a class="${style}" href="#mensajes/${p.id}" data-direct="${p.id}">${label}</a>`;
 const portrait = (p, games, esc, menu = false) =>
   `<a href="${profile(p)}" ${menu ? `data-contact="${p.id}" aria-expanded="false"` : ''}>${face(p)}
-    <b>${markedName(localDisplayName(p), p)}</b>${p.playing ? `<small>${esc(gameTitle(games, p) || 'Jugando')}</small>` : p.studio ? '<small class="who-studio">ROME Studio</small>' : ''}</a>`;
+    <b>${markedName(localDisplayName(p), p)}</b>${p.playing ? `<small>${esc(gameTitle(games, p) || tr`Jugando`)}</small>` : p.studio ? '<small class="who-studio">ROME Studio</small>' : ''}</a>`;
 
 function popover(el, list, games, esc) {
   const box = el.querySelector('.friend-pop'),
@@ -101,8 +102,8 @@ function popover(el, list, games, esc) {
     origin = a;
     origin.setAttribute('aria-expanded', 'true');
     box.innerHTML =
-      (p.chat ? direct(p, icon('message') + `<span>Chatea con ${esc(p.handle)}</span>`) : '') +
-      `<a href="${profile(p)}">${icon('user')}Ver perfil</a>` +
+      (p.chat ? direct(p, icon('message') + `<span>${tr`Chatea con ${esc(p.handle)}`}</span>`) : '') +
+      `<a href="${profile(p)}">${icon('user')}${tr`Ver perfil`}</a>` +
       (g ? `<a href="#juego/${g.gameId || g.id}">${icon('play')}<span>${esc(g.title)}</span></a>` : '');
     box.hidden = false;
     const target = a.getBoundingClientRect(),
@@ -156,26 +157,26 @@ function popover(el, list, games, esc) {
 
 export function retryContacts(error) {
   const limited = error?.status === 429;
-  const message = limited ? 'Espera un minuto para volver a consultar tus amigos.' : 'No se pudo cargar tu lista de amigos.';
+  const message = limited ? tr`Espera un minuto para volver a consultar tus amigos.` : tr`No se pudo cargar tu lista de amigos.`;
   return `<div class="friend-retry" role="status"><p>${message}</p>
-    <button type="button" class="btn" data-retry-friends data-after="${limited ? Date.now() + 60000 : 0}">Reintentar</button></div>`;
+    <button type="button" class="btn" data-retry-friends data-after="${limited ? Date.now() + 60000 : 0}">${tr`Reintentar`}</button></div>`;
 }
 
 export async function strip(el, { social, token, games }, esc, api) {
   if (!el) return;
   const me = token && social.profile;
-  const add = '<span class="face-ball add-ball" aria-hidden="true">+</span>Añadir amigos';
+  const add = `<span class="face-ball add-ball" aria-hidden="true">+</span>${tr`Añadir amigos`}`;
   const request = (el.requestId || 0) + 1;
   el.requestId = request;
   if (token && !me && social.offline) {
-    el.innerHTML = '<h2>Amigos</h2>' + retryContacts(social.retryAt > Date.now() ? {status:429} : null);
+    el.innerHTML = `<h2>${tr`Amigos`}</h2>` + retryContacts(social.retryAt > Date.now() ? {status:429} : null);
     return;
   }
   if (!me?.handle) {
     el.lastRow = null;
-    el.innerHTML = `<h2>Amigos</h2><div class="faces-track">
+    el.innerHTML = `<h2>${tr`Amigos`}</h2><div class="faces-track">
       ${me ? `<a href="#editar">${add}</a>` : `<button data-act="account">${add}</button>`}
-      <p>${me ? 'Elige un nombre público para conectar con otros jugadores.' : 'Inicia sesión para añadir amigos.'}</p></div>`;
+      <p>${me ? tr`Elige un nombre público para conectar con otros jugadores.` : tr`Inicia sesión para añadir amigos.`}</p></div>`;
     return;
   }
   try {
@@ -186,7 +187,7 @@ export async function strip(el, { social, token, games }, esc, api) {
       stamp = JSON.stringify([me.id, list.length, shown]);
     if (el.lastRow === stamp) return;
     const offset = el.querySelector('.faces-track')?.scrollLeft || 0;
-    el.innerHTML = `<h2><a href="#amigos">Amigos (${list.length}) <span aria-hidden="true">›</span></a></h2>
+    el.innerHTML = `<h2><a href="#amigos">${tr`Amigos (${list.length})`} <span aria-hidden="true">›</span></a></h2>
       <div class="faces-track"><a href="#personas">${add}</a>
       ${shown.map((p) => portrait(p, games, esc, true)).join('')}
       </div><div class="friend-pop" hidden></div>`;
@@ -195,7 +196,7 @@ export async function strip(el, { social, token, games }, esc, api) {
     popover(el, shown, games, esc);
   } catch (err) {
     if (el.isConnected && !el.lastRow && el.requestId === request)
-      el.innerHTML = '<h2>Amigos</h2>' + retryContacts(err);
+      el.innerHTML = `<h2>${tr`Amigos`}</h2>` + retryContacts(err);
   }
 }
 
@@ -210,9 +211,9 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
   const used = Number.isSafeInteger(list.friendCount) ? list.friendCount : list.friends?.length || 0;
   const total = key === 'friends' && limit ? `${used}/${limit}` : all.length;
   const full = limit && used >= limit && ['friends', 'received', 'find'].includes(key);
-  if (key === 'friends') all.sort((a, b) => a.handle.localeCompare(b.handle, 'es'));
+  if (key === 'friends') all.sort((a, b) => a.handle.localeCompare(b.handle, idioma));
   const selected = key === 'sent' ? 'received' : key === 'blocked' ? 'friends' : key;
-  const nav = `<nav class="people-nav" aria-label="Amistades">${[
+  const nav = `<nav class="people-nav" aria-label="${tr`Amistades`}">${[
     'friends',
     'following',
     'followers',
@@ -231,8 +232,8 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
       : g
         ? `<a class="who-game" href="#juego/${g.gameId || g.id}">${icon('play')} ${esc(g.title)}</a>`
         : p.studio
-          ? `<small class="who-studio">En ROME Studio</small>`
-          : `<small>${f ? (p.online ? 'En línea' : lastActive(p) || 'Desconectado') : esc(p.bio || '')}</small>`;
+          ? `<small class="who-studio">${tr`En ROME Studio`}</small>`
+          : `<small>${f ? (p.online ? tr`En línea` : lastActive(p) || tr`Desconectado`) : esc(p.bio || '')}</small>`;
     const actions = blocked
       ? rel(p.id, 'unblock')
       : !me?.handle
@@ -252,26 +253,26 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
     return `<article class="person-cell" data-who="${esc((localDisplayName(p) + ' ' + p.handle).toLowerCase())}" data-online="${Boolean(p.online || p.playing || p.studio)}">
       ${blocked ? face(p) : `<a href="${profile(p)}" tabindex="-1" aria-hidden="true">${face(p)}</a>`}
       <div class="person-id">${blocked ? who : `<a href="${profile(p)}">${who}</a>`}${info}</div>
-      ${f?.chat ? direct(p, icon('message') + `<span>Chatear con ${esc(p.handle)}</span>`, 'person-chat') : ''}
+      ${f?.chat ? direct(p, icon('message') + `<span>${tr`Chatear con ${esc(p.handle)}`}</span>`, 'person-chat') : ''}
       ${actions ? `<div class="person-actions">${actions}</div>` : ''}</article>`;
   }
-  const search = `<label class="inline-search">${icon('search')}<input data-filter-friends type="search" placeholder="Buscar ${key === 'friends' ? 'amigos' : 'en la lista'}" aria-label="Buscar en la lista"></label>`;
+  const search = `<label class="inline-search">${icon('search')}<input data-filter-friends type="search" placeholder="${tr`Buscar ${key === 'friends' ? tr`amigos` : tr`en la lista`}`}" aria-label="${tr`Buscar en la lista`}"></label>`;
   const requests = ['received', 'sent'].includes(key);
   const hint = {
-    friends: 'Puedes tener hasta 50 amigos o 100 si tu perfil tiene la insignia azul de verificación. Las solicitudes pendientes no ocupan plazas.',
-    received: 'Acepta o ignora las solicitudes. Ignorar no envía ningún aviso.',
-    sent: 'Puedes cancelar una solicitud pendiente.',
-    blocked: 'Los jugadores bloqueados no pueden contactar contigo.',
-    following: 'Estas son las personas a las que sigues.',
-    followers: 'Estas personas siguen tu perfil.',
+    friends: tr`Puedes tener hasta 50 amigos o 100 si tu perfil tiene la insignia azul de verificación. Las solicitudes pendientes no ocupan plazas.`,
+    received: tr`Acepta o ignora las solicitudes. Ignorar no envía ningún aviso.`,
+    sent: tr`Puedes cancelar una solicitud pendiente.`,
+    blocked: tr`Los jugadores bloqueados no pueden contactar contigo.`,
+    following: tr`Estas son las personas a las que sigues.`,
+    followers: tr`Estas personas siguen tu perfil.`,
   }[key];
   const head = find
-    ? searchBox('Buscar por nombre de jugador', esc(q))
-    : `<div class="people-header"><h2>${groupNames[key]} (${total})</h2><details class="people-info"><summary aria-label="Más información">?</summary><div>${hint}${me?.handle ? '<a href="#personas">Añadir amigos</a><a href="#amigos/blocked">Bloqueados</a><a href="#configuracion/privacidad/visibilidad">Visibilidad</a>' : ''}</div></details>${
+    ? searchBox(tr`Buscar por nombre de jugador`, esc(q))
+    : `<div class="people-header"><h2>${groupNames[key]} (${total})</h2><details class="people-info"><summary aria-label="${tr`Más información`}">?</summary><div>${hint}${me?.handle ? `<a href="#personas">${tr`Añadir amigos`}</a><a href="#amigos/blocked">${tr`Bloqueados`}</a><a href="#configuracion/privacidad/visibilidad">${tr`Visibilidad`}</a>` : ''}</div></details>${
         requests
-          ? `<a href="#amigos/${key === 'sent' ? 'received' : 'sent'}">${key === 'sent' ? 'Recibidas' : 'Enviadas'} (${list[key === 'sent' ? 'received' : 'sent']?.length || 0})</a>` +
+          ? `<a href="#amigos/${key === 'sent' ? 'received' : 'sent'}">${key === 'sent' ? tr`Recibidas` : tr`Enviadas`} (${list[key === 'sent' ? 'received' : 'sent']?.length || 0})</a>` +
             (key === 'received' && all.length
-              ? `<button type="button" data-ignore="${all.map((p) => p.id).join(',')}">Ignorar todas</button>`
+              ? `<button type="button" data-ignore="${all.map((p) => p.id).join(',')}">${tr`Ignorar todas`}</button>`
               : '')
           : ['friends', 'blocked'].includes(key)
             ? search
@@ -279,26 +280,26 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
       }</div>`;
   const filters =
     key === 'friends'
-      ? `<div class="people-filters"><button data-people-filter="all" aria-pressed="true">Todos</button>
-    <button data-people-filter="online" aria-pressed="false">En línea</button>
-    <a href="#personas" class="people-add">${icon('follow')} Añadir amigos</a></div>`
+      ? `<div class="people-filters"><button data-people-filter="all" aria-pressed="true">${tr`Todos`}</button>
+    <button data-people-filter="online" aria-pressed="false">${tr`En línea`}</button>
+    <a href="#personas" class="people-add">${icon('follow')} ${tr`Añadir amigos`}</a></div>`
       : '';
   return (
     nav +
     head +
     filters +
     (full
-      ? `<p class="friend-limit" role="status">Alcanzaste el límite de ${limit} amigos. Puedes seguir a más personas. Para añadir una amistad, debes tener menos de ${limit}.</p>`
+      ? `<p class="friend-limit" role="status">${tr`Alcanzaste el límite de ${limit} amigos. Puedes seguir a más personas. Para añadir una amistad, debes tener menos de ${limit}.`}</p>`
       : '') +
     (me?.handle ? '' : editHelp()) +
     (all.length
-      ? `<section class="people-grid" data-paging="${['followers', 'following'].includes(key)}">${all.map(card).join('')}</section><nav class="people-page" hidden aria-label="Páginas"><button aria-label="Anterior" data-dir="-1">‹</button><span></span><button aria-label="Siguiente" data-dir="1">›</button></nav><p data-no-friends hidden>Sin resultados.</p>`
+      ? `<section class="people-grid" data-paging="${['followers', 'following'].includes(key)}">${all.map(card).join('')}</section><nav class="people-page" hidden aria-label="${tr`Páginas`}"><button aria-label="${tr`Anterior`}" data-dir="-1">‹</button><span></span><button aria-label="${tr`Siguiente`}" data-dir="1">›</button></nav><p data-no-friends hidden>${tr`Sin resultados.`}</p>`
       : me?.handle && !find && key !== 'friends'
-        ? '<p class="people-empty">Sin resultados.</p>'
+        ? `<p class="people-empty">${tr`Sin resultados.`}</p>`
         : me?.handle || find
-          ? `<div class="blank-state">${icon(find ? 'search' : 'group')}<h2>${find ? 'Sin resultados' : 'Esta lista está vacía'}</h2>
-        <p>${find ? 'Busca por el nombre público del jugador.' : 'Conoce a otros jugadores en una comunidad o busca a alguien por su nombre.'}</p>
-        <a class="btn" href="#comunidades">Explorar comunidades</a></div>`
+          ? `<div class="blank-state">${icon(find ? 'search' : 'group')}<h2>${find ? tr`Sin resultados` : tr`Esta lista está vacía`}</h2>
+        <p>${find ? tr`Busca por el nombre público del jugador.` : tr`Conoce a otros jugadores en una comunidad o busca a alguien por su nombre.`}</p>
+        <a class="btn" href="#comunidades">${tr`Explorar comunidades`}</a></div>`
           : '')
   );
 }
@@ -352,13 +353,13 @@ export function wirePeople(root, { api, reload, handle, again, valid, toast }) {
   const ignore = root.querySelector('[data-ignore]');
   if (ignore)
     ignore.onclick = () => {
-      if (!confirm('¿Ignorar todas las solicitudes de amistad de esta lista?')) return;
+      if (!confirm(tr`¿Ignorar todas las solicitudes de amistad de esta lista?`)) return;
       handle(async () => {
         await api('ignoreRequests', { ids: ignore.dataset.ignore.split(',') });
         await reload();
         if (valid()) {
           await again();
-          toast('Solicitudes ignoradas');
+          toast(tr`Solicitudes ignoradas`);
         }
       });
     };
@@ -369,8 +370,8 @@ const stripSection = (title, content, link = '', extra = '') =>
   !content
     ? ''
     : `<section class="profile-shelf ${extra}"><h2>${link ? `<a href="${link}">${title} ›</a>` : title}</h2>
-    <div class="profile-swipe"><button data-scroll="-1" aria-label="Anteriores" hidden>‹</button>
-    <div class="profile-track">${content}</div><button data-scroll="1" aria-label="Siguientes" hidden>›</button></div></section>`;
+    <div class="profile-swipe"><button data-scroll="-1" aria-label="${tr`Anteriores`}" hidden>‹</button>
+    <div class="profile-track">${content}</div><button data-scroll="1" aria-label="${tr`Siguientes`}" hidden>›</button></div></section>`;
 
 function outfit(look, catalog, esc) {
   const v = normalize(look);
@@ -390,7 +391,7 @@ function outfit(look, catalog, esc) {
     extraWear: undefined,
     custom: undefined,
   };
-  const tile = (art, name, label = 'Gratis', href = '#avatar') =>
+  const tile = (art, name, label = tr`Gratis`, href = '#avatar') =>
     `<a class="profile-item" href="${href}"><span>${art}</span><b>${esc(name)}</b><small>${label}</small></a>`;
   const pieces = [...catalog, ...items]
     .filter((i) => i.slot !== 'mark' && equippedItem(v, i))
@@ -400,19 +401,19 @@ function outfit(look, catalog, esc) {
           ? `<canvas data-piece-sku="${i.sku}"></canvas>`
           : character({ ...bare, [i.slot]: i.index }, false, i.slot),
         i.name,
-        i.game ? 'Premio de juego' : i.price ? icon('star') + i.price : 'Gratis',
+        i.game ? tr`Premio de juego` : i.price ? icon('star') + i.price : tr`Gratis`,
         '#mercado/' + i.sku,
       ),
     );
   if (!v.jacket && !v.custom?.jacket)
-    pieces.push(tile(character(bare, false, 'jacket'), 'Camiseta · ' + names[v.suit]));
-  if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), 'Pantalón · ' + names[v.legs]));
-  pieces.push(tile(character(bare), 'Clásico R' + v.rig));
-  const moves = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
+    pieces.push(tile(character(bare, false, 'jacket'), tr`Camiseta · ${names[v.suit]}`));
+  if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), tr`Pantalón · ${names[v.legs]}`));
+  pieces.push(tile(character(bare), tr`Clásico R${v.rig}`));
+  const moves = [tr`Reposo`, tr`Caminar`, tr`Saludar`, tr`Bailar`];
   pieces.push(
     tile(
       `<span class="worn-motion motion-${v.motion}">${character(bare)}</span>`,
-      moves[v.motion] + ' · Animación',
+      tr`${moves[v.motion]} · Animación`,
     ),
   );
   return pieces.join('');
@@ -465,19 +466,19 @@ function themePicker(p, me) {
     <span data-${group}="${value}"><i aria-hidden="true"></i>${title}</span></label>`,
       )
       .join('');
-  return `<section class="theme-sheet" id="profile-theme" hidden aria-label="Personalizar el perfil">
-    <div><h2>Tema del perfil</h2><a href="#temas">Crear un tema ›</a></div>
+  return `<section class="theme-sheet" id="profile-theme" hidden aria-label="${tr`Personalizar el perfil`}">
+    <div><h2>${tr`Tema del perfil`}</h2><a href="#temas">${tr`Crear un tema ›`}</a></div>
     <div class="theme-select">
-      <label>Colores y diseño
+      <label>${tr`Colores y diseño`}
       <select name="skin">
-        <option value="none">Predeterminado</option>
-        ${selected.skin ? `<option value="current" selected>Actual · ${sceneLabels[selected.skin.scene]} · ${styles[selected.skin.pattern]}</option>` : ''}
-        <option value="local">Usar mi tema del sitio</option>
+        <option value="none">${tr`Predeterminado`}</option>
+        ${selected.skin ? `<option value="current" selected>${tr`Actual · ${sceneLabels[selected.skin.scene]} · ${styles[selected.skin.pattern]}`}</option>` : ''}
+        <option value="local">${tr`Usar mi tema del sitio`}</option>
         ${Object.entries(sceneLabels)
           .map(([id, name]) => `<option value="${id}">${name}</option>`)
           .join('')}
       </select></label>
-      <label>Patrón
+      <label>${tr`Patrón`}
       <select name="pattern">
         ${Object.entries(styles)
           .map(
@@ -487,17 +488,17 @@ function themePicker(p, me) {
           .join('')}
       </select></label>
     </div>
-    <fieldset class="theme-bgs"><legend>Fondo del avatar</legend>
-      <div>${radio('cover', { theme: 'Del tema', ...sceneLabels, ...covers })}</div>
+    <fieldset class="theme-bgs"><legend>${tr`Fondo del avatar`}</legend>
+      <div>${radio('cover', { theme: tr`Del tema`, ...sceneLabels, ...covers })}</div>
     </fieldset>
-    <fieldset class="theme-rings"><legend>Marco de perfil</legend><div>${radio('frame', frames)}</div></fieldset>
-    <label class="theme-zoom">Zoom del avatar <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
+    <fieldset class="theme-rings"><legend>${tr`Marco de perfil`}</legend><div>${radio('frame', frames)}</div></fieldset>
+    <label class="theme-zoom">${tr`Zoom del avatar`} <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
     <label class="theme-seen"><input type="checkbox" name="seen" ${me.showOnline && p.shareLastSeen ? 'checked' : ''} ${me.showOnline ? '' : 'disabled'}>
-      Mostrar mi última conexión a quienes pueden ver mi estado</label>
-    <small><a href="#configuracion/privacidad/visibilidad">${me.showOnline ? 'Elegir quién puede ver mi actividad' : 'Activar mi estado en línea'}</a></small>
-    <div class="theme-actions"><small>El diseño será visible en tu perfil público.</small>
-      <button type="button" class="btn" data-discard>Cancelar</button>
-      <button type="button" class="btn primary" data-theme-save>Guardar</button>
+      ${tr`Mostrar mi última conexión a quienes pueden ver mi estado`}</label>
+    <small><a href="#configuracion/privacidad/visibilidad">${me.showOnline ? tr`Elegir quién puede ver mi actividad` : tr`Activar mi estado en línea`}</a></small>
+    <div class="theme-actions"><small>${tr`El diseño será visible en tu perfil público.`}</small>
+      <button type="button" class="btn" data-discard>${tr`Cancelar`}</button>
+      <button type="button" class="btn primary" data-theme-save>${tr`Guardar`}</button>
     </div></section>`;
 }
 
@@ -517,7 +518,7 @@ function earnedBadges(games, esc) {
           (
             b,
             i,
-          ) => `<a class="profile-item earned-badge" href="#juego/${g.gameId || g.id}/insignias" title="${esc(g.title)} · En este dispositivo">
+          ) => `<a class="profile-item earned-badge" href="#juego/${g.gameId || g.id}/insignias" title="${tr`${esc(g.title)} · En este dispositivo`}">
       <span><i data-tier="${i % 3}">${imagen(g.icon, { ancho: '120px' })}${icon('medal')}</i></span><b>${esc(b.title)}</b></a>`,
         );
     })
@@ -547,9 +548,9 @@ function wireConnections(root, p, api, valid) {
   close.onclick = hide;
   async function load(kind, page = 1) {
     const request = ++serial;
-    dialog.querySelector('h2').textContent = kind === 'mutual' ? 'Amigos en común' : groupNames[kind];
+    dialog.querySelector('h2').textContent = kind === 'mutual' ? tr`Amigos en común` : groupNames[kind];
     pager.hidden = true;
-    content.textContent = 'Cargando…';
+    content.textContent = tr`Cargando…`;
     if (!dialog.open) {
       if (dialog.showModal) dialog.showModal();
       else dialog.open = true;
@@ -564,7 +565,7 @@ function wireConnections(root, p, api, valid) {
             `<a href="${profile(person)}">${face(person)}<span><b>${markedName(person.handle, person)}</b><small>@${escapeHtml(person.handle)}</small></span><i aria-hidden="true">›</i></a>`,
         )
         .join('');
-      content.innerHTML = rows || '<p>No hay personas visibles en esta lista.</p>';
+      content.innerHTML = rows || `<p>${tr`No hay personas visibles en esta lista.`}</p>`;
       content.scrollTop = 0;
       pager.hidden = data.pages <= 1;
       pager.querySelector('span').textContent = data.page + ' / ' + data.pages;
@@ -575,7 +576,7 @@ function wireConnections(root, p, api, valid) {
     } catch (error) {
       if (!valid() || serial !== request) return;
       content.textContent =
-        error?.status === 403 ? 'Esta lista es privada.' : 'No se pudo cargar la lista. Inténtalo de nuevo.';
+        error?.status === 403 ? tr`Esta lista es privada.` : tr`No se pudo cargar la lista. Inténtalo de nuevo.`;
     }
   }
   for (const button of root.querySelectorAll('[data-profile-list]')) {
@@ -591,7 +592,7 @@ function wireProfileTools(root, toast, { api, handle, view, valid }) {
       if (!valid()) return;
       const local = localLooks(view.visitor);
       if (!local.sendToSandbox(p.avatar, local.stage)) {
-        toast('No se pudo guardar temporalmente el conjunto en este navegador.');
+        toast(tr`No se pudo guardar temporalmente el conjunto en este navegador.`);
         return;
       }
       location.hash = '#avatar/sandbox';
@@ -604,8 +605,8 @@ function wireProfileTools(root, toast, { api, handle, view, valid }) {
         if (!valid()) return;
         Object.assign(p, next);
         like.setAttribute('aria-pressed', String(p.liked));
-        like.title = p.liked ? 'Quitar Me gusta' : 'Me gusta';
-        like.setAttribute('aria-label', (p.liked ? 'Quitar Me gusta' : 'Me gusta') + ' · ' + p.likes);
+        like.title = p.liked ? tr`Quitar Me gusta` : tr`Me gusta`;
+        like.setAttribute('aria-label', (p.liked ? tr`Quitar Me gusta` : tr`Me gusta`) + ' · ' + p.likes);
         like.querySelector('span').textContent = p.likes;
       });
   wireConnections(root, p, api, valid);
@@ -711,12 +712,12 @@ function wireProfileTools(root, toast, { api, handle, view, valid }) {
             option.value = 'current';
             skinSelect.insertBefore(option, skinSelect.options[1]);
           }
-          option.textContent = 'Actual · ' + sceneLabels[draft.skin.scene] + ' · ' + styles[draft.skin.pattern];
+          option.textContent = tr`Actual · ${sceneLabels[draft.skin.scene]} · ${styles[draft.skin.pattern]}`;
         } else option?.remove();
         picker.inert = false;
         button.disabled = false;
         close();
-        toast('Tema del perfil guardado');
+        toast(tr`Tema del perfil guardado`);
       } finally {
         picker.inert = false;
         button.disabled = false;
@@ -749,16 +750,16 @@ export async function profilePage({
   const theme = profileTheme(p);
   const mutual = p.mutualCount ?? p.mutualIds?.length ?? 0;
   const common = mutual
-    ? `<button class="mutual-list" data-profile-list="mutual" aria-haspopup="dialog">${mutual} ${mutual === 1 ? 'amigo en común' : 'amigos en común'} ›</button>`
+    ? `<button class="mutual-list" data-profile-list="mutual" aria-haspopup="dialog">${mutual} ${mutual === 1 ? tr`amigo en común` : tr`amigos en común`} ›</button>`
     : '';
   const likeIcon = icon('heart') + `<span>${p.likes || 0}</span>`;
   const likes = !enhanced
     ? ''
     : !own && me?.handle
-      ? `<button data-profile-like aria-pressed="${!!p.liked}" title="${p.liked ? 'Quitar Me gusta' : 'Me gusta'}" aria-label="${p.liked ? 'Quitar Me gusta' : 'Me gusta'} · ${p.likes || 0}">${likeIcon}</button>`
-      : `<span data-profile-like title="Me gusta en el perfil">${likeIcon}</span>`;
+      ? `<button data-profile-like aria-pressed="${!!p.liked}" title="${p.liked ? tr`Quitar Me gusta` : tr`Me gusta`}" aria-label="${p.liked ? tr`Quitar Me gusta` : tr`Me gusta`} · ${p.likes || 0}">${likeIcon}</button>`
+      : `<span data-profile-like title="${tr`Me gusta en el perfil`}">${likeIcon}</span>`;
   const editTheme = own
-    ? '<button class="btn" data-profile-theme aria-controls="profile-theme" aria-expanded="false">Editar tema</button>'
+    ? `<button class="btn" data-profile-theme aria-controls="profile-theme" aria-expanded="false">${tr`Editar tema`}</button>`
     : '';
   if (own && p.online === undefined) {
     const vis = me?.presence || (me?.showOnline ? 'friends' : 'none');
@@ -769,15 +770,15 @@ export async function profilePage({
   }
   const playing = games.find((g) => g.id === p.playing);
   const actions = own
-    ? editTheme + nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
+    ? editTheme + nav('editar', tr`Editar perfil`) + nav('avatar', tr`Editar avatar`)
     : !me?.handle
       ? editPrompt()
       : p.friend
         ? p.chat
-          ? direct(p, icon('message') + ' Chatear', 'btn primary')
+          ? direct(p, tr`${icon('message')} Chatear`, 'btn primary')
           : me.chat
-            ? '<span class="profile-status">Amigos</span>'
-            : nav('mensajes/chats', 'Activar chat')
+            ? `<span class="profile-status">${tr`Amigos`}</span>`
+            : nav('mensajes/chats', tr`Activar chat`)
         : p.received
           ? rel(p.id, 'decline') + rel(p.id, 'accept')
           : p.sent
@@ -785,33 +786,33 @@ export async function profilePage({
             : p.accepts
               ? rel(p.id, 'ask')
               : rel(p.id, p.follows ? 'unfollow' : 'follow');
-  const link = `<button type="button" data-copy-profile="${profile(p)}">Copiar enlace</button>`;
+  const link = `<button type="button" data-copy-profile="${profile(p)}">${tr`Copiar enlace`}</button>`;
   const quickTry = !own && me?.handle && !p.friend && !p.received && !p.sent;
   const tryOn = enhanced
-    ? '<button type="button" class="btn" data-profile-try title="Probar este atuendo sin cambiar tu avatar público">Probar en Sandbox</button>'
+    ? `<button type="button" class="btn" data-profile-try title="${tr`Probar este atuendo sin cambiar tu avatar público`}">${tr`Probar en Sandbox`}</button>`
     : '';
   const extra = own
-    ? nav('inventario', enhanced ? 'Inventario · ' + inventoryPrice(me) + ' ★' : 'Inventario') +
-      nav('biblioteca/favoritos', 'Favoritos') +
-      nav('configuracion/privacidad/visibilidad', 'Visibilidad') +
+    ? nav('inventario', enhanced ? tr`Inventario · ${inventoryPrice(me)} ★` : tr`Inventario`) +
+      nav('biblioteca/favoritos', tr`Favoritos`) +
+      nav('configuracion/privacidad/visibilidad', tr`Visibilidad`) +
       tryOn
-    : (p.friend && p.chat ? '<button type="button" data-profile-gift>Mandar un regalo</button>' : '') +
+    : (p.friend && p.chat ? `<button type="button" data-profile-gift>${tr`Mandar un regalo`}</button>` : '') +
       (me?.handle && (p.friend || p.received || p.sent || p.accepts)
         ? rel(p.id, p.follows ? 'unfollow' : 'follow')
         : '') +
-      '<button data-section="profile-current">Ropa equipada</button>' +
+      `<button data-section="profile-current">${tr`Ropa equipada`}</button>` +
       (quickTry ? '' : tryOn) +
-      (p.favorites?.length ? '<button data-section="profile-favorites">Favoritos</button>' : '') +
+      (p.favorites?.length ? `<button data-section="profile-favorites">${tr`Favoritos`}</button>` : '') +
       (p.friend ? rel(p.id, 'remove') : '') +
       (me?.handle ? rel(p.id, 'block') + report('person', p.id) : '');
   const counters = ['friends', 'followers', 'following']
     .map((k) => {
-      const noun = p[k] === 1 ? { friends: 'Amigo', followers: 'Seguidor' }[k] || groupNames[k] : groupNames[k];
+      const noun = p[k] === 1 ? { friends: tr`Amigo`, followers: tr`Seguidor` }[k] || groupNames[k] : groupNames[k];
       const count = `<b>${p[k]}</b> ${noun}`;
       if (own) return `<a href="#amigos/${k}">${count}</a>`;
       return p.openLists?.includes(k)
         ? `<button type="button" data-profile-list="${k}" aria-haspopup="dialog">${count}</button>`
-        : `<span title="Lista privada">${count}</span>`;
+        : `<span title="${tr`Lista privada`}">${count}</span>`;
     })
     .join('');
   const gameList = (ids) =>
@@ -831,26 +832,26 @@ export async function profilePage({
       const image = c.icon
         ? imagen(imageUrl(c.icon), { ancho: '140px' })
         : badge(c);
-      const role = { owner: 'Propietario', member: 'Miembro', mod: 'Moderador' }[c.role];
-      return `<a class="profile-item" href="#comunidad/${c.clubId || c.id}"><span>${image}${c.role === 'owner' ? '<em>Propietario</em>' : ''}</span>
-      <b>${markedName(c.name, c, true)}</b><small>${c.members} ${c.members === 1 ? 'miembro' : 'miembros'}</small><small>${role}</small></a>`;
+      const role = { owner: tr`Propietario`, member: tr`Miembro`, mod: tr`Moderador` }[c.role];
+      return `<a class="profile-item" href="#comunidad/${c.clubId || c.id}"><span>${image}${c.role === 'owner' ? `<em>${tr`Propietario`}</em>` : ''}</span>
+      <b>${markedName(c.name, c, true)}</b><small>${c.members} ${c.members === 1 ? tr`miembro` : tr`miembros`}</small><small>${role}</small></a>`;
     })
     .join('');
   const last = enhanced && p.friend && lastActive(p);
   return `<section class="profile-top" data-cover="${theme.cover}" data-frame="${theme.frame}" style="--cover-zoom:${theme.zoom / 100}">
     <div class="profile-view"></div>
-    <a class="profile-design" title="Vista previa del tema" hidden></a>
+    <a class="profile-design" title="${tr`Vista previa del tema`}" hidden></a>
     <div class="profile-identity">
       ${face(p)}
       <div class="profile-name"><div><h2>${markedName(localDisplayName(p), p)}</h2>${likes}</div>
-        <small>@${esc(p.handle)}${playing ? ' · Jugando' : p.studio ? ' · En ROME Studio' : p.online ? ' · En línea' : last ? ' · ' + last : ''}</small>
+        <small>@${esc(p.handle)}${playing ? tr` · Jugando` : p.studio ? tr` · En ROME Studio` : p.online ? tr` · En línea` : last ? ' · ' + last : ''}</small>
         ${common}
-        ${editTheme ? '<div class="profile-tools"><a href="#configuracion/herramientas">Herramientas</a><a href="#temas"><span>Temas del sitio ›</span></a></div>' : ''}
+        ${editTheme ? `<div class="profile-tools"><a href="#configuracion/herramientas">${tr`Herramientas`}</a><a href="#temas"><span>${tr`Temas del sitio ›`}</span></a></div>` : ''}
         ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}</div>
       <div class="profile-actions">
         ${playing ? `<a class="profile-playing" href="#juego/${playing.gameId || playing.id}">${imagen(playing.icon, { ancho: '36px' })}${esc(playing.title)}${icon('play')}</a>` : ''}
         <div>${actions}${quickTry ? tryOn : ''}
-        <details class="profile-more"><summary aria-label="Más acciones">•••</summary>
+        <details class="profile-more"><summary aria-label="${tr`Más acciones`}">•••</summary>
         <div>${extra}${link}${p.userId ? `<small>ID · ${Number(p.userId)}</small>` : ''}</div></details></div>
       </div>
       <div class="profile-numbers">${counters}</div>
@@ -861,18 +862,18 @@ export async function profilePage({
     !own && p.openLists?.length
       ? `<dialog class="profile-people" aria-labelledby="profile-list-title">
     <div><div class="profile-list-heading"><div><h2 id="profile-list-title"></h2><small>@${esc(p.handle)}</small></div>
-      <button type="button" data-close-list aria-label="Cerrar">×</button></div>
+      <button type="button" data-close-list aria-label="${tr`Cerrar`}">×</button></div>
     <div data-list-content aria-live="polite"></div>
-    <footer hidden><button type="button" class="btn">Anterior</button><span></span><button type="button" class="btn">Siguiente</button></footer>
+    <footer hidden><button type="button" class="btn">${tr`Anterior`}</button><span></span><button type="button" class="btn">${tr`Siguiente`}</button></footer>
     </div></dialog>`
       : ''
   }
-  ${stripSection('Ropa actual', outfit(p.avatar, social.creatorItems || [], esc), '', 'profile-current')}
-  ${stripSection('Juegos', gameList(p.createdGames))}
-  ${stripSection('Favoritos', gameList(p.favorites), own ? '#biblioteca/favoritos' : '', 'profile-favorites')}
-  ${stripSection('Amigos (' + p.friends + ')', (p.friendList || []).map((f) => portrait(f, games, esc)).join(''), own ? '#amigos' : '', 'profile-friends')}
-  ${stripSection('Comunidades', groups, own ? '#comunidades/mias' : '', 'profile-groups')}
-  ${own ? stripSection('Insignias', earnedBadges(games, esc), '#biblioteca/insignias') : ''}`;
+  ${stripSection(tr`Ropa actual`, outfit(p.avatar, social.creatorItems || [], esc), '', 'profile-current')}
+  ${stripSection(tr`Juegos`, gameList(p.createdGames))}
+  ${stripSection(tr`Favoritos`, gameList(p.favorites), own ? '#biblioteca/favoritos' : '', 'profile-favorites')}
+  ${stripSection(tr`Amigos (${p.friends})`, (p.friendList || []).map((f) => portrait(f, games, esc)).join(''), own ? '#amigos' : '', 'profile-friends')}
+  ${stripSection(tr`Comunidades`, groups, own ? '#comunidades/mias' : '', 'profile-groups')}
+  ${own ? stripSection(tr`Insignias`, earnedBadges(games, esc), '#biblioteca/insignias') : ''}`;
 }
 
 export function wireProfile(root, toast, context) {
@@ -912,16 +913,16 @@ export function wireProfile(root, toast, context) {
     gift.onclick = async () => {
       more.open = false;
       const { regalar } = await import('./regalos.js?v=7');
-      void regalar(context.view.person, { api: context.api, get: context.get, refresh: context.refresh, alMandar: () => toast('Regalo enviado. Sale en su chat.') });
+      void regalar(context.view.person, { api: context.api, get: context.get, refresh: context.refresh, alMandar: () => toast(tr`Regalo enviado. Sale en su chat.`) });
     };
   root.querySelector('[data-copy-profile]').onclick = async (e) => {
     const url = new URL(location.pathname + e.currentTarget.dataset.copyProfile, location.origin).href;
     more.open = false;
     try {
       await navigator.clipboard.writeText(url);
-      toast('Enlace copiado');
+      toast(tr`Enlace copiado`);
     } catch {
-      window.prompt('Copia el enlace al perfil', url);
+      window.prompt(tr`Copia el enlace al perfil`, url);
     }
   };
 }

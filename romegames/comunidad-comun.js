@@ -1,21 +1,22 @@
+import { region, tr } from './idioma.js?v=1';
 import { uploadClub } from './api.js?v=13';
 import { paraSubir } from './imagen.js?v=2';
 
 export const symbols = ['game', 'bolt', 'trophy', 'group', 'build', 'heart', 'compass', 'star'];
-export const symbolsEs = ['Mando', 'Rayo', 'Trofeo', 'Equipo', 'Cubo', 'Corazón', 'Brújula', 'Estrella'];
+export const symbolsEs = [tr`Mando`, tr`Rayo`, tr`Trofeo`, tr`Equipo`, tr`Cubo`, tr`Corazón`, tr`Brújula`, tr`Estrella`];
 export const rankKeys = ['owner', 'mod', 'member'];
 export const emojiList = [
-  ['heart', '❤️', 'Me encanta'],
-  ['laugh', '😂', 'Divertido'],
-  ['like', '👍', 'Me gusta'],
-  ['fire', '🔥', 'Genial'],
-  ['wow', '😮', 'Sorpresa'],
-  ['sad', '😢', 'Triste'],
-  ['skull', '💀', 'Épico'],
-  ['angry', '😡', 'Molesto'],
+  ['heart', '❤️', tr`Me encanta`],
+  ['laugh', '😂', tr`Divertido`],
+  ['like', '👍', tr`Me gusta`],
+  ['fire', '🔥', tr`Genial`],
+  ['wow', '😮', tr`Sorpresa`],
+  ['sad', '😢', tr`Triste`],
+  ['skull', '💀', tr`Épico`],
+  ['angry', '😡', tr`Molesto`],
 ];
 export const socialPlatforms = [
-  ['x', 'X (Twitter)', 'https://x.com/'],
+  ['x', tr`X (Twitter)`, 'https://x.com/'],
   ['youtube', 'YouTube', 'https://youtube.com/@'],
   ['discord', 'Discord', 'https://discord.gg/'],
   ['roblox', 'Roblox', 'https://www.roblox.com/'],
@@ -28,34 +29,34 @@ export const socialIcons = {
 };
 
 export const logLabels = {
-  newClub: 'Creó la comunidad',
-  editClub: 'Editó la información',
-  join: 'Se unió o solicitó acceso',
-  leave: 'Salió o canceló una solicitud',
-  post: 'Publicó en el foro',
-  erasePost: 'Retiró una publicación',
-  'seat:member': 'Aprobó un ingreso o cambió un rol',
-  'seat:mod': 'Nombró a un moderador',
-  'seat:remove': 'Retiró a un participante',
-  'seat:banned': 'Bloquear participante',
-  'clubPublisher:grant': 'Autorizó la publicación de experiencias',
-  'clubPublisher:revoke': 'Retiró el permiso de publicar experiencias',
-  clubImage: 'Actualizó una imagen',
-  clubRank: 'Guardó un rol',
-  removeClubRank: 'Eliminó un rol',
-  assignRank: 'Asignó un rol',
-  clubEvent: 'Creó un evento',
-  cancelClubEvent: 'Canceló un evento',
-  highlightPost: 'Actualizó los anuncios',
-  clubPolicy: 'Modificó la configuración de la comunidad',
-  clubLinks: 'Actualizó los enlaces sociales',
-  clubCategory: 'Modificó las categorías del foro',
-  'clubOwner:offer': 'Propuso un cambio de propietario',
-  'clubOwner:cancel': 'Canceló el cambio de propietario',
-  'clubOwner:accept': 'Aceptó la propiedad',
-  'alliance:ask': 'Envió una solicitud de afiliación',
-  'alliance:accept': 'Aceptó una afiliación',
-  'alliance:remove': 'Retiró una afiliación o solicitud',
+  newClub: tr`Creó la comunidad`,
+  editClub: tr`Editó la información`,
+  join: tr`Se unió o solicitó acceso`,
+  leave: tr`Salió o canceló una solicitud`,
+  post: tr`Publicó en el foro`,
+  erasePost: tr`Retiró una publicación`,
+  'seat:member': tr`Aprobó un ingreso o cambió un rol`,
+  'seat:mod': tr`Nombró a un moderador`,
+  'seat:remove': tr`Retiró a un participante`,
+  'seat:banned': tr`Bloquear participante`,
+  'clubPublisher:grant': tr`Autorizó la publicación de experiencias`,
+  'clubPublisher:revoke': tr`Retiró el permiso de publicar experiencias`,
+  clubImage: tr`Actualizó una imagen`,
+  clubRank: tr`Guardó un rol`,
+  removeClubRank: tr`Eliminó un rol`,
+  assignRank: tr`Asignó un rol`,
+  clubEvent: tr`Creó un evento`,
+  cancelClubEvent: tr`Canceló un evento`,
+  highlightPost: tr`Actualizó los anuncios`,
+  clubPolicy: tr`Modificó la configuración de la comunidad`,
+  clubLinks: tr`Actualizó los enlaces sociales`,
+  clubCategory: tr`Modificó las categorías del foro`,
+  'clubOwner:offer': tr`Propuso un cambio de propietario`,
+  'clubOwner:cancel': tr`Canceló el cambio de propietario`,
+  'clubOwner:accept': tr`Aceptó la propiedad`,
+  'alliance:ask': tr`Envió una solicitud de afiliación`,
+  'alliance:accept': tr`Aceptó una afiliación`,
+  'alliance:remove': tr`Retiró una afiliación o solicitud`,
 };
 
 export const adminPages = [
@@ -82,7 +83,7 @@ export const adminPages = [
 export const revenuePages = ['ingresos', 'ventas', 'fondos'];
 export const plain = (value) => String(value || '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/^@/, '');
 export const active = (condition) => (condition ? 'aria-current="page"' : '');
-export const count = (c, cap = false) => `${Number(c.members || 0).toLocaleString('es-MX')} ${c.members === 1 ? (cap ? 'Miembro' : 'miembro') : cap ? 'Miembros' : 'miembros'}`;
+export const count = (c, cap = false) => `${Number(c.members || 0).toLocaleString(region)} ${c.members === 1 ? (cap ? tr`Miembro` : tr`miembro`) : cap ? tr`Miembros` : tr`miembros`}`;
 // Las de antes vienen dentro, en base64. Las nuevas son una direccion
 export const imageUrl = (data) => (/^https:/.test(data) ? data : `data:image/webp;base64,${data}`);
 
@@ -119,20 +120,20 @@ async function conCanvas(file, kind) {
 
 // Lista para subir y sin perder calidad. Las copias para cada pantalla las hace el servidor
 export async function prepararFoto(file, kind) {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file?.type)) throw Error('Elige una imagen JPG, PNG o WebP.');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file?.type)) throw Error(tr`Elige una imagen JPG, PNG o WebP.`);
   const preparada = self.OffscreenCanvas ? paraSubir(file, kind === 'cover' ? 'wall' : kind) : conCanvas(file, kind);
   const { archivo } = await preparada.catch(() => ({}));
-  if (!archivo) throw Error('No pudimos abrir la imagen. Prueba con otra.');
-  if (archivo.size > 8 * 1024 * 1024) throw Error('La imagen pesa más de 8 MB. Prueba con otra más ligera.');
+  if (!archivo) throw Error(tr`No pudimos abrir la imagen. Prueba con otra.`);
+  if (archivo.size > 8 * 1024 * 1024) throw Error(tr`La imagen pesa más de 8 MB. Prueba con otra más ligera.`);
   return archivo;
 }
 
 const fallosFoto = {
-  413: 'La imagen pesa demasiado. Prueba con otra más ligera.',
-  415: 'Elige una imagen JPG, PNG o WebP.',
-  422: 'No se pudo usar esa imagen. Prueba con otra, o recórtala antes: cuadrada para el emblema y de 1920×608 para la portada.',
-  429: 'Espera un momento antes de subir otra imagen.',
-  507: 'No queda espacio para más imágenes en esta comunidad. Borra alguna y vuelve a intentarlo.',
+  413: tr`La imagen pesa demasiado. Prueba con otra más ligera.`,
+  415: tr`Elige una imagen JPG, PNG o WebP.`,
+  422: tr`No se pudo usar esa imagen. Prueba con otra, o recórtala antes: cuadrada para el emblema y de 1920×608 para la portada.`,
+  429: tr`Espera un momento antes de subir otra imagen.`,
+  507: tr`No queda espacio para más imágenes en esta comunidad. Borra alguna y vuelve a intentarlo.`,
 };
 
 // Si no entra lo decimos aqui. El resto de fallos los dice quien la llama

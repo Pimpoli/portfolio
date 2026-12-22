@@ -1,16 +1,17 @@
+import { tr } from './idioma.js?v=1';
 import { sceneLabels } from './escenas.js?v=3';
 import { normalize } from './appearance.js?v=20';
 
 export const stages = [
-  'Estudio ROME',
-  'Luz dorada',
-  'Noche polar',
-  'Cielo de meteoros',
-  'Sol de invierno',
-  'Aurora',
-  'Nebulosa',
-  'Horizonte',
-  'Bosque de nieve',
+  tr`Estudio ROME`,
+  tr`Luz dorada`,
+  tr`Noche polar`,
+  tr`Cielo de meteoros`,
+  tr`Sol de invierno`,
+  tr`Aurora`,
+  tr`Nebulosa`,
+  tr`Horizonte`,
+  tr`Bosque de nieve`,
   ...Object.values(sceneLabels),
 ];
 export function stageIndex(n) {

@@ -1,14 +1,15 @@
+import { region, tr } from './idioma.js?v=1';
 import { escapeHtml as esc } from './accounts.js?v=21';
 import { character, baseLook, equip, equippedItem, items } from './appearance.js?v=20';
 
 export const starsText = (amount) =>
   Number.isSafeInteger(amount)
-    ? `${amount.toLocaleString('es-MX')} ${Math.abs(amount) === 1 ? 'Star' : 'Stars'}`
+    ? `${amount.toLocaleString(region)} ${Math.abs(amount) === 1 ? 'Star' : 'Stars'}`
     : '—';
 
 const catalog = items.filter((i) => i.price > 0);
 const item = (id) => catalog.find((i) => i.sku === id);
-const name = (id) => esc(item(id)?.name || 'Pieza retirada');
+const name = (id) => esc(item(id)?.name || tr`Pieza retirada`);
 const option = (k, label, selected = false) =>
   `<option value="${esc(String(k))}" ${selected ? 'selected' : ''}>${esc(label)}</option>`;
 const options = (list) => list.map((i) => option(i.sku, i.name + ' · ' + starsText(i.price))).join('');
@@ -23,23 +24,23 @@ export function comparison(give, want) {
     b = item(want);
   if (!a || !b) return '';
   const diff = b.price - a.price;
-  return `<output class="rp-diff" data-outcome="${Math.sign(diff)}">Diferencia de catálogo · ${diff > 0 ? '+' : ''}${starsText(diff)} (${Math.round((100 * b.price) / a.price)} % del valor que entregas)</output>`;
+  return `<output class="rp-diff" data-outcome="${Math.sign(diff)}">${tr`Diferencia de catálogo · ${diff > 0 ? '+' : ''}${starsText(diff)} (${Math.round((100 * b.price) / a.price)} % del valor que entregas)`}</output>`;
 }
 const minimum = (key, value) =>
-  `<label class="cfg-row">${key === 'inbound' ? 'Al recibir' : 'Al enviar'}<select name="${key}">${option('', 'Sin mínimo')}${[50, 75, 100, 125, 150].map((n) => option(n, n + ' %', value === n)).join('')}</select></label>`;
+  `<label class="cfg-row">${key === 'inbound' ? tr`Al recibir` : tr`Al enviar`}<select name="${key}">${option('', tr`Sin mínimo`)}${[50, 75, 100, 125, 150].map((n) => option(n, n + ' %', value === n)).join('')}</select></label>`;
 
 export async function tradePanel(ctx, api, me) {
   const { main, valid, toast, dialog, route, loadState, get } = ctx;
   const token = get().token;
-  main.innerHTML = `<section class="cfg rp-panel"><h1>Panel de intercambios</h1>
- <div class="cfg-pills"><a href="#intercambio">Intercambio</a><a href="#intercambio/panel" aria-current="page">Panel</a><a href="#regalos">Regalos</a><a href="#configuracion/privacidad/inventario">Permisos</a></div><div data-pro-content role="region">Cargando…</div></section>`;
+  main.innerHTML = `<section class="cfg rp-panel"><h1>${tr`Panel de intercambios`}</h1>
+ <div class="cfg-pills"><a href="#intercambio">${tr`Intercambio`}</a><a href="#intercambio/panel" aria-current="page">${tr`Panel`}</a><a href="#regalos">${tr`Regalos`}</a><a href="#configuracion/privacidad/inventario">${tr`Permisos`}</a></div><div data-pro-content role="region">${tr`Cargando…`}</div></section>`;
   const root = main.querySelector('[data-pro-content]');
   if (!me) {
-    root.innerHTML = '<button class="btn primary" data-act="account">Iniciar sesión</button>';
+    root.innerHTML = `<button class="btn primary" data-act="account">${tr`Iniciar sesión`}</button>`;
     return;
   }
   if (!me.handle) {
-    root.innerHTML = '<a href="#editar">Elegir nombre público</a>';
+    root.innerHTML = `<a href="#editar">${tr`Elegir nombre público`}</a>`;
     return;
   }
   const active = () => valid() && token === get().token && root.isConnected;
@@ -47,7 +48,7 @@ export async function tradePanel(ctx, api, me) {
   try {
     [panel, data] = await Promise.all([api('proPanel'), api('trades')]);
   } catch {
-    if (active()) root.textContent = 'No se pudo cargar el panel. Vuelve a intentarlo.';
+    if (active()) root.textContent = tr`No se pudo cargar el panel. Vuelve a intentarlo.`;
     return;
   }
   if (!active()) return;
@@ -62,11 +63,11 @@ export async function tradePanel(ctx, api, me) {
   const select = (q) => root.querySelector(q);
   const field = (n, html) => `<label class="cfg-row">${n}<select name="${html[0]}">${html[1]}</select></label>`;
   const problem = !enabled
-    ? '<p><a href="#configuracion/privacidad/inventario">Permite los intercambios entre amigos</a> para participar.</p>'
+    ? `<p>${tr`<a href="#configuracion/privacidad/inventario">Permite los intercambios entre amigos</a> para participar.`}</p>`
     : !giving.length
-      ? '<p>Necesitas una pieza adquirida con Stars que no lleves puesta ni uses en un conjunto. <a href="#inventario">Ver inventario</a></p>'
+      ? `<p>${tr`Necesitas una pieza adquirida con Stars que no lleves puesta ni uses en un conjunto. <a href="#inventario">Ver inventario</a>`}</p>`
       : '';
-  const date = (t) => new Date(t * 1000).toLocaleDateString('es');
+  const date = (t) => new Date(t * 1000).toLocaleDateString(region);
   let busy = false;
   async function send(op, fields) {
     if (!active() || busy) return;
@@ -78,10 +79,10 @@ export async function tradePanel(ctx, api, me) {
       if (active()) {
         toast(
           {
-            proProtect: 'Protección guardada',
-            proPost: 'Anuncio publicado',
-            tradeOffer: 'Oferta enviada',
-          }[op] || 'Cambios guardados',
+            proProtect: tr`Protección guardada`,
+            proPost: tr`Anuncio publicado`,
+            tradeOffer: tr`Oferta enviada`,
+          }[op] || tr`Cambios guardados`,
         );
         route();
       }
@@ -89,10 +90,10 @@ export async function tradePanel(ctx, api, me) {
       if (active())
         toast(
           err.status === 429
-            ? 'Espera un momento.'
+            ? tr`Espera un momento.`
             : err.status === 403
-              ? 'Operación no disponible. Revisa las piezas, los permisos y el mínimo de valor de ambas cuentas.'
-              : 'No se pudo completar. Actualiza el panel y vuelve a intentarlo.',
+              ? tr`Operación no disponible. Revisa las piezas, los permisos y el mínimo de valor de ambas cuentas.`
+              : tr`No se pudo completar. Actualiza el panel y vuelve a intentarlo.`,
         );
     } finally {
       busy = false;
@@ -102,7 +103,7 @@ export async function tradePanel(ctx, api, me) {
     if (busy || !active()) return;
     dialog(
       title,
-      `<p>${body}</p><div class="cluster"><button class="btn" data-act="close">Volver</button><button class="btn primary" data-check-trade>Confirmar</button></div>`,
+      `<p>${body}</p><div class="cluster"><button class="btn" data-act="close">${tr`Volver`}</button><button class="btn primary" data-check-trade>${tr`Confirmar`}</button></div>`,
     );
     const ok = document.querySelector('[data-check-trade]');
     ok.onclick = () => {
@@ -113,44 +114,44 @@ export async function tradePanel(ctx, api, me) {
   function activity(sku) {
     const days = panel.series?.[sku] || Array(30).fill(0);
     const peak = Math.max(1, ...days);
-    return `<div class="rp-activity">${piece(sku)}<div role="img" aria-label="${history[sku] || 0} intercambios en 30 días">${days.map((n, i) => `<i style="height:${Math.max(4, (100 * n) / peak)}%" title="${i === 29 ? 'Hoy' : 'Hace ' + (29 - i) + ' días'} · ${n}"></i>`).join('')}</div><small>${history[sku] || 0} en los últimos 30 días</small></div>`;
+    return `<div class="rp-activity">${piece(sku)}<div role="img" aria-label="${tr`${history[sku] || 0} intercambios en 30 días`}">${days.map((n, i) => `<i style="height:${Math.max(4, (100 * n) / peak)}%" title="${i === 29 ? tr`Hoy` : tr`Hace ${29 - i} días`} · ${n}"></i>`).join('')}</div><small>${tr`${history[sku] || 0} en los últimos 30 días`}</small></div>`;
   }
   const offers = trades.filter((t) => t.status === 'open');
   const mine = list.find((l) => l.pid === me.id || l.handle === me.handle);
-  root.innerHTML = `<h2>Calculadora de valor</h2>
- <p>Compara los precios del catálogo en Stars. Los mínimos de protección se aplican a las ofertas nuevas.</p>
- <form data-calc>${field('Entrego', ['give', options(catalog)])}${field('Recibo', ['want', options(catalog)])}
- <div data-estimate></div><details><summary>Tu actividad por pieza</summary><p>Ofertas completadas, por día de envío. Hoy aparece a la derecha.</p><div data-charts></div></details></form>
- <details open><summary>Protección de intercambios</summary>
+  root.innerHTML = `<h2>${tr`Calculadora de valor`}</h2>
+ <p>${tr`Compara los precios del catálogo en Stars. Los mínimos de protección se aplican a las ofertas nuevas.`}</p>
+ <form data-calc>${field(tr`Entrego`, ['give', options(catalog)])}${field(tr`Recibo`, ['want', options(catalog)])}
+ <div data-estimate></div><details><summary>${tr`Tu actividad por pieza`}</summary><p>${tr`Ofertas completadas, por día de envío. Hoy aparece a la derecha.`}</p><div data-charts></div></details></form>
+ <details open><summary>${tr`Protección de intercambios`}</summary>
  <form data-guards>${minimum('inbound', guard.inbound)}${minimum('outbound', guard.outbound)}
- <p>Se rechaza la oferta si lo que recibes vale menos que ese porcentaje de lo que entregas. Siempre tendrás que aceptar cada oferta.</p>
- <button>Guardar protección</button></form></details>
- <details open><summary>Anuncios entre amigos</summary><p>Publica durante siete días qué tienes y qué buscas. Tu nuevo anuncio sustituye al anterior.</p>
- ${problem || (!missing.length ? '<p>Ya tienes todas las piezas intercambiables.</p>' : `<form data-post>${field('Ofrezco', ['give', options(giving)])}${field('Busco', ['want', options(missing)])}<button>Publicar anuncio</button></form>`)}
- ${list.length ? `<div class="cluster"><input data-find-board aria-label="Buscar en anuncios" placeholder="Nombre o artículo"><label><input type="checkbox" data-match-board> Solo ofertas compatibles</label></div><p hidden data-empty-board>Sin resultados.</p>` : ''}
+ <p>${tr`Se rechaza la oferta si lo que recibes vale menos que ese porcentaje de lo que entregas. Siempre tendrás que aceptar cada oferta.`}</p>
+ <button>${tr`Guardar protección`}</button></form></details>
+ <details open><summary>${tr`Anuncios entre amigos`}</summary><p>${tr`Publica durante siete días qué tienes y qué buscas. Tu nuevo anuncio sustituye al anterior.`}</p>
+ ${problem || (!missing.length ? `<p>${tr`Ya tienes todas las piezas intercambiables.`}</p>` : `<form data-post>${field(tr`Ofrezco`, ['give', options(giving)])}${field(tr`Busco`, ['want', options(missing)])}<button>${tr`Publicar anuncio`}</button></form>`)}
+ ${list.length ? `<div class="cluster"><input data-find-board aria-label="${tr`Buscar en anuncios`}" placeholder="${tr`Nombre o artículo`}"><label><input type="checkbox" data-match-board> ${tr`Solo ofertas compatibles`}</label></div><p hidden data-empty-board>${tr`Sin resultados.`}</p>` : ''}
  ${
    list
      .map(
        (
          x,
          i,
-       ) => `<div class="rp-listing" data-board="${i}"><b>@${esc(x.handle)}</b>${piece(x.give)} por ${piece(x.want)} ${comparison(x === mine ? x.give : x.want, x === mine ? x.want : x.give)}
- <button data-post-id="${i}" ${x === mine || (giving.some((g) => g.sku === x.want) && missing.some((g) => g.sku === x.give)) ? '' : 'disabled'}>${x === mine ? 'Retirar' : 'Hacer oferta'}</button></div>`,
+       ) => `<div class="rp-listing" data-board="${i}"><b>@${esc(x.handle)}</b>${tr`${piece(x.give)} por ${piece(x.want)} ${comparison(x === mine ? x.give : x.want, x === mine ? x.want : x.give)}`}
+ <button data-post-id="${i}" ${x === mine || (giving.some((g) => g.sku === x.want) && missing.some((g) => g.sku === x.give)) ? '' : 'disabled'}>${x === mine ? tr`Retirar` : tr`Hacer oferta`}</button></div>`,
      )
-     .join('') || '<p>No hay anuncios activos.</p>'
+     .join('') || `<p>${tr`No hay anuncios activos.`}</p>`
  }</details>
- <details open><summary>Ofertas pendientes (${offers.length})</summary>${
+ <details open><summary>${tr`Ofertas pendientes (${offers.length})`}</summary>${
    offers.length
-     ? `<form data-bulk>${field('Filtrar por pieza', ['sku', option('', 'Todas') + options(catalog)])}
- ${offers.map((t) => `<label class="rp-listing" data-offer-id="${t.id}"><input type="checkbox" name="ids" value="${t.id}"><b>${t.sent ? 'Para' : 'De'} @${esc(t.handle)}</b> ${name(t.sent ? t.give : t.want)} → ${name(t.sent ? t.want : t.give)} ${comparison(t.sent ? t.give : t.want, t.sent ? t.want : t.give)}</label>`).join('')}
- <button>Cancelar o rechazar la selección</button></form>`
-     : '<p>No tienes ofertas pendientes.</p>'
+     ? `<form data-bulk>${field(tr`Filtrar por pieza`, ['sku', option('', tr`Todas`) + options(catalog)])}
+ ${offers.map((t) => `<label class="rp-listing" data-offer-id="${t.id}"><input type="checkbox" name="ids" value="${t.id}"><b>${t.sent ? tr`Para` : tr`De`} @${esc(t.handle)}</b> ${name(t.sent ? t.give : t.want)} → ${name(t.sent ? t.want : t.give)} ${comparison(t.sent ? t.give : t.want, t.sent ? t.want : t.give)}</label>`).join('')}
+ <button>${tr`Cancelar o rechazar la selección`}</button></form>`
+     : `<p>${tr`No tienes ofertas pendientes.`}</p>`
  }</details>
- <details><summary>Artículos intercambiados en los últimos 30 días</summary>${
+ <details><summary>${tr`Artículos intercambiados en los últimos 30 días`}</summary>${
    Object.entries(history)
      .sort((a, b) => b[1] - a[1])
      .map(([sku, n]) => `<div class="rp-listing">${piece(sku)} × ${n}</div>`)
-     .join('') || '<p>No has completado intercambios en este periodo.</p>'
+     .join('') || `<p>${tr`No has completado intercambios en este periodo.`}</p>`
  }</details>`;
   const calc = select('[data-calc]'),
     bulk = select('[data-bulk]');
@@ -198,10 +199,10 @@ export async function tradePanel(ctx, api, me) {
       d = Object.fromEntries(entries);
     if (f === bulk) {
       const ids = entries.getAll('ids');
-      if (!ids.length) return toast('Selecciona al menos una oferta.');
+      if (!ids.length) return toast(tr`Selecciona al menos una oferta.`);
       confirm(
-        'Cerrar ofertas',
-        `Vas a cancelar o rechazar ${ids.length} ofertas. Esta acción es definitiva.`,
+        tr`Cerrar ofertas`,
+        tr`Vas a cancelar o rechazar ${ids.length} ofertas. Esta acción es definitiva.`,
         'proBulk',
         { ids },
       );
@@ -215,8 +216,8 @@ export async function tradePanel(ctx, api, me) {
     const x = list[Number(b.dataset.postId)];
     if (x === mine) return send('proDelPost', {});
     confirm(
-      'Enviar oferta',
-      `Entregas ${name(x.want)} a @${esc(x.handle)} y pides ${name(x.give)}. El intercambio se completa cuando tu amigo acepte.`,
+      tr`Enviar oferta`,
+      tr`Entregas ${name(x.want)} a @${esc(x.handle)} y pides ${name(x.give)}. El intercambio se completa cuando tu amigo acepte.`,
       'tradeOffer',
       { id: x.pid, give: x.want, want: x.give },
     );
