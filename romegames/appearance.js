@@ -1,4 +1,4 @@
-import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=6';
+import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=7';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -29,7 +29,7 @@ export const names = [
   'Carmesí',
 ];
 export const skins = ['#ffe3c5', '#efb783', '#c88358', '#8d523b', '#5b352b', '#77cfc9'];
-export const hairStyles = ['Sin pelo', 'Flequillo', 'Rizos', 'Melena', 'Coletas', 'Puntas', 'Trenzas', 'Moños', 'Ondas', 'Cresta', 'Bob asimétrico', 'Melena de león', 'Cola alta', 'Gorro de punto'];
+export const hairStyles = ['Sin pelo', 'Flequillo', 'Rizos', 'Melena', 'Coletas', 'Puntas', 'Trenzas', 'Moños', 'Ondas', 'Cresta', 'Bob asimétrico', 'Melena de león', 'Cola alta', 'Gorro de punto', 'Gorra al revés', 'Osito dormido', 'Sombrero pescador', 'Visera y coleta', 'Boina y trenza'];
 export const faceNames = ['Sonrisa','Guiño','Alegre','Sombra','Estrellitas','Carcajada','Asombro','Sonrojo','Decisión','Somnolencia','Corazones','Reno de Navidad','Pecas','Michi','Hipnosis','Rock','Nube triste','Pixel feliz'];
 export const hairNames = ['Azabache', 'Chocolate', 'Avellana', 'Cobre', 'Miel', 'Platino', 'Nieve', 'Rosa', 'Violeta', 'Índigo', 'Menta', 'Cereza'];
 export const hairColors = ['#252039', '#60382c', '#985735', '#cb522c', '#efac49', '#ffdf9e', '#e9edff', '#fa80ad', '#965beb', '#4165dc', '#48d7be', '#ac2045'];
@@ -761,6 +761,7 @@ export function character(avatar, crop = false, part = '') {
       return `rgb(${rgb.join(',')})`;
     };
     const shadow = mod(-0.25), mid = mod(-0.09), light = mod(0.15), glint = mod(0.31);
+    if (style > 13) return hatHair(style, paint, { tone, shadow, mid, light, glint });
     const tucked = punto || stack('cap').some(i => [1, 5, 6, 7, 9, 10, 12, 13].includes(i)) || hat === 1 || !!v.custom?.cap;
     const band = [2, 3, 8].includes(cap);
     const long = style === 3 || style === 8;
@@ -823,6 +824,46 @@ export function character(avatar, crop = false, part = '') {
         repeat(5, (i) => stroke('M' + (72 + i * 19) + ' 38L' + (91 + i * 9.5) + ' 9', '#0002', 3)) +
         r(54, 35, 112, 20, 10, paint.Doblez);
     return [backHair, fringe];
+  }
+  // Pelos que ya traen su gorro
+  function hatHair(style, z, { tone, shadow, mid, light, glint }) {
+    const temples = both(() => p('M31 46Q58 38 46 88Q36 80 36 58Z', mid) + p('M36 48Q55 42 44 77Q38 66 36 48', tone));
+    let atras = r(60, 42, 100, 69, 25, shadow), delante = temples;
+    if (style === 14) {
+      atras += p('M45 56Q110 26 175 56L168 66Q110 46 52 66Z', z.Visera);
+      delante = both(() => p('M40 44Q66 52 64 74L56 70 58 90 48 82 45 96 38 80 34 60Z', mid) + p('M42 46Q60 54 58 70L50 66 49 82 42 72 38 56Z', tone)) +
+        p('M60 54Q55 9 110 8T160 54Q110 40 60 54Z', z.Gorra) + p('M85 48Q86 24 110 24T135 48Z', shadow) + r(82, 40, 56, 8, 3, z.Visera) +
+        stroke('M88 11Q72 26 70 47M132 11Q148 26 150 47M110 8V22', z.Visera, 1.5) + r(105, 4, 10, 6, 3, z.Gorra) +
+        p('M88 34Q98 24 111 27Q126 23 133 36L137 58 127 52 124 65 114 54 107 67 101 54 92 64 91 52 81 58Z', tone) + p('M96 32L109 30 98 50ZM115 31L127 34 118 50Z', light);
+    } else if (style === 15) {
+      atras = both(() => circle(37, -1, 15, z.Gorro) + circle(37, -1, 8.5, z.Detalles)) + r(57, 42, 106, 84, 22, shadow);
+      delante = both(() => p('M38 46Q60 52 57 92L55 150 48 134 42 148Q32 92 34 50Z', tone) + stroke('M44 58Q50 84 47 128', glint, 2) + p('M43 122L56 120 55 150 48 134 42 148Z', z.Puntas)) +
+        p('M62 44H158L153 62 144 57 137 66 127 58 118 67 110 58 101 67 92 58 83 66 76 57 67 62Z', tone) + stroke('M80 50V58M102 50V60M124 50V60M142 50V57', light, 2.6) +
+        both(() => p('M36 38H58L52 78Q47 86 43 78Z', z.Gorro) + stroke('M57 46L52 78Q47 86 43 78L38 50', z.Detalles, 3.4) + stroke('M48 84V94', z.Detalles, 2.4) + circle(48, 99, 6, z.Gorro)) +
+        p('M59 50Q54 -7 110 -7T161 50Q110 38 59 50Z', z.Gorro) + stroke('M59 50Q110 38 161 50', z.Detalles, 5) +
+        stroke('M88 20Q94 26 100 20M120 20Q126 26 132 20', z.Detalles, 2.6) + `<ellipse cx="110" cy="28" rx="12" ry="7.5" fill="${claro(z.Gorro, 0.45)}"/>` + p('M105 23H115L110 29Z', z.Detalles);
+    } else if (style === 16) {
+      atras = p('M58 50Q50 78 56 112Q78 122 110 118Q142 122 164 112Q170 78 162 50Z', shadow);
+      delante = both(() => p('M36 44Q62 54 58 86Q58 104 46 116Q50 104 42 110Q30 84 34 48Z', tone) + stroke('M44 58Q52 78 46 100', glint, 2.4)) +
+        p('M66 42H154L150 58 138 53 128 64 117 54 104 65 96 54 84 62 78 52Z', tone) + p('M84 46L106 47 90 57ZM114 47L138 47 122 57Z', light) +
+        p('M70 36L79 -4Q110 -11 141 -4L150 36Z', z.Sombrero) + p('M79 -4Q110 -11 141 -4 110 4 79 -4Z', claro(z.Sombrero, 0.14)) + p('M72 26Q110 34 148 26L150 36Q110 44 70 36Z', z.Cinta) +
+        p('M37 56Q50 36 70 35Q110 43 150 35Q170 36 183 56Q110 40 37 56Z', z.Sombrero) + stroke('M52 47Q110 38 168 47M45 52Q110 38 175 52', '#0002', 1.4) +
+        circle(93, 12, 6, z.Cinta) + repeat(8, (i) => wrap(`rotate(${i * 45} 93 12)`, p('M90 6.5L93 1 96 6.5Z', z.Cinta))) + circle(93, 12, 3, z.Sombrero);
+    } else if (style === 17) {
+      atras += p('M104 10Q104 -28 134 -26Q166 -22 164 30Q163 60 171 78L159 72 156 90 147 70Q138 50 142 22Q142 0 118 12Z', tone) + stroke('M124 -14Q152 -18 151 30T158 70', light, 4) + p('M147 66L166 66 171 78 159 72 156 90Z', z.Puntas);
+      delante += both(() => p('M38 48Q56 56 52 82L48 104 40 84Z', tone)) + p('M60 46Q57 9 110 8T160 46Z', tone) + stroke('M76 36Q84 18 106 11M98 34Q102 20 110 12M124 34Q120 20 114 12M145 36Q138 20 118 11', mid, 3) + r(98, 2, 24, 9, 4.5, z.Detalles) +
+        p('M64 50H156L151 64 140 58 131 66 121 58 110 67 99 58 89 66 80 58 69 64Z', tone) + p('M84 54L98 54 89 62ZM122 54L136 54 129 62Z', light) +
+        r(57, 31, 106, 16, 6, z.Visera) + stroke('M60 36H160M60 42H160', z.Detalles, 1.8) + p('M66 45Q110 40 154 45L165 60Q110 49 55 60Z', z.Visera) + stroke('M63 55Q110 45 157 55', z.Detalles, 1.4) +
+        circle(110, 38, 9, z.Visera) + circle(110, 38, 7.2, z.Detalles) + p('M112 32L106 39H110L108 44 114 37H110Z', z.Visera);
+    } else {
+      // La trenza cae por delante del hombro
+      delante += p('M36 45Q64 52 56 76Q50 90 60 100L49 98 44 106Q34 78 34 50Z', tone).replace(/^/, '<g transform="translate(110 0) scale(-1 1)">') + '</g>' + p('M146 48Q168 56 166 92L154 88Z', mid) +
+        p('M64 44H156L154 62 143 55 134 62 124 53 116 60 105 53 96 63 88 54 76 65 72 56 64 66Z', tone) + p('M84 48L104 49 90 57ZM118 49L140 48 128 56Z', light) +
+        repeat(8, (i) => circle(i % 2 ? 161 : 155, 88 + i * 9.4, 9.6 - i * 0.25, i % 2 ? mid : tone) + circle(i % 2 ? 158 : 157, 87 + i * 9.4, 4.6, light)) +
+        p('M150 162H164L167 184 160 177 156 188 152 177 146 183Z', z.Puntas) + p('M157 161L142 152 143 171ZM157 161L172 152 171 171Z', z.Lazo) + circle(157, 161, 4.6, claro(z.Lazo, 0.16)) +
+        wrap('rotate(-7 110 33)', r(63, 30, 94, 18, 7, z.Lazo) + p('M172 30C178 -4 108 -8 72 9Q32 34 88 37Q164 42 172 30', z.Boina) + stroke('M120 1L118 -7', z.Boina, 5) + p('M150 6Q126 -3 96 4Q124 3 150 6', claro(z.Boina, 0.25)));
+    }
+    return [atras, delante];
   }
   const layers = stack('hair').map(hairArt);
   const [nape, fringe] = [0,1].map(i=>layers.map((set,j)=>j?wrap('translate(5 -3)',set[i]):set[i]).join(''));
@@ -1050,8 +1091,8 @@ export function character(avatar, crop = false, part = '') {
   const pivot = crop ? 84 : 270;
   function framing() {
     const caps = stack('cap'), hairs = stack('hair'), lift = (caps.length - 1) * 17;
-    const wide = caps.some(i=>[8,13,14].includes(i)) || hairs.some(i=>[4,7,11,12].includes(i));
-    const tall = caps.some(i=>i>=7) || lift || hairs.some(i=>[5,9,11,12].includes(i));
+    const wide = caps.some(i=>[8,13,14].includes(i)) || hairs.some(i=>[4,7,11,12,16,18].includes(i));
+    const tall = caps.some(i=>i>=7) || lift || hairs.some(i=>[5,9,11,12,15,17].includes(i));
     if (!crop) {
       const side = Math.max(124, (back === 2 || back >= 6 ? 113 : 101) * width / 100);
       const top = Math.min(-6, pivot + (15 - lift - pivot) * height / 100 - 12);

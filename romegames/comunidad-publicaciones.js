@@ -1,4 +1,4 @@
-import { emojiList, imageUrl, plain } from './comunidad-comun.js?v=3';
+import { emojiList, imageUrl, plain } from './comunidad-comun.js?v=4';
 import { imagen } from './imagen.js?v=2';
 
 const caraMas =

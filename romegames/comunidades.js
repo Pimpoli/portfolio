@@ -1,8 +1,8 @@
-import { character, items, equip, baseLook } from './appearance.js?v=14';
-import { paintItems } from './items.js?v=13';
+import { character, items, equip, baseLook } from './appearance.js?v=15';
+import { paintItems } from './items.js?v=15';
 import { imagen } from './imagen.js?v=2';
-import { publicaciones } from './comunidad-publicaciones.js?v=3';
-import { ajustes } from './comunidad-ajustes.js?v=3';
+import { publicaciones } from './comunidad-publicaciones.js?v=4';
+import { ajustes } from './comunidad-ajustes.js?v=4';
 import {
   symbols,
   symbolsEs,
@@ -23,7 +23,7 @@ import {
   vista,
   localPolicy,
   saveLocalPolicy,
-} from './comunidad-comun.js?v=3';
+} from './comunidad-comun.js?v=4';
 
 // Al cambiar de pestaña en la misma comunidad se usa lo que ya esta cargado
 let salto = null;

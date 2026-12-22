@@ -1,6 +1,6 @@
-import { escapeHtml as esc, markedName } from './accounts.js?v=14';
-import { face } from './friends.js?v=19';
-import { icon } from './icons.js?v=8';
+import { escapeHtml as esc, markedName } from './accounts.js?v=16';
+import { face } from './friends.js?v=21';
+import { icon } from './icons.js?v=9';
 import { ajustarReloj, esPersona, estado, fechaCorta, fechaDia, hora, nombre, sello } from './chat-comun.js?v=1';
 import { adjunto, hojaJuegos, olvidarUltimos, ponerCapturas, tarjetaJuego, verCaptura } from './chat-juegos.js?v=1';
 import { abrirCaja, regalar, responderRegalo, tarjetaRegalo } from './regalos.js?v=1';

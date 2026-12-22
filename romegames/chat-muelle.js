@@ -1,4 +1,4 @@
-import { icon } from './icons.js?v=8';
+import { icon } from './icons.js?v=9';
 import { charla, listaChats } from './chat.js?v=1';
 import { esPersona } from './chat-comun.js?v=1';
 

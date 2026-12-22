@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=10';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=11';
 import { atelier, tint, hairstyle } from './atelier.js?v=5';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=14';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=15';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=13';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=6';
+import { attachCreator, disposeItems } from './items.js?v=15';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=7';
 import { flatten, outline } from './plano.js?v=1';
-import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=6';
+import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=7';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {

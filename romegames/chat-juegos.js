@@ -1,5 +1,5 @@
-import { escapeHtml as esc } from './accounts.js?v=14';
-import { icon } from './icons.js?v=8';
+import { escapeHtml as esc } from './accounts.js?v=16';
+import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
 import { servidor, ventana } from './chat-comun.js?v=1';
 

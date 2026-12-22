@@ -1,7 +1,7 @@
-import { request } from './api.js?v=12';
-import { character } from './appearance.js?v=14';
-import { markedName } from './accounts.js?v=14';
-import { icon } from './icons.js?v=8';
+import { request } from './api.js?v=13';
+import { character } from './appearance.js?v=15';
+import { markedName } from './accounts.js?v=16';
+import { icon } from './icons.js?v=9';
 import { readAccounts, saveAccounts, remembered } from './sesion.js?v=1';
 
 const plus = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';

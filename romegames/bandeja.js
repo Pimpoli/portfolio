@@ -1,7 +1,7 @@
-import { icon } from './icons.js?v=8';
+import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
-import { markedName } from './accounts.js?v=14';
-import { face } from './friends.js?v=19';
+import { markedName } from './accounts.js?v=16';
+import { face } from './friends.js?v=21';
 import { paginaChats } from './chat.js?v=1';
 
 const folders = { inbox: 'Buzón', sent: 'Enviados', news: 'Noticias', archive: 'Archivo' };

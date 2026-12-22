@@ -1,8 +1,8 @@
-import { escapeHtml as esc } from './accounts.js?v=14';
-import { launch } from './launch.js?v=27';
+import { escapeHtml as esc } from './accounts.js?v=16';
+import { launch } from './launch.js?v=29';
 import { appleTouch } from './graphics.js?v=2';
-import { icon } from './icons.js?v=8';
-import { vigilar } from './informe.js?v=7';
+import { icon } from './icons.js?v=9';
+import { vigilar } from './informe.js?v=8';
 import { camara } from './captura.js?v=1';
 
 const Modos = {
@@ -75,7 +75,7 @@ export async function mount(main, g, options) {
   if (!document.querySelector('link[data-player]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './player.css?v=6';
+    css.href = './player.css?v=7';
     css.dataset.player = '';
     document.head.append(css);
   }

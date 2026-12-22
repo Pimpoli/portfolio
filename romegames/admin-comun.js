@@ -1,6 +1,6 @@
-import { escapeHtml as esc, markedName } from './accounts.js?v=14';
-import { character } from './appearance.js?v=14';
-import { icon as base } from './icons.js?v=8';
+import { escapeHtml as esc, markedName } from './accounts.js?v=16';
+import { character } from './appearance.js?v=15';
+import { icon as base } from './icons.js?v=9';
 
 // Iconos que solo usa el panel
 const Trazos = {

@@ -1,6 +1,6 @@
-import { escapeHtml as esc } from './accounts.js?v=14';
-import { localDisplayName } from './friends.js?v=19';
-import { icon } from './icons.js?v=8';
+import { escapeHtml as esc } from './accounts.js?v=16';
+import { localDisplayName } from './friends.js?v=21';
+import { icon } from './icons.js?v=9';
 
 export const servidor = 'https://140-82-29-142.sslip.io/romegames-api/';
 // Cada dibujo de un personaje lleva un numero nuevo, asi que para comparar se quita
