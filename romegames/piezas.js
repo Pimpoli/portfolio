@@ -66,9 +66,9 @@ const master = {
   Foot: [0.504, -0.262, 0.05, 0.501],
 };
 const bodies = {
-  '0:15': master,
+  15: master,
   // En R6 el brazo y la pierna son un solo bloque: los dos trozos cuelgan de él
-  '0:6': {
+  6: {
     UpperTorso: [1, 0.381, 2, 0.5],
     LowerTorso: [1, -0.149, 0.381, 0.5],
     UpperArm: [0.512, -0.699, 0.5, 0.502],
@@ -77,54 +77,14 @@ const bodies = {
     LowerLeg: [0.5, -1.812, -0.624, 0.5],
     Foot: [0.5, -2, -1.717, 0.5],
   },
-  '1:15': {
-    UpperTorso: [0.595, 0.225, 1.18, 0.36],
-    LowerTorso: [0.595, -0.16, 0.225, 0.36],
-    UpperArm: [0.23, -0.464, 0.208, 0.317],
-    LowerArm: [0.2225, -0.338, 0.088, 0.2945],
-    UpperLeg: [0.2875, -0.581, 0.081, 0.303],
-    LowerLeg: [0.274, -0.456, 0.108, 0.3],
-    Foot: [0.313, -0.365, 0.163, 0.44],
-  },
-  '1:6': {
-    UpperTorso: [0.595, 0.225, 1.18, 0.36],
-    LowerTorso: [0.595, -0.16, 0.225, 0.36],
-    UpperArm: [0.28, -0.591, 0.215, 0.3175],
-    LowerArm: [0.28, -0.96, -0.235, 0.3175],
-    UpperLeg: [0.3, -0.73, 0.133, 0.314],
-    LowerLeg: [0.3, -1.256, -0.433, 0.314],
-    Foot: [0.313, -1.386, -1.189, 0.44],
-  },
 };
-// Radio de la cabeza ROME, un rectángulo de esquinas redondas, en la dirección (x, z)
-function squareHead(x, z) {
-  const r = 0.31,
-    a = 0.702 - r,
-    b = 0.6 - r;
-  let near = 0,
-    far = 1;
-  for (let k = 0; k < 14; k++) {
-    const m = (near + far) / 2;
-    if (Math.hypot(Math.max(0, Math.abs(x) * m - a), Math.max(0, Math.abs(z) * m - b)) < r) near = m;
-    else far = m;
-  }
-  return near;
-}
-// La cabeza ROME de R6 tiene las esquinas más vivas: el pelo guarda la misma distancia que en R15
-const headBox = [0.702, 0.63, 0.6];
-function edge(p, r) {
-  const q = p.map((x, k) => Math.abs(x) - headBox[k] + r),
-    out = q.map((x) => Math.max(0, x)),
-    long = Math.hypot(...out);
-  return { d: long + Math.min(0, Math.max(...q)) - r, n: long ? out.map((x, k) => (Math.sign(p[k]) * x) / long) : [0, 0, 0] };
-}
 // Pasa un trozo del cuerpo maestro al que toca. tucked aplasta el pelo que queda bajo un gorro
-export function shape(part, side, style, rig, tucked) {
+export function shape(part, side, rig, tucked) {
   const v = part.v.slice(),
     n = Float32Array.from(part.n, (x) => x / 127),
     bone = part.hueso.replace(/^(Left|Right)/, '');
   const from = master[bone],
-    to = bodies[style + ':' + rig][bone];
+    to = bodies[rig][bone];
   const mirror = side < 0 && part.hueso.startsWith('Left');
   for (let k = 0; k < v.length; k += 3) {
     if (from) {
@@ -150,25 +110,6 @@ export function shape(part, side, style, rig, tucked) {
         }
         v[k + 1] = Math.min(v[k + 1], 1.225);
       }
-      if (style === 1 && r > 0.001) {
-        const x = v[k] / r,
-          z = v[k + 2] / r,
-          grow = (squareHead(x, z) - 0.6) * Math.min(1, r / 0.6);
-        v[k] += x * grow;
-        v[k + 2] += z * grow;
-        v[k + 1] += 0.03 * Math.max(0, Math.min(1, v[k + 1] / 1.2));
-        if (rig === 6) {
-          const p = [v[k], v[k + 1] - 0.632, v[k + 2]],
-            round = edge(p, 0.31);
-          for (let j = 0; j < 2; j++) {
-            const more = Math.max(0, round.d - edge(p, 0.136).d);
-            for (let a = 0; a < 3; a++) p[a] += round.n[a] * more;
-          }
-          v[k] = p[0];
-          v[k + 1] = p[1] + 0.632;
-          v[k + 2] = p[2];
-        }
-      }
     }
   }
   const color = new Float32Array(v.length);
@@ -185,7 +126,7 @@ export function shape(part, side, style, rig, tucked) {
   });
 }
 // El muñequito va sentado en el hombro: sube con el brazo cuando este se levanta
-export const perch = { '0:15': [1.36, 2.05, 0.06, 0.95], '0:6': [1.4, 2, 0.06, 0.95], '1:15': [0.86, 1.18, 0.05, 0.66], '1:6': [0.92, 1.18, 0.05, 0.66] };
+export const perch = { 15: [1.36, 2.05, 0.06, 0.95], 6: [1.4, 2, 0.06, 0.95] };
 // Altura a la que un rayo que cae en (x, z) toca la caja de un hueso
 function boxTop([half, low, high, deep], bone, x, z) {
   bone.from.set(x, 9, z).applyMatrix4(bone.inside);

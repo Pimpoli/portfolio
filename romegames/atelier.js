@@ -77,7 +77,6 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
     bead(node, gold, x, y, z + 0.016, r * 0.24, r * 0.24, 0.02);
   }
   function headwear(node, index, main, v) {
-    const classic = v.style === 0;
     if (index === 11) {
       const color = main || '#f79850',
         sea = '#56edd1';
@@ -173,7 +172,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
     } else if (index === 14) {
       const c = main || '#eb4f92',
         second = tint(c, 0.51);
-      const width = classic ? 0.694 : 0.742;
+      const width = 0.694;
       line(
         node,
         dark,
@@ -220,9 +219,9 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
       }
     }
   }
-  function eyewear(node, index, main, classic) {
-    const x = classic ? 0.218 : 0.269,
-      temple = classic ? 0.606 : 0.714;
+  function eyewear(node, index, main) {
+    const x = 0.218,
+      temple = 0.606;
     node.position.y = 0.673;
     const c = main || { 5: '#f79c38', 6: '#dc2b68', 7: '#f8b651' }[index];
     if (index === 7) {
@@ -261,7 +260,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
       box(node, tint(c, -0.42), i * temple, 0, 0.286, 0.057, 0.101, 0.792, 0.022);
       if (index === 5) {
         const lens = group(node, x * i * 1.13, 0, 0.664);
-        const width = classic ? 0.47 : 0.55;
+        const width = 0.47;
         box(lens, tint(c, -0.36), 0, 0, -0.026, width + 0.048, 0.439, 0.104, 0.158);
         box(lens, c, 0, 0, 0.02, width, 0.414, 0.089, 0.156, true);
         box(lens, '#164573', 0, 0, 0.061, width - 0.072, 0.333, 0.073, 0.136, true);
@@ -281,7 +280,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
         box(node, c, i * (temple - 0.046), 0, 0.667, 0.132, 0.127, 0.074, 0.024);
       } else {
         const lens = group(node, 0.292 * i, 0, 0.682);
-        lens.scale.x = i * (classic ? 0.886 : 1);
+        lens.scale.x = i * 0.886;
         cut(
           lens,
           c,
@@ -660,14 +659,10 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
     }
   }
 
-  function companion(node, index, main, classic, block) {
+  function companion(node, index, main, block) {
     // Situado sobre el hombro izquierdo, fuera del barrido de la cabeza.
-    node.position.set(
-      classic ? 1.493 : 1.015,
-      classic ? (block ? 2.064 : 2.15) : 1.247,
-      classic ? 0.097 : 0.218,
-    );
-    node.scale.setScalar(classic ? 1.19 : 0.874);
+    node.position.set(1.493, block ? 2.064 : 2.15, 0.097);
+    node.scale.setScalar(1.19);
     const body = group(node);
     animate((p) => {
       body.position.y = (index === 2 ? 0.096 : 0.015) + p.halo * (index === 2 ? 2 : 0.28);
@@ -1140,12 +1135,11 @@ export function hairstyle({ sweep, oval }, v, col) {
     shade = tint(col, -0.33),
     shine = tint(col, 0.215),
     gleam = tint(col, 0.4);
-  const wide = v.style === 1 ? 0.71 : 0.606;
+  const wide = 0.606;
   const hat = [1, 5, 6, 7, 9, 10, 12, 13].includes(v.cap) || v.hat === 1 || v.custom?.cap;
   const brim = hat ? 1.085 : 1.376;
-  const block = v.style === 1;
   if (!hat) {
-    oval(mid, 0, 1.086, -0.029, wide + 0.076, 0.354, 0.739, 24, block ? 0.5 : 0.88);
+    oval(mid, 0, 1.086, -0.029, wide + 0.076, 0.354, 0.739, 24, 0.88);
     // Una raya de mechones afinados cierra las uniones entre flequillo y coronilla.
     for (let j = -2; j <= 2; j++) {
       const x = j * 0.211,
@@ -1161,13 +1155,8 @@ export function hairstyle({ sweep, oval }, v, col) {
         10,
       );
     }
-  } else oval(mid, 0, 1.011, -0.029, wide + 0.053, 0.164, 0.672, 20, block ? 0.5 : 0.88);
+  } else oval(mid, 0, 1.011, -0.029, wide + 0.053, 0.164, 0.672, 20, 0.88);
   oval(shade, 0, 0.85, -0.446, wide + 0.05, hat ? 0.297 : 0.456, 0.251, 18, 0.81);
-  if (block)
-    for (const i of signs) {
-      oval(mid, i * 0.603, 0.956, 0.381, 0.151, 0.257, 0.25, 14, 0.55);
-      oval(mid, i * 0.608, 1.146, 0.395, 0.137, 0.129, 0.209, 14, 0.55);
-    }
   const lock = (color, x, z, h, lean, w) => {
     sweep(
       color,

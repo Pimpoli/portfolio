@@ -198,6 +198,8 @@ export function normalize(data) {
     if (Number.isInteger(v) && v <= max && v >= (minimum[key] ?? 0)) look[key] = v;
   }
   if (data?.rig === 6) look.rig = 6;
+  // El cuerpo ROME ya no existe: quien lo tenía guardado se ve en Clásico
+  look.style = 0;
   for (const slot of Object.keys(slots)) {
     const sku = data?.custom?.[slot];
     if (!creatorSlots.has(slot) || !creatorSku(sku)) continue;
@@ -457,13 +459,12 @@ export function character(avatar, crop = false, part = '') {
     Object.assign(v, { cap: 0, hat: 0, glasses: 0, back: 0, custom: undefined });
   }
   const { shirt, trim, trousers: l, short, hoodie, sleeves } = fabrics(v);
-  const { accent: a, pants, width, height, hat, face, mark, cap, back, jacket, glasses: g, rig, style } = v;
+  const { accent: a, pants, width, height, hat, face, mark, cap, back, jacket, glasses: g, rig } = v;
   const body = v.bodyColors || {}, k = body.head || v.skin, s = (!jacket && body.torso) || shirt;
   const arm = i => body[i > 0 ? "leftArm" : "rightArm"];
   const legColor = i => (!pants && body[i > 0 ? "leftLeg" : "rightLeg"]) || l;
   const handColor = i => arm(i) || v.skin, sleeveColor = i => (!jacket && arm(i)) || sleeves || s;
-  const block = rig === 6,
-    classic = style === 0;
+  const block = rig === 6;
   const id = 'shine' + ++n;
   const both = (fn) => [-1, 1].map((i) => `<g transform="translate(110 0) scale(${i} 1)">${fn(i)}</g>`).join('');
   const r = (x, y, w, h, rad, fill) =>
@@ -677,7 +678,7 @@ export function character(avatar, crop = false, part = '') {
         circle(0, 6, 4, index === 3 ? '#76ecc5' : ivory) +
         circle(0, 5, 1.5, ink) +
         pair(() => circle(7, 15, 4, index === 1 ? ivory : c));
-    return wrap(classic ? 'translate(173 93)' : 'translate(173 98) scale(.89)', art);
+    return wrap('translate(173 93)', art);
   }
   function neckwear() {
     const index = v.neck,
@@ -949,11 +950,11 @@ export function character(avatar, crop = false, part = '') {
   ][jacket >= 5 ? 3 : mark];
   // Miniaturas y respaldo accesible si el navegador no puede crear un contexto WebGL.
   const legTrim =
-    pants === 3 ? r(29,190,5,classic?65:40,1,'#ff9449')+r(35,190,2,classic?65:40,1,ivory) :
-    pants === 4 ? blossom(26,209,1.5,'#f38bb8')+blossom(30,221,.8,white)+r(3,classic?248:224,36,6,2,'#89afd9') :
+    pants === 3 ? r(29,190,5,65,1,'#ff9449')+r(35,190,2,65,1,ivory) :
+    pants === 4 ? blossom(26,209,1.5,'#f38bb8')+blossom(30,221,.8,white)+r(3,248,36,6,2,'#89afd9') :
     pants === 1
-      ? r(31, 190, 4, classic ? 65 : 40, 0, '#6b95bc') +
-        `<path d="M28 191v${classic ? 65 : 40}" stroke="#f6c980" stroke-width="1.5" stroke-dasharray="4 3"/>`
+      ? r(31, 190, 4, 65, 0, '#6b95bc') +
+        `<path d="M28 191v${65}" stroke="#f6c980" stroke-width="1.5" stroke-dasharray="4 3"/>`
       : pants === 2
         ? r(1, 197, 39, 4, 1, '#303f3a') +
           r(1, 218, 39, 4, 1, '#303f3a') +
@@ -961,60 +962,35 @@ export function character(avatar, crop = false, part = '') {
           r(29, 196, 18, 10, 2, '#7e8774') +
           r(38, 203, 4, 6, 1, '#d9b161')
         : '';
-  const legs = classic
-    ? both(
+  const legs = both(
         (i) =>
           `<g data-leg="${i}">${
             block
               ? r(0, 188, 41, 82, 2, legColor(i))
               : r(0, 188, 39, 43, 3, legColor(i)) + r(0, 228, 39, 34, 3, legColor(i)) + r(0, 257, 40, 13, 2, a)
           }${legTrim}</g>`,
-      )
-    : block
-      ? both(
-          (i) =>
-            `<g data-leg="${i}">${r(2, 176, 38, 68, 3, legColor(i))}${r(2, 230, 45, 22, 3, a)}${r(1, 248, 47, 8, 2, white)}${r(12, 236, 16, 4, 2, white)}${legTrim}</g>`,
-        )
-      : both(
-          (i) =>
-            `<g data-leg="${i}">${r(3, 176, 35, 67, 9, legColor(i))}${r(4, 200, 34, 9, 2, '#120d2929')}${r(2, 230, 46, 24, 9, a)}${r(1, 246, 48, 10, 5, white)}${r(12, 236, 16, 4, 2, white)}${legTrim}</g>`,
-        );
+      );
   const arms =
     short || hoodie || [9,11,12].includes(jacket)
       ? both((i) => {
-          const x = classic ? 41 : 34,
-            y = classic ? 109 : 116,
-            w = classic ? 40 : 33;
+          const x = 41,
+            y = 109,
+            w = 40;
           return `<g data-arm="${i}" transform="rotate(-10 ${x + w / 2} 128)">${
             r(x, y, w, 82, 3, handColor(i)) +
             r(x - 1, y, w + 2, short ? 34 : 71, hoodie ? 6 : 3, sleeveColor(i)) +
             (!short ? r(x - 1, y + 62, w + 2, 10, 3, trim) : jacket === 8 ? '' : r(x, y + 29, w, 5, 1, trim))
           }</g>`;
         })
-      : classic
-        ? both(
+      : both(
             (i) =>
               `<g data-arm="${i}" transform="rotate(-9 60 128)">${
                 block
                   ? r(41, 109, 41, 82, 2, handColor(i)) + r(41, 109, 41, 34, 2, jacket === 1 ? a : sleeveColor(i))
                   : r(39, 108, 40, 44, 3, jacket === 1 ? a : sleeveColor(i)) + r(39, 151, 40, 31, 3, sleeveColor(i)) + r(39, 180, 40, 13, 2, handColor(i))
               }</g>`,
-          )
-        : block
-          ? both(
-              (i) =>
-                `<g data-arm="${i}" transform="rotate(-10 46 133)">${r(36, 119, 36, 55, 3, jacket === 1 ? a : sleeveColor(i))}${r(36, 168, 36, 30, 3, handColor(i))}${r(35, 162, 38, 13, 2, a)}</g>`,
-            )
-          : both(
-              (i) =>
-                `<g data-arm="${i}" transform="rotate(-13 44 133)">${r(31, 119, 30, 60, 14, sleeveColor(i))}${r(31, 119, 30, 60, 14, shine)}${r(32, 168, 28, 30, 13, handColor(i))}${r(30, 163, 32, 13, 5, a)}</g>`,
-            );
-  const base = classic
-    ? r(69, 109, 82, 81, 2, s) + (block ? '' : r(69, 177, 82, 14, 2, l))
-    : r(69, 109, 82, 81, block ? 5 : 21, s) +
-      r(69, 109, 82, 81, block ? 5 : 21, shine) +
-      r(70, 176, 80, 10, 5, trim) +
-      r(85, 111, 50, 15, 6, trim);
+          );
+  const base = r(69, 109, 82, 81, 2, s) + (block ? '' : r(69, 177, 82, 14, 2, l));
   const torso =
     base +
     coat +
@@ -1033,8 +1009,8 @@ export function character(avatar, crop = false, part = '') {
         art += `<polygon points="${points.join(' ')}" fill="${color}"/>`;
       },
     });
-    const unit = classic ? 0.61 : 0.76;
-    return `<g transform="translate(110 ${classic ? 72 : 78}) scale(${unit} ${-unit})" stroke-linejoin="round" stroke-linecap="round">${art}</g>`;
+    const unit = 0.61;
+    return `<g transform="translate(110 ${72}) scale(${unit} ${-unit})" stroke-linejoin="round" stroke-linecap="round">${art}</g>`;
   }
   const gesture = expression();
   const classicEyes = both((i) =>
@@ -1046,8 +1022,7 @@ export function character(avatar, crop = false, part = '') {
     face === 2
       ? p('M99 81H121Q118 91 110 91T99 81Z', '#171621')
       : '<path d="M95 78Q98 83 110 83T125 78" fill="none" stroke="#171621" stroke-width="2.5" stroke-linecap="round"/>';
-  const head = classic
-    ? `<g transform="translate(44 39) scale(.6)">${
+  const head = `<g transform="translate(44 39) scale(.6)">${
         nape +
         r(68, 34, 84, 83, 17, k) +
         (gesture || classicEyes + classicMouth) +
@@ -1057,24 +1032,7 @@ export function character(avatar, crop = false, part = '') {
         '</g>' +
         fringe +
         headwear
-      }</g>`
-    : nape +
-      r(60, 73, 100, 22, 11, k) +
-      r(68, 34, 84, 83, block ? 9 : 27, k) +
-      r(68, 34, 84, 83, block ? 9 : 27, shine) +
-      (gesture || `<g fill="${ink}" stroke="${ink}" stroke-linecap="round" stroke-width="4">${
-        face === 3
-          ? r(70, 71, 80, 21, 9, ink) + both(() => r(15, 76, 13, 4, 2, '#595376'))
-          : both((i) =>
-              face === 2 || (face === 1 && i === 1)
-                ? '<path d="M13 82q6-8 12 0" fill="none"/>'
-                : r(15, 73, 5, 12, 2, ink),
-            )
-      }
-     ${face === 2 ? '<path d="M99 95h22q-10 20-22 0z"/>' : '<path d="M102 97q8 7 16-1" fill="none"/>'}</g>`) +
-      glasses +
-      fringe +
-      headwear;
+      }</g>`;
   const staff =
     hat === 3
       ? p('m168 250 10-152 7 1-10 151z', a) + p('m183 58 17 26-20 23-17-26Z', a) + p('m183 71 7 13-10 11-7-13Z', s)
@@ -1084,21 +1042,21 @@ export function character(avatar, crop = false, part = '') {
     cap: [cap === 8 ? '21 -65 178 178' : cap >= 7 ? '42 -47 140 140' : '46 -11 128 124', headwear],
     back: [back === 5 ? '39 69 142 142' : back === 6 ? '8 40 204 204' : '1 28 218 218', gear],
     glasses: ['48 18 124 124', glasses],
-    jacket: [classic ? '9 49 202 202' : '20 65 180 180', arms + torso],
-    pants: [classic ? '51 169 118 118' : '51 158 118 118', legs],
+    jacket: ['9 49 202 202', arms + torso],
+    pants: ['51 169 118 118', legs],
     hat: hat === 3 ? ['110 33 135 238', staff] : null,
   }[part];
-  const pivot = crop ? (classic ? 84 : 75) : classic ? 270 : 257;
+  const pivot = crop ? 84 : 270;
   function framing() {
     const caps = stack('cap'), hairs = stack('hair'), lift = (caps.length - 1) * 17;
     const wide = caps.some(i=>[8,13,14].includes(i)) || hairs.some(i=>[4,7,11,12].includes(i));
     const tall = caps.some(i=>i>=7) || lift || hairs.some(i=>[5,9,11,12].includes(i));
     if (!crop) {
       const side = Math.max(124, (back === 2 || back >= 6 ? 113 : 101) * width / 100);
-      const top = Math.min(classic ? -6 : -44, pivot + ((classic ? 15 : -27) - lift - pivot) * height / 100 - 12);
-      return [110 - side, top, 2 * side, (classic ? 288 : 283) - top].join(' ');
+      const top = Math.min(-6, pivot + (15 - lift - pivot) * height / 100 - 12);
+      return [110 - side, top, 2 * side, 288 - top].join(' ');
     }
-    const scale = classic ? 0.6 : 1;
+    const scale = 0.6;
     const reach = wide ? 88 : cap === 7 ? 76 : 68;
     const radius = Math.ceil(Math.max((reach + (caps.length - 1) * 4) * width / 100, (tall ? 95 + lift / 2 : 72) * height / 100) * scale);
     const center = pivot - (tall ? 20 + lift / 2 : 5) * scale * height / 100;
@@ -1106,7 +1064,7 @@ export function character(avatar, crop = false, part = '') {
   }
   const view = standalone?.[0] || framing();
   const transform = `translate(110 ${pivot}) scale(${width / 100} ${height / 100}) translate(-110 ${-pivot})`;
-  return `<svg class="character" role="img" aria-label="Avatar ${classic ? 'Clásico' : 'ROME'} R${rig}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
+  return `<svg class="character" role="img" aria-label="Avatar ${'Clásico'} R${rig}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
   <defs><linearGradient id="${id}" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#170932" stop-opacity=".19"/></linearGradient></defs>
-  ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${classic ? 270 : 257}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}</g></g>`}</svg>`;
+  ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${270}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}</g></g>`}</svg>`;
 }

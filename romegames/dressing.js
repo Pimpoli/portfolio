@@ -65,7 +65,7 @@ function segments(el) {
     legs: Array.from(el.querySelectorAll('[data-leg]')),
   };
 }
-function paint2({ torso, head, arms, legs }, p, style) {
+function paint2({ torso, head, arms, legs }, p) {
   torso.setAttribute('transform', `translate(${p.side * 57} ${-p.lift * 52}) rotate(${-p.lean * 50} 110 165)`);
   head.setAttribute('transform', `rotate(${-p.head * 60} 110 109)`);
   for (const [i, sign] of ['L', 'R'].entries()) {
@@ -73,7 +73,7 @@ function paint2({ torso, head, arms, legs }, p, style) {
     const angle = -(p['arm' + sign] + p['elbow' + sign] * 0.58) * 57.3;
     arms[i].setAttribute(
       'transform',
-      `rotate(${angle} ${style === 0 ? '60 128' : '45 134'}) translate(0 ${p['swing' + sign] * 9})`,
+      `rotate(${angle} 60 128) translate(0 ${p['swing' + sign] * 9})`,
     );
     legs[i].setAttribute(
       'transform',
@@ -105,10 +105,6 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
   <div class="view-tools">${circle('spin', icon('orbit'), 'Giro automático')}${circle('minus', '−', 'Alejar')}${circle('plus', '+', 'Acercar')}${circle('home', icon('resetView'), 'Centrar')}</div>
   <span class="view-instruction" aria-live="polite"></span></div>
   <div class="rig-row">
-    <div class="switch-flat" role="group" aria-label="Estilo de avatar">
-      <button type="button" data-view="style-0">Clásico</button>
-      <button type="button" data-view="style-1">ROME</button>
-    </div>
     <div class="switch-flat" role="group" aria-label="Tipo de cuerpo">
       <button type="button" data-view="rig-6" title="Cuerpo de seis piezas">R6</button>
       <button type="button" data-view="rig-15" title="Cuerpo articulado de quince piezas">R15</button>
@@ -150,18 +146,17 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       } catch {
         fallback();
       }
-    } else paint2(parts, nowPose, v.style);
+    } else paint2(parts, nowPose);
   }
   function controls() {
     dirty = true;
     for (const dim of [2, 3]) at(dim).setAttribute('aria-pressed', v.dim === dim);
     at('spin').setAttribute('aria-pressed', spinning);
     for (const kind of [6, 15]) at('rig-' + kind).setAttribute('aria-pressed', v.rig === kind);
-    for (const style of [0, 1]) at('style-' + style).setAttribute('aria-pressed', v.style === style);
     at('spin').hidden = lost;
     canvas.setAttribute(
       'aria-label',
-      `Avatar ${v.style ? 'ROME' : 'Clásico'} R${v.rig} en ${v.dim}D. Arrastra o usa las flechas para girarlo.`,
+      `Personaje R${v.rig} en ${v.dim}D. Arrastra o usa las flechas para girarlo.`,
     );
     at('3').disabled = lost;
     at('pause').innerHTML = icon(paused ? 'play' : 'pause');
@@ -187,7 +182,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     v.dim = 2;
     spinning = false;
     controls();
-    onMode(2, v.rig, v.style);
+    onMode(2, v.rig);
     notify('El navegador no pudo iniciar WebGL. La vista básica muestra solo las prendas originales de ROME.');
   }
   async function load() {
@@ -269,10 +264,10 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
   root.onclick = (e) => {
     const k = e.target.closest('[data-view]')?.dataset.view;
     if (!k) return;
-    if (/^(?:[23]|rig-(?:6|15)|style-[01])$/.test(k)) {
+    if (/^(?:[23]|rig-(?:6|15))$/.test(k)) {
       const [property, value] = k.includes('-') ? k.split('-') : ['dim', k];
       set({ ...v, [property]: Number(value) });
-      onMode(v.dim, v.rig, v.style, property);
+      onMode(v.dim, v.rig, property);
       return;
     }
     if (k === 'pause') paused = !paused;
@@ -311,9 +306,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       spinning = false;
       const headroom = v.cap >= 7 || v.hair === 5;
       const closeUp = headroom
-        ? v.style === 1
-          ? 1.24
-          : 1.34
+        ? 1.34
         : item.slot === 'cap'
           ? 1.36
           : item.slot === 'face'
@@ -666,10 +659,10 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     viewport = preview(
       $('.preview-root'),
       v,
-      (dim, rig, style, property) => {
+      (dim, rig, property) => {
         // Una caída a la vista básica del navegador no es una edición del usuario.
         if (!property) return;
-        const patch = { [property]: {dim, rig, style}[property] };
+        const patch = { [property]: {dim, rig}[property] };
         v = { ...v, ...patch };
         if (autosave && !localTrial) {
           if (temp) temp = { ...temp, ...patch };
@@ -989,15 +982,12 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   }
   function bodyTypes() {
     return grid(
-      [0, 1]
-        .flatMap((style) =>
-          [6, 15].map((rig) => {
-            const label = (style === 0 ? 'Clásico' : 'ROME') + ' R' + rig,
-              active = v.rig === rig && v.style === style;
-            return `<button type="button" class="wd-piece" data-fit="type-${style}-${rig}" aria-pressed="${active}">
-       <span class="wd-art" aria-hidden="true">${character({ ...v, style, rig })}${active ? tick : ''}</span><strong>${label}</strong></button>`;
-          }),
-        )
+      [6, 15]
+        .map((rig) => {
+          const active = v.rig === rig;
+          return `<button type="button" class="wd-piece" data-fit="rig-${rig}" aria-pressed="${active}">
+       <span class="wd-art" aria-hidden="true">${character({ ...v, rig })}${active ? tick : ''}</span><strong>Clásico R${rig}</strong></button>`;
+        })
         .join(''),
     );
   }
@@ -1425,7 +1415,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       $('.wd-browse').innerHTML = header + (editor ? details() : '') + section();
       if (cat === 'moves' || cat === 'emotes' || (market && filters.category === 'moves'))
         for (const [index, time] of [0.5, 0.16, 1.4, 0.5].entries())
-          if ($('.wd-action-' + index)) paint2(segments($('.wd-action-' + index)), pose(index, time), v.style);
+          if ($('.wd-action-' + index)) paint2(segments($('.wd-action-' + index)), pose(index, time));
       if (editor) wornPanel();
       if (sandbox)
         for (const b of $$('.wd-sandboxbar button'))
@@ -1531,7 +1521,6 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         height: v.height,
         dim: v.dim,
         rig: v.rig,
-        style: v.style,
         motion: v.motion,
       };
     selected = temp = null;
@@ -1850,7 +1839,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (filter) return openFilter(filter);
     const k = e.target.closest('[data-fit]')?.dataset.fit;
     if (!k) return;
-    const [op, val, extra] = k.split('-');
+    const [op, val] = k.split('-');
     if (op === 'part') {
       part = val;
       return draw();
@@ -2014,7 +2003,6 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     }
     if (op === 'restoreSize') return editBody({ width: 100, height: 100 });
     if (op === 'rig') return editBody({ rig: Number(val) });
-    if (op === 'type') return editBody({ style: Number(val), rig: Number(extra) });
     if (op === 'off') {
       const item = bySku(val);
       if (!item) return;
@@ -2042,7 +2030,6 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         ...baseLook,
         dim: v.dim,
         rig: v.rig,
-        style: v.style,
         width: v.width,
         height: v.height,
         motion: v.motion,

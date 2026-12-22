@@ -55,7 +55,7 @@ export function mixPose(a, b, f) {
 // compensa esa inclinación para mantener el pie de apoyo sobre el suelo.
 export const studioScale = (rig) => (rig === 6 ? 0.75 : 0.7);
 
-export function limbPose(p, rig, sign, classic = false) {
+export function limbPose(p, rig, sign) {
   const side = sign === 'R' ? 1 : -1;
   const stride = p['stride' + sign],
     knee = p['knee' + sign],
@@ -65,15 +65,11 @@ export function limbPose(p, rig, sign, classic = false) {
   const thigh = block ? stride : stride - 0.46 * knee;
   const shin = thigh + knee;
   // Del pivote al suelo, proyectando cada segmento sobre la vertical.
-  const legHeight = classic
-    ? studioScale(rig) *
+  const legHeight = studioScale(rig) *
         (block
           ? 2 * Math.cos(thigh) + 0.5 * Math.abs(Math.sin(thigh))
           : 0.9207 * Math.cos(thigh) + 1.0098 * Math.cos(shin) + 0.262) +
-      (block ? 0.004 : 0.006)
-    : block
-      ? 1.386 * Math.cos(thigh) + 0.093 * Math.sin(thigh) + 0.4405 * Math.abs(Math.sin(thigh)) + 0.004
-      : 0.369 + 0.54 * Math.cos(thigh) + 0.481 * Math.cos(shin);
+      (block ? 0.004 : 0.006);
   return {
     swing: p['swing' + sign],
     arm: side * (p['arm' + sign] + (block ? 0.42 * elbow : 0)),

@@ -429,7 +429,7 @@ function outfit(look, catalog, esc) {
     pieces.push(tile(character(bare, false, 'jacket'), 'Camiseta · ' + names[v.suit]));
   if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), 'Pantalón · ' + names[v.legs]));
   pieces.push(tile(character(bare, true, 'face'), faceNames[v.face]));
-  pieces.push(tile(character(bare), (v.style ? 'ROME R' : 'Clásico R') + v.rig));
+  pieces.push(tile(character(bare), 'Clásico R' + v.rig));
   const moves = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
   pieces.push(
     tile(

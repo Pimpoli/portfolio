@@ -112,13 +112,13 @@ export function haircut({ sweep, oval }, v) {
     bright = tint(color, 0.24);
   const tucked = [1, 5, 6, 7, 9, 10].includes(v.cap) || v.hat === 1 || !!v.custom?.cap;
   const band = v.cap === 8 || v.cap === 3 || v.cap === 2;
-  const x = v.style === 1 ? 0.71 : 0.593;
+  const x = 0.593;
   const long = style === 3 || style === 8,
     side = [-1, 1];
   const brim = tucked ? 1.05 : band ? 1.34 : 1.43;
   // Casquete, nuca y mechones laterales. El corte se adapta al volumen del tocado.
   const w = x + 0.09,
-    depth = v.style === 1 ? 0.56 : 0.83;
+    depth = 0.83;
   if (!tucked) oval(mid, 0, 1.077, -0.045, w, brim - 1.01, 0.704, 24, depth);
   oval(deep, 0, 0.759, -0.427, w - 0.069, 0.552, 0.265, 20, 0.68);
   for (let k = -3; k <= 3; k++) {
@@ -139,8 +139,8 @@ export function haircut({ sweep, oval }, v) {
   }
   for (const s of side) {
     const b = (x - 0.013) * s;
-    oval(mid, b, 0.811, 0, 0.13, 0.423, v.style === 1 ? 0.55 : 0.395, 14, 0.68);
-    const z = v.style === 1 ? 0.469 : 0.35;
+    oval(mid, b, 0.811, 0, 0.13, 0.423, 0.395, 14, 0.68);
+    const z = 0.35;
     sweep(
       color,
       [
@@ -154,7 +154,7 @@ export function haircut({ sweep, oval }, v) {
   }
   // El borde del flequillo sigue la curvatura del cráneo, por encima de las cejas.
   function bang(start, end, bottom, width, col = color, peak = 1.36) {
-    const z = (a) => (v.style === 1 ? 0.615 - 0.14 * a * a : Math.sqrt(Math.max(0.073, 0.42 - a * a)));
+    const z = (a) => Math.sqrt(Math.max(0.073, 0.42 - a * a));
     const root = tucked ? 1.105 : Math.min(peak, brim + 0.02),
       m = start * 0.4 + end * 0.6;
     const r = Math.min(width, (root - bottom) * 0.64);
@@ -318,9 +318,9 @@ export function holidayHead(b, v) {
   const sweep = (c, rows, ...args) => b.sweep(c, up(rows), ...args);
   const cord = (c, rows, ...args) => b.cord(c, up(rows), ...args);
   const oval = (c, x, y, ...args) => b.oval(c, x, y + lift, ...args);
-  const w = (v.style === 1 ? 0.789 : 0.718) + (v.hair ? 0.059 : 0),
+  const w = 0.718 + (v.hair ? 0.059 : 0),
     d = v.hair ? 0.782 : 0.701;
-  const profile = v.style === 1 ? 0.59 : 0.9;
+  const profile = 0.9;
   const cuff = (c, y, h) => oval(c, 0, y, 0, w + 0.045, h, d + 0.033, 24, 0.48);
   if (v.cap === 7) {
     // Gorro de paño doblado con pompón y dos hojas de acebo.
@@ -562,17 +562,17 @@ export function holidayHead(b, v) {
     }
     oval(ice, 0, 1.073, d + 0.086, 0.042);
   }
-  if (v.glasses === 4) starGlasses(b, v.style === 0);
+  if (v.glasses === 4) starGlasses(b);
 }
-function starGlasses({ cord, oval }, classic) {
+function starGlasses({ cord, oval }) {
   for (const s of [-1, 1]) {
     const shape = [];
     for (let j = 0; j < 10; j++) {
       const r = j % 2 ? 0.161 : 0.281,
         a = (tau * j) / 10;
       shape.push([
-        (classic ? 0.283 : 0.328) * s + r * Math.sin(a),
-        (classic ? 0.66 : 0.605) + r * Math.cos(a),
+        0.283 * s + r * Math.sin(a),
+        0.66 + r * Math.cos(a),
         0.754,
       ]);
     }
@@ -580,15 +580,15 @@ function starGlasses({ cord, oval }, classic) {
       cord(gold, [shape[i], shape[(i + 1) % 10]], 0.032, 8);
       oval(i % 2 ? gold : '#ffde6e', ...shape[i], 0.034, 0.034, 0.034, 8);
     }
-    cord(red, [shape[s === 1 ? 2 : 8], [s * (classic ? 0.605 : 0.673), 0.65, 0.744]], 0.031);
-    oval(red, s * (classic ? 0.605 : 0.673), 0.65, 0.341, 0.035, 0.045, 0.413, 10, 0.6);
+    cord(red, [shape[s === 1 ? 2 : 8], [s * 0.605, 0.65, 0.744]], 0.031);
+    oval(red, s * 0.605, 0.65, 0.341, 0.035, 0.045, 0.413, 10, 0.6);
   }
   cord(
     wine,
     [
-      [classic ? -0.126 : -0.172, classic ? 0.7 : 0.65, 0.748],
-      [0, classic ? 0.728 : 0.677, 0.748],
-      [classic ? 0.126 : 0.172, classic ? 0.7 : 0.65, 0.748],
+      [-0.126, 0.7, 0.748],
+      [0, 0.728, 0.748],
+      [0.126, 0.7, 0.748],
     ],
     0.031,
   );

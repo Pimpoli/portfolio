@@ -260,7 +260,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     let timer;
     try {
       const models = await Promise.race([
-        Promise.all([look.style===1 ? null : import('./studio.js?v=1').then(({ studio }) => studio[look.rig || 15]),prepareCostume(look)]),
+        Promise.all([import('./studio.js?v=1').then(({ studio }) => studio[look.rig || 15]),prepareCostume(look)]),
         new Promise((resolve) => { timer = setTimeout(() => resolve(null), 6000); }),
       ]);
       if (models?.[1]) look.costume=models[1];
