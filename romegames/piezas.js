@@ -1,6 +1,6 @@
 import * as T from './three-core.js?v=2';
 import { grain } from './hebras.js?v=1';
-import { wornPieces } from './zonas.js?v=3';
+import { wornPieces } from './zonas.js?v=4';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.
@@ -83,7 +83,8 @@ const bodies = {
     Foot: [0.5, -2, -1.717, 0.5],
   },
 };
-// Pasa un trozo del cuerpo maestro al que toca. tucked aplasta el pelo bajo un gorro. La corona es abierta y deja ver la coronilla
+// Pasa un trozo del cuerpo maestro al que toca. tucked aplasta el pelo bajo un gorro o los bolsillos bajo un abrigo largo.
+// La corona es abierta y deja ver la coronilla
 export function shape(part, side, rig, tucked) {
   const v = part.v.slice(),
     n = Float32Array.from(part.n, (x) => x / 127),
@@ -93,6 +94,7 @@ export function shape(part, side, rig, tucked) {
   const mirror = side < 0 && part.hueso.startsWith('Left');
   for (let k = 0; k < v.length; k += 3) {
     if (from) {
+      if (tucked && Math.abs(v[k]) > 0.56) v[k] = Math.sign(v[k]) * (0.56 + (Math.abs(v[k]) - 0.56) * 0.32);
       v[k] *= to[0] / from[0];
       v[k + 1] = to[1] + ((v[k + 1] - from[1]) * (to[2] - to[1])) / (from[2] - from[1]);
       v[k + 2] *= to[3] / from[3];

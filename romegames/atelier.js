@@ -889,46 +889,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
   }
   function coat(node, v, shirt, trim) {
     const deep = tint(shirt, -0.33);
-    if (v.jacket === 9) {
-      box(node, deep, 0, 0.256, 0, 1.204, 0.122, 0.757, 0.052);
-      for (const i of signs) {
-        box(node, shirt, 0.293 * i, 0.724, 0.363, 0.566, 0.84, 0.099, 0.047);
-        cut(
-          node,
-          trim,
-          [
-            [0.018, 0.886],
-            [0.556, 1.074],
-            [0.559, 0.945],
-            [0.018, 0.747],
-          ],
-          0,
-          0,
-          0.42,
-          0.012,
-        ).scale.x = i;
-        cut(
-          node,
-          ivory,
-          [
-            [0.021, 0.73],
-            [0.561, 0.916],
-            [0.557, 0.871],
-            [0.021, 0.685],
-          ],
-          0,
-          0,
-          0.42,
-          0.012,
-        ).scale.x = i;
-        box(node, deep, i * 0.359, 0.469, 0.424, 0.224, 0.051, 0.031, 0.014).rotation.z = -i * 0.62;
-        box(node, trim, i * 0.264, 0.257, 0.386, 0.479, 0.042, 0.021, 0.008);
-      }
-      box(node, deep, 0, 0.694, 0.425, 0.051, 0.864, 0.046, 0.021);
-      box(node, metal, 0, 1.005, 0.456, 0.049, 0.141, 0.024, 0.011);
-      ring(node, ivory, 0, 0.924, 0.48, 0.036, 0.012);
-      cut(node, gold, star(0.094), 0.221, 0.995, 0.435, 0.011);
-    } else if (v.jacket === 10) {
+    if (v.jacket === 10) {
       const disk = (x, y, r, color, z) =>
         patch(
           node,
@@ -966,60 +927,6 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
           );
       }
       for (const i of signs) stripe(node, trim, 0, 0.268 + i * 0.023, 0.364, 0.95, 0.019);
-    } else if (v.jacket === 11) {
-      box(node, deep, 0, 0.388, -0.366, 1.151, 1.44, 0.114, 0.052);
-      for (const i of signs) {
-        const panel = group(node);
-        panel.scale.x = i;
-        cut(
-          panel,
-          shirt,
-          [
-            [0.014, 0.346],
-            [0.017, 1.091],
-            [0.539, 1.115],
-            [0.567, 0.295],
-            [0.619, -0.182],
-            [0.142, -0.103],
-          ],
-          0,
-          0,
-          0.357,
-          0.064,
-        );
-        cut(
-          panel,
-          deep,
-          [
-            [0, 0.645],
-            [0.229, 1.181],
-            [0.425, 1.035],
-            [0.269, 0.916],
-            [0.383, 0.89],
-          ],
-          0,
-          0,
-          0.428,
-          0.034,
-        );
-        line(
-          panel,
-          trim,
-          0,
-          0,
-          0.472,
-          [
-            [0.006, 0.653],
-            [0.092, 0.865],
-            [0.226, 1.158],
-          ],
-          0.016,
-        );
-        for (let j = 0; j < 3; j++) disc(panel, trim, 0.103, 0.555 - 0.144 * j, 0.433, 0.032, 0.039);
-        box(panel, trim, 0.381, 0.205, 0.434, 0.225, 0.053, 0.025, 0.012).rotation.z = -0.28;
-      }
-      cut(node, trim, moon(0.112), 0.323, 0.758, 0.473, 0.023);
-      cut(node, ivory, star(0.045, 4), 0.39, 0.766, 0.48, 0.013);
     } else if (v.jacket === 12) {
       for (const i of signs) {
         const lapel = group(node);

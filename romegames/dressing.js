@@ -1,5 +1,5 @@
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=6';
-import { sinTinte, pasaColores } from './zonas.js?v=3';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=7';
+import { sinTinte, pasaColores } from './zonas.js?v=4';
 import {
   baseLook,
   faceNames,
@@ -20,12 +20,12 @@ import {
   hairStyles,
   skins,
   equip,
-} from './appearance.js?v=11';
+} from './appearance.js?v=12';
 import { pose, mixPose } from './motion.js?v=4';
-import { paintItems } from './items.js?v=10';
+import { paintItems } from './items.js?v=11';
 import { icon } from './icons.js?v=8';
-import { localLooks, stages } from './local-looks.js?v=8';
-import { avatarEditor } from './avatar-save.js?v=7';
+import { localLooks, stages } from './local-looks.js?v=9';
+import { avatarEditor } from './avatar-save.js?v=8';
 import { imagen } from './imagen.js?v=2';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
@@ -187,7 +187,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=12');
+      const { figure } = await import('./figure.js?v=13');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,

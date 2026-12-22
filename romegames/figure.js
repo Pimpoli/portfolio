@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=7';
-import { atelier, tint, hairstyle } from './atelier.js?v=2';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=8';
+import { atelier, tint, hairstyle } from './atelier.js?v=3';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=11';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=12';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=10';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=3';
+import { attachCreator, disposeItems } from './items.js?v=11';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=4';
 import { flatten, outline } from './plano.js?v=1';
-import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=3';
+import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=4';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -474,27 +474,12 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         shin.scale.set(0.963, 0.95, 0.973);
         seam(shin, 0.91, 5);
       }
-    } else {
-      for (const y of [-0.29, -0.746]) box(upper, '#303f3a', 0, y, 0, 1.016, 0.107, 1.018, 0.047);
-      box(upper, base, side * 0.5, -0.55, 0.075, 0.235, 0.51, 0.675, 0.075);
-      box(
-        upper,
-        base === '#596156' ? '#7e8774' : tint(base, 0.21),
-        side * 0.545,
-        -0.37,
-        0.07,
-        0.21,
-        0.2,
-        0.715,
-        0.043,
-      );
-      box(upper, '#d9b161', side * 0.652, -0.435, 0.07, 0.047, 0.114, 0.142, 0.023);
     }
   }
 
   function studioLimbs(v, cloth, side, shoulder, hip, pivotX, pivotY) {
-    const armColor = v.jacket === 1 ? v.accent : v.suit;
-    const longSleeve = [9, 11, 12].includes(v.jacket);
+    const armColor = cloth.sleeves || v.suit;
+    const longSleeve = v.jacket === 12;
     // La media vuelta de la exportación sitúa la izquierda del personaje en +X.
     const prefix = side > 0 ? 'Left' : 'Right';
     const x = 0.5 * side;
@@ -519,7 +504,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     knees.push(knee);
     feet.push(ankle);
     studioPart(shoulder, prefix + 'UpperArm', armColor, pivotX, pivotY);
-    studioPart(elbow, prefix + 'LowerArm', cloth.short ? v.skin : v.suit, pivotX, pivotY - 0.7738);
+    studioPart(elbow, prefix + 'LowerArm', cloth.short ? v.skin : armColor, pivotX, pivotY - 0.7738);
     if (cloth.print) box(shoulder, cloth.trim, 0, -0.62, 0, 1.012, 0.11, 0.99, 0.034);
     if (cloth.hoodie) {
       box(shoulder, v.suit, 0, -0.405, 0, 1.035, 1.21, 1.015, 0.1);
@@ -742,7 +727,15 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       studioPart(pelvis, 'LowerTorso', l, 0, origin);
     }
     layer = 'details';
-    if (made('jacket'));
+    if (made('jacket')) {
+      // El emblema va cosido en el pecho de las cuatro primeras
+      if (jacket < 5) {
+        const badge = group(outfit);
+        const [bx, by, bz, size] = [, [0.31, 0.8, 0.42, 0.52], [0.3, 0.52, 0.425, 0.46], [-0.39, 0.74, 0.42, 0.42], [0.286, 1.085, 0.43, 0.42]][jacket];
+        mark(badge, a, m, bx, by, bz, size);
+        exports.push([badge, outfit, 'back']);
+      }
+    }
     else if (jacket === 5) orbit(outfit, trim);
     else if (jacket === 6) finishLine(outfit, trim);
     else if (jacket === 7) hood(outfit, s, trim);
@@ -751,61 +744,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       const shell = group(outfit);
       art.coat(shell, v, s, trim);
       exports.push([shell, outfit, 'back']);
-    } else mark(outfit, a, m, jacket ? 0.31 : 0, jacket ? 0.8 : 0.64, 0.375, jacket ? 0.52 : 1);
-    if (jacket === 1) {
-      box(outfit, snow, 0, 0.639, 0.367, 0.068, 0.92, 0.024, 0.01);
-      for (let i = 0; i < 4; i++) orb(outfit, l, 0, 0.37 + i * 0.19, 0.39, 0.023);
-    } else if (jacket === 2) {
-      for (let i = 0; i < 2; i++)
-        box(outfit, i ? snow : a, 0, 0.65 - i * 0.177, 0.372, 1.18, i ? 0.042 : 0.19, 0.025, 0.011).rotation.z =
-          0.47;
-    } else if (jacket === 3) {
-      cut(
-        outfit,
-        snow,
-        [
-          [-0.29, 1.12],
-          [0.29, 1.12],
-          [0, 0.43],
-        ],
-        0,
-        0,
-        0.362,
-      );
-      cut(
-        outfit,
-        a,
-        [
-          [-0.092, 1.08],
-          [0.092, 1.08],
-          [0.04, 0.96],
-          [0.09, 0.69],
-          [0, 0.56],
-          [-0.09, 0.69],
-          [-0.04, 0.96],
-        ],
-        0,
-        0,
-        0.401,
-      );
-    }
+    } else mark(outfit, a, m, 0, 0.64, 0.375);
     for (const side of [-1, 1]) {
-      layer = 'details';
-      if (jacket === 4)
-        line(
-          outfit,
-          a,
-          0,
-          0,
-          0.384,
-          [
-            [side * 0.41, 0.99],
-            [side * 0.22, 0.79],
-            [side * 0.22, 0.5],
-            [side * 0.41, 0.31],
-          ],
-          0.045,
-        );
       const ax = side * (block ? 1.5 : 1.4721);
       const ay = block ? 1.5 : 1.8465;
       layer = 'sleeves';
@@ -1055,15 +995,17 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       }
     }
     layer = 'back';
+    // La ropa de Blender tiene grosor: lo que va encima se separa del cuerpo
+    const bulky = made('jacket') ? 0.055 : 0;
     {
       const paint = dye('back'),
         a = paint || v.accent;
       if (back >= 7) {
-        const wings = group(outfit);
+        const wings = group(outfit, 0, 0, -bulky);
         art.backpiece(wings, back, paint);
         exports.push([wings, outfit, 'back']);
       } else if (back >= 5) {
-        const target = group(outfit),
+        const target = group(outfit, 0, 0, -bulky),
           b = builder();
         holidayBack(b, back);
         batches(target, b.finish(), paint);
@@ -1072,10 +1014,10 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       if (back === 3) {
         box(outfit, a, 0, 0.57, -0.547, 1.21, 1.104, 0.549, 0.193);
         box(outfit, l, 0, 0.446, -0.825, 0.916, 0.556, 0.138, 0.059);
-        for (const i of [-1, 1]) box(outfit, l, i * 0.462, 0.681, 0, 0.121, 1.12, 0.806, 0.057);
+        for (const i of [-1, 1]) box(outfit, l, i * 0.462, 0.681, 0, 0.121, 1.12, 0.806 + 2 * bulky, 0.057);
       }
       if (back === 1 || back === 2 || back === 4) {
-        dust = group(outfit, 0, 0.571, -0.503);
+        dust = group(outfit, 0, 0.571, -0.503 - bulky);
         for (const side of [-1, 1]) {
           const mount = group(dust);
           mount.rotation.y = side === 1 ? 0 : Math.PI;
@@ -1127,7 +1069,11 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       if (!v[slot] || made(slot)) continue;
       layer = slot;
       const mount = group(parent);
-      if (slot === 'waist') mount.scale.copy(outfit.scale);
+      if (slot === 'waist') {
+        mount.scale.copy(outfit.scale);
+        if (bulky) mount.scale.multiply({ x: jacket === 11 ? 1.09 : 1.07, y: 1, z: jacket === 11 ? 1.23 : 1.16 });
+      }
+      if (slot === 'neck' && v.neck === 2) mount.position.z = bulky;
       draw(mount, v[slot], dye(slot), v);
       exports.push([mount, outfit, 'back']);
       if (slot === 'shoulder') {
@@ -1138,6 +1084,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     // Piezas de Blender. Cada trozo cuelga de su hueso y cada zona lleva su color
     const closed = caps.some((k) => [1, 5, 6, 7, 9, 10, 12, 13].includes(k)) || hat === 1 || !!v.custom?.cap;
     const limbs = { UpperArm: arms, LowerArm: block ? arms : lower, Hand: block ? arms : hands, UpperLeg: legs, LowerLeg: block ? legs : knees, Foot: block ? legs : feet };
+    const largo = worn.some((sku) => sku.startsWith('jacket') && piece(sku)?.some((p) => p.hueso === 'LeftUpperLeg'));
     for (const sku of worn) {
       const parts = piece(sku);
       if (!parts) continue;
@@ -1153,7 +1100,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
           : bone === 'Hombro' ? [[spine, 1]]
           : part.hueso.startsWith('Left') && !parts.some((p) => p.hueso === 'Right' + bone) ? [[limbs[bone][1], 1], [limbs[bone][0], -1]]
           : [[limbs[bone][part.hueso.startsWith('Left') ? 1 : 0], 1]];
-        const tucked = bone === 'Head' && closed && (hat === 1 && !caps.length && !v.custom?.cap ? 'corona' : 'gorro');
+        const tucked = bone === 'Head' ? closed && (hat === 1 && !caps.length && !v.custom?.cap ? 'corona' : 'gorro') : largo && slot === 'pants' && bone === 'UpperLeg' && 'abrigo';
         for (const [host, side] of hosts) {
           const node = group(host);
           const key = ['pz', sku, j, skeleton, side, tucked].join(':');
@@ -1295,8 +1242,10 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
 // sin WebGL y con menos segmentos en las curvas, respetando el límite de cada anclaje.
 // El SDK dibuja su propia sudadera, siempre morada. Con la nueva solo hacen falta sus mangas del color elegido
 export function gameSleeves(look) {
-  const { sleeves } = fabrics(look);
-  if (!sleeves || (look.rig === 6 && !Object.keys(look.tints || {}).some((k) => k.startsWith('jacket7')))) return;
+  const { sleeves, trousers } = fabrics(look);
+  const tinted = (sku) => Object.keys(look.tints || {}).some((k) => k.split(':')[0] === sku);
+  if (look.pants === 2 && tinted('pants2')) Object.assign(look, { pants: 0, legs: trousers });
+  if (!sleeves || (look.rig === 6 && look.jacket === 7 && !tinted('jacket7'))) return;
   Object.assign(look, { jacket: 0, suit: sleeves, mark: 3 });
 }
 export async function gameCostume(look) {

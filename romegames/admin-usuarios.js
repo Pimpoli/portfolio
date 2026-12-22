@@ -1,5 +1,5 @@
-import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Sanciones, Categorias, Gravedad, Niveles, quien } from './admin-comun.js?v=6';
-import { sancionar, quitar } from './admin-sancionar.js?v=6';
+import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Sanciones, Categorias, Gravedad, Niveles, quien } from './admin-comun.js?v=7';
+import { sancionar, quitar } from './admin-sancionar.js?v=7';
 
 let donde = 'personas',
   ultima = '';

@@ -1,4 +1,4 @@
-import { zonas, conGorro, zoneKey, zoneColors } from './zonas.js?v=3';
+import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=4';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -276,7 +276,8 @@ export function equip(look, item) {
 export function fabrics(v) {
   const zone = zonas['jacket'+v.jacket] && zoneColors(v,'jacket'+v.jacket);
   return {
-    sleeves: zone?.Mangas,
+    zone,
+    sleeves: zone && (zone.Mangas || Object.values(zone)[0]),
     shirt: v.tints?.['jacket'+v.jacket] || { 5: '#17274b', 6: '#d53043', 7: '#aa8af3', 8: '#faeace', 9:'#2353ad', 10:'#1fb4bf',11:'#393353',12:'#cd4771' }[v.jacket] || v.suit,
     trim: zone?.Ribetes || { 5: '#42e4da', 6: '#fff8f3', 7: '#8365d4', 8: '#faeace',9:'#ff9755',10:'#fff3de',11:'#ffc962',12:'#ffc3d0' }[v.jacket] || v.accent,
     trousers: v.tints?.['pants'+v.pants] || { 1: '#325883', 2: '#596156', 3:'#243a66', 4:'#5366a0' }[v.pants] || v.legs,
@@ -441,7 +442,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=5`;
+  const src = `./objetos/${part}${index}.webp?v=6`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -458,7 +459,7 @@ export function character(avatar, crop = false, part = '') {
     crop = true;
     Object.assign(v, { cap: 0, hat: 0, glasses: 0, back: 0, custom: undefined });
   }
-  const { shirt, trim, trousers: l, short, hoodie, sleeves } = fabrics(v);
+  const { shirt, trim, trousers: l, short, hoodie, sleeves, zone } = fabrics(v);
   const { accent: a, pants, width, height, hat, face, mark, cap, back, jacket, glasses: g, rig } = v;
   const body = v.bodyColors || {}, k = body.head || v.skin, s = (!jacket && body.torso) || shirt;
   const arm = i => body[i > 0 ? "leftArm" : "rightArm"];
@@ -616,15 +617,10 @@ export function character(avatar, crop = false, part = '') {
   function jacketArt() {
     if (jacket === 9)
       return (
-        both(
-          () =>
-            p('M1 133L39 118V131L1 147Z', trim) +
-            p('M2 149L37 134V138L2 154Z', ivory) +
-            stroke('M17 163L29 157', ink, 3),
-        ) +
-        r(108, 115, 4, 67, 2, ink) +
-        circle(110, 134, 3, ivory) +
-        p('M124 117l3 5 6 2-6 2-3 5-3-5-6-2 6-2Z', gold)
+        both(() => p('M0 134L41 118V132L0 148Z', zone.Franja) + p('M0 152L41 136V140L0 156Z', zone.Filos) + stroke('M17 160L30 171', zone.Filos, 2)) +
+        r(69, 176, 82, 14, 3, zone.Franja) +
+        r(108.5, 110, 3, 70, 1, zone.Filos) +
+        p('M129 114l3 5 6 2-6 2-3 5-3-5-6-2 6-2Z', zone.Estrella)
       );
     if (jacket === 10)
       return (
@@ -639,12 +635,11 @@ export function character(avatar, crop = false, part = '') {
       );
     if (jacket === 11)
       return (
-        both(
-          () =>
-            p('M1 144L22 116 37 119 34 191 9 197Z', s) +
-            stroke('M0 145L16 116', trim, 3) +
-            repeat(3, (j) => circle(7, 150 + j * 10, 2.3, trim)),
-        ) + p('M137 132A7 7 0 1 0 140 142A6 6 0 0 1 137 132', gold)
+        both(() => p('M0 174H41L48 222H3Z', s) + p('M3 219H47.6L48 222H3Z', zone.Vivos) + p('M0 149L15 109 31 109 34 122 27 126 33 133Z', zone.Solapas) + stroke('M1 149L32 133', zone.Vivos, 1.6)) +
+        [156, 167, 188].map((y) => circle(98, y, 2.6, zone.Vivos) + circle(122, y, 2.6, zone.Vivos)).join('') +
+        r(69, 173, 82, 8, 2, zone['Cinturón']) +
+        r(103, 171, 14, 12, 2, zone.Vivos) +
+        r(106, 174, 8, 6, 1, zone['Cinturón'])
       );
     if (jacket === 12)
       return (
@@ -926,10 +921,20 @@ export function character(avatar, crop = false, part = '') {
   ][g].replaceAll(g === 4 ? gold : ink, dyed('glasses',g === 4 ? gold : ink));
   const coat = jacket >= 9 ? jacketArt() : [
     '',
-    both(() => p('M26 117h14v67H26Z', a)) + r(107, 124, 6, 58, 3, white),
-    p('M68 175v-21l82-33v22Z', a) + p('M68 182v-4l82-32v5Z', white),
-    p('M84 117h52l-26 54Z', white) + p('M102 126h16l-4 7 4 18-8 14-8-14 4-18z', a),
-    both(() => p('M31 122 12 136v22l19 14v-7l-13-11v-15l13-10Z', a)),
+    zone && jacket === 1 ? both(() => stroke('M18 158L27 172', zone.Mangas, 4)) +
+      r(88, 105, 44, 7, 3, zone['Elásticos']) +
+      r(69, 176, 82, 14, 3, zone['Elásticos']) + r(69, 181.5, 82, 3.5, 0, zone.Rayas) +
+      [0, 1, 2, 3, 4].map((i) => circle(110, 119 + i * 13, 2.5, zone['Elásticos'])).join('') : '',
+    zone && jacket === 2 ? r(69, 175, 82, 15, 2, s) + r(69, 184, 82, 2.5, 0, zone.Filos) + p('M69 172v-20l82-34v20Z', zone.Banda) + p('M69 178v-3l82-34v3Z', zone.Filos) + p('M69 149v-2l82-34v2Z', zone.Filos) +
+      circle(133, 136, 9, zone.Filos) + stroke('M119 142Q133 143 147 130', s, 2.4) +
+      p('M86 124l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z', zone.Filos) : '',
+    zone && jacket === 3 ? r(69, 175, 82, 15, 2, s) + p('M88 109h44l-22 48Z', zone.Camisa) + p('M105 111h10l-2 7 4 26-7 9-7-9 4-26z', zone.Corbata) +
+      both(() => p('M0 160L18 109 33 109 36 122 29 126 34 132Z', zone.Solapas) + r(12, 168, 17, 5, 1, zone.Solapas)) +
+      p('M126 139l3-6 4 4 4-5 2 7Z', zone.Camisa) + circle(110, 166, 2.4, zone.Solapas) + circle(110, 178, 2.4, zone.Solapas) : '',
+    zone && jacket === 4 ? both(() => p('M10 109H34V121L27 128H17L10 121Z', zone.Paneles) +
+        stroke('M22 128V141L12 151V163', zone['Líneas'], 2.6) + circle(12, 164, 3.4, zone['Líneas']) +
+        stroke('M33 188V174L25 166V154', zone['Líneas'], 2.6) + circle(25, 153, 3.4, zone['Líneas'])) +
+      r(107, 109, 6, 81, 0, zone.Paneles) + r(109.2, 109, 1.6, 81, 0, zone['Líneas']) + r(69, 176, 82, 14, 2, zone.Paneles) + r(69, 184, 82, 2.4, 0, zone['Líneas']) : '',
     '<circle cx="110" cy="144" r="15" fill="#77b8ff"/>' +
       p('M97 136l5-4 20 5 2 4Z', trim) +
       p('M99 153l23-5q-7 17-23 5Z', '#487bdd') +
@@ -964,6 +969,9 @@ export function character(avatar, crop = false, part = '') {
     '',
   ][jacket >= 5 ? 3 : mark];
   // Miniaturas y respaldo accesible si el navegador no puede crear un contexto WebGL.
+  const cargo = pants === 2 && zoneColors(v, 'pants2');
+  // El puño de cada manga larga
+  const cuff = zone && { 1: zone['Elásticos'], 2: zone.Filos, 3: zone.Camisa, 4: zone.Paneles, 9: zone.Franja, 11: zone.Vivos }[jacket];
   const legTrim =
     pants === 3 ? r(29,190,5,65,1,'#ff9449')+r(35,190,2,65,1,ivory) :
     pants === 4 ? blossom(26,209,1.5,'#f38bb8')+blossom(30,221,.8,white)+r(3,248,36,6,2,'#89afd9') :
@@ -971,11 +979,12 @@ export function character(avatar, crop = false, part = '') {
       ? r(31, 190, 4, 65, 0, '#6b95bc') +
         `<path d="M28 191v${65}" stroke="#f6c980" stroke-width="1.5" stroke-dasharray="4 3"/>`
       : pants === 2
-        ? r(1, 197, 39, 4, 1, '#303f3a') +
-          r(1, 218, 39, 4, 1, '#303f3a') +
-          r(30, 197, 16, 24, 2, '#596156') +
-          r(29, 196, 18, 10, 2, '#7e8774') +
-          r(38, 203, 4, 6, 1, '#d9b161')
+        ? r(0, 221, 39, 3.5, 1, cargo.Cintas) +
+          r(0, 249, 39, 3.5, 1, cargo.Cintas) +
+          r(8, 227, 22, 17, 4, cargo.Bolsillos) +
+          r(33, 200, 11, 18, 2, cargo.Bolsillos) +
+          r(32, 198, 13, 8, 2, claro(cargo.Bolsillos, 0.14)) +
+          r(37, 203, 4, 6, 1, cargo.Hebillas)
         : '';
   const legs = both(
         (i) =>
@@ -986,7 +995,7 @@ export function character(avatar, crop = false, part = '') {
           }${legTrim}</g>`,
       );
   const arms =
-    short || hoodie || [9,11,12].includes(jacket)
+    short || hoodie || zone || jacket === 12
       ? both((i) => {
           const x = 41,
             y = 109,
@@ -994,15 +1003,15 @@ export function character(avatar, crop = false, part = '') {
           return `<g data-arm="${i}" transform="rotate(-10 ${x + w / 2} 128)">${
             r(x, y, w, 82, 3, handColor(i)) +
             r(x - 1, y, w + 2, short ? 34 : 71, hoodie ? 6 : 3, sleeveColor(i)) +
-            (!short ? r(x - 1, y + 62, w + 2, 10, 3, trim) : jacket === 8 ? '' : r(x, y + 29, w, 5, 1, trim))
+            (!short ? r(x - 1, y + 62, w + 2, 10, 3, cuff || trim) : jacket === 8 ? '' : r(x, y + 29, w, 5, 1, trim))
           }</g>`;
         })
       : both(
             (i) =>
               `<g data-arm="${i}" transform="rotate(-9 60 128)">${
                 block
-                  ? r(41, 109, 41, 82, 2, handColor(i)) + r(41, 109, 41, 34, 2, jacket === 1 ? a : sleeveColor(i))
-                  : r(39, 108, 40, 44, 3, jacket === 1 ? a : sleeveColor(i)) + r(39, 151, 40, 31, 3, sleeveColor(i)) + r(39, 180, 40, 13, 2, handColor(i))
+                  ? r(41, 109, 41, 82, 2, handColor(i)) + r(41, 109, 41, 34, 2, sleeveColor(i))
+                  : r(39, 108, 40, 44, 3, sleeveColor(i)) + r(39, 151, 40, 31, 3, sleeveColor(i)) + r(39, 180, 40, 13, 2, handColor(i))
               }</g>`,
           );
   const base = r(69, 109, 82, 81, 2, s) + (block ? '' : r(69, 177, 82, 14, 2, l));

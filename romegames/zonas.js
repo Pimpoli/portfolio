@@ -14,7 +14,14 @@ export const zonas = {
   hair11: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Puntas', 'punta']],
   hair12: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Goma', '#e04b83'], ['Puntas', 'punta']],
   hair13: [['Pelo', 'pelo'], ['Mechas', 'mecha'], ['Gorro', '#3d63c9'], ['Doblez', '#f2ead9'], ['Puntas', 'punta']],
+  jacket1: [['Cuerpo', 'suit'], ['Mangas', 'accent'], ['Elásticos', '#f5f4ff'], ['Rayas', 'accent']],
+  jacket2: [['Cuerpo', 'suit'], ['Banda', 'accent'], ['Filos', '#f5f6ff']],
+  jacket3: [['Traje', 'suit'], ['Solapas', 'hondo'], ['Camisa', '#f5f6ff'], ['Corbata', 'accent']],
+  jacket4: [['Cuerpo', 'suit'], ['Paneles', 'hondo'], ['Líneas', 'accent']],
   jacket7: [['Cuerpo', '#aa8af3'], ['Mangas', '#8365d4'], ['Ribetes', '#f6f3ff']],
+  jacket9: [['Cuerpo', '#2353ad'], ['Franja', '#ff9755'], ['Filos', '#fff8f0'], ['Estrella', '#ffcb45']],
+  jacket11: [['Abrigo', '#393353'], ['Solapas', '#241f3a'], ['Vivos', '#ffc962'], ['Cinturón', '#5b5088']],
+  pants2: [['Tela', '#596156'], ['Bolsillos', '#7e8774'], ['Cintas', '#303f3a'], ['Hebillas', '#d9b161']],
   shoulder4: [['Cuerpo', '#ffb3c7'], ['Branquias', '#f0588a'], ['Barriga', '#fff1ea']],
 };
 // Pelos que ya traen gorro, con el peinado que queda al ponerse otro
@@ -29,10 +36,11 @@ const oscuro = (hex, n) => '#' + hex.slice(1).match(/../g).map((x) => Math.round
 // v ya resuelto: accent, suit y legs son colores. pelo es el tinte general
 export function zoneColors(v, sku, pelo) {
   const out = {};
+  const primera = zonas[sku]?.[0][0];
   for (const [i, [name, base]] of (zonas[sku] || []).entries())
     out[name] =
       v.tints?.[zoneKey(sku, i + 1)] ||
-      (base === 'pelo' ? pelo : base === 'mecha' ? claro(out.Pelo, 0.15) : base === 'punta' ? claro(out.Pelo, 0.26) : base === 'rapado' ? oscuro(out.Pelo, 0.35) : v[base] || base);
+      (base === 'pelo' ? pelo : base === 'mecha' ? claro(out.Pelo, 0.15) : base === 'punta' ? claro(out.Pelo, 0.26) : base === 'rapado' ? oscuro(out.Pelo, 0.35) : base === 'hondo' ? oscuro(out[primera], 0.3) : v[base] || base);
   return out;
 }
 // Al elegir otro tinte general se sueltan los colores del pelo, pero no los del gorro o la goma

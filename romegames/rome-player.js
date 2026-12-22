@@ -1,5 +1,5 @@
-import { escapeHtml as esc } from './accounts.js?v=11';
-import { launch } from './launch.js?v=24';
+import { escapeHtml as esc } from './accounts.js?v=12';
+import { launch } from './launch.js?v=25';
 import { appleTouch } from './graphics.js?v=2';
 import { icon } from './icons.js?v=8';
 import { vigilar } from './informe.js?v=7';

@@ -1,7 +1,7 @@
-import {applySkin} from './temas.js?v=9';
-import { escapeHtml as esc } from './accounts.js?v=11';
+import {applySkin} from './temas.js?v=10';
+import { escapeHtml as esc } from './accounts.js?v=12';
 import { icon } from './icons.js?v=8';
-import { character, baseLook, items } from './appearance.js?v=11';
+import { character, baseLook, items } from './appearance.js?v=12';
 import { imagen } from './imagen.js?v=2';
 
 const labels = {
