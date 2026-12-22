@@ -1,10 +1,10 @@
 import { tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=23';
-import { launch } from './launch.js?v=37';
-import { appleTouch } from './graphics.js?v=2';
+import { escapeHtml as esc } from './accounts.js?v=24';
+import { launch } from './launch.js?v=38';
+import { appleTouch } from './graphics.js?v=3';
 import { icon } from './icons.js?v=9';
-import { vigilar } from './informe.js?v=9';
-import { camara } from './captura.js?v=9';
+import { vigilar } from './informe.js?v=10';
+import { camara } from './captura.js?v=10';
 
 const Modos = {
   auto: tr`Giro automático`,

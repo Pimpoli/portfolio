@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { escapeHtml as esc } from './accounts.js?v=23';
+import { escapeHtml as esc } from './accounts.js?v=24';
 import { icon } from './icons.js?v=9';
 
 const Fallos = {

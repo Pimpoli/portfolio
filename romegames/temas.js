@@ -1,8 +1,8 @@
 import { tr } from './idioma.js?v=1';
-import { currentAvatar } from './appearance.js?v=22';
-import { landscape, sceneLabels, sceneColors } from './escenas.js?v=3';
+import { currentAvatar } from './appearance.js?v=23';
+import { landscape, sceneLabels, sceneColors } from './escenas.js?v=4';
 import { icon } from './icons.js?v=9';
-import { disco } from './rueda.js?v=1';
+import { disco } from './rueda.js?v=2';
 
 const palette = {
   rome: [252, 54, 22],
@@ -241,7 +241,7 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
         input.select();
       }
     } else if (action === 'fit') {
-      const { preview } = await import('./dressing.js?v=29');
+      const { preview } = await import('./dressing.js?v=30');
       if (!root.isConnected || document.querySelector('dialog[open]')) return;
       dialog(tr`${themes[draft.scene][0]} · Vista de perfil`,
         '<div class="ts-fitting page-perfil"><div class="profile-view"></div></div>');

@@ -1,7 +1,7 @@
 import { tr } from './idioma.js?v=1';
 // Carrito del Mercado. Guarda las piezas y los colores que se les eligio, y saca la cuenta
-import { normalize, equippedItem, creatorSku } from './appearance.js?v=22';
-import { wear, tonos } from './personalizar.js?v=17';
+import { normalize, equippedItem, creatorSku } from './appearance.js?v=23';
+import { wear, tonos } from './personalizar.js?v=18';
 import { icon } from './icons.js?v=9';
 
 const Clave = 'rg.carrito';

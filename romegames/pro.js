@@ -1,8 +1,8 @@
 import { region, tr } from './idioma.js?v=1';
-import {applySkin} from './temas.js?v=22';
-import { escapeHtml as esc } from './accounts.js?v=23';
+import {applySkin} from './temas.js?v=23';
+import { escapeHtml as esc } from './accounts.js?v=24';
 import { icon } from './icons.js?v=9';
-import { character, baseLook, items } from './appearance.js?v=22';
+import { character, baseLook, items } from './appearance.js?v=23';
 import { imagen } from './imagen.js?v=2';
 
 const labels = {

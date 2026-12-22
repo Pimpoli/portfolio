@@ -1,8 +1,8 @@
 import { region, tr } from './idioma.js?v=1';
 import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=13';
 import { icon } from './icons.js?v=9';
-import { escapeHtml as esc } from './accounts.js?v=23';
-import { previewProduct } from './items.js?v=22';
+import { escapeHtml as esc } from './accounts.js?v=24';
+import { previewProduct } from './items.js?v=23';
 import { imagen, paraSubir } from './imagen.js?v=2';
 
 const format = new Intl.NumberFormat(region, { maximumFractionDigits: 1 });

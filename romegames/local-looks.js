@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
-import { sceneLabels } from './escenas.js?v=3';
-import { normalize } from './appearance.js?v=22';
+import { sceneLabels } from './escenas.js?v=4';
+import { normalize } from './appearance.js?v=23';
 
 export const stages = [
   tr`Estudio ROME`,

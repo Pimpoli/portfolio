@@ -1,9 +1,9 @@
 import { idioma, tr } from './idioma.js?v=1';
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, tonos, colorCuerpo, paintStage } from './personalizar.js?v=17';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, tonos, colorCuerpo, paintStage } from './personalizar.js?v=18';
 import { pasaColores } from './zonas.js?v=13';
-import { rueda, abrirRueda } from './rueda.js?v=1';
-import { carrito } from './carrito.js?v=1';
-import { enColor, sacarFotos } from './fotos.js?v=1';
+import { rueda, abrirRueda } from './rueda.js?v=2';
+import { carrito } from './carrito.js?v=2';
+import { enColor, sacarFotos } from './fotos.js?v=2';
 import {
   baseLook,
   faceNames,
@@ -24,13 +24,13 @@ import {
   markNames,
   skins,
   equip,
-} from './appearance.js?v=22';
+} from './appearance.js?v=23';
 import { pose } from './motion.js?v=4';
-import { preview, segments, paint2 } from './visor.js?v=1';
-import { paintItems } from './items.js?v=22';
+import { preview, segments, paint2 } from './visor.js?v=2';
+import { paintItems } from './items.js?v=23';
 import { icon } from './icons.js?v=9';
-import { localLooks, stages } from './local-looks.js?v=19';
-import { avatarEditor } from './avatar-save.js?v=19';
+import { localLooks, stages } from './local-looks.js?v=20';
+import { avatarEditor } from './avatar-save.js?v=20';
 import { imagen } from './imagen.js?v=2';
 
 const actions = [tr`Reposo`, tr`Caminar`, tr`Saludar`, tr`Bailar`];

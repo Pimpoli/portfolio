@@ -1,5 +1,5 @@
 import { tr } from './idioma.js?v=1';
-import { esc, icon, ventana, motivo, frases, ponerFrases, plazo, fallo } from './admin-comun.js?v=18';
+import { esc, icon, ventana, motivo, frases, ponerFrases, plazo, fallo } from './admin-comun.js?v=19';
 
 const Tipos = [
   ['aviso', tr`Advertir`, tr`Ve el motivo la próxima vez que entre. No pierde nada.`, 'warn'],

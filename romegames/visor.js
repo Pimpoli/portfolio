@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
 // El Personaje en 3D o en 2D que se puede girar, acercar y animar
-import { baseLook, character, normalize, resolve, slots } from './appearance.js?v=22';
+import { baseLook, character, normalize, resolve, slots } from './appearance.js?v=23';
 import { pose, mixPose } from './motion.js?v=4';
 import { icon } from './icons.js?v=9';
 
@@ -155,7 +155,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}, whe
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=24');
+      const { figure } = await import('./figure.js?v=25');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,

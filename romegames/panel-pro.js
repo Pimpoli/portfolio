@@ -1,6 +1,6 @@
 import { region, tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=23';
-import { character, baseLook, equip, equippedItem, items } from './appearance.js?v=22';
+import { escapeHtml as esc } from './accounts.js?v=24';
+import { character, baseLook, equip, equippedItem, items } from './appearance.js?v=23';
 
 export const starsText = (amount) =>
   Number.isSafeInteger(amount)

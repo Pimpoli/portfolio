@@ -1,5 +1,5 @@
 import { tr } from './idioma.js?v=1';
-import { detectPlatform, socialPlatforms } from './comunidad-comun.js?v=4';
+import { detectPlatform, socialPlatforms } from './comunidad-comun.js?v=5';
 
 // Paginas de Configurar que solo dibujan: Nivel, Configuracion y Enlaces
 export function ajustes({ c, featured, links, checkbox, path, esc, action, customForm }) {

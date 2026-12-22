@@ -1,10 +1,10 @@
 import { region, tr } from './idioma.js?v=1';
-import { escapeHtml as esc, markedName } from './accounts.js?v=23';
-import { baseLook, character, equip, items } from './appearance.js?v=22';
-import { face } from './friends.js?v=29';
+import { escapeHtml as esc, markedName } from './accounts.js?v=24';
+import { baseLook, character, equip, items } from './appearance.js?v=23';
+import { face } from './friends.js?v=30';
 import { icon } from './icons.js?v=9';
-import { resaltar } from './texto.js?v=8';
-import { ajustarReloj, cuenta, fechaCorta, nombre, ventana } from './chat-comun.js?v=9';
+import { resaltar } from './texto.js?v=9';
+import { ajustarReloj, cuenta, fechaCorta, nombre, ventana } from './chat-comun.js?v=10';
 
 export const stars = (n) => `${n.toLocaleString(region)} ${n === 1 ? 'Star' : 'Stars'}`;
 const pieza = (sku) => items.find((i) => i.sku === sku);

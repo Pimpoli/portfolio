@@ -15,9 +15,9 @@ import {
   creatorSku,
   resolve,
   fabrics,
-} from './appearance.js?v=22';
+} from './appearance.js?v=23';
 import { zonas, zoneKey, zoneColors, conGorro, sinTinte } from './zonas.js?v=13';
-import { sceneLabels, landscape } from './escenas.js?v=3';
+import { sceneLabels, landscape } from './escenas.js?v=4';
 
 const sceneKeys = Object.keys(sceneLabels);
 export function paintStage(el, index) {

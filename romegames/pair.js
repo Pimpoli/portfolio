@@ -1,9 +1,9 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { escapeHtml, markedName } from './accounts.js?v=23';
-import { character } from './appearance.js?v=22';
+import { escapeHtml, markedName } from './accounts.js?v=24';
+import { character } from './appearance.js?v=23';
 import { icon } from './icons.js?v=9';
-import { qrSvg } from './qr.js?v=1';
+import { qrSvg } from './qr.js?v=2';
 import { wantsRemember } from './sesion.js?v=1';
 
 const title = tr`Inicio de sesión rápido`;

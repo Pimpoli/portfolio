@@ -1,10 +1,10 @@
 import { region, tr, trApi } from './idioma.js?v=1';
-import { character, items, equip, baseLook, tinta, deTinta, legible } from './appearance.js?v=22';
-import { paintItems } from './items.js?v=22';
+import { character, items, equip, baseLook, tinta, deTinta, legible } from './appearance.js?v=23';
+import { paintItems } from './items.js?v=23';
 import { imagen } from './imagen.js?v=2';
-import { publicaciones } from './comunidad-publicaciones.js?v=11';
-import { resaltar } from './texto.js?v=8';
-import { ajustes } from './comunidad-ajustes.js?v=4';
+import { publicaciones } from './comunidad-publicaciones.js?v=12';
+import { resaltar } from './texto.js?v=9';
+import { ajustes } from './comunidad-ajustes.js?v=5';
 import {
   symbols,
   symbolsEs,
@@ -25,8 +25,8 @@ import {
   vista,
   localPolicy,
   saveLocalPolicy,
-} from './comunidad-comun.js?v=4';
-import { abrirRueda } from './rueda.js?v=1';
+} from './comunidad-comun.js?v=5';
+import { abrirRueda } from './rueda.js?v=2';
 
 // Al cambiar de pestaña en la misma comunidad se usa lo que ya esta cargado
 let salto = null;
@@ -99,7 +99,7 @@ export async function communityPage({
   if (c) view.clubKey = c.id;
   const manage = c?.role === 'owner' || c?.role === 'mod',
     owner = c?.role === 'owner';
-  const fundsMod = owner && detail && adminPages.includes(key) ? await import('./fondos.js?v=2') : null;
+  const fundsMod = owner && detail && adminPages.includes(key) ? await import('./fondos.js?v=3') : null;
   const inside = manage || c?.role === 'member';
   const reserved = c?.reserved === true;
   const reservation =

@@ -1,5 +1,5 @@
 import { tr } from './idioma.js?v=1';
-import { esc, icon, chip, boton } from './admin-comun.js?v=18';
+import { esc, icon, chip, boton } from './admin-comun.js?v=19';
 
 const Modos = { exacta: tr`Palabra exacta`, empieza: tr`Empieza por`, contiene: tr`En cualquier parte`, permitida: tr`Permitida siempre` };
 let filtro = '';

@@ -1,5 +1,5 @@
 // Fotos de las piezas con los colores que lleva puestos. Las de siempre ya vienen hechas en objetos/
-import { baseLook, resolve, hairColors } from './appearance.js?v=22';
+import { baseLook, resolve, hairColors } from './appearance.js?v=23';
 import { zonas, zoneColors } from './zonas.js?v=13';
 
 // Desde donde se mira cada pieza: giro e inclinacion, igual que en las fotos de siempre
@@ -28,7 +28,7 @@ function colores(v, sku) {
   return Object.values(zoneColors(resolve(v), sku, hairColors[v.hairColor])).join();
 }
 async function montar() {
-  const [T, { figure }, { fetchPieces }] = await Promise.all([import('./three-core.js?v=2'), import('./figure.js?v=24'), import('./piezas.js?v=13')]);
+  const [T, { figure }, { fetchPieces }] = await Promise.all([import('./three-core.js?v=2'), import('./figure.js?v=25'), import('./piezas.js?v=13')]);
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.setSize(Lado, Lado);
