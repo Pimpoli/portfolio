@@ -144,7 +144,8 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       dash.submissions
         .map((s) =>
           box(`<h3>${esc(s.title)} · ${esc(s.status)}</h3>${s.packageBytes?`<p>ROME Studio · ${(s.packageBytes/1048576).toFixed(1)} MB · ${s.publisher?`Comunidad ${esc(s.groupName||"no disponible")}`:"Cuenta personal"}</p>`:""}<p>${esc(s.description)}</p><small>${esc(s.license)}</small>
-    ${s.note && s.note.action !== 'aceptada' ? `<p><b>Lo que dice quien lo revisó:</b> ${esc(s.note.reason)}</p>` : ''}`),
+    ${s.note && s.note.action !== 'aceptada' ? `<p><b>Lo que dice quien lo revisó:</b> ${esc(s.note.reason)}</p>` : ''}
+    ${s.own && s.packageBytes && s.status === 'pendiente' ? `<p><a class="btn primary" href="#envio/${esc(s.id)}">Jugar en privado</a></p>` : ''}`),
         )
         .join('')
     );

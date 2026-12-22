@@ -1615,6 +1615,12 @@ async function route(typing = false) {
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
+  if (page === 'envio') {
+    document.title = 'Prueba tu juego · ROME Games';
+    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=1')]);
+    if (id === routeId) return envioPage({ main, get, login, slug, valid: () => id === routeId });
+    return;
+  }
   if (page === 'admin') {
     document.title = 'Admin · ROME Games';
     const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=1')]);
