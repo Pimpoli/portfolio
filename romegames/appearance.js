@@ -1,4 +1,4 @@
-import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=8';
+import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=9';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -87,14 +87,20 @@ const wardrobePlus = [
   ['neck', 1, 'Bufanda de rayas'],
   ['neck', 2, 'Colgante solar'],
   ['neck', 3, 'Auriculares al cuello'],
+  ['neck', 4, 'Lazo con cascabel'],
   ['shoulder', 1, 'Gatito de bolsillo'],
   ['shoulder', 2, 'Dron abeja'],
   ['shoulder', 3, 'Dragón de jade'],
   ['shoulder', 4, 'Ajolote de peluche'],
+  ['shoulder', 5, 'Ranita con hoja'],
+  ['shoulder', 6, 'Fantasmita del farol'],
+  ['shoulder', 7, 'Cactus en maceta'],
   ['front', 1, 'Cámara instantánea'],
   ['front', 2, 'Bolso de fresa'],
+  ['front', 3, 'Perezoso abrazado'],
   ['waist', 1, 'Riñonera cítrica'],
   ['waist', 2, 'Cinturón de alquimia'],
+  ['waist', 3, 'Cola de zorro'],
 ];
 const included = [
   ...wardrobePlus,
@@ -145,10 +151,10 @@ const limits = {
   back: 9,
   jacket: 16,
   pants: 6,
-  neck: 3,
-  shoulder: 4,
-  front: 2,
-  waist: 2,
+  neck: 4,
+  shoulder: 7,
+  front: 3,
+  waist: 3,
   width: 120,
   height: 115,
   glasses: 7,
@@ -678,6 +684,25 @@ export function character(avatar, crop = false, part = '') {
         r(-9, 0, 18, 19, 8, Cuerpo) + r(-5, 6, 10, 12, 5, Barriga) + r(-15, -16, 30, 21, 10, Cuerpo) +
         side(() => circle(7, -6, 2.3, ink) + circle(6.4, -6.8, 0.8, white)) + stroke('M-3 -2Q0 1 3 -2', ink, 1.4));
     }
+    if (index > 4) {
+      const z = zoneColors(v, 'shoulder' + index);
+      const side = (draw) => [-1, 1].map((i) => wrap('scale(' + i + ' 1)', draw())).join('');
+      const cara = (x, y) => side(() => circle(x, y, 2.3, ink) + circle(x - 0.6, y - 0.8, 0.8, white) + circle(x + 3.4, y + 3.6, 1.5, '#ff8aa8')) + stroke(`M-3 ${y + 3}Q0 ${y + 6} 3 ${y + 3}`, ink, 1.4);
+      if (index === 5)
+        return wrap('translate(175 93)',
+          stroke('M15 16Q17 -14 6 -30', z.Hoja, 2.6) + side(() => circle(9, 15, 5, z.Cuerpo)) + r(-10, 0, 20, 19, 8, z.Cuerpo) + r(-6, 5, 12, 12, 5, z.Barriga) +
+          r(-16, -14, 32, 18, 9, z.Cuerpo) + side(() => circle(8.5, -14, 5.6, z.Cuerpo)) + stroke('M3 6L15 3', z.Cuerpo, 5) +
+          side(() => circle(8.5, -14, 2.8, ink) + circle(7.8, -15, 1, white) + circle(11.5, -5, 1.7, '#ff8aa8')) + stroke('M-7 -6Q0 -1 7 -6', ink, 1.4) +
+          p('M-19 -24Q-10 -42 6 -41Q22 -40 27 -23Q21 -27 16 -23Q10 -28 4 -24Q-2 -29 -8 -24Q-14 -28 -19 -24Z', z.Hoja) + stroke('M5 -40L4 -26M5 -40Q-6 -36 -9 -27M5 -40Q14 -36 17 -26', claro(z.Hoja, 0.28), 1.3));
+      if (index === 6)
+        return wrap('translate(173 91)',
+          p('M-15 14V-8Q-14 -23 0 -23Q3 -29 8 -28Q6 -25 5 -22Q14 -19 15 -7V14Q12 20 8 15Q4 20 0 15Q-4 20 -8 15Q-12 20 -15 14Z', z['Sábana']) + side(() => circle(16, 0, 4, z['Sábana'])) + cara(5.5, -8) +
+          stroke('M17 7Q21 1 25 7', z.Farol, 1.5) + r(17, 6, 8, 3, 1, z.Farol) + r(17.5, 9, 7, 9, 2, z.Luz) + r(17, 17, 8, 3, 1, z.Farol));
+      return wrap('translate(173 91)',
+        side(() => stroke('M9 -4H17V-13', z.Cactus, 7)) + r(-11, -21, 22, 32, 11, z.Cactus) + stroke('M-6 -18V-12M6 -18V-12M0 -20V-14', claro(z.Cactus, 0.25), 1.2) + cara(4.5, -7) +
+        repeat(5, (j) => circle(-3 + 4 * Math.sin(j * 1.257), -22 - 4 * Math.cos(j * 1.257), 3, z.Flor)) + circle(-3, -22, 2.2, '#ffcf4a') +
+        p('M-12 6H12L10 20H-10Z', z.Maceta) + r(-14, 3, 28, 6, 2, claro(z.Maceta, 0.12)) + stroke('M-10 14L-6 11 -2 14 2 11 6 14 10 11', z.Detalles, 1.5));
+    }
     const c = dyed('shoulder', ['#f99958', '#ffb42e', '#24b898'][index - 1]);
     const pair = (draw) => [-1, 1].map((i) => wrap('scale(' + i + ' 1)', draw())).join('');
     let art = pair(() =>
@@ -714,6 +739,10 @@ export function character(avatar, crop = false, part = '') {
         stroke('M83 119Q110 132 137 119', ink, 6) +
         both(() => circle(17, 125, 12, ink) + circle(17, 125, 9, c) + circle(17, 125, 5, white))
       );
+    if (index === 4) {
+      const z = zoneColors(v, 'neck4');
+      return stroke('M80 112Q110 122 140 112', z.Collar, 7) + both(() => p('M1 119Q12 108 22 112Q25 121 20 129Q10 129 1 122Z', z.Lazo) + p('M2 122L13 137 6 139 0 125Z', claro(z.Lazo, 0.1))) + circle(110, 120.5, 4.2, claro(z.Lazo, 0.18)) + circle(110, 131, 6, z.Cascabel) + stroke('M106 133H114', ink, 1.4);
+    }
     return '';
   }
   function bag() {
@@ -735,6 +764,12 @@ export function character(avatar, crop = false, part = '') {
         p('M78 149L89 146 94 138 99 146 110 149 103 153 95 150 89 155Z', mint) +
         repeat(5, (j) => circle(85 + j * 5, 158 + (j % 2) * 7, 1.8, ivory))
       );
+    if (v.front === 3) {
+      const z = zoneColors(v, 'front3');
+      return both(() => stroke('M8 150Q26 146 27 113', z.Pelaje, 9) + stroke('M8 170Q24 178 32 166', z.Pelaje, 9) + stroke('M24 112V107M28 112V107', z.Garras, 2) + stroke('M32 164L35 159', z.Garras, 2)) +
+        r(96, 140, 28, 38, 13, z.Pelaje) + r(101, 150, 18, 23, 8, z.Cara) + r(93, 118, 34, 28, 13, z.Pelaje) + r(97, 122, 26, 19, 9, z.Cara) +
+        both(() => p('M3 129Q8 124 12 131Q12 136 9 135Q4 133 3 129Z', z.Antifaz) + circle(6.6, 130, 1.9, ink) + circle(6.1, 129.3, 0.7, white)) + r(107.5, 131, 5, 3.4, 1.6, ink) + stroke('M107 137Q110 139 113 137', ink, 1.3);
+    }
     return '';
   }
   function belt() {
@@ -1140,6 +1175,8 @@ export function character(avatar, crop = false, part = '') {
     pants: ['51 169 118 118', legs],
     hat: hat === 3 ? ['110 33 135 238', staff] : null,
   }[part];
+  const cola = v.waist === 3 ? zoneColors(v, 'waist3') : null;
+  const tail = cola ? p('M122 182Q136 226 172 226Q206 224 209 194Q210 170 199 156Q196 184 180 194Q158 204 144 176Z', cola.Cola) + p('M209 194Q210 170 199 156Q197 172 189 186L196 188 198 198 204 196 205 206Q208 201 209 194Z', cola.Punta) : '';
   const pivot = crop ? 84 : 270;
   function framing() {
     const caps = stack('cap'), hairs = stack('hair'), lift = (caps.length - 1) * 17;
@@ -1160,5 +1197,5 @@ export function character(avatar, crop = false, part = '') {
   const transform = `translate(110 ${pivot}) scale(${width / 100} ${height / 100}) translate(-110 ${-pivot})`;
   return `<svg class="character" role="img" aria-label="Avatar ${'Clásico'} R${rig}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
   <defs><linearGradient id="${id}" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#170932" stop-opacity=".19"/></linearGradient></defs>
-  ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${270}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}</g></g>`}</svg>`;
+  ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${270}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${tail}${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}</g></g>`}</svg>`;
 }

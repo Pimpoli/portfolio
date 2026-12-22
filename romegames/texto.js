@@ -1,4 +1,4 @@
-import { escapeHtml as esc } from './accounts.js?v=17';
+import { escapeHtml as esc } from './accounts.js?v=18';
 import { icon } from './icons.js?v=9';
 
 // Lo mismo que en Discord: **negrita**, *cursiva*, __subrayado__, ~~tachado~~, `codigo` y ||oculto||

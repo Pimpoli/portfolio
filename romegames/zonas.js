@@ -56,6 +56,12 @@ export const zonas = {
   cap12: [['Boina', '#cd315a'], ['Cinta', '#4c1b34'], ['Insignia', '#ffc64b'], ['Estrella', '#fff6e4']],
   cap13: [['Sombrero', '#49306f'], ['Cinta', '#221638'], ['Oro', '#ffc64b'], ['Estrellas', '#fff6e4']],
   shoulder4: [['Cuerpo', '#ffb3c7'], ['Branquias', '#f0588a'], ['Barriga', '#fff1ea']],
+  shoulder5: [['Cuerpo', '#7ccb5a'], ['Hoja', '#3fa36b'], ['Barriga', '#f4f6cf']],
+  shoulder6: [['Sábana', '#f4f1ff'], ['Farol', '#4a4468'], ['Luz', '#ffe07a']],
+  shoulder7: [['Cactus', '#4fb06d'], ['Maceta', '#e07a4f'], ['Flor', '#ff7fb0'], ['Detalles', '#fff3d8']],
+  front3: [['Pelaje', '#a9825f'], ['Cara', '#f5e4c8'], ['Antifaz', '#6a4735'], ['Garras', '#fff3dc']],
+  waist3: [['Cola', '#e8813c'], ['Punta', '#fff3e2']],
+  neck4: [['Lazo', '#ff7d9c'], ['Collar', '#e0476f'], ['Cascabel', '#ffc64b']],
 };
 // Pelos que ya traen gorro, con el peinado que queda al ponerse otro
 export const conGorro = { 13: 1, 14: 1, 15: 3, 16: 10, 17: 12, 18: 8 };

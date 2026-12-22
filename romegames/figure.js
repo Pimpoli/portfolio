@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=12';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=13';
 import { atelier, tint, hairstyle } from './atelier.js?v=6';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=16';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=17';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=16';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=8';
+import { attachCreator, disposeItems } from './items.js?v=17';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=9';
 import { flatten, outline } from './plano.js?v=1';
-import { bulto, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=8';
+import { bulto, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=9';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -781,7 +781,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
             const [x, y, z, scale] = perch[skeleton];
             node.position.set(x, y, z);
             node.scale.setScalar(scale);
-            rider = { node, x, y, z, top: y };
+            rider = { node, x, y, z, top: y, flota: sku === 'shoulder6' };
           }
           if (slot === 'hair') node.userData = { tapa, extra: sku !== 'hair' + v.hair };
           if (slot === 'cap') apila(node, +sku.slice(3), caps.indexOf(+sku.slice(3)));
@@ -791,6 +791,13 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
             mark(panel, paint.Emblema, m % 3, 0, 0, 0, 0.56);
           }
           if (sku === 'back2') dust = node;
+          if (jacket && sku === 'neck4') node.position.z = frente('jacket' + jacket, 1.7, 1.95);
+          if (jacket && sku === 'front3') node.position.z = frente('jacket' + jacket, 0.8, 1.6);
+          if (sku === 'waist3')
+            motion.push((pose) => {
+              node.rotation.z = -1.1 * pose.lean - 0.5 * pose.halo;
+              node.rotation.y = -0.7 * pose.turn;
+            });
           if (sku === 'pants5' && bone === 'LowerTorso') {
             // La falda se queda entre la cadera y las piernas
             motion.push((pose) => {
@@ -893,7 +900,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     }
     if (rider) {
       const top = armTop(skeleton, arms[1], skeleton === 15 && lower[1], rider.x, rider.z);
-      rider.node.position.y = rider.y + Math.max(0, top - rider.top + 0.01);
+      rider.node.position.y = rider.y + Math.max(0, top - rider.top + 0.01) + (rider.flota ? 0.09 + 1.5 * pose.halo : 0);
       rider.node.rotation.z = -0.6 * pose.lean;
     }
     renderer?.render(scene, camera);
@@ -989,7 +996,8 @@ export async function gameCostume(look) {
   const source = figure(null, undefined, undefined, true);
   const output = {},
     batches = { head: new Map(), back: new Map() },
-    remaining = { head: 16384, back: 16384 };
+    meshes = { head: [], back: [] },
+    limit = 16384;
   const quantize = (n) => Math.round(n * 10000) / 10000;
   try {
     source.update(look);
@@ -1037,37 +1045,83 @@ export async function gameCostume(look) {
         }
         geo.dispose();
         if (!indices.length || indices.length > vertices.length * 3) return;
-        const add = (paint, v, n, list) => {
-          const color = '#' + paint.getHexString();
-          if (!batches[target].has(color))
-            batches[target].set(color, { color, center: [0, 0, 0], v: [], n: [], i: [] });
-          const batch = batches[target].get(color),
-            start = batch.v.length / 3;
-          for (const x of v) batch.v.push(x);
-          for (const x of n) batch.n.push(x);
-          for (const i of list) batch.i.push(i + start);
-          remaining[target] -= v.length / 3;
-        };
-        if (!shade.size) return seen.size <= remaining[target] && add(obj.material.color, vertices, normals, indices);
-        // El SDK solo pinta un color por lote: la sombra de las piezas se reparte en unos pocos tonos
-        const split = (step) => {
-          const tones = new Map();
-          for (let j = 0; j < indices.length; j += 3) {
-            const face = indices.slice(j, j + 3);
-            const tone = Math.max(3, Math.round((face.reduce((sum, i) => sum + shade.get(i), 0) * 2) / step) * step);
-            // Las puntas pasan del color del pelo al suyo en tres pasos
-            const far = tip.size ? Math.min(1, Math.max(0, (face.reduce((sum, i) => sum + tip.get(i), 0) / 3 - 0.62) / 0.28)) : 1;
-            const key = tone + ':' + Math.round(far * 2) / 2;
-            if (!tones.has(key)) tones.set(key, []);
-            tones.get(key).push(...face);
-          }
-          return tones;
-        };
-        const fits = (tones) => [...tones.values()].reduce((sum, list) => sum + new Set(list).size, 0) <= remaining[target];
-        // Con el traje muy cargado se usan menos tonos antes que dejar algo fuera
-        let tones = split(1);
-        if (!fits(tones)) tones = split(3);
-        if (!fits(tones)) return;
+        meshes[target].push({ obj, seen, vertices, normals, indices, shade, tip });
+      });
+    }
+    // El SDK solo pinta un color por lote: la sombra de las piezas se reparte en unos pocos tonos
+    const split = ({ indices, shade, tip }, step) => {
+      const tones = new Map();
+      const light = (list) => (list.reduce((sum, i) => sum + shade.get(i), 0) * 6) / list.length;
+      const flat = step ? 0 : Math.max(3, Math.round(light(indices)));
+      for (let j = 0; j < indices.length; j += 3) {
+        const face = indices.slice(j, j + 3);
+        const tone = flat || Math.max(3, Math.round(light(face) / step) * step);
+        // Las puntas pasan del color del pelo al suyo en tres pasos
+        const far = tip.size ? Math.min(1, Math.max(0, (face.reduce((sum, i) => sum + tip.get(i), 0) / 3 - 0.62) / 0.28)) : 1;
+        const key = tone + ':' + (flat ? Math.round(far) : Math.round(far * 2) / 2);
+        if (!tones.has(key)) tones.set(key, []);
+        tones.get(key).push(...face);
+      }
+      return tones;
+    };
+    // Junta los puntos casi pegados que miran al mismo lado
+    const weld = (mesh, grid) => {
+      const cells = new Map(), to = [], indices = [];
+      for (let i = 0; i < mesh.vertices.length; i += 3) {
+        const key = [0, 1, 2].map((j) => Math.round(mesh.vertices[i + j] / grid) + ':' + Math.round(mesh.normals[i + j])).join();
+        if (!cells.has(key)) cells.set(key, i / 3);
+        to.push(cells.get(key));
+      }
+      for (let j = 0; j < mesh.indices.length; j += 3) {
+        const [a, b, c] = mesh.indices.slice(j, j + 3).map((i) => to[i]);
+        if (a !== b && b !== c && a !== c) indices.push(a, b, c);
+      }
+      return { ...mesh, indices };
+    };
+    const size = (tones) => [...tones.values()].reduce((sum, list) => sum + new Set(list).size, 0);
+    for (const target of ['head', 'back']) {
+      // Primero cabe todo con un tono por pieza y luego se suben tonos mientras quede sitio
+      const sizes = [];
+      const all = meshes[target].map((mesh, k) => {
+        const tones = mesh.shade.size && split(mesh, 0);
+        sizes[k] = tones ? size(tones) : mesh.seen.size;
+        return tones;
+      });
+      let room = limit - sizes.reduce((sum, n) => sum + n, 0);
+      for (const grid of [0.03, 0.05])
+        for (const k of [...sizes.keys()].sort((a, b) => sizes[b] - sizes[a])) {
+          if (room >= 0) break;
+          if (!all[k]) continue;
+          meshes[target][k] = weld(meshes[target][k], grid);
+          all[k] = split(meshes[target][k], 0);
+          room += sizes[k] - size(all[k]);
+          sizes[k] = size(all[k]);
+        }
+      for (const step of [3, 2, 1])
+        meshes[target].forEach((mesh, k) => {
+          if (!all[k]) return;
+          const tones = split(mesh, step), more = size(tones) - sizes[k];
+          if (more > room) return;
+          room -= more;
+          sizes[k] += more;
+          all[k] = tones;
+        });
+      let free = limit;
+      const add = (paint, v, n, list) => {
+        const color = '#' + paint.getHexString();
+        if (!batches[target].has(color))
+          batches[target].set(color, { color, center: [0, 0, 0], v: [], n: [], i: [] });
+        const batch = batches[target].get(color),
+          start = batch.v.length / 3;
+        for (const x of v) batch.v.push(x);
+        for (const x of n) batch.n.push(x);
+        for (const i of list) batch.i.push(i + start);
+        free -= v.length / 3;
+      };
+      meshes[target].forEach(({ obj, seen, vertices, normals, indices }, k) => {
+        const tones = all[k];
+        if (!tones) return seen.size <= free && add(obj.material.color, vertices, normals, indices);
+        if (size(tones) > free) return;
         for (const [key, list] of tones) {
           const [tone, far] = key.split(':').map(Number);
           const own = new Map(),

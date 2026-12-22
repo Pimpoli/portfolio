@@ -1,9 +1,9 @@
-import { escapeHtml as esc } from './accounts.js?v=17';
-import { launch } from './launch.js?v=30';
+import { escapeHtml as esc } from './accounts.js?v=18';
+import { launch } from './launch.js?v=31';
 import { appleTouch } from './graphics.js?v=2';
 import { icon } from './icons.js?v=9';
 import { vigilar } from './informe.js?v=8';
-import { camara } from './captura.js?v=2';
+import { camara } from './captura.js?v=3';
 
 const Modos = {
   auto: 'Giro automático',

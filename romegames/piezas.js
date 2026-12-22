@@ -1,6 +1,6 @@
 import * as T from './three-core.js?v=2';
 import { grain } from './hebras.js?v=1';
-import { wornPieces } from './zonas.js?v=8';
+import { wornPieces } from './zonas.js?v=9';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.
@@ -107,6 +107,14 @@ export function bulto(sku) {
     mapa = mapa.map((m) => m.map((h, k) => Math.max(h, ...[-1, 1, -Lado, Lado].map((d) => (m[k + d] || 0) - 0.05))));
   bultos.set(sku, mapa);
   return mapa;
+}
+// Lo que la ropa separa del pecho algo que va delante, entre dos alturas
+export function frente(sku, abajo, arriba) {
+  const m = bulto(sku)?.[1];
+  if (!m) return 0;
+  let suma = 0, n = 0;
+  for (let y = abajo; y <= arriba; y += 0.05) for (let x = -0.3; x <= 0.3; x += 0.05) (suma += m[casilla(x, y)]), n++;
+  return Math.max(0, suma / n - master.UpperTorso[3]);
 }
 // Pasa un trozo del cuerpo maestro al que toca. tucked aplasta el pelo bajo un gorro o los bolsillos bajo un abrigo largo.
 // La corona es abierta y deja ver la coronilla
