@@ -1,0 +1,93 @@
+.sancion {
+  max-width: 620px;
+  margin: clamp(12px, 6vh, 70px) auto;
+  padding: clamp(20px, 4vw, 34px);
+  border-radius: 18px;
+  background: var(--slab, #1c2030);
+  border: 1px solid #ffffff12;
+}
+.sancion h1 {
+  font-size: clamp(25px, 4vw, 32px);
+  margin-bottom: 6px;
+}
+.sancion dl > div {
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.sancion dl {
+  border-bottom: 1px solid var(--line);
+}
+.sancion dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.sancion dd {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.sancion dd small {
+  display: block;
+}
+.sancion details {
+  margin-top: 18px;
+}
+.sancion summary {
+  padding: 8px 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.sancion form {
+  display: grid;
+  align-items: stretch;
+  gap: 12px;
+  padding-top: 8px;
+}
+.sancion textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 11px 13px;
+  border: 1px solid #3a4159;
+  border-radius: 11px;
+  background: #121622;
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+.sancion form .btn {
+  justify-self: start;
+}
+.sancion [role='alert'] {
+  margin: 0;
+  color: #ff9db4;
+}
+.sancion-nota {
+  margin-top: 18px;
+  padding: 4px 16px;
+  border-radius: 12px;
+  background: #ffffff0b;
+}
+.sancion-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.sancion-pie:empty {
+  display: none;
+}
+dialog.sancion-caja {
+  width: min(620px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--ink);
+}
+dialog.sancion-caja::backdrop {
+  background: #05060cc9;
+}
+dialog.sancion-caja .sancion {
+  margin: 0;
+}

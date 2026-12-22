@@ -1,6 +1,6 @@
 import { tradePanel, comparison, starsText } from './panel-pro.js?v=3';
 import { request } from './api.js?v=7';
-import { escapeHtml as esc, markedName } from './accounts.js?v=5';
+import { escapeHtml as esc, markedName } from './accounts.js?v=6';
 import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
 import { modes, preference } from './graphics.js?v=2';
@@ -257,7 +257,7 @@ export async function portalAccount(ctx) {
       selectRow(
         'chatAudience',
         '¿Quién puede chatear conmigo?',
-        'Mensajes privados en el portal (se conservan 30 días).',
+        'Mensajes privados en el portal (se conservan 30 días y pasan por un filtro de palabras).',
         chatChoices,
         me.chat ? 'friends' : 'none',
       ) +
@@ -381,7 +381,7 @@ export async function portalAccount(ctx) {
         switchRow(
           'chat',
           'Chatea con amigos',
-          'Ambas personas deben permitir el chat. Los mensajes se conservan 30 días.',
+          'Ambas personas deben permitir el chat. Los mensajes se conservan 30 días y pasan por un filtro de palabras.',
           me.chat,
         ) +
         sublink('#mensajes', 'Mensajes') +

@@ -1,4 +1,4 @@
-import { markedName, escapeHtml } from './accounts.js?v=5';
+import { markedName, escapeHtml } from './accounts.js?v=6';
 import {
   character,
   creatorSku,
@@ -958,7 +958,7 @@ export function chat(
  <section class="talk"><div class="chat-top"></div><div class="chat-lines" role="log" aria-label="Conversación"></div>
  <form class="composer" hidden><select name="game" aria-label="Compartir un juego"><option value="">+ Juego</option>${games.map((g) => `<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select>
  <input type="text" name="body" maxlength="400" autocomplete="off" placeholder="Escribe un mensaje…" aria-label="Mensaje"><button class="btn primary" aria-label="Enviar mensaje">${icon('send')}</button></form>
- <small class="chat-policy">Mensajes de amigos · Se conservan 30 días. Evita compartir datos personales.</small></section></div>`;
+ <small class="chat-policy">Se conservan 30 días y un filtro tapa las palabrotas. No compartas datos personales. <button type="button" class="link" data-act="privacy">Quién puede leerlos</button></small></section></div>`;
   const form = $('.composer');
   const empty = (title, text, action) =>
     `<div class="chat-empty">${icon('message')}<h2>${title}</h2><p>${text}</p>${action}</div>`;
@@ -1086,7 +1086,9 @@ export function chat(
       form.elements.body.focus();
     } catch (e) {
       toast(
-        e.status === 400
+        e.code === 'chat'
+          ? 'Tu chat está suspendido.'
+          : e.status === 400
           ? 'Escribe sin enlaces ni datos de contacto.'
           : e.status === 429
             ? 'Espera un minuto antes de seguir escribiendo.'

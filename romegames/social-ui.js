@@ -1,14 +1,14 @@
 import {launchPanel,setupLaunch} from './studio-link.js?v=3';
-import { markedName, nameError } from './accounts.js?v=5';
+import { markedName, nameError } from './accounts.js?v=6';
 import { colors, names, character } from './appearance.js?v=7';
 import { icon } from './icons.js?v=8';
 import { dressing, preview } from './dressing.js?v=10';
-import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=10';
+import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=11';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=3';
-import { mailbox, desktopChat } from './bandeja.js?v=7';
+import { mailbox, desktopChat } from './bandeja.js?v=8';
 import { readAccount } from './lecturas.js?v=1';
-import { request } from './api.js?v=8';
+import { request } from './api.js?v=10';
 import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=16';
 
 const pages = {
@@ -143,7 +143,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       dash.submissions
         .map((s) =>
           box(`<h3>${esc(s.title)} · ${esc(s.status)}</h3>${s.packageBytes?`<p>ROME Studio · ${(s.packageBytes/1048576).toFixed(1)} MB · ${s.publisher?`Comunidad ${esc(s.groupName||"no disponible")}`:"Cuenta personal"}</p>`:""}<p>${esc(s.description)}</p><small>${esc(s.license)}</small>
-    ${me.moderator && s.status === 'pendiente' ? btn('review', 'Aceptar', s.id, 'aceptada') + btn('review', 'Rechazar', s.id, 'rechazada') : ''}`),
+    ${s.note && s.note.action !== 'aceptada' ? `<p><b>Lo que dice quien lo revisó:</b> ${esc(s.note.reason)}</p>` : ''}`),
         )
         .join('')
     );
@@ -411,8 +411,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       return (
         data.list
           .map((r) =>
-            box(`<h3>${esc(r.status)} · ${when(r.stamp)}</h3><p>${esc(r.reason)}</p><p>${esc(r.evidence)}</p><small>${esc(r.category)} · ${esc(r.target)}</small>
-        ${me.moderator && r.status === 'pendiente' ? `<div class="cluster">${['revisado', 'descartado', 'retirado'].map((v, i) => btn('resolve', ['Marcar revisada', 'Descartar', 'Retirar contenido'][i], r.id, v)).join('')}</div>` : ''}`),
+            box(`<h3>${esc(r.status)} · ${when(r.stamp)}</h3><p>${esc(r.reason)}</p><p>${esc(r.evidence)}</p><small>${esc(r.category)} · ${esc(r.target)}</small>`),
           )
           .join('') || box('No hay denuncias.')
       );

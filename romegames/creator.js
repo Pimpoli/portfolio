@@ -1,6 +1,6 @@
-import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=7';
+import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=10';
 import { icon } from './icons.js?v=8';
-import { escapeHtml as esc } from './accounts.js?v=5';
+import { escapeHtml as esc } from './accounts.js?v=6';
 import { previewProduct } from './items.js?v=4';
 
 const format = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
@@ -19,6 +19,7 @@ const button = (act, text, cls = '') =>
   `<button type="button" data-manage="${act}" class="${cls}">${text}</button>`;
 const errorText = (e) =>
   e.publicMessage ||
+  (e.code === 'words' && 'El nombre tiene una palabra que no se permite aquí. Cámbiala y vuelve a guardar.') ||
   {
     400: 'Revisa el título, la descripción y el formato de cada archivo.',
     401: 'La sesión venció. Inicia sesión para continuar.',

@@ -2,12 +2,12 @@ import { readAccount } from './lecturas.js?v=1';
 import { flushAvatar, avatarState } from './avatar-save.js?v=1';
 import { accountMenu } from './account-menu.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=22';
+import {socialPages} from './social-ui.js?v=24';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
-import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
+import { access, markedName, escapeHtml as escape } from './accounts.js?v=6';
 
-import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=7';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=8';
+import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=10';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=10';
 import { paintItems, registerThumbnails } from './items.js?v=4';
 import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=5';
 import { rooms, takeRoom } from './salas.js?v=5';
@@ -592,8 +592,20 @@ function detailPanel(g, key) {
 // conservan siempre los datos del catálogo publicado.
 const originals = new Map();
 const canEdit = (g) => logged() && social.plays?.[g.id]?.canManage === true;
+// Los juegos publicados desde Studio no están en catalog.json: llegan con el estado
+function sumarPublicados() {
+  const list = Array.isArray(social.studioGames) ? social.studioGames : [];
+  if (social.offline || !originals.size) return false;
+  const firma = () => games.filter((g) => g.studio).map((g) => g.id + g.version).join();
+  const antes = firma();
+  const suyos = list.filter((g) => typeof g.id === 'string' && !originals.get(g.id)?.fijo);
+  games = games.filter((g) => !g.studio).concat(suyos.map((g) => ({ ...g, cover: g.cover || g.icon || './auth-wall.webp' })));
+  for (const g of games) if (g.studio) originals.set(g.id, { ...g });
+  if (current?.studio) current = find(current.id) || current;
+  return firma() !== antes;
+}
 function applyListings() {
-  let changed = false;
+  let changed = sumarPublicados();
   for (const g of games) {
     const base = originals.get(g.id);
     const state = social.plays?.[g.id];
@@ -654,7 +666,7 @@ async function manage(g, tab, id) {
     return;
   }
   try {
-    const { creator } = await import('./creator.js?v=4');
+    const { creator } = await import('./creator.js?v=5');
     if (id !== routeId || !canEdit(g)) return;
     const tokenAtOpen = token;
     creator(main, {
@@ -750,6 +762,14 @@ function counts() {
     prefs.trades && me?.offers ? `<a href="#intercambio">${icon('share')}Ofertas recibidas (${me.offers})</a>` : ''
   ].join('') || '<p>Estás al día</p>';
   $('#reports-link').hidden = !me?.handle;
+  let panel = $('#admin-link');
+  if (!panel && social.staffLevel > 0) {
+    // El botón no existe para los demás. Quien entre a mano tampoco pasa: lo decide el servidor
+    panel = Object.assign(document.createElement('a'), { id: 'admin-link', href: '#admin' });
+    panel.innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5.5 3.4 9.4 8 11 4.6-1.6 8-5.5 8-11V5Zm-3.5 10 2.5 2.5 4.5-5"/></svg>Admin';
+    $('nav[aria-label="Principal"]').append(panel);
+  }
+  if (panel && !(social.staffLevel > 0)) panel.remove();
   community.dock?.();
   document.querySelectorAll('[data-unread]').forEach((el) => count(el, unread));
   const balance = $('#header-stars');
@@ -892,6 +912,20 @@ async function loadState() {
     social = { ...social, offline: true, retryAt: error.status === 429 ? Date.now() + 60000 : 0 };
   }
   refresh();
+  void sancion();
+}
+let avisada = '';
+const suspendida = () => ['suspension', 'ban'].includes(social.sanction?.kind);
+async function sancion() {
+  const s = social.sanction;
+  const nueva = s ? token + s.id + s.appeal?.status : '';
+  if (nueva === avisada) return;
+  const antes = avisada;
+  avisada = nueva;
+  if (suspendida() || (antes && $('.sancion:not(dialog *)'))) return route();
+  if (!s) return;
+  const { avisar } = await import('./sancion.js?v=1');
+  if (social.sanction === s) avisar(s, { token, alCambiar: loadState });
 }
 function detachAccount() {
   revision++;
@@ -945,6 +979,16 @@ function graphics() {
     ${navigator.gpu ? '' : '<p>Este navegador no ofrece WebGPU en esta sesión.</p>'}`);
 }
 
+// Lo que cambia según la IA que esté puesta en el servidor: nunca decimos algo que no pase
+function vigilancia() {
+  const ia = {
+    propia: ' Un programa nuestro, en nuestro propio servidor, lee los mensajes y textos y avisa al equipo si ve algo peligroso. No castiga a nadie: decide siempre una persona.',
+    externa: ' Un programa de Anthropic lee los mensajes y textos, sin tu nombre de usuario, y avisa al equipo si ve algo peligroso. No castiga a nadie: decide siempre una persona.',
+  }[social.ia] || '';
+  return `<p><b>Quién puede leer tus mensajes.</b> Un filtro automático tapa las palabrotas en el chat, los muros, los perfiles y los juegos.${ia} Si alguien denuncia un mensaje${ia ? ' o el programa avisa' : ''}, una persona del equipo de ROME puede ver ese mensaje y hasta tres de antes y tres de después. Cada vez que lo hace queda apuntado. ${ia ? 'El aviso guarda una copia de ese texto y se borra 90 días después de cerrarse.' : ''}</p>
+    <p>Si incumples las normas, guardamos la sanción, su motivo y tu apelación para poder revisarla. Si alguien te pide fotos, datos o que guardes un secreto, no contestes, denúncialo y cuéntaselo a un adulto de confianza.</p>`;
+}
+
 function privacy() {
   dialog(
     'Tus datos',
@@ -952,6 +996,7 @@ function privacy() {
     <p>Guardamos el identificador y nombre de tu cuenta, tu perfil, relaciones, actividad en grupos y preferencias. Las cuentas de ROME guardan una huella de la contraseña y, si lo vinculas, un correo verificado. Cuando inicias sesión, las partidas compatibles se guardan en el navegador y en tu cuenta. Puedes desactivar la copia en la nube por juego. La sesión dura hasta 7 días o hasta cerrar la pestaña.</p>
     <p>Tu navegador guarda el tiempo total y el desglose de los últimos 90 días. El total de tu cuenta en ROME Games se conserva por separado. Puedes borrar o desactivar el registro local en Configuración, en Herramientas. Si te unes a una sala se muestra tu avatar, nombre y reacciones a quienes pueden verla.</p>
     <p>El inventario, las Stars y los conjuntos se guardan en tu cuenta. Para repartir Stars entre jugadores y creadores, el servidor contabiliza el tiempo de juego por cuenta y juego. El chat entre amigos y la visibilidad de tu actividad son opcionales. Conservamos los mensajes hasta 30 días. Si denuncias un mensaje, se guarda una copia en la denuncia. Puedes configurar quién puede verte conectado, unirse a ti o chatear contigo en Configuración → Privacidad.</p>
+    ${vigilancia()}
     <p>Al jugar un rato se envía una sola vez, sin cuenta ni IP: el juego, los FPS medios y los más bajos, la resolución de la pantalla y si es un móvil. Sirve para saber en qué aparatos va lento. No se envía nada si tu navegador pide no ser rastreado. El botón Informe del reproductor solo copia el texto: tú decides si lo mandas.</p>
     <p>El nombre público, la biografía, el avatar y los recuentos se muestran en tu perfil si lo creas. Los juegos compatibles reciben tu aspecto. Las publicaciones en grupos abiertos son públicas. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
     <button class="btn" data-act="history">Borrar historial y récords locales</button>`
@@ -1417,6 +1462,15 @@ async function route(typing = false) {
       : ['jugar', 'juego'].includes(page)
         ? find(slug)
         : undefined;
+  if (suspendida()) {
+    current = undefined;
+    document.body.classList.remove('playing');
+    document.body.dataset.page = 'sancion';
+    document.title = 'Tu cuenta · ROME Games';
+    const { pantalla } = await import('./sancion.js?v=1');
+    if (id === routeId && suspendida()) pantalla(main, social.sanction, { token, alCambiar: loadState });
+    return;
+  }
   const playing = page === 'jugar' && !!current;
   document.body.classList.toggle('playing', playing);
   // La barra de arriba del movil cambia segun la pagina
@@ -1487,6 +1541,12 @@ async function route(typing = false) {
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
+  if (page === 'admin') {
+    document.title = 'Admin · ROME Games';
+    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=1')]);
+    if (id === routeId) return adminPage({ main, get, login, slug, key, toast, valid: () => id === routeId });
+    return;
+  }
   if (page === 'gestionar') {
     document.title = 'Panel del creador · ROME Games';
     return manage(find(slug), key, id);
@@ -1502,6 +1562,9 @@ async function route(typing = false) {
   }
   if (page === 'juego' && current) return details(current, key);
   if (!current && (page === 'juego' || page === 'jugar')) {
+    await initialState;
+    if (id !== routeId) return;
+    if (find(slug)) return route();
     main.innerHTML='<section class="blank-state"><h1>Juego no encontrado</h1><p>Revisa el número del juego o elige otro del catálogo.</p><a class="btn" href="#descubrir">Ver juegos</a></section>';
     return;
   }
@@ -1589,7 +1652,7 @@ try {
   for (const g of games) {
     // Los paquetes de Studio incluyen el avatar. Los juegos con personaje propio pueden desactivarlo.
     if (g.web === 'isolated' && g.avatar === undefined) g.avatar = true;
-    originals.set(g.id, { ...g });
+    originals.set(g.id, { ...g, fijo: true });
   }
   applyListings();
   await route();

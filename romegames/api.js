@@ -39,7 +39,8 @@ async function fetchJson(path, body, headers, signal) {
     const error = Object.assign(new Error('API'), { status: response.status });
     if (response.status === 403 || response.status === 409) {
       const body = await response.json().catch(() => null);
-      if (['reserved', 'invite', 'taken'].includes(body?.error)) error.code = body.error;
+      if (['reserved', 'invite', 'taken', 'words', 'chat', 'sancion'].includes(body?.error)) error.code = body.error;
+      if (path === 'admin' || path === 'sancion') error.code = body?.error;
       if (path === 'social' && response.status === 409 &&
           ['friend_limit', 'peer_friend_limit'].includes(body?.error)) {
         error.code = body.error;

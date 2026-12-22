@@ -1,4 +1,4 @@
-import { request, application } from './api.js?v=7';
+import { request, application } from './api.js?v=10';
 import { icon } from './icons.js?v=8';
 import { baseLook, character } from './appearance.js?v=7';
 import { authWall } from './auth-wall.js?v=1';
@@ -34,6 +34,8 @@ export function markedName(name, record, community = false) {
 
 export function nameError(code) {
   if (code === 'reserved') return 'Ese nombre está reservado. Elige otro nombre.';
+  if (code === 'words') return 'Tiene una palabra que no se permite aquí. Cámbiala y vuelve a intentarlo.';
+  if (code === 'chat') return 'Tu chat está suspendido. Mira el motivo y hasta cuándo en tu cuenta.';
   if (code === 'taken') return 'Alguien ya usa ese nombre. Prueba con otro.';
 }
 

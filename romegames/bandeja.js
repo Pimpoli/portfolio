@@ -1,6 +1,6 @@
 import { icon } from './icons.js?v=8';
-import { markedName } from './accounts.js?v=5';
-import { chat, face } from './friends.js?v=10';
+import { markedName } from './accounts.js?v=6';
+import { chat, face } from './friends.js?v=11';
 
 const folders = { inbox: 'Buzón', sent: 'Enviados', news: 'Noticias', archive: 'Archivo' };
 const stamp = (t) =>
@@ -102,7 +102,7 @@ export async function mailbox(root, { api, me, slug, key, esc, toast, get, refre
         rows ||
         `<div class="mail-empty">${empty}${!news && !me.chat ? ' <a href="#mensajes/chats">Activar chat</a>' : ''}</div>`
       }</section>
-      ${!news && me.chat ? '<small class="mail-policy">Los mensajes entre amigos se conservan 30 días, incluidos los archivados.</small>' : ''}`;
+      ${!news && me.chat ? '<small class="mail-policy">Los mensajes entre amigos se conservan 30 días, incluidos los archivados. <button type="button" class="link" data-act="privacy">Quién puede leerlos</button></small>' : ''}`;
     root.removeAttribute('aria-busy');
     root.onchange = null;
     if (!choose) return;
