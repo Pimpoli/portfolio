@@ -1,4 +1,5 @@
 import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=3';
+import { sinTinte, pasaColores } from './zonas.js?v=1';
 import {
   baseLook,
   faceNames,
@@ -1970,9 +1971,9 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       if (autosave && owned(selected)) {
         const next = wear(saved, selected, equippedItem(saved, selected), toast);
         if (!next) return;
-        const tint = v.tints?.[selected.sku];
+        const dyed = pasaColores(next, v, selected.sku);
         temp = null;
-        return edit(tint ? dye(next, selected.sku, tint) : next, selected);
+        return edit(dyed, selected);
       }
       const remove = equipped(selected);
       const next = wear(v, selected, remove, toast) || v;
@@ -2062,8 +2063,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       const item = { slot: op, index: Number(val) };
       const portrait = ['hair', 'hairColor', 'face'].includes(op);
       const next = equip(v, item);
-      if (op === 'hairColor' && next.tints)
-        for (const key of Object.keys(next.tints)) if (key.startsWith('hair')) delete next.tints[key];
+      if (op === 'hairColor' && next.tints) next.tints = sinTinte(next.tints);
       if (op === 'skin') delete next.bodyColors;
       edit(next, portrait ? item : null);
       if (portrait && matchMedia('(max-width:670px)').matches) root.scrollIntoView({ block: 'start' });

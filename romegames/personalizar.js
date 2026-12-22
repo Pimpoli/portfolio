@@ -15,6 +15,7 @@ import {
   resolve,
   fabrics,
 } from './appearance.js?v=8';
+import { zonas, zoneKey, zoneColors, conGorro } from './zonas.js?v=1';
 import { sceneLabels, landscape } from './escenas.js?v=3';
 
 const sceneKeys = Object.keys(sceneLabels);
@@ -42,7 +43,8 @@ export function wear(v, i, remove = false, warn = () => {}) {
     return equip(v, { slot, index: slot === 'mark' ? 3 : 0 });
   }
   if (equippedItem(v, i)) return v;
-  if (wearLimits[slot] && v[slot] && i.index > 0 && !creatorSku(sku)) {
+  const lone = slot === 'hair' && (conGorro[i.index] || conGorro[v.hair]);
+  if (wearLimits[slot] && v[slot] && i.index > 0 && !creatorSku(sku) && !lone) {
     if (same.length + 1 >= wearLimits[slot]) {
       warn(
         slot === 'cap'
@@ -105,6 +107,19 @@ export function skinPanel(v, part) {
 }
 export function tintEditor(v, i) {
   if (!canTint(i) || !equippedItem(v, i)) return '';
+  if (zonas[i.sku]) {
+    const now = zoneColors(resolve(v), i.sku, hairColors[v.hairColor]);
+    return `<div class="wd-parts">${zonas[i.sku]
+      .map(([name], n) => {
+        const id = zoneKey(i.sku, n + 1),
+          on = !!v.tints?.[id];
+        return `<div class="wd-dye">
+ <label><input type="color" aria-label="Color de ${name.toLowerCase()}, ${i.name}" data-dye="${id}" value="${now[name]}"><span>${name}</span></label>
+ <input type="text" aria-label="Código hexadecimal de ${name.toLowerCase()}, ${i.name}" maxlength="7" pattern="#?[0-9a-fA-F]{6}" value="${now[name].toUpperCase()}" data-hex="${id}" spellcheck="false" autocomplete="off">
+ <button type="button" data-fit="natural-${id}" aria-label="Restablecer ${name.toLowerCase()}" title="Restablecer" ${on ? '' : 'disabled'}>↺</button></div>`;
+      })
+      .join('')}</div>`;
+  }
   const f = fabrics(resolve(v));
   const tint = v.tints?.[i.sku];
   const initial =
@@ -114,7 +129,7 @@ export function tintEditor(v, i) {
 export function dyesPanel(v, list, draw) {
   const worn = list.filter(canTint);
   return `<section class="wd-tints"><h2>Color de las prendas</h2>
- <p>${worn.length ? 'Personaliza el tono de cada pieza. Los estampados y los detalles conservan sus colores.' : 'Equipa ropa, pelo o un accesorio de ROME para cambiar su color.'}</p>
+ <p>${worn.length ? 'Personaliza el tono de cada pieza. Algunas tienen varias partes, cada una con su color.' : 'Equipa ropa, pelo o un accesorio de ROME para cambiar su color.'}</p>
  ${worn.map((i) => `<div class="wd-fabric"><span class="wd-art" aria-hidden="true">${draw(i, v)}</span><div><strong>${i.name}</strong>${tintEditor(v, i)}</div></div>`).join('')}
  </section>`;
 }

@@ -1,3 +1,4 @@
+import { zonas, conGorro, zoneKey, zoneColors } from './zonas.js?v=1';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -28,7 +29,7 @@ export const names = [
   'Carmesí',
 ];
 export const skins = ['#ffe3c5', '#efb783', '#c88358', '#8d523b', '#5b352b', '#77cfc9'];
-export const hairStyles = ['Sin pelo', 'Flequillo', 'Rizos', 'Melena', 'Coletas', 'Puntas', 'Trenzas', 'Moños', 'Ondas', 'Cresta', 'Bob asimétrico', 'Melena de león', 'Cola alta'];
+export const hairStyles = ['Sin pelo', 'Flequillo', 'Rizos', 'Melena', 'Coletas', 'Puntas', 'Trenzas', 'Moños', 'Ondas', 'Cresta', 'Bob asimétrico', 'Melena de león', 'Cola alta', 'Gorro de punto'];
 export const faceNames = ['Sonrisa','Guiño','Alegre','Sombra','Estrellitas','Carcajada','Asombro','Sonrojo','Decisión','Somnolencia','Corazones','Reno de Navidad','Pecas','Michi','Hipnosis','Rock','Nube triste','Pixel feliz'];
 export const hairNames = ['Azabache', 'Chocolate', 'Avellana', 'Cobre', 'Miel', 'Platino', 'Nieve', 'Rosa', 'Violeta', 'Índigo', 'Menta', 'Cereza'];
 export const hairColors = ['#252039', '#60382c', '#985735', '#cb522c', '#efac49', '#ffdf9e', '#e9edff', '#fa80ad', '#965beb', '#4165dc', '#48d7be', '#ac2045'];
@@ -83,6 +84,7 @@ const wardrobePlus = [
   ['shoulder', 1, 'Gatito de bolsillo'],
   ['shoulder', 2, 'Dron abeja'],
   ['shoulder', 3, 'Dragón de jade'],
+  ['shoulder', 4, 'Ajolote de peluche'],
   ['front', 1, 'Cámara instantánea'],
   ['front', 2, 'Bolso de fresa'],
   ['waist', 1, 'Riñonera cítrica'],
@@ -138,7 +140,7 @@ const limits = {
   jacket: 12,
   pants: 4,
   neck: 3,
-  shoulder: 3,
+  shoulder: 4,
   front: 2,
   waist: 2,
   width: 120,
@@ -182,6 +184,10 @@ function addDetails(look,data) {
   for (const sku of [...tintSlots.filter(k=>look[k]).map(k=>k+look[k]),...(look.extraWear||[])]) {
     const color=data?.tints?.[sku];
     if (colorValue(color)) (look.tints ??= {})[sku]=color;
+    for (let n=2;n<=(zonas[sku]?.length||0);n++) {
+      const key=zoneKey(sku,n),extra=data?.tints?.[key];
+      if (colorValue(extra)) (look.tints ??= {})[key]=extra;
+    }
   }
   return look;
 }
@@ -239,6 +245,13 @@ export function equip(look, item) {
   }
   if (slot === 'hair' && out.hat === 2) out.hat = 0;
   if (slot === 'hat' && index === 2) out.hair = 0;
+  // El pelo con gorro no admite otro encima: se cambia por el mismo peinado sin gorro
+  if (slot === 'hair' && conGorro[index]) {
+    out.cap = out.hat = 0;
+    delete custom.cap;
+    if (out.extraWear) out.extraWear = out.extraWear.filter((s) => !/^(cap|hair)/.test(s));
+  }
+  if ((slot === 'cap' || slot === 'hat') && conGorro[out.hair] && (index || creatorSku(sku))) out.hair = conGorro[out.hair];
   if (slot === 'cap') out.hat = 0;
   if (slot === 'hat') {
     out.cap = 0;
@@ -259,9 +272,11 @@ export function equip(look, item) {
 }
 // La ropa prediseñada cubre el color base sin sustituir los tonos guardados del usuario.
 export function fabrics(v) {
+  const zone = zonas['jacket'+v.jacket] && zoneColors(v,'jacket'+v.jacket);
   return {
+    sleeves: zone?.Mangas,
     shirt: v.tints?.['jacket'+v.jacket] || { 5: '#17274b', 6: '#d53043', 7: '#aa8af3', 8: '#faeace', 9:'#2353ad', 10:'#1fb4bf',11:'#393353',12:'#cd4771' }[v.jacket] || v.suit,
-    trim: { 5: '#42e4da', 6: '#fff8f3', 7: '#8365d4', 8: '#faeace',9:'#ff9755',10:'#fff3de',11:'#ffc962',12:'#ffc3d0' }[v.jacket] || v.accent,
+    trim: zone?.Ribetes || { 5: '#42e4da', 6: '#fff8f3', 7: '#8365d4', 8: '#faeace',9:'#ff9755',10:'#fff3de',11:'#ffc962',12:'#ffc3d0' }[v.jacket] || v.accent,
     trousers: v.tints?.['pants'+v.pants] || { 1: '#325883', 2: '#596156', 3:'#243a66', 4:'#5366a0' }[v.pants] || v.legs,
     short: [5, 6, 8, 10].includes(v.jacket),
     print: [5,6,10].includes(v.jacket),
@@ -441,12 +456,12 @@ export function character(avatar, crop = false, part = '') {
     crop = true;
     Object.assign(v, { cap: 0, hat: 0, glasses: 0, back: 0, custom: undefined });
   }
-  const { shirt, trim, trousers: l, short, hoodie } = fabrics(v);
+  const { shirt, trim, trousers: l, short, hoodie, sleeves } = fabrics(v);
   const { accent: a, pants, width, height, hat, face, mark, cap, back, jacket, glasses: g, rig, style } = v;
   const body = v.bodyColors || {}, k = body.head || v.skin, s = (!jacket && body.torso) || shirt;
   const arm = i => body[i > 0 ? "leftArm" : "rightArm"];
   const legColor = i => (!pants && body[i > 0 ? "leftLeg" : "rightLeg"]) || l;
-  const handColor = i => arm(i) || v.skin, sleeveColor = i => (!jacket && arm(i)) || s;
+  const handColor = i => arm(i) || v.skin, sleeveColor = i => (!jacket && arm(i)) || sleeves || s;
   const block = rig === 6,
     classic = style === 0;
   const id = 'shine' + ++n;

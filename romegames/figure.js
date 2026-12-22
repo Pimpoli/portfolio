@@ -5,6 +5,8 @@ import { limbPose, studioScale } from './motion.js?v=3';
 import { fabrics, faceArt, hairColors } from './appearance.js?v=8';
 import { studio } from './studio.js?v=1';
 import { attachCreator, disposeItems } from './items.js?v=6';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=1';
+import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
   const renderer =
@@ -54,7 +56,9 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     knees = [],
     feet = [],
     dust,
-    hover;
+    hover,
+    rider,
+    ready = Promise.resolve();
   const motion = [],
     exports = [];
   const art = atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patch, stripe }, (fn) =>
@@ -78,6 +82,15 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     parent.add(obj);
     obj.position.set(x, y, z);
     return obj;
+  }
+  // Una zona de una pieza: su color por la sombra que trae cada vértice
+  function shaded(parent, key, color) {
+    const mk = color + ':zone' + flat;
+    if (!mats.has(mk))
+      mats.set(mk, flat ? new T.MeshBasicMaterial({ color, vertexColors: true }) : new T.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.66 }));
+    const obj = new T.Mesh(meshes.get(key), mats.get(mk));
+    obj.userData.layer = layer;
+    parent.add(obj);
   }
   function box(parent, col, x, y, z, w, h, d, r = 0.065, metal = false) {
     return mesh(
@@ -668,8 +681,21 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     plane.scale.z = flat ? 0.04 / w : 1;
     sh.scale.z = 0.54 * w;
   }
-  function update(v) {
+  function update(v, forced = !canvas) {
     const build = ++revision;
+    // Se deja lo que ya se ve hasta tener las piezas, para que no aparezca calvo un momento
+    if (!forced && wornPieces(v).some((sku) => !piece(sku))) {
+      ready = fetchPieces(v)
+        .catch(() => {
+          if (build === revision) notify('Una pieza no se pudo cargar. Comprueba tu conexión.');
+        })
+        .then(() => {
+          if (build !== revision) return;
+          update(v, true);
+          invalidate();
+        });
+      return;
+    }
     disposeItems(player);
     player.clear();
     anchors.clear();
@@ -699,8 +725,11 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     knees = [];
     feet = [];
     dust = null;
-    hover = null;
+    hover = rider = null;
+    const worn = wornPieces(v);
+    const made = (slot) => worn.includes(slot + v[slot]);
     const cloth = fabrics(v);
+    if (made('jacket')) cloth.hoodie = false;
     const { trim, short, hoodie } = cloth;
     const body = v.bodyColors || {};
     const s = (!v.jacket && !v.custom?.jacket && body.torso) || cloth.shirt;
@@ -738,7 +767,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       collar.scale.y = 0.83;
     }
     layer = 'details';
-    if (jacket === 5) orbit(outfit, trim);
+    if (made('jacket'));
+    else if (jacket === 5) orbit(outfit, trim);
     else if (jacket === 6) finishLine(outfit, trim);
     else if (jacket === 7) hood(outfit, s, trim);
     else if (jacket === 8) vest(outfit, v.tints?.jacket8);
@@ -805,7 +835,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       const ay = classic ? (block ? 1.5 : 1.8465) : 0.969;
       layer = 'sleeves';
       const skin = body[side > 0 ? 'leftArm' : 'rightArm'] || v.skin;
-      const armColor = (!jacket && body[side > 0 ? 'leftArm' : 'rightArm']) || s;
+      const armColor = (!jacket && body[side > 0 ? 'leftArm' : 'rightArm']) || cloth.sleeves || s;
       const legColor = (!v.pants && body[side > 0 ? 'leftLeg' : 'rightLeg']) || l;
       const shoulder = group(spine, ax, ay);
       const hip = group(player, side * (classic ? 0.5 * scale : 0.317), classic ? base : 1.39);
@@ -998,6 +1028,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     }
     layer = 'hair';
     for (const [j, index] of hair.entries()) {
+      if (zonas['hair' + index]) continue;
       const locks = group(head),
         b = builder();
       const look = {
@@ -1222,12 +1253,53 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       ['waist', pelvis, art.belt],
     ];
     for (const [slot, parent, draw] of additions) {
-      if (!v[slot]) continue;
+      if (!v[slot] || made(slot)) continue;
       layer = slot;
       const mount = group(parent);
       if (slot === 'waist' && classic) mount.scale.copy(outfit.scale);
       draw(mount, v[slot], dye(slot), v);
       exports.push([mount, outfit, 'back']);
+      if (slot === 'shoulder') {
+        const [x, y, z] = perch[(classic ? 0 : 1) + ':' + skeleton];
+        rider = { node: mount, x, y: mount.position.y, z, top: y };
+      }
+    }
+    // Piezas de Blender. Cada trozo cuelga de su hueso y cada zona lleva su color
+    const closed = caps.some((k) => [1, 5, 6, 7, 9, 10, 12, 13].includes(k)) || hat === 1 || !!v.custom?.cap;
+    const size = (classic ? 0 : 1) + ':' + skeleton;
+    const limbs = { UpperArm: arms, LowerArm: block ? arms : lower, Hand: block ? arms : hands, UpperLeg: legs, LowerLeg: block ? legs : knees, Foot: block ? legs : feet };
+    for (const sku of worn) {
+      const parts = piece(sku);
+      if (!parts) continue;
+      const slot = sku.replace(/\d+$/, ''),
+        paint = zoneColors(v, sku, hairColors[v.hairColor]);
+      layer = slot === 'jacket' ? 'details' : slot;
+      for (const [j, part] of parts.entries()) {
+        const bone = part.hueso.replace(/^(Left|Right)/, '');
+        const hosts =
+          bone === 'Head' ? [[head, 1]]
+          : bone === 'UpperTorso' ? [[spine, 1]]
+          : bone === 'LowerTorso' ? [[pelvis, 1]]
+          : bone === 'Hombro' ? [[spine, 1]]
+          : part.hueso.startsWith('Left') && !parts.some((p) => p.hueso === 'Right' + bone) ? [[limbs[bone][1], 1], [limbs[bone][0], -1]]
+          : [[limbs[bone][part.hueso.startsWith('Left') ? 1 : 0], 1]];
+        const tucked = bone === 'Head' && closed;
+        for (const [host, side] of hosts) {
+          const node = group(host);
+          const key = ['pz', sku, j, size, side, tucked].join(':');
+          if (!meshes.has(key + ':0'))
+            shape(part, side, classic ? 0 : 1, skeleton, tucked).forEach((g, z) => meshes.set(key + ':' + z, g));
+          part.zonas.forEach(([name, color], z) => shaded(node, key + ':' + z, paint[name] || color));
+          if (bone === 'Hombro') {
+            const [x, y, z, scale] = perch[size];
+            node.position.set(x, y, z);
+            node.scale.setScalar(scale);
+            rider = { node, x, y, z, top: y };
+          }
+          if (bone === 'Head') exports.push([node, head, 'head']);
+          else if (['UpperTorso', 'LowerTorso', 'Hombro'].includes(bone)) exports.push([node, outfit, 'back']);
+        }
+      }
     }
     // Los puntos de ajuste están en coordenadas locales de cabeza y torso,
     // compartidas con el jugador Godot de ROME.
@@ -1268,6 +1340,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
   }
   let lastSize = '';
   function render(pose, yaw, zoom) {
+    if (!head) return;
     const w = canvas?.clientWidth ?? 480,
       h = canvas?.clientHeight ?? 480;
     if (!w || !h) return;
@@ -1321,9 +1394,15 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         feet[idx].rotation.x = limb.ankle;
       }
     }
+    if (rider) {
+      const top = armTop((classic ? 0 : 1) + ':' + skeleton, arms[1], skeleton === 15 && lower[1], rider.x, rider.z);
+      rider.node.position.y = rider.y + Math.max(0, top - rider.top + 0.01);
+      rider.node.rotation.z = -0.6 * pose.lean;
+    }
     renderer?.render(scene, camera);
   }
   return {
+    ready: () => ready,
     ...(!canvas && { player, exports }),
     get arms() {
       return arms;
