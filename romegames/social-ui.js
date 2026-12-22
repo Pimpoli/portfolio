@@ -3,16 +3,16 @@ import { markedName, nameError } from './accounts.js?v=21';
 import { colors, names, character } from './appearance.js?v=20';
 import { icon } from './icons.js?v=9';
 import { imagen, fondo } from './imagen.js?v=2';
-import { dressing, preview } from './dressing.js?v=26';
-import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=26';
+import { dressing, preview } from './dressing.js?v=27';
+import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=27';
 import { landscape, sceneLabels } from './escenas.js?v=3';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=19';
-import { mailbox } from './bandeja.js?v=23';
-import { central } from './chat-comun.js?v=6';
-import { muelle } from './chat-muelle.js?v=6';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=20';
+import { mailbox } from './bandeja.js?v=24';
+import { central } from './chat-comun.js?v=7';
+import { muelle } from './chat-muelle.js?v=7';
 import { readAccount } from './lecturas.js?v=5';
 import { request } from './api.js?v=13';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=34';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=35';
 
 const pages = {
   amigos: 'Mis amistades',
