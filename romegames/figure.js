@@ -6,6 +6,7 @@ import { fabrics, faceArt, hairColors } from './appearance.js?v=8';
 import { studio } from './studio.js?v=1';
 import { attachCreator, disposeItems } from './items.js?v=6';
 import { zonas, zoneColors, wornPieces } from './zonas.js?v=1';
+import { flatten, outline } from './plano.js?v=1';
 import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -30,9 +31,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     parent.add(obj);
     return obj;
   };
-  // El último nodo proyecta al plano de la cámara después de la animación.
-  const plane = group(scene),
-    player = group(plane),
+  const player = group(scene),
     headColor = '#201c37',
     snow = '#f6f6ff';
   const anchors = new Map();
@@ -72,7 +71,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       mats.set(
         mk,
         flat
-          ? new T.MeshBasicMaterial({ color })
+          ? flatten(new T.MeshBasicMaterial({ color }))
           : new T.MeshStandardMaterial({ color, roughness: metal ? 0.29 : 0.64, metalness: metal ? 0.25 : 0 }),
       );
     if (!meshes.has(key)) meshes.set(key, geometry());
@@ -86,7 +85,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
   function shaded(parent, key, color) {
     const mk = color + ':zone' + flat;
     if (!mats.has(mk))
-      mats.set(mk, flat ? new T.MeshBasicMaterial({ color, vertexColors: true }) : new T.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.66 }));
+      mats.set(mk, flat ? flatten(new T.MeshBasicMaterial({ color, vertexColors: true })) : new T.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.66 }));
     const obj = new T.Mesh(meshes.get(key), mats.get(mk));
     obj.userData.layer = layer;
     parent.add(obj);
@@ -670,7 +669,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     // Escala a partir de la planta del pie. La cámara conserva el tamaño de referencia.
     const w = width / 100;
     player.scale.set(w, height / 100, w);
-    plane.scale.z = flat ? 0.04 / w : 1;
     sh.scale.z = 0.54 * w;
   }
   function update(v, forced = !canvas) {
@@ -704,11 +702,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     if (v.back === 7) edge = Math.max(edge, 2.88);
     if (v.hair >= 9 || v.extraWear?.length || v.cap >= 11) top = Math.max(top, 5.91);
     bottom = -0.453;
-    // Conservamos solo un margen Z para ordenar la superficie visible (ojos, lentes y ropa).
     resize(v.width, v.height);
     platform.visible = !flat;
-    camera.near = flat ? 9 : 0.1;
-    camera.far = flat ? 11 : 50;
     arms = [];
     lower = [];
     hands = [];
@@ -890,7 +885,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         const props = { color };
         const obj = new T.Mesh(
           geom,
-          flat ? new T.MeshBasicMaterial(props) : new T.MeshStandardMaterial({ ...props, roughness: 0.69 }),
+          flat ? flatten(new T.MeshBasicMaterial(props)) : new T.MeshStandardMaterial({ ...props, roughness: 0.69 }),
         );
         obj.userData.romeItem = true;
         obj.userData.layer = layer;
@@ -1192,13 +1187,15 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         }
     }
     if (game || !canvas) return;
+    if (flat) outline(player);
     for (const [slot, sku] of Object.entries(v.custom || {})) {
       const mount = anchor(slot);
       if (!mount) continue;
-      attachCreator(mount, sku, v.dim)
+      attachCreator(mount, sku, flat && flatten)
         .then(() => {
           if (build === revision) {
             fitItem(mount);
+            if (flat) outline(mount);
             invalidate();
           } else disposeItems(mount);
         })

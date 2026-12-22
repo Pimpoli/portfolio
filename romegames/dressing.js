@@ -87,7 +87,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     lost = false,
     opening = false,
     paused = matchMedia('(prefers-reduced-motion: reduce)').matches,
-    yaw = v.dim === 2 ? 0 : -0.34,
+    yaw = -0.34,
     zoom = 1,
     drag = null,
     spinning = false,
@@ -168,9 +168,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       ? 'Vista básica · WebGL no disponible'
       : !rig
         ? 'Preparando el avatar…'
-        : v.dim === 3
-          ? 'Arrastra para girar'
-          : 'Vista plana';
+        : 'Arrastra para girar';
     canvas.hidden = !rig || lost;
     flat.hidden = !canvas.hidden;
     flat.style.transformOrigin = zoom > 1 ? '50% 26%' : 'center';
@@ -219,10 +217,6 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       elapsed = paused ? 1.25 : 0;
     }
     if (lost) data.dim = 2;
-    if (data.dim !== v.dim) {
-      spinning = false;
-      yaw = data.dim === 2 ? 0 : -0.34;
-    }
     const changed =
       JSON.stringify([v.bodyColors, v.tints, v.extraWear]) !==
         JSON.stringify([data.bodyColors, data.tints, data.extraWear]) ||
@@ -275,7 +269,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (k === 'plus' || k === 'minus')
       zoom = Math.min(1.85, Math.max(0.75, zoom + (k === 'plus' ? 0.15 : -0.15)));
     if (k === 'home') {
-      yaw = v.dim === 2 ? 0 : -0.34;
+      yaw = -0.34;
       zoom = 1;
       spinning = false;
     }
@@ -301,8 +295,8 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     dispose,
     reveal(item) {
       const portrait = ['hair', 'hairColor', 'face', 'glasses', 'cap'].includes(item.slot);
-      const angle = v.dim === 2 ? 0 : portrait ? (item.slot === 'face' ? 0 : -0.18) : -0.34;
-      yaw = item.slot === 'back' ? Math.PI + (v.dim === 2 ? 0 : 0.48) : angle;
+      const angle = portrait ? (item.slot === 'face' ? 0 : -0.18) : -0.34;
+      yaw = item.slot === 'back' ? Math.PI + 0.48 : angle;
       spinning = false;
       const headroom = v.cap >= 7 || v.hair === 5;
       const closeUp = headroom

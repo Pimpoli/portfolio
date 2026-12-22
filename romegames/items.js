@@ -78,7 +78,7 @@ export async function garments(avatar) {
   );
   return result;
 }
-export async function attachCreator(mount, sku, dim) {
+export async function attachCreator(mount, sku, flatten) {
   const [T, parts] = await Promise.all([engine(), data(sku)]);
   if (done.has(mount)) return;
   for (const part of parts) {
@@ -93,8 +93,8 @@ export async function attachCreator(mount, sku, dim) {
     const params = { vertexColors: true, side: T.DoubleSide };
     const mesh = new T.Mesh(
       g,
-      dim === 2
-        ? new T.MeshBasicMaterial(params)
+      flatten
+        ? flatten(new T.MeshBasicMaterial(params))
         : new T.MeshStandardMaterial({ ...params, metalness: 0.08, roughness: 0.52 }),
     );
     mesh.userData.romeItem = true;
@@ -143,7 +143,7 @@ export async function previewProduct(canvas, sku, view) {
     }
     if (current?.sku !== sku) {
       const model = new T.Group();
-      await attachCreator(model, sku, 3);
+      await attachCreator(model, sku);
       if (!canvas.isConnected) {
         disposeItems(model);
         return;
