@@ -1,5 +1,5 @@
 import { escapeHtml as esc, markedName } from './accounts.js?v=16';
-import { baseLook, character, equip, items } from './appearance.js?v=14';
+import { baseLook, character, equip, items } from './appearance.js?v=15';
 import { face } from './friends.js?v=21';
 import { icon } from './icons.js?v=9';
 import { ajustarReloj, cuenta, fechaCorta, nombre, ventana } from './chat-comun.js?v=1';
