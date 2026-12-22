@@ -62,99 +62,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
       color,
     );
   function headwear(node, index, main, v) {
-    if (index === 11) {
-      const color = main || '#f79850',
-        sea = '#56edd1';
-      const base = group(node, 0, 1.097);
-      cyl(base, color, 0, 0.022, 0, 0.758, 0.156, 0.73);
-      for (const y of [-0.04, 0.109]) ring(base, gold, 0, y, 0, 0.75, 0.024).rotation.x = Math.PI / 2;
-      for (let k = 0; k < 10; k++) {
-        const point = group(base);
-        point.rotation.y = (k * tau) / 10;
-        const h = k % 2 ? 0.225 : 0.345;
-        cut(
-          point,
-          color,
-          [
-            [-0.223, 0.091],
-            [-0.104, 0.158],
-            [0, h + 0.121],
-            [0.104, 0.158],
-            [0.223, 0.091],
-          ],
-          0,
-          0,
-          0.712,
-          0.041,
-        );
-        orb(point, ivory, 0, h + 0.123, 0.73, 0.047);
-        gem(point, k % 2 ? ivory : sea, 0, 0.113, 0.79, 0.061, 0.126);
-      }
-      const shell = group(base, 0, 0.17, 0.807);
-      for (let j = -3; j <= 3; j++) {
-        const a = j * 0.256;
-        orb(
-          shell,
-          j % 2 ? '#ff9d8a' : '#ffcec1',
-          Math.sin(a) * 0.135,
-          Math.cos(a) * 0.135,
-          0,
-          0.057,
-          0.153,
-          0.047,
-        ).rotation.z = -a;
-      }
-      bead(shell, sea, 0, 0.025, 0.044, 0.098);
-      bead(shell, ivory, -0.027, 0.052, 0.13, 0.019);
-    } else if (index === 12) {
-      const c = main || '#cd315a',
-        trim = tint(c, -0.38);
-      const hat = group(node, 0.009, 1.147, 0);
-      hat.rotation.z = -0.14;
-      cyl(hat, trim, 0, -0.048, 0, 0.739, 0.133, 0.722).scale.z = 0.921;
-      orb(hat, c, -0.067, 0.108, -0.018, 0.865, 0.247, 0.757);
-      orb(hat, tint(c, 0.18), -0.103, 0.343, -0.037, 0.088, 0.063, 0.086);
-      const badge = group(hat, 0.42, 0.087, 0.638);
-      badge.rotation.y = 0.44;
-      disc(badge, gold, 0, 0, 0, 0.129, 0.045);
-      disc(badge, dark, 0, 0, 0.031, 0.102);
-      cut(badge, ivory, star(0.082), 0, 0, 0.057, 0.01);
-      for (const i of signs) bead(hat, gold, -0.32 + i * 0.06, -0.058, 0.599, 0.024);
-    } else if (index === 13) {
-      const c = main || '#49306f',
-        trim = tint(c, -0.48);
-      const hat = group(node, 0, 1.126, 0);
-      hat.rotation.z = 0.072;
-      cyl(hat, c, 0, 0, 0, 1.017, 0.091, 1.065).scale.z = 0.91;
-      const seam = ring(hat, tint(c, 0.23), 0, -0.003, 0, 1.04, 0.034);
-      seam.rotation.x = Math.PI / 2;
-      seam.scale.y = 0.91;
-      cyl(hat, c, 0, 0.247, 0, 0.459, 0.472, 0.752);
-      const tip = group(hat, -0.037, 0.558, -0.014);
-      tip.rotation.z = 0.28;
-      cyl(tip, c, 0, 0.088, 0, 0.203, 0.469, 0.475);
-      const end = group(tip, -0.126, 0.375, -0.018);
-      end.rotation.z = 1.02;
-      cyl(end, c, 0, 0.061, 0, 0.012, 0.484, 0.218);
-      cyl(hat, trim, 0, 0.148, 0, 0.618, 0.174, 0.738);
-      cyl(hat, gold, 0, 0.075, 0, 0.719, 0.028, 0.745);
-      cut(hat, gold, moon(0.148), 0.036, 0.198, 0.706, 0.033).rotation.z = 0.5;
-      for (const i of signs) cut(hat, ivory, star(0.058, 4), i * 0.297, 0.139, 0.643, 0.013);
-      line(
-        hat,
-        gold,
-        0,
-        0,
-        0.028,
-        [
-          [-0.47, 1.005],
-          [-0.55, 0.883],
-          [-0.57, 0.77],
-        ],
-        0.012,
-      );
-      cut(hat, gold, star(0.096), -0.57, 0.767, 0.065, 0.022);
-    } else if (index === 14) {
+    if (index === 14) {
       const c = main || '#eb4f92',
         second = tint(c, 0.51);
       const width = 0.694;
@@ -321,194 +229,53 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
     box(node, c, 0, 0.017, 0.682, 0.251, 0.084, 0.082, 0.035);
   }
 
-  function backpiece(node, index, main) {
-    // Las decoraciones se miran desde atrás. La base es la misma para R6 y R15.
+  function backpiece(node, main) {
+    // Se mira desde atrás. La base es la misma para R6 y R15.
     node.rotation.y = Math.PI;
     node.position.set(0, 0.633, -0.459);
-    if (index === 7) {
-      const color = main || '#ff782f',
-        lower = tint(color, 0.35);
-      orb(node, dark, 0, 0, 0, 0.137, 0.423, 0.113);
-      for (const i of signs) {
-        const wing = group(node, i * 0.062, 0.042);
-        wing.scale.x = i;
-        const outline = [
-          [0, 0.04],
-          [0.257, 0.525],
-          [0.597, 0.831],
-          [1.15, 1.072],
-          [1.394, 1.031],
-          [1.476, 0.852],
-          [1.421, 0.53],
-          [1.24, 0.168],
-          [1.026, 0.032],
-          [0.947, -0.297],
-          [0.761, -0.53],
-          [0.483, -0.65],
-          [0.201, -0.557],
-          [0.062, -0.314],
-        ];
-        cut(wing, dark, outline, 0, 0, -0.049, 0.104);
-        const veins = [
-          [
-            [0.111, 0.143],
-            [0.31, 0.512],
-            [0.63, 0.765],
-            [0.493, 0.438],
-          ],
-          [
-            [0.182, 0.127],
-            [0.562, 0.432],
-            [0.761, 0.782],
-            [1.091, 0.883],
-            [0.91, 0.467],
-          ],
-          [
-            [0.185, 0.071],
-            [0.971, 0.417],
-            [1.184, 0.789],
-            [1.285, 0.677],
-            [1.164, 0.367],
-            [0.938, 0.209],
-          ],
-          [
-            [0.212, 0.02],
-            [0.976, 0.157],
-            [1.153, 0.295],
-            [1.095, 0.162],
-            [0.886, 0.055],
-          ],
-          [
-            [0.139, -0.038],
-            [0.895, -0.029],
-            [0.852, -0.241],
-            [0.495, -0.243],
-          ],
-          [
-            [0.1, -0.093],
-            [0.437, -0.251],
-            [0.742, -0.312],
-            [0.579, -0.486],
-            [0.361, -0.41],
-          ],
-          [
-            [0.086, -0.164],
-            [0.284, -0.409],
-            [0.48, -0.525],
-            [0.294, -0.514],
-            [0.136, -0.366],
-          ],
-        ];
-        for (const [k, line] of veins.entries()) cut(wing, k < 4 ? color : lower, line, 0, 0, -0.066, 0.137);
-        for (const [x, y] of [
-          [0.976, 0.978],
-          [1.148, 0.967],
-          [1.299, 0.893],
-          [1.363, 0.724],
-          [1.326, 0.55],
-          [1.245, 0.362],
-          [0.916, -0.113],
-          [0.786, -0.356],
-          [0.643, -0.486],
-          [0.495, -0.575],
-          [0.346, -0.526],
-        ]) {
-          bead(wing, ivory, x, y, 0, 0.044, 0.047, 0.069);
-        }
-        animate((p) => (wing.rotation.y = -0.196 + p.head * 1.37 + p.lift * 1.24));
-        wing.rotation.y = -0.196;
+    const c = main || '#2869c5';
+    node.rotation.z = -0.52;
+    node.position.z = -0.526;
+    const deck = group(node);
+    box(deck, dark, 0, 0, 0, 0.665, 2.04, 0.121, 0.052);
+    for (const i of signs) {
+      const end = group(deck, 0, 0.986 * i, 0.031);
+      end.rotation.x = 0.18 * i;
+      disc(end, dark, 0, 0, 0, 0.333, 0.117);
+      disc(end, c, 0, 0, 0.052, 0.314, 0.049);
+      const truck = group(deck, 0, 0.763 * i, 0.164);
+      box(truck, metal, 0, 0, -0.025, 0.273, 0.252, 0.129, 0.042, true);
+      cyl(truck, dark, 0, 0.013, 0.083, 0.046, 0.812).rotation.z = Math.PI / 2;
+      for (const j of signs) {
+        cyl(truck, '#ffb23e', j * 0.345, 0.012, 0.083, 0.131, 0.148).rotation.z = Math.PI / 2;
+        cyl(truck, ivory, j * 0.417, 0.012, 0.083, 0.063, 0.033).rotation.z = Math.PI / 2;
+        bead(truck, dark, j * 0.439, 0.012, 0.083, 0.031);
       }
-      for (const y of [-0.224, 0, 0.224]) gem(node, gold, 0, y, 0.123, 0.059, 0.118);
-    } else if (index === 8) {
-      const c = main || '#2869c5';
-      node.rotation.z = -0.52;
-      node.position.z = -0.526;
-      const deck = group(node);
-      box(deck, dark, 0, 0, 0, 0.665, 2.04, 0.121, 0.052);
-      for (const i of signs) {
-        const end = group(deck, 0, 0.986 * i, 0.031);
-        end.rotation.x = 0.18 * i;
-        disc(end, dark, 0, 0, 0, 0.333, 0.117);
-        disc(end, c, 0, 0, 0.052, 0.314, 0.049);
-        const truck = group(deck, 0, 0.763 * i, 0.164);
-        box(truck, metal, 0, 0, -0.025, 0.273, 0.252, 0.129, 0.042, true);
-        cyl(truck, dark, 0, 0.013, 0.083, 0.046, 0.812).rotation.z = Math.PI / 2;
-        for (const j of signs) {
-          cyl(truck, '#ffb23e', j * 0.345, 0.012, 0.083, 0.131, 0.148).rotation.z = Math.PI / 2;
-          cyl(truck, ivory, j * 0.417, 0.012, 0.083, 0.063, 0.033).rotation.z = Math.PI / 2;
-          bead(truck, dark, j * 0.439, 0.012, 0.083, 0.031);
-        }
-      }
-      box(deck, c, 0, 0, 0.066, 0.619, 2.04, 0.04, 0.017);
-      for (const i of signs) {
-        box(deck, mint, i * 0.263, 0, 0.092, 0.026, 1.831, 0.017, 0.008);
-        for (const y of [0.32, 0.489])
-          box(deck, ivory, 0, i * y, 0.107, 0.497, 0.043, 0.027, 0.008).rotation.z = 0.25;
-      }
-      disc(deck, ivory, 0, 0, 0.11, 0.218, 0.032);
-      disc(deck, dark, 0, 0, 0.127, 0.189, 0.032);
-      cut(
-        deck,
-        '#ff9c3c',
-        [
-          [0.075, 0.266],
-          [-0.123, -0.028],
-          [-0.011, -0.02],
-          [-0.079, -0.252],
-          [0.121, 0.047],
-          [0.028, 0.042],
-        ],
-        0,
-        0,
-        0.154,
-        0.023,
-      );
-    } else if (index === 9) {
-      const c = main || '#bd284a';
-      for (const i of signs) {
-        const blade = group(node, 0, 0, 0.095 * i + 0.075);
-        blade.rotation.z = i * 0.75;
-        cut(
-          blade,
-          metal,
-          [
-            [-0.107, 0.656],
-            [-0.082, -0.989],
-            [0, -1.374],
-            [0.085, -0.989],
-            [0.107, 0.656],
-          ],
-          0,
-          0,
-          -0.048,
-          0.086,
-        );
-        cut(
-          blade,
-          ivory,
-          [
-            [-0.085, 0.62],
-            [-0.064, -1],
-            [0, -1.29],
-            [0, 0.62],
-          ],
-          0,
-          0,
-          0.04,
-          0.02,
-        );
-        box(blade, '#4b547b', 0, -0.13, 0.063, 0.034, 1.476, 0.025, 0.01);
-        box(blade, gold, 0, 0.677, 0, 0.652, 0.139, 0.216, 0.056, true);
-        for (const j of signs) gem(blade, gold, j * 0.305, 0.687, 0, 0.092, 0.149);
-        cyl(blade, dark, 0, 1.02, 0, 0.1, 0.59);
-        for (let k = 0; k < 5; k++) ring(blade, c, 0, 0.808 + 0.105 * k, 0, 0.091, 0.023).rotation.x = 1.355;
-        cyl(blade, gold, 0, 1.309, 0, 0.136, 0.089);
-        gem(blade, c, 0, 1.43, 0, 0.111, 0.171);
-        gem(blade, c, 0, 0.677, 0.145, 0.119, 0.167);
-      }
-      ring(node, '#4a253d', 0, 0, 0.231, 0.224, 0.04);
-      gem(node, gold, 0, 0, 0.234, 0.12, 0.188);
     }
+    box(deck, c, 0, 0, 0.066, 0.619, 2.04, 0.04, 0.017);
+    for (const i of signs) {
+      box(deck, mint, i * 0.263, 0, 0.092, 0.026, 1.831, 0.017, 0.008);
+      for (const y of [0.32, 0.489])
+        box(deck, ivory, 0, i * y, 0.107, 0.497, 0.043, 0.027, 0.008).rotation.z = 0.25;
+    }
+    disc(deck, ivory, 0, 0, 0.11, 0.218, 0.032);
+    disc(deck, dark, 0, 0, 0.127, 0.189, 0.032);
+    cut(
+      deck,
+      '#ff9c3c',
+      [
+        [0.075, 0.266],
+        [-0.123, -0.028],
+        [-0.011, -0.02],
+        [-0.079, -0.252],
+        [0.121, 0.047],
+        [0.028, 0.042],
+      ],
+      0,
+      0,
+      0.154,
+      0.023,
+    );
   }
   function necklace(node, index, main, v) {
     if (index === 1) {

@@ -1,5 +1,5 @@
 import { request } from './api.js?v=12';
-import { escapeHtml as esc } from './accounts.js?v=13';
+import { escapeHtml as esc } from './accounts.js?v=14';
 import { icon } from './icons.js?v=8';
 
 const Fallos = {

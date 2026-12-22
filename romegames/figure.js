@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=9';
-import { atelier, tint, hairstyle } from './atelier.js?v=4';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=10';
+import { atelier, tint, hairstyle } from './atelier.js?v=5';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=13';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=14';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=12';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=5';
+import { attachCreator, disposeItems } from './items.js?v=13';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=6';
 import { flatten, outline } from './plano.js?v=1';
-import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=5';
+import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=6';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -626,12 +626,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         gem(point, j ? s : snow, 0, 0.086, 0.77, 0.072, 0.105);
       }
     }
-    if (hat === 2) {
-      box(head, a, 0, 1.123, -0.05, 1.53, 0.478, 1.34, 0.208);
-      for (let i = -2; i <= 2; i++)
-        box(head, a, 0.25 * i, 1.109 - 0.032 * i, 0.497, 0.396, 0.519, 0.345, 0.109).rotation.z = -0.58;
-      for (const i of [-1, 1]) box(head, a, i * 0.679, 0.924, 0.021, 0.177, 0.522, 0.94, 0.082);
-    }
     if (hat === 3) {
       const staff = group(
         block ? arms[1] : hands[1],
@@ -645,66 +639,25 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     }
     layer = 'cap';
     const capHost = head;
+    // Varios gorros a la vez van uno encima de otro
+    const apila = (node, cap, j) => {
+      node.position.y = j * ([2, 3, 14].includes(cap) ? 0.098 : 0.232) + (cap === 2 && hair.length ? 0.12 : 0);
+      node.scale.setScalar(1 + j * 0.037);
+      node.rotation.y = 0.082 * j;
+    };
     for (const [j, cap] of caps.entries()) {
+      if (zonas['cap' + cap]) continue;
       const paint = dye('cap', cap),
         head = group(capHost),
         a = paint || v.accent,
         s = paint || cloth.shirt;
-      if (j) {
-        head.position.y = j * ([2, 3, 14].includes(cap) ? 0.098 : 0.232);
-        head.scale.setScalar(1 + j * 0.037);
-        head.rotation.y = 0.082 * j;
-      }
+      apila(head, cap, j);
       if (cap >= 7 || j) exports.push([head, capHost, 'head']);
       if (cap >= 11) art.headwear(head, cap, paint, v);
       else if (cap >= 7) {
         const b = builder();
         holidayHead(b, { ...v, cap, glasses: 0 });
         batches(head, b.finish(), paint);
-      } else if (cap === 1 || cap === 6 || cap === 5) {
-        const c = paint || (cap === 5 ? '#f43c53' : s);
-        box(head, c, 0, 1.176, 0, 1.556, 0.482, 1.36, 0.223);
-        box(head, cap === 5 ? l : a, 0, 1.01, 0, 1.59, 0.196, 1.42, 0.095);
-        if (cap === 1) {
-          box(head, a, 0, 1.016, 0.646, 1.362, 0.108, 0.814, 0.052);
-          mark(head, snow, 0, 0, 1.223, 0.691, 0.54);
-        }
-        if (cap === 6) orb(head, a, 0, 1.5, 0, 0.19);
-        if (cap === 5) {
-          cyl(head, l, 0, 1.431, 0, 0.381, 0.088);
-          cyl(head, paint || '#fa3045', 0, 1.507, 0, 0.313, 0.12);
-          box(head, snow, -0.175, 1.204, 0.682, 0.49, 0.06, 0.038);
-        }
-      } else if (cap === 2) {
-        for (const i of [-1, 1]) {
-          const ear = group(head, i * 0.454, 1.134, 0);
-          ear.rotation.z = -0.27 * i;
-          cut(
-            ear,
-            s,
-            [
-              [-0.279, 0],
-              [0, 0.491],
-              [0.279, 0],
-            ],
-            0,
-            0,
-            -0.196,
-            0.39,
-          );
-          cut(
-            ear,
-            a,
-            [
-              [-0.166, 0.064],
-              [0, 0.346],
-              [0.166, 0.064],
-            ],
-            0,
-            0,
-            0.203,
-          );
-        }
       } else if (cap === 3) {
         line(
           head,
@@ -735,63 +688,33 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     // La ropa de Blender tiene grosor: lo que va encima se separa del cuerpo
     const bulky = made('jacket') ? 0.055 : 0;
     {
-      const paint = dye('back'),
-        a = paint || v.accent;
-      if (back >= 7) {
-        const wings = group(outfit, 0, 0, -bulky);
-        art.backpiece(wings, back, paint);
-        exports.push([wings, outfit, 'back']);
-      } else if (back >= 5) {
+      const paint = dye('back');
+      if (back === 8) {
+        const board = group(outfit, 0, 0, -bulky);
+        art.backpiece(board, paint);
+        exports.push([board, outfit, 'back']);
+      } else if (back === 5) {
         const target = group(outfit, 0, 0, -bulky),
           b = builder();
-        holidayBack(b, back);
+        holidayBack(b);
         batches(target, b.finish(), paint);
         exports.push([target, outfit, 'back']);
       }
-      if (back === 3) {
-        box(outfit, a, 0, 0.57, -0.547, 1.21, 1.104, 0.549, 0.193);
-        box(outfit, l, 0, 0.446, -0.825, 0.916, 0.556, 0.138, 0.059);
-        for (const i of [-1, 1]) box(outfit, l, i * 0.462, 0.681, 0, 0.121, 1.12, 0.806 + 2 * bulky, 0.057);
-      }
-      if (back === 1 || back === 2 || back === 4) {
+      if (back === 4) {
         dust = group(outfit, 0, 0.571, -0.503 - bulky);
         for (const side of [-1, 1]) {
           const mount = group(dust);
           mount.rotation.y = side === 1 ? 0 : Math.PI;
-          if (back === 1) {
-            cyl(mount, paint ? tint(paint, -0.41) : l, 0.664, 0, 0, 0.241, 1.22);
-            cyl(mount, a, 0.664, 0.133, 0, 0.25, 0.51);
-            gem(mount, '#ff9941', 0.664, -0.673, 0, 0.186, 0.359);
-          }
-          if (back === 2) {
-            for (let k = 0; k < 3; k++) {
-              const wing = group(mount, 0.17, 0.1 - 0.19 * k, 0);
-              wing.rotation.z = 0.72 - 0.24 * k;
-              box(
-                wing,
-                k === 1 ? a : paint ? tint(paint, 0.59) : snow,
-                0.77 - 0.094 * k,
-                0,
-                0,
-                1.649 - 0.192 * k,
-                0.281,
-                0.164,
-                0.082,
-              );
-            }
-          }
-          if (back === 4) {
-            for (const j of [0, 1, 2])
-              gem(
-                mount,
-                paint ? tint(paint, 0.18 * j) : j === 2 ? '#98ffff' : '#6ea4ff',
-                0.51 + j * 0.3,
-                0.578 - 0.19 * j,
-                0,
-                0.192,
-                0.794,
-              ).rotation.z = -0.29 - j * 0.21;
-          }
+          for (const j of [0, 1, 2])
+            gem(
+              mount,
+              paint ? tint(paint, 0.18 * j) : j === 2 ? '#98ffff' : '#6ea4ff',
+              0.51 + j * 0.3,
+              0.578 - 0.19 * j,
+              0,
+              0.192,
+              0.794,
+            ).rotation.z = -0.29 - j * 0.21;
         }
       }
     }
@@ -819,7 +742,11 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       }
     }
     // Piezas de Blender. Cada trozo cuelga de su hueso y cada zona lleva su color
-    const closed = caps.some((k) => [1, 5, 6, 7, 9, 10, 12, 13].includes(k)) || hat === 1 || !!v.custom?.cap;
+    const encima = caps.filter((k) => [1, 5, 6, 7, 9, 10, 12, 13].includes(k)),
+      cerrado = encima.length > 0 || !!v.custom?.cap,
+      closed = cerrado || hat === 1 || caps.includes(11);
+    // Hasta dónde tapa el gorro por detrás. La gorra deja un hueco en la nuca
+    const tapa = v.custom?.cap ? 0 : encima.every((k) => k === 1) ? 0.3 * encima.length : 9;
     const limbs = { UpperArm: arms, LowerArm: block ? arms : lower, Hand: block ? arms : hands, UpperLeg: legs, LowerLeg: block ? legs : knees, Foot: block ? legs : feet };
     const largo = worn.some((sku) => sku.startsWith('jacket') && piece(sku)?.some((p) => p.hueso === 'LeftUpperLeg'));
     for (const sku of worn) {
@@ -837,7 +764,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
           : bone === 'Hombro' ? [[spine, 1]]
           : part.hueso.startsWith('Left') && !parts.some((p) => p.hueso === 'Right' + bone) ? [[limbs[bone][1], 1], [limbs[bone][0], -1]]
           : [[limbs[bone][part.hueso.startsWith('Left') ? 1 : 0], 1]];
-        const tucked = bone === 'Head' ? closed && (hat === 1 && !caps.length && !v.custom?.cap ? 'corona' : 'gorro') : largo && slot === 'pants' && bone === 'UpperLeg' && 'abrigo';
+        const tucked = slot === 'hair' ? closed && (cerrado ? 'gorro' : 'corona') : slot === 'back' ? bulky && (jacket >= 11 ? 0.11 : 0.075) : bone === 'Head' ? false : largo && slot === 'pants' && bone === 'UpperLeg' && 'abrigo';
         for (const [host, side] of hosts) {
           const node = group(host);
           const key = ['pz', sku, j, skeleton, side, tucked].join(':');
@@ -850,6 +777,14 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
             node.scale.setScalar(scale);
             rider = { node, x, y, z, top: y };
           }
+          if (slot === 'hair') node.userData = { tapa, extra: sku !== 'hair' + v.hair };
+          if (slot === 'cap') apila(node, +sku.slice(3), caps.indexOf(+sku.slice(3)));
+          if (sku === 'cap1') {
+            const panel = group(node, 0, 1.25, 0.664);
+            panel.rotation.x = -0.386;
+            mark(panel, paint.Emblema, m % 3, 0, 0, 0, 0.56);
+          }
+          if (sku === 'back2') dust = node;
           if (bone === 'Head') exports.push([node, head, 'head']);
           else if (['UpperTorso', 'LowerTorso', 'Hombro'].includes(bone)) exports.push([node, outfit, 'back']);
         }
@@ -1027,6 +962,8 @@ export function gameLimbs(look, rig) {
       out[name + 'LowerArm'] = { center: arm.center, v: [0, 0, 0], n: [0, 1, 0], i: [0, 0, 0] };
     } else viste('jacket' + look.jacket, name + 'LowerArm', 'LowerArm', side, side * 1.4721, y - 0.7738);
   }
+  // Lo que ya va hecho en costume no lo dibuja otra vez el juego
+  for (const slot of ['cap', 'hat', 'back']) if (piece(slot + look[slot])) look[slot] = 0;
   if (pantalon) Object.assign(look, { pants: 0, legs: trousers });
   // En R6 el SDK solo da mangas largas a su sudadera, que siempre es morada
   if (zone && !(block && look.jacket === 7 && !Object.keys(look.tints || {}).some((k) => k.split(':')[0] === 'jacket7')))
@@ -1044,7 +981,8 @@ export async function gameCostume(look) {
   try {
     source.update(look);
     source.player.updateWorldMatrix(true, true);
-    for (const [root, frame, target] of source.exports) {
+    // El segundo peinado va al final: si algo no cabe, que no sea el gorro
+    for (const [root, frame, target] of source.exports.sort((x, y) => !!x[0].userData.extra - !!y[0].userData.extra)) {
       const inverse = frame.matrixWorld.clone().invert();
       root.traverse((obj) => {
         if (!obj.isMesh) return;
@@ -1079,10 +1017,13 @@ export async function gameCostume(look) {
           const a = index[faces ? faces[j] : j],
             b = index[faces ? faces[j + 1] : j + 1],
             c = index[faces ? faces[j + 2] : j + 2];
+          // El pelo que queda dentro del gorro no se ve
+          const { tapa } = root.userData;
+          if (tapa && [a, b, c].every((i) => vertices[i * 3 + 1] > 1.06 && vertices[i * 3 + 2] > -tapa)) continue;
           if (a !== b && b !== c && a !== c) indices.push(a, flipped ? c : b, flipped ? b : c);
         }
         geo.dispose();
-        if (!indices.length || indices.length > vertices.length * 3 || seen.size > remaining[target]) return;
+        if (!indices.length || indices.length > vertices.length * 3) return;
         const add = (paint, v, n, list) => {
           const color = '#' + paint.getHexString();
           if (!batches[target].has(color))
@@ -1094,18 +1035,26 @@ export async function gameCostume(look) {
           for (const i of list) batch.i.push(i + start);
           remaining[target] -= v.length / 3;
         };
-        if (!shade.size) return add(obj.material.color, vertices, normals, indices);
+        if (!shade.size) return seen.size <= remaining[target] && add(obj.material.color, vertices, normals, indices);
         // El SDK solo pinta un color por lote: la sombra de las piezas se reparte en unos pocos tonos
-        const tones = new Map();
-        for (let j = 0; j < indices.length; j += 3) {
-          const face = indices.slice(j, j + 3);
-          const tone = Math.max(3, Math.round(face.reduce((sum, i) => sum + shade.get(i), 0) * 2));
-          // Las puntas pasan del color del pelo al suyo en tres pasos
-          const far = tip.size ? Math.min(1, Math.max(0, (face.reduce((sum, i) => sum + tip.get(i), 0) / 3 - 0.62) / 0.28)) : 1;
-          const key = tone + ':' + Math.round(far * 2) / 2;
-          if (!tones.has(key)) tones.set(key, []);
-          tones.get(key).push(...face);
-        }
+        const split = (step) => {
+          const tones = new Map();
+          for (let j = 0; j < indices.length; j += 3) {
+            const face = indices.slice(j, j + 3);
+            const tone = Math.max(3, Math.round((face.reduce((sum, i) => sum + shade.get(i), 0) * 2) / step) * step);
+            // Las puntas pasan del color del pelo al suyo en tres pasos
+            const far = tip.size ? Math.min(1, Math.max(0, (face.reduce((sum, i) => sum + tip.get(i), 0) / 3 - 0.62) / 0.28)) : 1;
+            const key = tone + ':' + Math.round(far * 2) / 2;
+            if (!tones.has(key)) tones.set(key, []);
+            tones.get(key).push(...face);
+          }
+          return tones;
+        };
+        const fits = (tones) => [...tones.values()].reduce((sum, list) => sum + new Set(list).size, 0) <= remaining[target];
+        // Con el traje muy cargado se usan menos tonos antes que dejar algo fuera
+        let tones = split(1);
+        if (!fits(tones)) tones = split(3);
+        if (!fits(tones)) return;
         for (const [key, list] of tones) {
           const [tone, far] = key.split(':').map(Number);
           const own = new Map(),

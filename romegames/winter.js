@@ -1,6 +1,6 @@
 // Cada pieza sale de una serie de secciones transversales. El visor y Godot
 // consumen los mismos vértices, colores y normales en el espacio local de la cabeza o el torso.
-import { hairColors } from './appearance.js?v=13';
+import { hairColors } from './appearance.js?v=14';
 
 const tau = 2 * Math.PI,
   frost = '#fff7ec',
@@ -593,50 +593,30 @@ function starGlasses({ cord, oval }) {
     0.031,
   );
 }
-export function holidayBack({ oval, sweep, cord }, type) {
-  if (type === 5) {
-    oval(pine, 0, 0.621, -0.658, 0.628, 0.634, 0.307, 20, 0.24);
-    oval(mint, 0, 1.087, -0.661, 0.662, 0.131, 0.327, 20, 0.27);
-    for (const s of [-1, 1]) {
-      oval(red, s * 0.431, 0.661, -0.021, 0.073, 0.594, 0.419, 12, 0.4);
-      oval(gold, s * 0.431, 0.485, 0.386, 0.075, 0.092, 0.031, 10, 0.42);
-      sweep(
-        red,
-        [
-          [0, 1.176, -0.69, 0.06, 0.12],
-          [s * 0.187, 1.339, -0.69, 0.109, 0.16],
-          [s * 0.389, 1.363, -0.69, 0.091, 0.148],
-          [s * 0.481, 1.276, -0.69, 0.078, 0.133],
-          [s * 0.379, 1.193, -0.69, 0.072, 0.14],
-          [s * 0.086, 1.211, -0.69, 0.042, 0.084],
-        ],
-        12,
-      );
-    }
-    oval(wine, 0, 0.579, -0.661, 0.646, 0.106, 0.314, 16, 0.26);
-    oval(red, 0, 0.604, -0.676, 0.112, 0.652, 0.323, 16, 0.24);
-    oval(gold, 0, 1.268, -0.689, 0.134, 0.115, 0.175);
-    for (const s of [-1, 1])
-      for (const y of [0.248, 0.843]) oval(gold, 0.391 * s, y, -0.967, 0.045, 0.046, 0.022, 8);
+export function holidayBack({ oval, sweep }) {
+  oval(pine, 0, 0.621, -0.658, 0.628, 0.634, 0.307, 20, 0.24);
+  oval(mint, 0, 1.087, -0.661, 0.662, 0.131, 0.327, 20, 0.27);
+  for (const s of [-1, 1]) {
+    oval(red, s * 0.431, 0.661, -0.021, 0.073, 0.594, 0.419, 12, 0.4);
+    oval(gold, s * 0.431, 0.485, 0.386, 0.075, 0.092, 0.031, 10, 0.42);
+    sweep(
+      red,
+      [
+        [0, 1.176, -0.69, 0.06, 0.12],
+        [s * 0.187, 1.339, -0.69, 0.109, 0.16],
+        [s * 0.389, 1.363, -0.69, 0.091, 0.148],
+        [s * 0.481, 1.276, -0.69, 0.078, 0.133],
+        [s * 0.379, 1.193, -0.69, 0.072, 0.14],
+        [s * 0.086, 1.211, -0.69, 0.042, 0.084],
+      ],
+      12,
+    );
   }
-  if (type === 6) {
-    for (const s of [-1, 1]) {
-      const z = -0.518 + 0.079 * s,
-        path = [];
-      for (let k = 0; k <= 13; k++) path.push([s * (-0.715 + 0.111 * k), -0.083 + 0.121 * k, z]);
-      for (let k = 1; k <= 14; k++) {
-        const t = -0.742 + (k * 3.48) / 14;
-        path.push([s * (0.915 + 0.25 * Math.sin(t)), 1.292 + 0.25 * Math.cos(t), z]);
-      }
-      cord(frost, path, 0.083);
-      for (let j = 0; j < path.length - 1; j += j < 13 ? 2 : 3)
-        cord(red, path.slice(j, j + (j < 13 ? 2 : 3)), 0.087);
-      oval(red, ...path[0], 0.085);
-      oval(red, ...path.at(-1), 0.085);
-      oval(pine, s * 0.157, 0.651, -0.732, 0.176, 0.154, 0.079, 12, 0.55);
-    }
-    oval(gold, 0, 0.648, -0.798, 0.111);
-  }
+  oval(wine, 0, 0.579, -0.661, 0.646, 0.106, 0.314, 16, 0.26);
+  oval(red, 0, 0.604, -0.676, 0.112, 0.652, 0.323, 16, 0.24);
+  oval(gold, 0, 1.268, -0.689, 0.134, 0.115, 0.175);
+  for (const s of [-1, 1])
+    for (const y of [0.248, 0.843]) oval(gold, 0.391 * s, y, -0.967, 0.045, 0.046, 0.022, 8);
 }
 export function costume(v) {
   const gear = {};
@@ -646,9 +626,9 @@ export function costume(v) {
     holidayHead(b, v);
     gear.head = b.finish();
   }
-  if (v.back >= 5) {
+  if (v.back === 5) {
     const b = builder();
-    holidayBack(b, v.back);
+    holidayBack(b);
     gear.back = b.finish();
   }
   return gear;
