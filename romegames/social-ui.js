@@ -14,7 +14,7 @@ import { central } from './chat-comun.js?v=10';
 import { muelle } from './chat-muelle.js?v=10';
 import { readAccount } from './lecturas.js?v=5';
 import { request } from './api.js?v=13';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=38';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=39';
 
 const pages = {
   amigos: tr`Mis amistades`,

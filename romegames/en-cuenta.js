@@ -582,4 +582,9 @@ export default {
   'Dinámico': 'Dynamic',
   'Tranquilo': 'Calm',
   'Especial': 'Special',
+  'Tu insignia en los juegos': 'Your badge in games',
+  'Ocultar mi insignia en los juegos': 'Hide my badge in games',
+  'Está oculta: ni los demás jugadores ni el juego saben que la tienes.': 'It\'s hidden: neither other players nor the game know you have it.',
+  'Los demás jugadores la ven junto a tu nombre.': 'Other players see it next to your name.',
+  'El cambio se aplica desde la próxima partida a la que entres. Tu perfil público la sigue enseñando.': 'The change applies from the next game you join. Your public profile still shows it.',
 };
