@@ -63,7 +63,7 @@ function apagar() {
 function contratar() {
   const cuantos = Math.min(3, Math.max(1, (navigator.hardwareConcurrency || 2) >> 1));
   for (let i = 0; i < cuantos; i++) {
-    const obrero = new Worker(new URL('./imagen-obrero.js?v=1', import.meta.url));
+    const obrero = new Worker(new URL('./imagen-obrero.js?v=2', import.meta.url));
     const reloj = setTimeout(apagar, 8000);
     obrero.onerror = (e) => {
       e.preventDefault();
@@ -300,6 +300,9 @@ function barrer() {
     }
   }, 1500);
 }
+
+// Lo mismo cuando la elige el navegador: si la copia falla, se queda con la real
+addEventListener('error', ({ target }) => target.srcset && target.removeAttribute('srcset'), true);
 
 const cuales = 'img, video[poster], [data-foto]';
 let tamaños, cercanas, vigia;

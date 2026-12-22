@@ -125,7 +125,15 @@ function enTurno(tarea) {
 async function ajustar({ urls, W, H, modo, px, py }) {
   for (let i = 0; ; ) {
     const [url, pedido] = urls[i];
-    const archivo = await bajar(url);
+    let archivo;
+    try {
+      archivo = await bajar(url);
+    } catch (e) {
+      // Si falta la copia, directo a la real
+      if (i === urls.length - 1) throw e;
+      i = urls.length - 1;
+      continue;
+    }
     if (archivo.type.startsWith('image/svg')) return { real: archivo };
     const hecho = await enTurno(async () => {
       const foto = await createImageBitmap(archivo);
