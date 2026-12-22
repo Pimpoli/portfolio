@@ -1024,7 +1024,7 @@ function graphics() {
 function vigilancia() {
   const ia = {
     propia: ' Un programa nuestro, en nuestro propio servidor, lee los mensajes y textos y avisa al equipo si ve algo peligroso. No castiga a nadie: decide siempre una persona.',
-    externa: ' Un programa de Anthropic lee los mensajes y textos, sin tu nombre de usuario, y avisa al equipo si ve algo peligroso. No castiga a nadie: decide siempre una persona.',
+    externa: ' Un programa de otra empresa, Anthropic, lee los mensajes, los textos y los nombres que eliges, y avisa al equipo si ve algo peligroso. No le decimos de qué cuenta es cada texto. No los usa para entrenar y los borra en 30 días como máximo, salvo lo que sus sistemas marquen como peligroso, que puede guardar hasta 2 años, o lo que le exija la ley. No castiga a nadie: decide siempre una persona.',
   }[social.ia] || '';
   return `<p><b>Quién puede leer tus mensajes.</b> Un filtro automático tapa las palabrotas en el chat, los muros, los perfiles y los juegos.${ia} Si alguien denuncia un mensaje${ia ? ' o el programa avisa' : ''}, una persona del equipo de ROME puede ver ese mensaje y hasta tres de antes y tres de después. Cada vez que lo hace queda apuntado. ${ia ? 'El aviso guarda una copia de ese texto y se borra 90 días después de cerrarse.' : ''}</p>
     <p>Si incumples las normas, guardamos la sanción, su motivo y tu apelación para poder revisarla. Si alguien te pide fotos, datos o que guardes un secreto, no contestes, denúncialo y cuéntaselo a un adulto de confianza.</p>`;
