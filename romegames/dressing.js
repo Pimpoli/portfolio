@@ -83,14 +83,16 @@ function paint2({ torso, head, arms, legs }, p) {
     );
   }
 }
-export function preview(root, initial, onMode = () => {}, notify = () => {}) {
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+export function preview(root, initial, onMode = () => {}, notify = () => {}, wheel = false) {
   let v = normalize(initial),
     rig = null,
     lost = false,
     opening = false,
-    paused = matchMedia('(prefers-reduced-motion: reduce)').matches,
+    paused = still.matches,
     yaw = -0.34,
     zoom = 1,
+    goal = 1,
     drag = null,
     spinning = false,
     from = null,
@@ -140,6 +142,12 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       blending += dt;
     }
     if (spinning) yaw += dt * 0.64;
+    if (zoom !== goal) {
+      const left = goal - zoom;
+      zoom = still.matches || Math.abs(left) < 0.004 ? goal : zoom + left * Math.min(1, dt * 14);
+      fitFlat();
+      dirty = true;
+    }
     nowPose = pose(v.motion, elapsed);
     if (from && blending < 0.25 && !paused) nowPose = mixPose(from, nowPose, blending * 4);
     if (rig && !lost) {
@@ -150,6 +158,16 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       }
     } else paint2(parts, nowPose);
   }
+  function fitFlat() {
+    flat.style.transformOrigin = zoom > 1 ? '50% 26%' : 'center';
+    flat.style.transform = `scale(${zoom})`;
+  }
+  function zoomTo(value) {
+    // En pausa el reloj esta parado: sin esto el primer cuadro da el salto entero
+    if (zoom === goal) last = performance.now();
+    goal = Math.min(1.85, Math.max(0.75, value));
+    dirty = true;
+  }
   function controls() {
     dirty = true;
     for (const dim of [2, 3]) at(dim).setAttribute('aria-pressed', v.dim === dim);
@@ -158,7 +176,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     at('spin').hidden = lost;
     canvas.setAttribute(
       'aria-label',
-      `Personaje R${v.rig} en ${v.dim}D. Arrastra o usa las flechas para girarlo.`,
+      `Personaje R${v.rig} en ${v.dim}D. Arrastra o usa las flechas para girarlo${wheel ? '; con la rueda o las teclas + y − lo acercas' : ''}.`,
     );
     at('3').disabled = lost;
     at('pause').innerHTML = icon(paused ? 'play' : 'pause');
@@ -173,8 +191,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
         : 'Arrastra para girar';
     canvas.hidden = !rig || lost;
     flat.hidden = !canvas.hidden;
-    flat.style.transformOrigin = zoom > 1 ? '50% 26%' : 'center';
-    flat.style.transform = `scale(${zoom})`;
+    fitFlat();
   }
   function fallback() {
     if (!alive || lost) return;
@@ -256,7 +273,23 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
       dirty = true;
       yaw += e.key === 'ArrowLeft' ? -0.22 : 0.22;
     }
+    if (wheel && !e.ctrlKey && !e.metaKey && /^[-+=]$/.test(e.key)) {
+      e.preventDefault();
+      zoomTo(goal + (e.key === '-' ? -0.15 : 0.15));
+    }
   };
+  if (wheel)
+    $('.turntable').addEventListener(
+      'wheel',
+      (e) => {
+        if (!e.deltaY) return;
+        e.preventDefault();
+        // Firefox cuenta en lineas y el pellizco del panel tactil llega con Ctrl y numeros muy chicos
+        const step = e.deltaY * (e.deltaMode ? 33 : e.ctrlKey ? 8 : 1);
+        zoomTo(goal * Math.exp(-Math.max(-120, Math.min(120, step)) * 0.0014));
+      },
+      { passive: false },
+    );
   root.onclick = (e) => {
     const k = e.target.closest('[data-view]')?.dataset.view;
     if (!k) return;
@@ -269,10 +302,10 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (k === 'pause') paused = !paused;
     if (k === 'spin') spinning = !spinning;
     if (k === 'plus' || k === 'minus')
-      zoom = Math.min(1.85, Math.max(0.75, zoom + (k === 'plus' ? 0.15 : -0.15)));
+      zoomTo(goal + (k === 'plus' ? 0.15 : -0.15));
     if (k === 'home') {
       yaw = -0.34;
-      zoom = 1;
+      zoomTo(1);
       spinning = false;
     }
     controls();
@@ -308,7 +341,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
           : item.slot === 'face'
             ? 1.78
             : 1.6;
-      zoom = portrait ? Math.max(1.12, closeUp - Math.max(0, v.height - 100) * 0.018) : 1;
+      goal = zoom = portrait ? Math.max(1.12, closeUp - Math.max(0, v.height - 100) * 0.018) : 1;
       controls();
     },
     animate() {
@@ -659,6 +692,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         draw();
       },
       toast,
+      true,
     );
   }
   function status(message = '') {

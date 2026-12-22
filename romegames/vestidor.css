@@ -221,9 +221,31 @@
   height: 27px;
   font-size: 18px;
 }
+.wd .view-tools button {
+  touch-action: manipulation;
+}
+@media (any-pointer: coarse) {
+  .wd .turntable .viewport-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+  }
+}
+/* Sin pantalla tactil se acerca con la rueda, asi que + y - sobran */
+@media not all and (any-pointer: coarse) {
+  .wd .view-tools :is([data-view='plus'], [data-view='minus']) {
+    display: none;
+  }
+}
 .wd .turntable .viewport-btn:hover,
 .wd .viewport-btn[aria-pressed='true'] {
   background: var(--accent);
+}
+/* Con el dedo el hover se queda puesto despues de tocar */
+@media (hover: none) {
+  .wd .turntable .viewport-btn:hover:not([aria-pressed='true']) {
+    background: #18181da8;
+  }
 }
 .wd .turntable .switch-flat {
   padding: 2px;
