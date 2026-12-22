@@ -41,8 +41,9 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-/* One tile per revolution, with the timing of the PimpoliDev background. */
+/* Fondo con los logos de ROME y Rocket Meteor. Mismo ritmo que el de PimpoliDev, se apaga en Configuración */
 .scenery {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -55,10 +56,10 @@ body {
   position: absolute;
   inset: -12vmax;
   background:
-    radial-gradient(38vmax at 15% 10%, #7c4dff68, transparent 70%),
-    radial-gradient(34vmax at 90% 26%, #653df443, transparent 70%),
-    radial-gradient(36vmax at 18% 80%, #cd49c32e, transparent 70%),
-    radial-gradient(32vmax at 86% 92%, #5442fa47, transparent 70%);
+    radial-gradient(38vmax at 24% 8%, var(--pro-glint, #7c4dff50), transparent 70%),
+    radial-gradient(32vmax at 92% 34%, #ff8a1f24, transparent 70%),
+    radial-gradient(38vmax at 78% 96%, var(--pro-glint, #5442fa47), transparent 70%);
+  opacity: 0.55;
 }
 .pattern {
   position: absolute;
@@ -68,11 +69,11 @@ body {
 }
 .distant {
   left: -1000px;
-  opacity: 0.034;
+  opacity: 0.085;
 }
 .near {
   left: 0;
-  opacity: 0.061;
+  opacity: 0.095;
 }
 @media (max-width: 700px) {
   .pattern {
@@ -111,8 +112,12 @@ body {
     transform: translate3d(1000px, 0, 0);
   }
 }
-.playing .scenery {
-  display: none;
+:root[data-fondo] body:not(.playing) .scenery {
+  display: block;
+}
+:root[data-still] .scenery::before,
+:root[data-still] .pattern {
+  animation-name: none !important;
 }
 body:has(dialog[open]) .pattern,
 body:has(dialog[open]) .scenery::before {
@@ -1268,10 +1273,7 @@ form input {
   }
 }
 
-/* Estilo Roblox: fondo liso, barra y menu mas compactos */
-.scenery {
-  display: none;
-}
+/* Estilo Roblox: barra y menu mas compactos */
 .logo {
   font-size: 18px;
 }

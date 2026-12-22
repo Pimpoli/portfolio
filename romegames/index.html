@@ -24,7 +24,7 @@
     <meta property="og:image:alt" content="Captura de Meteor Miner: un asteroide con vetas brillantes junto a la tienda de mejoras." />
     <link rel="icon" href="./rome.svg" />
     <link rel="preload" as="font" type="font/woff2" href="outfit.woff2" crossorigin />
-    <link rel="stylesheet" href="./site.css?v=14" />
+    <link rel="stylesheet" href="./site.css?v=15" />
     <link rel="stylesheet" href="./pages.css?v=7" />
     <link rel="stylesheet" href="./community.css?v=5" />
     <link rel="stylesheet" href="./nova.css?v=3" />
@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="./comunidades-paneles.css?v=2" />
     <link rel="stylesheet" href="./comunidades-1a1.css?v=2" />
     <link rel="stylesheet" href="./pro.css?v=7" />
-    <link rel="stylesheet" href="./ajustes-pro.css?v=4" />
+    <link rel="stylesheet" href="./ajustes-pro.css?v=5" />
     <link rel="stylesheet" href="./temas.css?v=3" />
     <link rel="stylesheet" href="./auth-wall.css?v=1" />
     <link rel="stylesheet" href="./acceso.css?v=1" />
@@ -49,31 +49,50 @@
     <link rel="stylesheet" href="./account-menu.css?v=1" />
     <link rel="stylesheet" href="./sesion.css?v=1" />
     <script defer src="./inicio-seguro.js?v=1"></script>
-    <script type="module" src="./app.js?v=57"></script>
+    <script type="module" src="./app.js?v=58"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
       <svg class="pattern distant" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <text id="wordmark" y="20" fill="#ded2ff" font-family="Outfit, system-ui, sans-serif" font-weight="850" font-size="65" letter-spacing="-3">ROME<tspan fill="#a98bff" font-weight="730" dx="9">Games</tspan></text>
-          <pattern id="rome-pattern" width="1000" height="1000" patternUnits="userSpaceOnUse">
-            <use href="./rome.svg#rome-mark" width="148" height="116" transform="translate(86 70) rotate(14)" />
-            <use href="#wordmark" transform="translate(502 62) rotate(12)" />
-            <use href="./rome.svg#rome-mark" width="122" height="95" transform="translate(465 244) rotate(15)" />
-            <use href="./rome.svg#rome-mark" width="137" height="107" transform="translate(792 317) rotate(-12)" />
-            <use href="./rome.svg#rome-mark" width="120" height="94" transform="translate(72 430) rotate(-16)" />
-            <use href="#wordmark" transform="translate(517 570) rotate(-15)" />
-            <use href="./rome.svg#rome-mark" width="150" height="117" transform="translate(300 505) rotate(14)" />
-            <use href="#wordmark" transform="translate(285 697) rotate(10)" />
-            <use href="./rome.svg#rome-mark" width="128" height="100" transform="translate(778 677) rotate(-16)" />
-            <use href="./rome.svg#rome-mark" width="116" height="90" transform="translate(826 831) rotate(13)" />
-            <use href="./rome.svg#rome-mark" width="118" height="92" transform="translate(83 873) rotate(-12)" />
+          <pattern id="game-pattern" width="1000" height="1000" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#cfd6f5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 6h12q2 0 3 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 3-5ZM6 11h4M8 9v4m7-2v.1m3-1.6v.1" transform="translate(60 90) rotate(-14) scale(2.1)" />
+              <path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z" transform="translate(330 60) rotate(14) scale(1.6)" />
+              <path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10" transform="translate(610 130) rotate(12) scale(2)" />
+              <path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 2v6m-5 1h10" transform="translate(870 80) rotate(-10) scale(1.9)" />
+              <path d="M3 13V6q0-1 1-1h5a2.5 2.5 0 1 1 5 0h4q1 0 1 1v4a2.5 2.5 0 1 1 0 5v5q0 1-1 1h-5a2.5 2.5 0 1 0-5 0H4q-1 0-1-1v-3a2.5 2.5 0 1 0 0-4Z" transform="translate(200 310) rotate(-12) scale(1.9)" />
+              <path d="M14 2 4 14h7l-1 8L20 9h-7Z" transform="translate(470 360) rotate(12) scale(1.7)" />
+              <path d="M6 6h12q2 0 3 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 3-5ZM6 11h4M8 9v4m7-2v.1m3-1.6v.1" transform="translate(740 350) rotate(12) scale(2)" />
+              <path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z" transform="translate(930 430) rotate(-12) scale(1.5)" />
+              <path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10" transform="translate(70 560) rotate(-14) scale(1.9)" />
+              <path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 2v6m-5 1h10" transform="translate(350 610) rotate(10) scale(1.9)" />
+              <path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z" transform="translate(610 570) rotate(16) scale(1.6)" />
+              <path d="M3 13V6q0-1 1-1h5a2.5 2.5 0 1 1 5 0h4q1 0 1 1v4a2.5 2.5 0 1 1 0 5v5q0 1-1 1h-5a2.5 2.5 0 1 0-5 0H4q-1 0-1-1v-3a2.5 2.5 0 1 0 0-4Z" transform="translate(850 640) rotate(12) scale(1.9)" />
+              <path d="M14 2 4 14h7l-1 8L20 9h-7Z" transform="translate(180 820) rotate(-12) scale(1.7)" />
+              <path d="M6 6h12q2 0 3 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 3-5ZM6 11h4M8 9v4m7-2v.1m3-1.6v.1" transform="translate(480 830) rotate(14) scale(2)" />
+              <path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10" transform="translate(730 870) rotate(-12) scale(1.9)" />
+            </g>
           </pattern>
-          <pattern id="rome-offset" href="#rome-pattern" patternTransform="translate(500 500)" />
         </defs>
-        <rect width="100%" height="100%" fill="url(#rome-offset)" />
+        <rect width="100%" height="100%" fill="url(#game-pattern)" />
       </svg>
       <svg class="pattern near" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <text id="wordmark" y="20" fill="#ded2ff" font-family="Outfit, system-ui, sans-serif" font-weight="850" font-size="34" letter-spacing="-1.2">ROME<tspan fill="#a98bff" font-weight="730" dx="6">Games</tspan></text>
+          <pattern id="rome-pattern" width="1000" height="1000" patternUnits="userSpaceOnUse">
+            <use href="./rome.svg#rome-mark" width="104" height="81" transform="translate(90 70) rotate(12)" />
+            <image href="./rocket-meteor.svg" width="158" height="102" transform="translate(420 60) rotate(-9)" />
+            <use href="#wordmark" transform="translate(735 130) rotate(10)" />
+            <use href="#wordmark" transform="translate(120 400) rotate(-9)" />
+            <image href="./rocket-meteor-icono.svg" width="104" height="104" transform="translate(500 330) rotate(8)" />
+            <use href="./rome.svg#rome-mark" width="100" height="78" transform="translate(800 400) rotate(-12)" />
+            <image href="./rocket-meteor.svg" width="150" height="97" transform="translate(110 700) rotate(10)" />
+            <use href="#wordmark" transform="translate(470 690) rotate(9)" />
+            <image href="./rocket-meteor.svg" width="150" height="97" transform="translate(800 720) rotate(-10)" />
+            <use href="./rome.svg#rome-mark" width="98" height="76" transform="translate(470 880) rotate(-10)" />
+          </pattern>
+        </defs>
         <rect width="100%" height="100%" fill="url(#rome-pattern)" />
       </svg>
     </div>

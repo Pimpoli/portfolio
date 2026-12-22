@@ -8,7 +8,7 @@ import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7'
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=5';
 
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=7';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=9';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=10';
 import { paintItems, registerThumbnails } from './items.js?v=4';
 import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=5';
 import { rooms, takeRoom } from './salas.js?v=5';

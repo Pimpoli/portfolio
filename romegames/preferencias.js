@@ -34,6 +34,8 @@ export function browserTheme(config = read('theme')) {
   else root.style.removeProperty('--accent');
   root.dataset.mode = config.mode === 'contraste' ? 'contraste' : 'oscuro';
   root.toggleAttribute('data-still', !!config.still);
+  // Encendido de fabrica. En alto contraste no sale, para que se lea bien
+  root.toggleAttribute('data-fondo', config.fondo !== false && config.mode !== 'contraste');
 }
 function noticePrefs(me) {
   return {
@@ -613,6 +615,7 @@ export async function portalAccount(ctx) {
       <div class="cfg-choices"><button data-theme="" aria-pressed="${!config.theme}"><i></i>Predeterminado</button></div>
       ${heading('Temas de ROME')}<div data-theme-list>${themeOptions()}</div>
       ${sublink('#temas', 'Portada del sitio', 'Personaliza la cabecera y el menú de ROME Games.')}
+      ${toggle('fondo', note('Fondo animado', 'Logos de ROME Games y Rocket Meteor que se mueven detrás de la página.'), config.fondo !== false)}
       ${toggle('still', 'Reducir movimiento de la interfaz', config.still)}
       ${row('API gráfica', action('graphics', '<span data-api-label>' + modes[preference()] + '</span>'))}`,
   };
@@ -850,7 +853,7 @@ export async function portalAccount(ctx) {
     }
     const field = el.dataset.visibility;
     if (!k && !field) return;
-    if (k === 'mode' || k === 'still') {
+    if (['mode', 'still', 'fondo'].includes(k)) {
       config[k] = k === 'mode' ? el.value : on;
       browserTheme(config);
       if (!save('theme', config)) toast('Cambio aplicado solo en esta pestaña.');
