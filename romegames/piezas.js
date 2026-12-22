@@ -1,6 +1,6 @@
 import * as T from './three-core.js?v=2';
 import { grain } from './hebras.js?v=1';
-import { wornPieces } from './zonas.js?v=4';
+import { wornPieces } from './zonas.js?v=5';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.

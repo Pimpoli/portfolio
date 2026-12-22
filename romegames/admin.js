@@ -1,5 +1,5 @@
 import { request } from './api.js?v=12';
-import { esc, icon, chip, fallo, Niveles, vacio } from './admin-comun.js?v=7';
+import { esc, icon, chip, fallo, Niveles, vacio } from './admin-comun.js?v=8';
 
 const Partes = [
   { id: 'revision', texto: 'Revisión', dibujo: 'game', permiso: 'revisar', cuenta: 'review' },
@@ -12,13 +12,13 @@ const Partes = [
 ];
 
 const Modulos = {
-  revision: () => import('./admin-revision.js?v=7'),
-  bandeja: () => import('./admin-bandeja.js?v=7'),
-  usuarios: () => import('./admin-usuarios.js?v=7'),
-  juegos: () => import('./admin-juegos.js?v=7'),
-  censura: () => import('./admin-censura.js?v=7'),
-  equipo: () => import('./admin-equipo.js?v=7'),
-  registro: () => import('./admin-equipo.js?v=7'),
+  revision: () => import('./admin-revision.js?v=8'),
+  bandeja: () => import('./admin-bandeja.js?v=8'),
+  usuarios: () => import('./admin-usuarios.js?v=8'),
+  juegos: () => import('./admin-juegos.js?v=8'),
+  censura: () => import('./admin-censura.js?v=8'),
+  equipo: () => import('./admin-equipo.js?v=8'),
+  registro: () => import('./admin-equipo.js?v=8'),
 };
 
 function estilos() {

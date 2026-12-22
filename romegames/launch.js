@@ -1,11 +1,11 @@
-import { escapeHtml as esc } from './accounts.js?v=12';
+import { escapeHtml as esc } from './accounts.js?v=13';
 import { appleTouch, chooseMode, modes, validMode, graphicsHistory } from './graphics.js?v=2';
 import { request } from './api.js?v=12';
 import { gameShop } from './game-stars.js?v=1';
-import { costume } from './winter.js?v=8';
-import { wornPieces } from './zonas.js?v=4';
-import { garments } from './items.js?v=11';
-import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=12';
+import { costume } from './winter.js?v=9';
+import { wornPieces } from './zonas.js?v=5';
+import { garments } from './items.js?v=12';
+import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=13';
 import { imagen } from './imagen.js?v=2';
 
 export function cloudKey(profile, game) {
@@ -251,8 +251,8 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (!look || !(wornPieces(look).length || look.extraWear?.length || look.tints || look.cap>=11 || look.back>=7 || look.glasses>=5 ||
         look.jacket>=9 || look.hair>=9 || look.neck || look.front || look.waist || look.pants===3)) return;
     try {
-      const {gameCostume,gameSleeves} = await import('./figure.js?v=13');
-      return [await gameCostume(look),gameSleeves];
+      const {gameCostume,gameLimbs} = await import('./figure.js?v=14');
+      return [await gameCostume(look),gameLimbs];
     } catch { return null; }
   }
   // Solo el permiso de acceso es imprescindible. El avatar también tiene un modelo local.
@@ -266,7 +266,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       ]);
       if (models?.[1]) {
         look.costume=models[1][0];
-        models[1][1](look);
+        return models[1][1](look,models[0]);
       }
       return models?.[0] || null;
     } catch {
@@ -352,7 +352,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           if (run !== serial || !active || signal.aborted) return;
           if (!pulsed || resumeAutomatic) {
             const selected = room;
-            import('./salas.js?v=12').then(({joinParty, joinAutomatic}) => {
+            import('./salas.js?v=13').then(({joinParty, joinAutomatic}) => {
               if (signal.aborted || run !== serial || !active) return;
               if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
               else return joinAutomatic(play, startedTicket, signal);

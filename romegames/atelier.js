@@ -36,7 +36,7 @@ export function tint(hex, amount) {
       .join('')
   );
 }
-export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patch, stripe }, animate) {
+export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, animate) {
   const bead = (node, color, x, y, z, w, h = w, d = w) => {
     const part = mesh(node, 'bead', () => new T.SphereGeometry(1, 10, 7), color, x, y, z);
     part.scale.set(w, h, d);
@@ -61,21 +61,6 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
         ),
       color,
     );
-  function flower(node, x, y, z, r, color, angle = 0) {
-    for (const a of around(5, (a) => a + angle)) {
-      bead(
-        node,
-        color,
-        x + Math.cos(a) * r * 0.58,
-        y + Math.sin(a) * r * 0.58,
-        z,
-        r * 0.5,
-        r * 0.28,
-        0.014,
-      ).rotation.z = a;
-    }
-    bead(node, gold, x, y, z + 0.016, r * 0.24, r * 0.24, 0.02);
-  }
   function headwear(node, index, main, v) {
     if (index === 11) {
       const color = main || '#f79850',
@@ -887,153 +872,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patc
       }
     }
   }
-  function coat(node, v, shirt, trim) {
-    const deep = tint(shirt, -0.33);
-    if (v.jacket === 10) {
-      const disk = (x, y, r, color, z) =>
-        patch(
-          node,
-          color,
-          around(40, (a) => [x + r * Math.cos(a), y + r * Math.sin(a)]),
-          z,
-        );
-      disk(-0.104, 0.771, 0.205, '#ffcd49', 0.365);
-      for (let j = 0; j < 3; j++) {
-        const points = [];
-        for (let k = 0; k <= 24; k++) {
-          const x = (k / 24 - 0.5) * 0.833;
-          points.push([x, 0.659 - j * 0.113 + 0.055 * Math.sin(x * 10 - j)]);
-        }
-        const faces = [];
-        const curve = points.concat(points.map(([x, y]) => [x, y - 0.089]));
-        for (let k = 0; k < 24; k++) faces.push(k, k + 25, k + 1, k + 1, k + 25, k + 26);
-        patch(node, [trim, '#257fcd', '#144577'][j], curve, 0.37 + j * 0.002, faces);
-      }
-      for (const [x, y, r] of [
-        [0.117, 0.944, 0.07],
-        [0.269, 0.852, 0.053],
-      ]) {
-        for (const i of signs)
-          patch(
-            node,
-            dark,
-            [
-              [x, y],
-              [x + i * r, y + r * 0.41],
-              [x + i * r * 0.43, y + r * 0.4],
-              [x, y + 0.021],
-            ],
-            0.372,
-          );
-      }
-      for (const i of signs) stripe(node, trim, 0, 0.268 + i * 0.023, 0.364, 0.95, 0.019);
-    } else if (v.jacket === 12) {
-      for (const i of signs) {
-        const lapel = group(node);
-        lapel.scale.x = i;
-        cut(
-          lapel,
-          trim,
-          [
-            [0.21, 1.176],
-            [0.348, 1.147],
-            [-0.185, 0.416],
-            [-0.368, 0.416],
-          ],
-          0,
-          0,
-          i === 1 ? 0.369 : 0.398,
-          0.016,
-        );
-        line(
-          lapel,
-          deep,
-          0,
-          0,
-          i === 1 ? 0.39 : 0.424,
-          [
-            [0.301, 1.148],
-            [0.06, 0.842],
-            [-0.26, 0.419],
-          ],
-          0.012,
-        );
-      }
-      box(node, '#6e2347', 0, 0.348, 0, 1.204, 0.235, 0.819, 0.045);
-      box(node, gold, 0, 0.346, 0.416, 1.138, 0.037, 0.014, 0.006);
-      for (const [x, y, r] of [
-        [0.191, 0.629, 0.071],
-        [0.29, 0.72, 0.097],
-        [0.414, 0.631, 0.062],
-        [-0.33, 0.861, 0.071],
-        [-0.446, 0.969, 0.053],
-        [-0.213, 0.34, 0.072],
-      ])
-        flower(node, x, y, 0.434, r, ivory);
-      for (const i of signs)
-        orb(node, trim, i * 0.188, 0.346, -0.486, 0.213, 0.181, 0.123).rotation.z = 0.37 * i;
-      orb(node, gold, 0, 0.356, -0.546, 0.11, 0.123, 0.08);
-    }
-  }
-  function leg(node, index, side, length, lower, base) {
-    const x = 0.306 * side;
-    if (index === 3) {
-      const block = length > 1;
-      for (const j of signs)
-        stripe(node, j === 1 ? '#ff9953' : ivory, x + j * 0.06, -length / 2, 0.506, 0.075, length);
-      if (!lower) {
-        for (const j of signs)
-          box(
-            node,
-            j === 1 ? '#ff994f' : ivory,
-            0.012,
-            -0.584 + 0.123 * j,
-            0.51,
-            0.504,
-            0.074,
-            0.023,
-            0.01,
-          ).rotation.z = 0.44 * side;
-      }
-      if (block || lower) {
-        box(node, tint(base, -0.3), 0, -length + 0.035, 0, 1.019, 0.165, 1.028, 0.042);
-        box(node, '#ff994f', 0, -length + 0.035, 0.517, 0.954, 0.041, 0.022, 0.009);
-      }
-    } else if (index === 4) {
-      stripe(node, tint(base, 0.36), x, -length / 2, 0.505, 0.053, length);
-      if (!lower) {
-        stripe(node, '#efd189', 0, -0.162, 0.502, 0.669, 0.024).rotation.z = 0.243 * side;
-        for (const j of signs)
-          stripe(node, tint(base, 0.33), -0.09 * side, -0.506 + 0.056 * j, 0.511, 0.261 + 0.041 * j, 0.032);
-      }
-      if (lower || length > 1) {
-        for (const [hx, hy, r] of [
-          [0.262, 0.287, 0.143],
-          [0.038, 0.196, 0.101],
-          [-0.216, 0.35, 0.094],
-        ]) {
-          const y = -length + hy;
-          for (const a of around(5, (t) => t + 0.14)) {
-            const u = hx * side + Math.cos(a) * r * 0.56,
-              q = y + Math.sin(a) * r * 0.56;
-            patch(
-              node,
-              hx === 0.038 ? '#ffe3ce' : '#ff9ac1',
-              around(10, (t) => [u + Math.cos(t) * r * 0.406, q + Math.sin(t) * r * 0.406]),
-              0.517,
-            );
-          }
-          patch(
-            node,
-            gold,
-            around(10, (t) => [hx * side + Math.cos(t) * r * 0.24, y + Math.sin(t) * r * 0.24]),
-            0.521,
-          );
-        }
-      }
-    }
-  }
-  return { headwear, eyewear, backpiece, necklace, front, companion, belt, coat, leg };
+  return { headwear, eyewear, backpiece, necklace, front, companion, belt };
 }
 
 // Mechones de sección variable. Las raíces se recortan bajo los sombreros.

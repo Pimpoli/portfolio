@@ -18,10 +18,18 @@ export const zonas = {
   jacket2: [['Cuerpo', 'suit'], ['Banda', 'accent'], ['Filos', '#f5f6ff']],
   jacket3: [['Traje', 'suit'], ['Solapas', 'hondo'], ['Camisa', '#f5f6ff'], ['Corbata', 'accent']],
   jacket4: [['Cuerpo', 'suit'], ['Paneles', 'hondo'], ['Líneas', 'accent']],
+  jacket5: [['Camiseta', '#17274b'], ['Planeta', '#77b8ff'], ['Anillo', '#ff8368'], ['Filos', '#42e4da'], ['Estrellas', '#fff4da']],
+  jacket6: [['Camiseta', '#d53043'], ['Franjas', '#fff8f3'], ['Cuadros', '#1d2435']],
   jacket7: [['Cuerpo', '#aa8af3'], ['Mangas', '#8365d4'], ['Ribetes', '#f6f3ff']],
+  jacket8: [['Chaleco', '#176462'], ['Camiseta', '#faeace'], ['Correas', '#123e45'], ['Hebillas', '#ffb44d']],
   jacket9: [['Cuerpo', '#2353ad'], ['Franja', '#ff9755'], ['Filos', '#fff8f0'], ['Estrella', '#ffcb45']],
+  jacket10: [['Camiseta', '#1fb4bf'], ['Sol', '#ffcd49'], ['Espuma', '#fff3de'], ['Olas', '#257fcd']],
   jacket11: [['Abrigo', '#393353'], ['Solapas', '#241f3a'], ['Vivos', '#ffc962'], ['Cinturón', '#5b5088']],
+  jacket12: [['Kimono', '#cd4771'], ['Ribetes', '#ffc3d0'], ['Obi', '#6e2347'], ['Lazo', '#ff9dbd'], ['Flores', '#fff5e2']],
+  pants1: [['Tela', '#325883'], ['Costuras', '#f6c980'], ['Vueltas', '#7fa6cb'], ['Botones', '#e0a765']],
   pants2: [['Tela', '#596156'], ['Bolsillos', '#7e8774'], ['Cintas', '#303f3a'], ['Hebillas', '#d9b161']],
+  pants3: [['Tela', '#243a66'], ['Franja', '#ff9449'], ['Filos', '#fff5e2']],
+  pants4: [['Tela', '#5366a0'], ['Flores', '#ff9ac1'], ['Costuras', '#efd189'], ['Bajos', '#a9c0e4']],
   shoulder4: [['Cuerpo', '#ffb3c7'], ['Branquias', '#f0588a'], ['Barriga', '#fff1ea']],
 };
 // Pelos que ya traen gorro, con el peinado que queda al ponerse otro

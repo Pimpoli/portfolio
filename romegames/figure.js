@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=8';
-import { atelier, tint, hairstyle } from './atelier.js?v=3';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=9';
+import { atelier, tint, hairstyle } from './atelier.js?v=4';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=12';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=13';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=11';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=4';
+import { attachCreator, disposeItems } from './items.js?v=12';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=5';
 import { flatten, outline } from './plano.js?v=1';
-import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=4';
+import { piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=5';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -60,7 +60,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     ready = Promise.resolve();
   const motion = [],
     exports = [];
-  const art = atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line, patch, stripe }, (fn) =>
+  const art = atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, (fn) =>
     motion.push(fn),
   );
   let layer = 'platform';
@@ -239,259 +239,14 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     obj.name = part;
   }
 
-  // Los estampados se triangulan en un solo plano. No tienen cara posterior ni relieve lateral.
-  function patch(node, color, points, z, indices = null) {
-    return mesh(
-      node,
-      'print' + points,
-      () => {
-        const geometry = new T.BufferGeometry();
-        geometry.setAttribute(
-          'position',
-          new T.Float32BufferAttribute(
-            points.flatMap(([x, y]) => [x, y, 0]),
-            3,
-          ),
-        );
-        if (!indices) {
-          const area = points.reduce((sum, [x, y], j) => {
-            const [u, v] = points[(j + 1) % points.length];
-            return sum + x * v - y * u;
-          }, 0);
-          indices = [];
-          for (let j = 2; j < points.length; j++) indices.push(0, ...(area > 0 ? [j - 1, j] : [j, j - 1]));
-        }
-        geometry.setIndex(indices);
-        geometry.computeVertexNormals();
-        return geometry;
-      },
-      color,
-      0,
-      0,
-      z,
-    );
-  }
-  function stripe(node, col, x, y, z, w, h) {
-    return mesh(node, 'stripe' + [w, h], () => new T.PlaneGeometry(w, h), col, x, y, z);
-  }
-  function orbit(node, trim) {
-    patch(
-      node,
-      '#77b8ff',
-      Array.from({ length: 40 }, (_, i) => [
-        0.214 * Math.cos((i * Math.PI) / 20),
-        0.685 + 0.214 * Math.sin((i * Math.PI) / 20),
-      ]),
-      0.369,
-    );
-    patch(
-      node,
-      trim,
-      [
-        [-0.184, 0.79],
-        [-0.132, 0.852],
-        [0.191, 0.773],
-        [0.213, 0.713],
-      ],
-      0.373,
-    );
-    patch(
-      node,
-      '#487bdd',
-      [
-        [-0.178, 0.571],
-        [0.191, 0.626],
-        [0.157, 0.541],
-        [0.074, 0.485],
-        [-0.033, 0.475],
-        [-0.127, 0.515],
-      ],
-      0.373,
-    );
-    for (const half of [0, 1]) {
-      const vertices = [],
-        index = [];
-      for (let j = 0; j <= 24; j++) {
-        const angle = Math.PI * (half + j / 24);
-        for (const delta of [-0.022, 0.022]) {
-          const x = (0.364 + delta) * Math.cos(angle),
-            y = (0.102 + delta) * Math.sin(angle);
-          vertices.push([
-            x * Math.cos(0.38) - y * Math.sin(0.38),
-            0.685 + x * Math.sin(0.38) + y * Math.cos(0.38),
-          ]);
-        }
-        const i = 2 * j;
-        if (j) index.push(i - 2, i - 1, i, i, i - 1, i + 1);
-      }
-      patch(node, '#ff8368', vertices, half ? 0.377 : 0.365, index);
-    }
-    for (const [x, y, r] of [
-      [-0.337, 0.858, 0.053],
-      [0.321, 0.511, 0.04],
-      [-0.212, 0.942, 0.024],
-      [0.255, 0.925, 0.027],
-    ]) {
-      const points = [[x, y]],
-        index = [];
-      for (let j = 0; j < 8; j++) {
-        const a = (j * Math.PI) / 4,
-          d = r * (j % 2 ? 0.33 : 1);
-        points.push([x + d * Math.cos(a), y + 1.25 * d * Math.sin(a)]);
-        index.push(0, j + 1, ((j + 1) % 8) + 1);
-      }
-      patch(node, '#fff4da', points, 0.367, index);
-    }
-  }
-  function finishLine(node, trim) {
-    patch(
-      node,
-      trim,
-      [
-        [-0.425, 0.458],
-        [0.425, 0.853],
-        [0.425, 0.997],
-        [-0.425, 0.602],
-      ],
-      0.366,
-    );
-    patch(
-      node,
-      trim,
-      [
-        [-0.425, 0.373],
-        [0.425, 0.768],
-        [0.425, 0.806],
-        [-0.425, 0.411],
-      ],
-      0.366,
-    );
-    stripe(node, '#1d2435', -0.216, 0.837, 0.37, 0.403, 0.253);
-    for (let row = -1; row <= 1; row++)
-      for (let col = -2; col <= 2; col++)
-        if ((row + col + 1) % 2 === 0)
-          stripe(node, trim, -0.216 + 0.075 * col, 0.837 + 0.075 * row, 0.374, 0.075, 0.075);
-  }
-  function hood(node, shirt, trim) {
-    const border = '#6449b3';
-    box(node, trim, 0, 0.961, -0.394, 0.94, 0.579, 0.38, 0.183);
-    const hood = ring(node, shirt, 0, 1.154, -0.07, 0.421, 0.113);
-    hood.rotation.x = Math.PI / 2;
-    hood.scale.y = 0.922;
-    box(node, trim, 0, 0.283, 0, 1.21, 0.116, 0.761, 0.056);
-    cut(
-      node,
-      trim,
-      [
-        [-0.352, 0.345],
-        [-0.352, 0.476],
-        [-0.214, 0.633],
-        [0.214, 0.633],
-        [0.352, 0.476],
-        [0.352, 0.345],
-      ],
-      0,
-      0,
-      0.348,
-      0.099,
-    );
-    box(node, border, 0, 0.361, 0.443, 0.665, 0.025, 0.018, 0.009);
-    for (const i of [-1, 1]) {
-      line(
-        node,
-        border,
-        0,
-        0,
-        0.449,
-        [
-          [i * 0.338, 0.463],
-          [i * 0.276, 0.532],
-          [i * 0.206, 0.612],
-        ],
-        0.019,
-      );
-      cyl(node, border, i * 0.147, 1.063, 0.402, 0.045, 0.046).rotation.x = Math.PI / 2;
-      const end = i < 0 ? 0.731 : 0.816;
-      line(
-        node,
-        '#f6f3ff',
-        0,
-        0,
-        0.432,
-        [
-          [i * 0.147, 1.062],
-          [i * 0.123, 0.922],
-          [i * 0.145, end],
-        ],
-        0.022,
-      );
-      cyl(node, border, i * 0.145, end, 0.432, 0.028, 0.067);
-    }
-  }
-  function vest(node, dye) {
-    const base = dye || '#176462',
-      panel = dye ? tint(dye, 0.16) : '#21827b',
-      strap = dye ? tint(dye, -0.38) : '#123e45',
-      buckle = '#ffb44d';
-    box(node, base, 0, 0.702, -0.359, 1.174, 0.939, 0.161, 0.08);
-    for (const i of [-1, 1]) {
-      box(node, base, i * 0.278, 0.687, 0.351, 0.525, 0.914, 0.158, 0.076);
-      for (let j = 0; j < 3; j++)
-        box(node, panel, i * 0.281, 0.387 + j * 0.273, 0.411, 0.487, 0.268, 0.107, 0.05);
-      box(node, strap, i * 0.35, 1.019, 0.403, 0.112, 0.338, 0.152, 0.047);
-      box(node, strap, i * 0.35, 1.153, 0, 0.112, 0.11, 0.858, 0.042);
-      box(node, buckle, i * 0.35, 0.909, 0.486, 0.142, 0.091, 0.038, 0.018);
-      box(node, strap, i * 0.35, 0.909, 0.505, 0.077, 0.036, 0.011, 0.005);
-      box(node, base, i * 0.281, 0.513, 0.485, 0.36, 0.275, 0.164, 0.047);
-      box(node, panel, i * 0.281, 0.614, 0.558, 0.375, 0.12, 0.065, 0.03);
-      box(node, buckle, i * 0.281, 0.553, 0.591, 0.058, 0.083, 0.021, 0.01);
-    }
-    box(node, strap, 0, 0.676, 0.437, 0.063, 0.833, 0.061, 0.027);
-    box(node, buckle, 0, 1.007, 0.471, 0.067, 0.112, 0.038, 0.015);
-  }
-  function trousers(pants, side, hip, knee, base) {
-    layer = 'pants';
-    if (!pants) return;
-    const block = skeleton === 6;
-    const upper = group(hip);
-    if (!block) upper.scale.set(0.993, 0.91, 0.973);
-    if (pants >= 3) {
-      art.leg(upper, pants, side, block ? 1.9 : 0.91, false, base);
-      if (!block) {
-        const shin = group(knee);
-        shin.scale.set(0.963, 0.95, 0.973);
-        art.leg(shin, pants, side, 0.91, true, base);
-      }
-    } else if (pants === 1) {
-      const seam = (leg, length, stitches) => {
-        stripe(leg, '#6b95bc', side * 0.3, -length / 2, 0.501, 0.104, length);
-        for (let j = 0; j < stitches; j++)
-          stripe(leg, '#f6c980', side * 0.214, -0.18 - 0.14 * j, 0.503, 0.025, 0.068);
-      };
-      seam(upper, block ? 1.9 : 0.91, block ? 12 : 5);
-      if (!block) {
-        const shin = group(knee);
-        shin.scale.set(0.963, 0.95, 0.973);
-        seam(shin, 0.91, 5);
-      }
-    }
-  }
-
   function studioLimbs(v, cloth, side, shoulder, hip, pivotX, pivotY) {
     const armColor = cloth.sleeves || v.suit;
-    const longSleeve = v.jacket === 12;
     // La media vuelta de la exportación sitúa la izquierda del personaje en +X.
     const prefix = side > 0 ? 'Left' : 'Right';
     const x = 0.5 * side;
     if (skeleton === 6) {
       studioPart(shoulder, prefix + ' Arm', v.skin, pivotX, pivotY);
-      if (cloth.hoodie || longSleeve) {
-        box(shoulder, armColor, 0, -0.27, 0, 1.04, 1.57, 1.02, 0.085);
-        box(shoulder, cloth.trim, 0, -1.11, 0, 1.05, 0.19, 1.025, 0.045);
-      } else {
-        box(shoulder, armColor, 0, 0.09, 0, 1.012, 0.84, 0.992, 0.04);
-        if (cloth.print) box(shoulder, cloth.trim, 0, -0.29, 0, 1.03, 0.115, 1.012, 0.025);
-      }
+      box(shoulder, armColor, 0, 0.09, 0, 1.012, 0.84, 0.992, 0.04);
       studioPart(hip, prefix + ' Leg', v.legs, x, 2);
       return;
     }
@@ -503,15 +258,9 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     hands.push(wrist);
     knees.push(knee);
     feet.push(ankle);
-    studioPart(shoulder, prefix + 'UpperArm', armColor, pivotX, pivotY);
+    // La manga corta trae su propia tela: debajo se ve la piel
+    studioPart(shoulder, prefix + 'UpperArm', cloth.short ? v.skin : armColor, pivotX, pivotY);
     studioPart(elbow, prefix + 'LowerArm', cloth.short ? v.skin : armColor, pivotX, pivotY - 0.7738);
-    if (cloth.print) box(shoulder, cloth.trim, 0, -0.62, 0, 1.012, 0.11, 0.99, 0.034);
-    if (cloth.hoodie) {
-      box(shoulder, v.suit, 0, -0.405, 0, 1.035, 1.21, 1.015, 0.1);
-      box(elbow, v.suit, 0, -0.253, 0, 1.005, 0.86, 1.033, 0.1);
-      box(elbow, cloth.trim, 0, -0.716, 0, 1.022, 0.19, 1.041, 0.044);
-    }
-    if (longSleeve) box(elbow, cloth.trim, 0, -0.716, 0, 1.022, 0.186, 1.041, 0.04);
     studioPart(wrist, prefix + 'Hand', v.skin, pivotX, pivotY - 0.7738 - 0.807);
     studioPart(hip, prefix + 'UpperLeg', v.legs, x, 2.1925);
     studioPart(knee, prefix + 'LowerLeg', v.legs, x, 2.1925 - 0.9207);
@@ -705,14 +454,11 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     const worn = wornPieces(v);
     const made = (slot) => worn.includes(slot + v[slot]);
     const cloth = fabrics(v);
-    if (made('jacket')) cloth.hoodie = false;
-    const { trim, short, hoodie } = cloth;
     const body = v.bodyColors || {};
     const s = (!v.jacket && !v.custom?.jacket && body.torso) || cloth.shirt;
     const l = cloth.trousers;
     const { accent: a, hat, face, mark: m, back, jacket, glasses: g } = v;
     const k = body.head || v.skin;
-    const puff = hoodie ? 0.025 : 0;
     layer = 'torso';
     spine = group(player, 0, base);
     pelvis = block ? spine : group(player, 0, base);
@@ -736,15 +482,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         exports.push([badge, outfit, 'back']);
       }
     }
-    else if (jacket === 5) orbit(outfit, trim);
-    else if (jacket === 6) finishLine(outfit, trim);
-    else if (jacket === 7) hood(outfit, s, trim);
-    else if (jacket === 8) vest(outfit, v.tints?.jacket8);
-    else if (jacket >= 9) {
-      const shell = group(outfit);
-      art.coat(shell, v, s, trim);
-      exports.push([shell, outfit, 'back']);
-    } else mark(outfit, a, m, 0, 0.64, 0.375);
+    else if (!jacket) mark(outfit, a, m, 0, 0.64, 0.375);
     for (const side of [-1, 1]) {
       const ax = side * (block ? 1.5 : 1.4721);
       const ay = block ? 1.5 : 1.8465;
@@ -766,7 +504,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         ax,
         origin + ay,
       );
-      trousers(v.pants, side, hip, knees.at(-1), l);
     }
     layer = 'face';
     const neck = studio[skeleton].Head.center[1] - 0.632;
@@ -1071,7 +808,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       const mount = group(parent);
       if (slot === 'waist') {
         mount.scale.copy(outfit.scale);
-        if (bulky) mount.scale.multiply({ x: jacket === 11 ? 1.09 : 1.07, y: 1, z: jacket === 11 ? 1.23 : 1.16 });
+        if (bulky) mount.scale.multiply({ x: jacket >= 11 ? 1.09 : 1.07, y: 1, z: jacket >= 11 ? 1.23 : 1.16 });
       }
       if (slot === 'neck' && v.neck === 2) mount.position.z = bulky;
       draw(mount, v[slot], dye(slot), v);
@@ -1240,13 +977,61 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
 
 // El SDK acepta lotes en el espacio de cabeza y torso. Se usa la misma colección
 // sin WebGL y con menos segmentos en las curvas, respetando el límite de cada anclaje.
-// El SDK dibuja su propia sudadera, siempre morada. Con la nueva solo hacen falta sus mangas del color elegido
-export function gameSleeves(look) {
-  const { sleeves, trousers } = fabrics(look);
-  const tinted = (sku) => Object.keys(look.tints || {}).some((k) => k.split(':')[0] === sku);
-  if (look.pants === 2 && tinted('pants2')) Object.assign(look, { pants: 0, legs: trousers });
-  if (!sleeves || (look.rig === 6 && look.jacket === 7 && !tinted('jacket7'))) return;
-  Object.assign(look, { jacket: 0, suit: sleeves, mark: 3 });
+// El SDK pinta cada brazo y cada pierna de un solo color. Se le dan ya con la forma de la ropa puesta
+export function gameLimbs(look, rig) {
+  const { zone, pantalon, sleeves, trousers, short } = fabrics(look);
+  const out = { ...rig },
+    block = look.rig === 6,
+    origin = block ? 2 : 2.1925;
+  const largo = piece('jacket' + look.jacket)?.some((p) => p.hueso === 'LeftUpperLeg');
+  const viste = (sku, name, bone, side, x, y, solo) => {
+    const base = out[name],
+      v = solo ? [] : [...base.v],
+      n = solo ? [] : [...base.n],
+      i = solo ? [] : [...base.i];
+    for (const part of piece(sku) || []) {
+      if (part.hueso !== 'Left' + bone) continue;
+      const start = v.length / 3;
+      const zones = shape(part, side, block ? 6 : 15, largo && bone === 'UpperLeg' && 'abrigo');
+      const { position, normal } = zones[0].attributes;
+      const from = [x - base.center[0], y - base.center[1], -base.center[2]];
+      for (let k = 0; k < position.array.length; k++) {
+        v.push(+(position.array[k] + from[k % 3]).toFixed(4));
+        n.push(+normal.array[k].toFixed(3));
+      }
+      for (const g of zones) for (const k of g.index.array) i.push(k + start);
+    }
+    if (v.length) out[name] = { center: base.center, v, n, i };
+  };
+  for (const [side, name] of rig ? [[1, 'Left'], [-1, 'Right']] : []) {
+    if (pantalon) {
+      viste('pants' + look.pants, name + (block ? ' Leg' : 'UpperLeg'), 'UpperLeg', side, side / 2, origin);
+      viste('pants' + look.pants, name + (block ? ' Leg' : 'LowerLeg'), 'LowerLeg', side, side / 2, origin - (block ? 0 : 0.9207));
+    }
+    // En R6 el brazo entero es de piel y el SDK le pone su manga
+    if (!zone || block) continue;
+    const y = origin + 1.8465;
+    viste('jacket' + look.jacket, name + 'UpperArm', 'UpperArm', side, side * 1.4721, y, short);
+    if (short) {
+      // El antebrazo sin manga va con la mano, que es lo único que el SDK pinta de piel
+      const arm = out[name + 'LowerArm'],
+        hand = out[name + 'Hand'];
+      const from = arm.center.map((c, k) => c - hand.center[k]);
+      const start = hand.v.length / 3;
+      out[name + 'Hand'] = {
+        center: hand.center,
+        v: [...hand.v, ...arm.v.map((c, k) => +(c + from[k % 3]).toFixed(4))],
+        n: [...hand.n, ...arm.n],
+        i: [...hand.i, ...arm.i.map((k) => k + start)],
+      };
+      out[name + 'LowerArm'] = { center: arm.center, v: [0, 0, 0], n: [0, 1, 0], i: [0, 0, 0] };
+    } else viste('jacket' + look.jacket, name + 'LowerArm', 'LowerArm', side, side * 1.4721, y - 0.7738);
+  }
+  if (pantalon) Object.assign(look, { pants: 0, legs: trousers });
+  // En R6 el SDK solo da mangas largas a su sudadera, que siempre es morada
+  if (zone && !(block && look.jacket === 7 && !Object.keys(look.tints || {}).some((k) => k.split(':')[0] === 'jacket7')))
+    Object.assign(look, { jacket: 0, suit: sleeves, mark: 3 });
+  return rig && out;
 }
 export async function gameCostume(look) {
   if (!look) return {};

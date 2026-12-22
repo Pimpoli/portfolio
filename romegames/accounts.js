@@ -1,6 +1,6 @@
 import { request, application } from './api.js?v=12';
 import { icon } from './icons.js?v=8';
-import { baseLook, character } from './appearance.js?v=12';
+import { baseLook, character } from './appearance.js?v=13';
 import { authWall } from './auth-wall.js?v=1';
 import { wantsRemember, chooseRemember } from './sesion.js?v=1';
 export const escapeHtml = (s) =>

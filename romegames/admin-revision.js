@@ -1,5 +1,5 @@
-import { esc, icon, chip, boton, nombre, cara, vacio, dato, hace, fecha, ventana, motivo, frases, ponerFrases } from './admin-comun.js?v=7';
-import { probar } from './admin-prueba.js?v=7';
+import { esc, icon, chip, boton, nombre, cara, vacio, dato, hace, fecha, ventana, motivo, frases, ponerFrases } from './admin-comun.js?v=8';
+import { probar } from './admin-prueba.js?v=8';
 
 const Estados = {
   pendiente: ['Espera revisión', 'alto'],
