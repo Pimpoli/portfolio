@@ -50,20 +50,33 @@ export const zonas = {
   back9: [['Empuñadura', '#bd284a'], ['Hoja', '#aeb9cf'], ['Guarda', '#ffc64b'], ['Adornos', '#fff6e4'], ['Filo', '#eef4ff']],
   cap1: [['Copa', 'suit'], ['Visera', 'accent'], ['Costuras', '#f5f4ff'], ['Emblema', '#f6f6ff']],
   cap2: [['Orejas', 'suit'], ['Interior', 'accent'], ['Pinceles', '#2b2440'], ['Pelusa', '#fff4e6']],
+  cap3: [['Diadema', 'accent'], ['Copas', '#262340'], ['Almohadillas', '#443d70'], ['Luz', '#eafffb'], ['Metal', '#cfd5e2']],
   cap5: [['Casco', '#f43c53'], ['Base', '#232741'], ['Botón', '#ff4a5c'], ['Franjas', '#ffd23f'], ['Brillo', '#ffffff']],
   cap6: [['Gorro', 'suit'], ['Pelaje', 'accent'], ['Adornos', '#fff1d0']],
   cap7: [['Gorro', '#e82746'], ['Borde', '#fff7ec'], ['Pompón', '#fff7ec'], ['Hojas', '#17855c'], ['Bayas', '#e82746']],
+  cap9: [['Gorro', '#15784f'], ['Rayas', '#45cf8d'], ['Vuelta', '#e82746'], ['Cascabeles', '#ffc64b']],
   cap10: [['Gorro', '#3862c8'], ['Doblez', '#233d93'], ['Dibujo', '#94e7ff'], ['Copos', '#fff7ec'], ['Pompón', '#fff7ec']],
   cap11: [['Coral', '#f79850'], ['Oro', '#ffc64b'], ['Perlas', '#fff6e4'], ['Gemas', '#56edd1'], ['Conchas', '#ffb3a4']],
   cap12: [['Boina', '#cd315a'], ['Cinta', '#4c1b34'], ['Insignia', '#ffc64b'], ['Estrella', '#fff6e4']],
   cap13: [['Sombrero', '#49306f'], ['Cinta', '#221638'], ['Oro', '#ffc64b'], ['Estrellas', '#fff6e4']],
+  glasses1: [['Montura', '#201c37'], ['Patillas', 'hondo'], ['Detalles', '#f2b84b'], ['Brillo', '#d9f1ff']],
+  glasses2: [['Montura', '#201c37'], ['Cristal', 'accent'], ['Patillas', 'hondo'], ['Brillo', '#f4fbff']],
+  glasses3: [['Montura', '#201c37'], ['Cristal', '#403a78'], ['Patillas', 'hondo'], ['Brillo', '#f4f3ff']],
+  glasses4: [['Montura', '#ffc13d'], ['Cristal', '#ff4f78'], ['Patillas', '#e82746'], ['Brillo', '#fff3f6']],
+  glasses5: [['Montura', '#f79c38'], ['Cristal', '#2a93d6'], ['Correa', '#7b4a2e'], ['Goma', '#3a2a33'], ['Brillo', '#eefaff']],
+  glasses6: [['Montura', '#dc2b68'], ['Cristal', '#472a6e'], ['Patillas', 'hondo'], ['Destellos', '#ffe9c4']],
+  glasses7: [['Engranaje', '#f8b651'], ['Cadena', 'hondo'], ['Gema', '#56edd1'], ['Brillo', '#dffaff']],
+  hat3: [['Cristal', 'accent'], ['Madera', '#7a4d33'], ['Oro', '#ffc64b'], ['Cuero', '#4a2b45'], ['Brillo', '#f2ffff']],
   shoulder4: [['Cuerpo', '#ffb3c7'], ['Branquias', '#f0588a'], ['Barriga', '#fff1ea']],
   shoulder5: [['Cuerpo', '#7ccb5a'], ['Hoja', '#3fa36b'], ['Barriga', '#f4f6cf']],
   shoulder6: [['Sábana', '#f4f1ff'], ['Farol', '#4a4468'], ['Luz', '#ffe07a']],
   shoulder7: [['Cactus', '#4fb06d'], ['Maceta', '#e07a4f'], ['Flor', '#ff7fb0'], ['Detalles', '#fff3d8']],
   front3: [['Pelaje', '#a9825f'], ['Cara', '#f5e4c8'], ['Antifaz', '#6a4735'], ['Garras', '#fff3dc']],
   waist3: [['Cola', '#e8813c'], ['Punta', '#fff3e2']],
-  neck4: [['Lazo', '#ff7d9c'], ['Collar', '#e0476f'], ['Cascabel', '#ffc64b']],
+  neck1: [['Bufanda', '#cd3644'], ['Rayas', '#fff4e6'], ['Flecos', '#fff4e6']],
+  neck2: [['Oro', '#feb345'], ['Perlas', '#fff4e6'], ['Gema', '#04c5c9'], ['Rayos', '#ff8b3d']],
+  neck3: [['Tapas', '#46bbcc'], ['Diadema', '#2a2740'], ['Almohadillas', '#4f4878'], ['Aros', '#fff4e6'], ['Cable', '#ff8a5c']],
+  neck4: [['Lazo', '#ff7d9c'], ['Collar', '#e0476f'], ['Cascabel', '#ffc64b'], ['Ribete', '#ffd9e2']],
 };
 // Pelos que ya traen gorro, con el peinado que queda al ponerse otro
 export const conGorro = { 13: 1, 14: 1, 15: 3, 16: 10, 17: 12, 18: 8 };
@@ -73,7 +86,7 @@ export function claro(hex, n) {
   const c = hex.slice(1).match(/../g).map((x) => parseInt(x, 16));
   return '#' + c.map((x) => Math.round(x + (255 - x) * n).toString(16).padStart(2, '0')).join('');
 }
-const oscuro = (hex, n) => '#' + hex.slice(1).match(/../g).map((x) => Math.round(parseInt(x, 16) * (1 - n)).toString(16).padStart(2, '0')).join('');
+export const oscuro = (hex, n) => '#' + hex.slice(1).match(/../g).map((x) => Math.round(parseInt(x, 16) * (1 - n)).toString(16).padStart(2, '0')).join('');
 // v ya resuelto: accent, suit y legs son colores. pelo es el tinte general
 export function zoneColors(v, sku, pelo) {
   const out = {};
@@ -103,5 +116,7 @@ export function wornPieces(v) {
   const list = Object.keys(v)
     .filter((k) => typeof v[k] === 'number' && !v.custom?.[k])
     .map((k) => k + v[k]);
+  // La cara Sombra lleva el visor puesto
+  if (v.face === 3 && !v.glasses && !v.custom?.glasses) list.push('glasses2');
   return [...list, ...(v.extraWear || [])].filter((sku) => Object.hasOwn(zonas, sku));
 }

@@ -1,4 +1,4 @@
-import { zonas, conGorro, zoneKey, zoneColors, claro } from './zonas.js?v=10';
+import { zonas, conGorro, zoneKey, zoneColors, claro, oscuro } from './zonas.js?v=11';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
 export const colors = [
   '#8158ff',
@@ -453,7 +453,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=9`;
+  const src = `./objetos/${part}${index}.webp?v=10`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -561,38 +561,31 @@ export function character(avatar, crop = false, part = '') {
     return '';
   }
   const metalGray = '#bfd1ed';
-  function newFrames() {
-    const c = dyed('glasses', ['#f79c38', '#dc2b68', '#f8b651'][g - 5]);
+  function frames(g, z) {
+    // Dos rayitas de luz en cada cristal
+    const luz = (x, y, n = 1) => p(`M${x + 3} ${y}h${3 * n}l-5 ${11 * n}h${-3 * n}ZM${x + 9} ${y}h${1.6 * n}l-4 ${8 * n}h${-1.6 * n}Z`, z.Brillo || z.Destellos);
+    if (g === 1)
+      return both(() => stroke('M30 75L43 74', z.Patillas, 3.2) + `<circle cx="16" cy="78" r="13" fill="${z.Brillo}" fill-opacity=".16" stroke="${z.Montura}" stroke-width="3.6"/><circle cx="16" cy="78" r="10.7" fill="none" stroke="${z.Detalles}" stroke-width="1.3"/>` +
+        circle(31.5, 75, 1.6, z.Detalles) + stroke('M9 74Q10 71 13 69.5', z.Brillo, 2)) + stroke('M105.5 76Q110 71 114.5 76', z.Montura, 3.4);
+    if (g === 2)
+      return both(() => r(38, 69, 7, 7, 2, z.Patillas) + r(39.5, 70.5, 3, 4, 0.5, z.Cristal)) + p('M66 68Q110 61 154 68Q160 71 156 80Q151 93 131 93Q118 93 110 86.5Q102 93 89 93Q69 93 64 80Q60 71 66 68Z', z.Montura) +
+        p('M69 72Q110 66 151 72Q155 74 152 80Q147 89 131 89Q119 89 110 82Q101 89 89 89Q73 89 68 80Q65 74 69 72Z', z.Cristal) + luz(76, 72) + p('M142 77h2.5l-5 9h-2.5Z', z.Brillo);
+    if (g === 3)
+      return both(() => r(44, 68, 3, 9, 0, z.Patillas)) + p('M65 70H155V78H151V90H147V94H119V90H115V79H105V90H101V94H73V90H69V78H65Z', z.Montura) +
+        repeat(2, (i) => wrap(`translate(${i * 42} 0)`, p('M75 76H101V86H97V90H79V86H75Z', z.Cristal) + r(80, 77, 4, 4, 0, z.Brillo) + r(88, 77, 4, 4, 0, z.Brillo) + r(84, 81, 4, 4, 0, z.Brillo)));
+    if (g === 4)
+      return stroke('M100 77Q110 72 120 77', z.Montura, 4) + repeat(2, (i) => wrap(`translate(${88 + i * 44} 0)`,
+        `<path d="M0 61L6 72L19 74L9 84L11 97L0 91L-12 97L-10 84L-19 74L-6 72Z" fill="${z.Cristal}" stroke="${z.Montura}" stroke-width="4.2" stroke-linejoin="round"/>` + luz(-7, 74, 0.8))) +
+        both(() => stroke('M41 75L45 74', z.Patillas, 3.4) + p('M40 70l1.5 3.2 3.5.4-2.6 2.4.7 3.5-3.1-1.7-3.1 1.7.7-3.5-2.6-2.4 3.5-.4Z', z.Brillo));
     if (g === 5)
-      return (
-        r(64, 74, 92, 6, 2, c) +
-        both(
-          () =>
-            r(3, 64, 37, 28, 9, c) +
-            r(6, 67, 31, 22, 7, '#195c97') +
-            r(9, 82, 24, 4, 2, '#2bbfec') +
-            p('M11 78L16 69H19L14 78ZM17 78L22 69H25L20 78', white),
-        )
-      );
+      return r(64, 72, 92, 7, 2, z.Correa) + r(100, 74, 20, 2.4, 1, z.Montura) + r(100, 78, 20, 2.4, 1, z.Montura) +
+        repeat(2, (i) => wrap(`translate(${(i * 2 - 1) * 23} 0)`, r(92, 63, 36, 30, 11, z.Goma) + r(93, 62, 34, 28, 10, z.Montura) + r(97, 66, 26, 20, 7, z.Cristal) + luz(100, 69) +
+          [[96.5, 65.5], [123.5, 65.5], [96.5, 86.5], [123.5, 86.5]].map((q) => circle(...q, 1.3, z.Brillo)).join('')));
     if (g === 6)
-      return (
-        r(98, 74, 24, 5, 2, c) +
-        both(
-          () =>
-            p('M2 72L48 63Q44 94 20 90Q6 90 2 72', c) +
-            p('M7 75L42 69Q29 99 7 75', '#372055') +
-            circle(31, 75, 2.6, frost),
-        )
-      );
-    return (
-      circle(126, 76, 16, c) +
-      circle(126, 76, 13, '#e7b786') +
-      circle(126, 76, 12, k) +
-      circle(124, 76, 3.8, ink) +
-      repeat(12, (j) => wrap('rotate(' + 30 * j + ' 126 76)', r(124, 57, 4, 5, 1, c))) +
-      stroke('M139 85L155 107', c, 2) +
-      circle(155, 107, 4, c)
-    );
+      return stroke('M102 75Q110 71 118 75', z.Montura, 4) + both(() => stroke('M40 68L45 70', z.Patillas, 3.4) + p('M3 73Q18 67 33 70L45 60Q46 90 24 92Q5 92 3 73Z', z.Montura) + p('M8 76Q22 71 39 72Q37 88 24 88Q10 88 8 76Z', z.Cristal) +
+        circle(35, 70.5, 1.3, z.Destellos) + circle(38, 68.4, 1.4, z.Destellos) + circle(41, 66, 1.3, z.Destellos)) + luz(76, 75, 0.8) + luz(124, 75, 0.8);
+    return `<path d="M137 84Q143 101 150 97T153 72" fill="none" stroke="${z.Cadena}" stroke-width="2" stroke-dasharray="3 1.6"/>` + p('M146 98l3.4 4.6-3.4 6-3.4-6Z', z.Gema) + stroke('M152.5 73V67', z.Engranaje, 3) +
+      repeat(12, (j) => wrap('rotate(' + 30 * j + ' 126 76)', r(123.6, 57.5, 4.8, 6, 1, z.Engranaje))) + `<circle cx="126" cy="76" r="13" fill="${z.Brillo}" fill-opacity=".16" stroke="${z.Engranaje}" stroke-width="4.6"/>` + stroke('M118.5 72Q119.5 69 123 67.6', z.Brillo, 2.2);
   }
   function jacketArt() {
     if (jacket === 9)
@@ -724,25 +717,20 @@ export function character(avatar, crop = false, part = '') {
   }
   function neckwear() {
     const index = v.neck,
-      c = dyed('neck', ['#db3247', gold, '#4cc5d9'][index - 1]);
+      z = index && zoneColors(v, 'neck' + index);
     if (index === 1)
-      return (
-        r(79, 112, 62, 15, 7, c) +
-        r(79, 118, 62, 4, 2, ivory) +
-        p('M83 120L96 123 85 154 73 149Z', c) +
-        stroke('M79 143l7 3', ivory, 3)
-      );
+      return p('M88 122L102 124 98 161 85 159Z', claro(z.Bufanda, 0.06)) + p('M97 122L113 123 113 174 98 174Z', z.Bufanda) + p('M86.5 146L99.5 148 99 152 86 150ZM98 154H113V158.5H98ZM98 164H113V168H98Z', z.Rayas) +
+        repeat(5, (i) => stroke(`M${99.4 + i * 3} 175v6`, z.Flecos, 2)) + repeat(4, (i) => stroke(`M${86.6 + i * 3.4} ${161 + i * 0.4}l-.6 5`, z.Flecos, 2)) +
+        r(72, 107, 76, 18, 9, z.Bufanda) + repeat(4, (i) => p(`M${[78, 116, 129, 141][i]} 107h5l-1.5 18h-5Z`, z.Rayas)) + stroke('M76 115Q110 121 144 114', oscuro(z.Bufanda, 0.25), 1.6) + r(92, 104, 19, 26, 8, z.Bufanda) + stroke('M97 107Q95 117 98 127M105 107Q107 117 104 127', oscuro(z.Bufanda, 0.25), 1.4);
     if (index === 2)
-      return stroke('M88 114L110 137 132 114', c, 3) + circle(110, 140, 10, c) + circle(110, 140, 6, '#2fc4bc');
+      return stroke('M80 109Q86 120 110 136Q134 120 140 109', z.Oro, 2.6) + both(() => repeat(5, (i) => circle(6 + i * 4.4, 131.6 - i * 3.6, 2.5, z.Perlas))) +
+        repeat(16, (i) => wrap(`rotate(${i * 22.5} 110 151)`, p(i % 2 ? 'M107.6 143L110 137.5 112.4 143Z' : 'M107 143L110.6 133 113 143Z', i % 2 ? z.Rayos : z.Oro))) + circle(110, 151, 9.4, z.Oro) + circle(110, 151, 7.4, z.Rayos) + p('M110 145l4.4 6-4.4 6-4.4-6Z', z.Gema) + p('M110 145l4.4 6H110Z', claro(z.Gema, 0.35));
     if (index === 3)
-      return (
-        stroke('M83 119Q110 132 137 119', ink, 6) +
-        both(() => circle(17, 125, 12, ink) + circle(17, 125, 9, c) + circle(17, 125, 5, white))
-      );
-    if (index === 4) {
-      const z = zoneColors(v, 'neck4');
-      return stroke('M80 112Q110 122 140 112', z.Collar, 7) + both(() => p('M1 119Q12 108 22 112Q25 121 20 129Q10 129 1 122Z', z.Lazo) + p('M2 122L13 137 6 139 0 125Z', claro(z.Lazo, 0.1))) + circle(110, 120.5, 4.2, claro(z.Lazo, 0.18)) + circle(110, 131, 6, z.Cascabel) + stroke('M106 133H114', ink, 1.4);
-    }
+      return stroke('M76 109Q110 119 144 109', z.Diadema, 8) + stroke('M76 137Q70 150 76 162T73 189', z.Cable, 2.6) + both(() => stroke('M31 110V116', z.Tapas, 7) + circle(30, 126, 16, z.Almohadillas) + circle(30, 126, 14.4, z.Diadema) + circle(30, 126, 12, z.Tapas) +
+        `<circle cx="30" cy="126" r="8.8" fill="none" stroke="${z.Aros}" stroke-width="1.5"/>` + [[-5, 4], [-2.5, 8], [0, 5.5], [2.5, 9.5], [5, 4.5]].map(([x, h]) => r(29.2 + x, 126 - h / 2, 1.6, h, 0.8, z.Diadema)).join(''));
+    if (index === 4)
+      return stroke('M78 110Q110 121 142 110', z.Collar, 8) + stroke('M78 107Q110 118 142 107M78 113.4Q110 124.4 142 113.4', z.Ribete, 1.2) + both(() => p('M1 121L19 144 13 146 9.5 151 0 126Z', claro(z.Lazo, 0.08)) + stroke('M3 123L19 144M0 128L9.5 151', z.Ribete, 1.2) +
+        `<path d="M1 119Q14 105 27 109Q31 119 27 131Q13 131 1 122Z" fill="${z.Lazo}" stroke="${z.Ribete}" stroke-width="1.4"/>` + stroke('M5 119.5L15 116M5 121.5L14 124', oscuro(z.Lazo, 0.25), 1.4)) + r(105, 114.5, 10, 12, 4, claro(z.Lazo, 0.16)) + circle(110, 133, 7, z.Cascabel) + r(102.4, 131.6, 15.2, 2.4, 1.2, claro(z.Cascabel, 0.4)) + stroke('M106 136.5Q110 138.5 114 136.5', ink, 1.4);
     return '';
   }
   function bag() {
@@ -797,11 +785,6 @@ export function character(avatar, crop = false, part = '') {
       stroke('M54 12L70 11 76 2M43 19L40 6 44 -4', '#e29753', 7) +
       p('M35 43Q39 23 69 25Q57 48 35 43', '#bd7347') + p('M39 41Q49 31 60 31Q49 42 39 41', '#ffa68c') +
       r(25, 26, 24, 9, 4, pine) + circle(38, 37, 7.5, gold) + circle(38, 41, 1.6, wine));
-    if (cap === 9) return p('M61 45Q60 11 76 4L56 12Q67 -14 91 -9Q151 -1 158 45Z', pine) +
-      p('M73 3Q91 -12 120 0L131 9Q102 0 73 3M64 25Q105 6 151 22L155 31Q118 17 62 34Z', mint) +
-      r(55, 38, 110, 18, 9, red) +
-      repeat(5, (i) => `<g transform="translate(${70 + i * 20} 30)">` + p('M-10 16L0 0 10 16Z', wine) + circle(0, 0, 3.1, gold) + '</g>') +
-      circle(57, 11, 10.5, gold) + r(46, 10, 22, 4, 2, '#ffe391') + circle(57, 17, 2.4, wine);
     return '';
   }
   function holidayBack() {
@@ -955,6 +938,14 @@ export function character(avatar, crop = false, part = '') {
         p('m112 17-9 13h6l-3 11 12-15h-7l4-9Z', z.Emblema) + p('M59 46Q110 36 161 46L169 60Q110 47 51 60Z', z.Visera) + stroke('M57 54Q110 42 163 54', z.Costuras, 1.2);
     if (cap === 2)
       return both(() => p('M10 38Q12 6 36 -16Q52 12 44 46Z', z.Orejas) + p('M19 35Q21 13 34 -2Q43 17 38 39Z', z.Interior) + p('M29 -8L42 -36 45 -4 37 0Z', z.Pinceles) + stroke('M25 35Q26 25 31 19M32 37Q32 28 36 23', z.Pelusa, 1.8));
+    if (cap === 3)
+      return stroke('M63 78Q57 17 110 17T157 78', z.Diadema, 11) + stroke('M66 58Q66 22 110 21T154 58', z.Luz, 2) + p('M84 21Q110 14 136 21L133 28Q110 22 87 28Z', z.Almohadillas) +
+        both(() => stroke('M46 57V44', z.Metal, 9) + r(36, 58, 12, 38, 6, z.Almohadillas) + r(43, 56, 17, 42, 8, z.Copas) + r(56, 62, 6, 30, 3, z.Diadema) + stroke('M52 62V92', z.Metal, 2.4) + r(61, 71, 2, 12, 1, z.Luz));
+    if (cap === 9)
+      return p('M61 46Q58 6 92 -10Q128 -25 150 -8Q160 0 156 13L148 11Q149 2 138 2Q154 18 159 46Z', z.Gorro).replace('<path', '<path transform="translate(220 0) scale(-1 1)"') +
+        wrap('translate(220 0) scale(-1 1)', p('M72 46Q69 17 97 -12Q104 -15 111 -16.5Q84 11 87 46ZM105 46Q103 14 125 -17Q133 -16 139 -13Q117 14 120 46ZM138 46Q137 24 128 7L138 2Q149 18 152 46Z', z.Rayas)) +
+        circle(68, 21, 9.5, z.Cascabeles) + r(58, 19.6, 20, 3, 1.5, claro(z.Cascabeles, 0.4)) + stroke('M63 26Q68 28.5 73 26', wine, 1.8) +
+        r(56, 40, 108, 17, 8, z.Vuelta) + repeat(6, (i) => p(`M${59 + i * 17} 44l8.5-20 8.5 20Z`, z.Vuelta) + circle(67.5 + i * 17, 23.5, 3.6, z.Cascabeles)) + stroke('M60 47L67.5 31 76 45 84.5 31 93 45 101.5 31 110 45 118.5 31 127 45 135.5 31 144 45 152.5 31 160 47', z.Rayas, 1.4);
     if (cap === 5)
       return p('M61 48Q59 9 110 9T159 48Z', z.Casco) + r(100, 9, 20, 36, 3, claro(z.Casco, 0.1)) + p('M71 30Q76 19 88 17L86 22Q78 25 76 33Z', z.Brillo) +
         r(55, 43, 110, 18, 7, z.Base) + repeat(7, (i) => p(`M${64 + i * 14} 58l6-12h6l-6 12Z`, z.Franjas)) + r(85, 4, 50, 9, 4, z.Base) + r(92, -8, 36, 14, 6, z['Botón']);
@@ -1001,8 +992,7 @@ export function character(avatar, crop = false, part = '') {
     ][hat],
     '',
     '',
-    `<path d="M61 80 Q51 20 108 19Q169 20 159 80" stroke="${a}" stroke-width="10" fill="none"/>` +
-      both(() => r(36, 60, 21, 42, 10, l) + r(43, 67, 13, 28, 6, a)),
+    '',
     `<ellipse cx="110" cy="21" rx="50" ry="11" fill="none" stroke="${a}" stroke-width="7"/>`,
   ][cap]).replaceAll(primary,tint || primary);
   }
@@ -1011,17 +1001,7 @@ export function character(avatar, crop = false, part = '') {
     const scale = 1 + j * 0.037;
     return wrap(`translate(110 ${44-lift}) scale(${scale}) translate(-110 -44)`, capArt(index));
   }).join('');
-  const glasses = g >= 5 ? newFrames() : [
-    '',
-    both(() => `<circle cx="16" cy="78" r="13.5" fill="#9dc8ff" fill-opacity=".13" stroke="${ink}" stroke-width="3.2"/>` +
-      r(29, 76.5, 11.5, 3.5, 1.5, ink)) + r(106, 74, 8, 3, 1.5, ink),
-    r(65, 68, 90, 24, 10, ink) + r(71, 72, 78, 15, 7, a) + p('m98 72-11 15h-6l10-15Z', white),
-    p('M63 72h94v9h-6v6h-6v6h-23v-6h-5v-7h-14v7h-5v6H75v-6h-6v-6h-6Z', ink) +
-      both(() => r(19, 76, 6, 6, 0, white) + r(25, 82, 6, 6, 0, white)),
-    stroke('M101 79Q110 73 119 79', wine, 4) + both(() =>
-      stroke('M22 61L28 72L41 74L31 84L33 97L22 91L10 97L12 84L3 74L16 72Z', gold, 4) +
-      stroke('M22 61L16 72L3 74', '#ffde6e', 3) + circle(41, 75, 2.7, red)),
-  ][g].replaceAll(g === 4 ? gold : ink, dyed('glasses',g === 4 ? gold : ink));
+  const glasses = g ? frames(g, zoneColors(v, 'glasses' + g)) : '';
   const coat = jacket >= 9 ? jacketArt() : [
     '',
     zone && jacket === 1 ? both(() => stroke('M18 158L27 172', zone.Mangas, 4)) +
@@ -1151,17 +1131,18 @@ export function character(avatar, crop = false, part = '') {
         nape +
         r(68, 34, 84, 83, 17, k) +
         (gesture || classicEyes + classicMouth) +
-        (face === 3 ? r(66, 62, 88, 24, 6, ink) + r(71, 66, 78, 16, 4, '#454160') : '') +
+        
         '<g transform="translate(0 -8)">' +
-        glasses +
+        (glasses || (face === 3 ? frames(2, { Montura: ink, Patillas: ink, Cristal: '#423e63', Brillo: white }) : '')) +
         '</g>' +
         fringe +
         headwear
       }</g>`;
-  const staff =
-    hat === 3
-      ? p('m168 250 10-152 7 1-10 151z', a) + p('m183 58 17 26-20 23-17-26Z', a) + p('m183 71 7 13-10 11-7-13Z', s)
-      : '';
+  const vara = hat === 3 ? zoneColors(v, 'hat3') : null;
+  const staff = vara ? wrap('translate(39 0)', p('M-3 78L3 78 2 128 3.4 190 2 262H-2L-3.4 200-2 140Z', vara.Madera) + r(-3, 258, 6, 10, 2, vara.Oro) + r(-3.6, 160, 7.2, 34, 2, vara.Cuero) + p('M0 32L7 48 4.4 66 0 72-4.4 66-7 48Z', vara.Cristal) + p('M0 32L7 48 0 50ZM0 50L4.4 66 0 72Z', claro(vara.Cristal, 0.35)) + stroke('M-3 41L-1.6 38', vara.Brillo, 1.6) +
+    stroke('M-1 78Q-15 66 -10 52T-13 36M1 78Q15 66 10 52T13 36', vara.Madera, 4) + r(-5, 74, 10, 6, 2, vara.Oro)) : '';
+  // Los dedos se cierran por delante de la vara
+  const dedos = vara ? repeat(3, (i) => r(28, 168 + i * 6, 19, 6.6, 3, i % 2 ? handColor(-1) : claro(handColor(-1), 0.08))) : '';
   const tirantes = back === 1 || back === 3 ? zoneColors(v, 'back' + back) : null;
   const straps = tirantes ? both(() => stroke('M29 110V158Q29 172 41 180', back === 1 ? tirantes.Cuerpo : tirantes.Correas, back === 1 ? 7 : 9) + r(23, back === 1 ? 128 : 150, 12, 6, 2, back === 1 ? tirantes.Metal : tirantes.Cierres)) : back === 5 ? both(() => r(25, 111, 10, 69, 5, red) + r(24, 149, 12, 13, 3, gold)) : '';
   const standalone = {
@@ -1170,7 +1151,7 @@ export function character(avatar, crop = false, part = '') {
     glasses: ['48 18 124 124', glasses],
     jacket: ['9 49 202 202', arms + torso],
     pants: ['51 169 118 118', legs],
-    hat: hat === 3 ? ['110 33 135 238', staff] : null,
+    hat: hat === 3 ? ['-83 27 244 244', staff] : null,
   }[part];
   const cola = v.waist === 3 ? zoneColors(v, 'waist3') : null;
   const tail = cola ? p('M122 182Q136 226 172 226Q206 224 209 194Q210 170 199 156Q196 184 180 194Q158 204 144 176Z', cola.Cola) + p('M209 194Q210 170 199 156Q197 172 189 186L196 188 198 198 204 196 205 206Q208 201 209 194Z', cola.Punta) : '';
@@ -1194,5 +1175,5 @@ export function character(avatar, crop = false, part = '') {
   const transform = `translate(110 ${pivot}) scale(${width / 100} ${height / 100}) translate(-110 ${-pivot})`;
   return `<svg class="character" role="img" aria-label="Avatar ${'Clásico'} R${rig}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
   <defs><linearGradient id="${id}" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#170932" stop-opacity=".19"/></linearGradient></defs>
-  ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${270}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${tail}${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}</g></g>`}</svg>`;
+  ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${270}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${tail}${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}${dedos}</g></g>`}</svg>`;
 }

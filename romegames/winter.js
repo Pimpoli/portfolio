@@ -1,6 +1,6 @@
 // Cada pieza sale de una serie de secciones transversales. El visor y Godot
 // consumen los mismos vértices, colores y normales en el espacio local de la cabeza o el torso.
-import { hairColors } from './appearance.js?v=18';
+import { hairColors } from './appearance.js?v=19';
 
 const tau = 2 * Math.PI,
   gold = '#ffba36',
@@ -311,16 +311,8 @@ export function haircut({ sweep, oval }, v) {
   }
 }
 export function holidayHead(b, v) {
-  // Dejar pasar el flequillo y las cejas por debajo de las vueltas de lana.
-  const lift = v.cap === 9 ? (v.hair ? 0.145 : 0.086) : 0;
-  const up = (rows) => rows.map(([x, y, ...tail]) => [x, y + lift, ...tail]);
-  const sweep = (c, rows, ...args) => b.sweep(c, up(rows), ...args);
-  const cord = (c, rows, ...args) => b.cord(c, up(rows), ...args);
-  const oval = (c, x, y, ...args) => b.oval(c, x, y + lift, ...args);
-  const w = 0.718 + (v.hair ? 0.059 : 0),
-    d = v.hair ? 0.782 : 0.701;
-  const profile = 0.9;
-  const cuff = (c, y, h) => oval(c, 0, y, 0, w + 0.045, h, d + 0.033, 24, 0.48);
+  const { sweep, cord, oval } = b;
+  const w = 0.718 + (v.hair ? 0.059 : 0);
   if (v.cap === 8) {
     cord(
       wine,
@@ -394,99 +386,6 @@ export function holidayHead(b, v) {
       oval(wine, s * 0.594, 1.155, 0.279, 0.021);
     }
   }
-  if (v.cap === 9) {
-    const rows = [
-      [0, 1.01, 0, w, d],
-      [0, 1.278, 0, w - 0.019, d - 0.02],
-      [-0.02, 1.409, 0, 0.64, 0.641],
-      [-0.087, 1.534, 0, 0.572, 0.525],
-      [-0.185, 1.663, 0, 0.443, 0.421],
-      [-0.324, 1.79, 0, 0.321, 0.289],
-      [-0.508, 1.865, 0, 0.195, 0.179],
-      [-0.658, 1.852, 0, 0.115, 0.101],
-      [-0.798, 1.739, 0, 0.024, 0.03],
-    ];
-    // Secciones orientadas independientes para que las franjas no dejen juntas al doblarse.
-    sweep(
-      pine,
-      [
-        ...rows.slice(0, 6),
-        [-0.39, 1.882, 0, 0.226, 0.2],
-        [-0.461, 1.913, 0, 0.109, 0.117],
-        [-0.491, 1.925, 0, 0.016, 0.02],
-      ],
-      24,
-      profile,
-      true,
-    );
-    sweep(
-      pine,
-      [
-        [-0.383, 1.758, 0, 0.144, 0.159],
-        [-0.54, 1.788, 0, 0.135, 0.135],
-        [-0.679, 1.775, 0, 0.093, 0.107],
-        [-0.797, 1.71, 0, 0.055, 0.061],
-      ],
-      20,
-      profile,
-    );
-    for (const j of [2, 4])
-      sweep(
-        mint,
-        rows.slice(j, j + 2).map(([x, y, z, a, b]) => [x, y, z, a + 0.033, b + 0.033]),
-        24,
-        profile,
-        true,
-      );
-    cuff(red, 1.043, 0.135);
-    for (let k = -2; k <= 2; k++) {
-      const x = 0.286 * k,
-        z = d + 0.018 - 0.248 * x * x;
-      sweep(
-        wine,
-        [
-          [x, 1.087, z, 0.146, 0.051],
-          [x, 1.241, z - 0.019, 0.082, 0.044],
-          [x, 1.304, z - 0.025, 0.006, 0.011],
-        ],
-        10,
-      );
-      oval(gold, x, 1.294, z, 0.036);
-    }
-    oval(gold, -0.814, 1.664, 0, 0.16, 0.156, 0.158);
-    oval('#ffe391', -0.811, 1.652, 0.006, 0.177, 0.032, 0.173);
-    oval(wine, -0.814, 1.595, 0.145, 0.028, 0.042, 0.014);
-  }
-  if (v.glasses === 4) starGlasses(b);
-}
-function starGlasses({ cord, oval }) {
-  for (const s of [-1, 1]) {
-    const shape = [];
-    for (let j = 0; j < 10; j++) {
-      const r = j % 2 ? 0.161 : 0.281,
-        a = (tau * j) / 10;
-      shape.push([
-        0.283 * s + r * Math.sin(a),
-        0.66 + r * Math.cos(a),
-        0.754,
-      ]);
-    }
-    for (let i = 0; i < 10; i++) {
-      cord(gold, [shape[i], shape[(i + 1) % 10]], 0.032, 8);
-      oval(i % 2 ? gold : '#ffde6e', ...shape[i], 0.034, 0.034, 0.034, 8);
-    }
-    cord(red, [shape[s === 1 ? 2 : 8], [s * 0.605, 0.65, 0.744]], 0.031);
-    oval(red, s * 0.605, 0.65, 0.341, 0.035, 0.045, 0.413, 10, 0.6);
-  }
-  cord(
-    wine,
-    [
-      [-0.126, 0.7, 0.748],
-      [0, 0.728, 0.748],
-      [0.126, 0.7, 0.748],
-    ],
-    0.031,
-  );
 }
 export function holidayBack({ oval, sweep }) {
   oval(pine, 0, 0.621, -0.658, 0.628, 0.634, 0.307, 20, 0.24);
@@ -515,7 +414,7 @@ export function holidayBack({ oval, sweep }) {
 }
 export function costume(v) {
   const gear = {};
-  if (v.hair || v.cap >= 7 || v.glasses === 4) {
+  if (v.hair || v.cap >= 7) {
     const b = builder();
     haircut(b, v);
     holidayHead(b, v);

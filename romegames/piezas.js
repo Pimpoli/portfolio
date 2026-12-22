@@ -1,6 +1,6 @@
 import * as T from './three-core.js?v=2';
 import { grain } from './hebras.js?v=1';
-import { wornPieces } from './zonas.js?v=10';
+import { wornPieces } from './zonas.js?v=11';
 
 // Mallas de Blender: un trozo por hueso, con su sombra por vértice y un tramo de índices por zona.
 // Solo se bajan las que alguien lleva puestas o está mirando.
@@ -46,7 +46,7 @@ async function load(sku) {
 }
 export function fetchPieces(v) {
   return Promise.all(
-    wornPieces(v).map((sku) => {
+    [...wornPieces(v), ...(v.hat === 3 ? ['mano1'] : [])].map((sku) => {
       if (done.has(sku)) return;
       if (!asked.has(sku))
         asked.set(
@@ -115,6 +115,13 @@ export function frente(sku, abajo, arriba) {
   let suma = 0, n = 0;
   for (let y = abajo; y <= arriba; y += 0.05) for (let x = -0.3; x <= 0.3; x += 0.05) (suma += m[casilla(x, y)]), n++;
   return Math.max(0, suma / n - master.UpperTorso[3]);
+}
+// Lo que sube un pelo justo por donde pasa la diadema de unos auriculares
+export function copete(sku) {
+  let alto = 0;
+  for (const { hueso, v } of piece(sku) || [])
+    if (hueso === 'Head') for (let k = 0; k < v.length; k += 3) if (Math.abs(v[k]) < 0.35 && Math.abs(v[k + 2]) < 0.11) alto = Math.max(alto, v[k + 1]);
+  return alto;
 }
 // Pasa un trozo del cuerpo maestro al que toca. tucked aplasta el pelo bajo un gorro o los bolsillos bajo un abrigo largo.
 // La corona es abierta y deja ver la coronilla

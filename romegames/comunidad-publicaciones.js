@@ -1,6 +1,6 @@
 import { emojiList, imageUrl, plain } from './comunidad-comun.js?v=4';
 import { imagen } from './imagen.js?v=2';
-import { resaltar } from './texto.js?v=4';
+import { resaltar } from './texto.js?v=5';
 
 const caraMas =
   '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 3.2A9 9 0 1 0 20.8 10.5M18.5 2v7M15 5.5h7M8 14.5q4 4 8 0M9 9.5h.1M14.6 9.5h.1"/></svg>';

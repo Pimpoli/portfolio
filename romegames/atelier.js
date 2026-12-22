@@ -8,19 +8,6 @@ const dark = '#211c39',
   mint = '#61f7d8';
 const signs = [-1, 1],
   tau = 2 * Math.PI;
-const around = (n, fn) => Array.from({ length: n }, (_, j) => fn((j * tau) / n, j));
-const star = (r, n = 5) =>
-  around(2 * n, (a, j) => [Math.sin(a) * r * (j % 2 ? 0.46 : 1), Math.cos(a) * r * (j % 2 ? 0.46 : 1)]);
-const moon = (r) => {
-  const arc = (i, a) => [r * Math.cos(a), r * Math.sin(a)];
-  return [
-    ...Array.from({ length: 23 }, (_, j) => arc(j, 0.96 + (j * (tau - 1.92)) / 22)),
-    ...Array.from({ length: 17 }, (_, j) => [
-      r * (0.57 - 0.83 * Math.sin((j * Math.PI) / 16)),
-      r * (-0.82 * Math.cos((j * Math.PI) / 16)),
-    ]),
-  ];
-};
 export function tint(hex, amount) {
   return (
     '#' +
@@ -112,123 +99,6 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
       }
     }
   }
-  function eyewear(node, index, main) {
-    const x = 0.218,
-      temple = 0.606;
-    node.position.y = 0.673;
-    const c = main || { 5: '#f79c38', 6: '#dc2b68', 7: '#f8b651' }[index];
-    if (index === 7) {
-      const lens = group(node, x, 0.022, 0.672);
-      ring(lens, c, 0, 0, 0, 0.198, 0.032);
-      ring(lens, tint(c, -0.23), 0, 0, -0.029, 0.183, 0.013);
-      for (let j = 0; j < 14; j++) {
-        const a = (j * tau) / 14;
-        box(lens, c, 0.222 * Math.cos(a), 0.222 * Math.sin(a), 0, 0.062, 0.043, 0.057, 0.009, true).rotation.z =
-          a;
-      }
-      bead(lens, mint, -0.077, 0.066, 0.029, 0.021, 0.071, 0.017).rotation.z = -0.64;
-      line(
-        lens,
-        tint(c, -0.23),
-        0,
-        0,
-        0,
-        [
-          [0.18, -0.098],
-          [0.257, -0.217],
-          [0.401, -0.342],
-          [0.48, -0.324],
-        ],
-        0.012,
-      );
-      for (let j = 0; j < 7; j++) {
-        const y = j * 0.044,
-          offset = 0.2 + 0.05 * j;
-        bead(lens, c, offset, -0.144 - y + 0.37 * y * y, 0.011, 0.024);
-      }
-      gem(lens, c, 0.512, -0.457, 0.004, 0.052, 0.094);
-      return;
-    }
-    for (const i of signs) {
-      box(node, tint(c, -0.42), i * temple, 0, 0.286, 0.057, 0.101, 0.792, 0.022);
-      if (index === 5) {
-        const lens = group(node, x * i * 1.13, 0, 0.664);
-        const width = 0.47;
-        box(lens, tint(c, -0.36), 0, 0, -0.026, width + 0.048, 0.439, 0.104, 0.158);
-        box(lens, c, 0, 0, 0.02, width, 0.414, 0.089, 0.156, true);
-        box(lens, '#164573', 0, 0, 0.061, width - 0.072, 0.333, 0.073, 0.136, true);
-        box(lens, '#27aee8', 0, -0.059, 0.097, width - 0.129, 0.11, 0.015, 0.01);
-        for (const j of [0, 1])
-          box(
-            lens,
-            ivory,
-            -0.088 + j * 0.082,
-            0.037,
-            0.108,
-            0.026,
-            0.181 - 0.055 * j,
-            0.016,
-            0.007,
-          ).rotation.z = -0.54;
-        box(node, c, i * (temple - 0.046), 0, 0.667, 0.132, 0.127, 0.074, 0.024);
-      } else {
-        const lens = group(node, 0.292 * i, 0, 0.682);
-        lens.scale.x = i * 0.886;
-        cut(
-          lens,
-          c,
-          [
-            [-0.281, 0.072],
-            [-0.192, 0.139],
-            [0.112, 0.15],
-            [0.408, 0.239],
-            [0.328, -0.012],
-            [0.18, -0.159],
-            [-0.045, -0.18],
-            [-0.184, -0.126],
-          ],
-          0,
-          0,
-          0,
-          0.067,
-        );
-        cut(
-          lens,
-          '#392153',
-          [
-            [-0.213, 0.062],
-            [-0.085, 0.098],
-            [0.302, 0.132],
-            [0.228, -0.031],
-            [0.151, -0.102],
-            [-0.053, -0.12],
-            [-0.146, -0.08],
-          ],
-          0,
-          0,
-          0.073,
-          0.015,
-        );
-        line(
-          lens,
-          '#b568b4',
-          0,
-          0,
-          0.103,
-          [
-            [-0.109, -0.026],
-            [0.039, -0.069],
-            [0.15, -0.048],
-          ],
-          0.017,
-        );
-        cut(lens, ivory, star(0.051, 4), 0.216, 0.064, 0.105, 0.013);
-        bead(lens, gold, 0.321, 0.143, 0.079, 0.022);
-      }
-    }
-    box(node, c, 0, 0.017, 0.682, 0.251, 0.084, 0.082, 0.035);
-  }
-
   function backpiece(node, main) {
     // Se mira desde atrás. La base es la misma para R6 y R15.
     node.rotation.y = Math.PI;
@@ -276,65 +146,6 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
       0.154,
       0.023,
     );
-  }
-  function necklace(node, index, main, v) {
-    if (index === 1) {
-      const c = main || '#cd3644';
-      for (let i = 0; i < 3; i++) {
-        const loop = ring(node, i === 1 ? ivory : c, 0, 1.067 + i * 0.086, 0, 0.477 - i * 0.012, 0.093);
-        loop.scale.y = 0.89;
-        loop.rotation.set(1.57, 0, 0);
-        loop.rotation.y = 0.074 * (i % 2 ? -1 : 1);
-      }
-      const end = group(node, -0.293, 1.057, 0.472);
-      end.rotation.z = -0.147;
-      box(end, c, 0, -0.231, 0, 0.226, 0.594, 0.108, 0.047);
-      for (const y of [-0.34, -0.431]) box(end, ivory, 0, y, 0.053, 0.216, 0.046, 0.02, 0.009);
-      for (let j = -2; j <= 2; j++) cyl(end, c, j * 0.042, -0.553, 0, 0.014, 0.105);
-      orb(node, tint(c, 0.13), -0.294, 1.075, 0.414, 0.154, 0.138, 0.12);
-      animate((p) => (end.rotation.z = -0.147 + p.lean * 0.87));
-    } else if (index === 2) {
-      const c = main || '#feb345';
-      cord(
-        node,
-        c,
-        [
-          [-0.385, 1.16, 0.042],
-          [-0.333, 1.095, 0.373],
-          [-0.196, 0.947, 0.46],
-          [0, 0.807, 0.466],
-          [0.196, 0.947, 0.46],
-          [0.333, 1.095, 0.373],
-          [0.385, 1.16, 0.042],
-        ],
-        0.019,
-      );
-      for (let j = -4; j <= 4; j++) {
-        const u = j * 0.067;
-        bead(node, ivory, u, 0.807 + Math.abs(u) * 0.69, 0.47 - 0.069 * Math.abs(u), 0.031);
-      }
-      const sun = group(node, 0, 0.676, 0.492);
-      cut(sun, c, star(0.188, 10), 0, 0, -0.037, 0.044);
-      ring(sun, tint(c, 0.36), 0, 0, 0.03, 0.097, 0.018);
-      gem(sun, '#04c5c9', 0, 0, 0.039, 0.084, 0.084);
-      ring(sun, c, 0, 0.144, 0.005, 0.037, 0.009);
-      animate((p) => (sun.rotation.z = p.turn * 0.79));
-    } else if (index === 3) {
-      const c = main || '#46bbcc';
-      const loop = ring(node, dark, 0, 1.132, 0.045, 0.474, 0.062);
-      loop.rotation.x = 1.468;
-      loop.scale.y = 0.943;
-      for (const i of signs) {
-        const pad = group(node, 0.269 * i, 0.996, 0.436);
-        pad.rotation.y = i * 0.369;
-        disc(pad, dark, 0, 0, 0, 0.191, 0.128);
-        disc(pad, c, 0, 0, 0.076, 0.166, 0.065);
-        ring(pad, ivory, 0, 0, 0.114, 0.119, 0.012);
-        for (let j = -1; j <= 1; j++)
-          box(pad, dark, 0.039 * j, 0, 0.115, 0.022, j === 0 ? 0.132 : 0.072, 0.02, 0.009);
-      }
-    }
-    if ([7, 8, 11, 12, 13, 14, 15, 16].includes(v.jacket)) node.position.z = 0.05;
   }
   function front(node, index, main, v) {
     node.position.z = [8, 15, 16].includes(v.jacket) ? 0.204 : [7, 9, 11, 12, 13, 14].includes(v.jacket) ? 0.123 : 0.035;
@@ -639,7 +450,7 @@ export function atelier({ group, mesh, box, orb, ring, cyl, gem, cut, line }, an
       }
     }
   }
-  return { headwear, eyewear, backpiece, necklace, front, companion, belt };
+  return { headwear, backpiece, front, companion, belt };
 }
 
 // Mechones de sección variable. Las raíces se recortan bajo los sombreros.

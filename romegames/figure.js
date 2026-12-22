@@ -1,13 +1,13 @@
-import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=14';
-import { atelier, tint, hairstyle } from './atelier.js?v=6';
+import { builder, haircut, holidayHead, holidayBack } from './winter.js?v=15';
+import { atelier, tint, hairstyle } from './atelier.js?v=7';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=18';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=19';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=18';
-import { zonas, zoneColors, wornPieces } from './zonas.js?v=10';
+import { attachCreator, disposeItems } from './items.js?v=19';
+import { zonas, zoneColors, wornPieces } from './zonas.js?v=11';
 import { flatten, outline } from './plano.js?v=1';
-import { bulto, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=10';
+import { bulto, copete, frente, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=11';
 import { strands } from './hebras.js?v=1';
 
 export function figure(canvas, invalidate = () => {}, notify = () => {}, game = false) {
@@ -57,6 +57,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     dust,
     hover,
     rider,
+    vara,
     ready = Promise.resolve();
   const motion = [],
     exports = [];
@@ -435,8 +436,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     scale = studioScale(skeleton);
     const origin = block ? 2 : 2.1925;
     base = origin * scale;
-    edge = v.hat === 3 ? 3.37 : 2.8;
-    top = v.cap === 4 || v.hat === 3 ? 5.31 : 5.12;
+    edge = 2.8;
+    top = v.cap === 4 ? 5.31 : 5.12;
     if (v.cap >= 7 || v.hair === 5) top = Math.max(top, 5.39);
     if (v.back === 7) edge = Math.max(edge, 2.88);
     if (v.hair >= 9 || v.extraWear?.length || v.cap >= 11) top = Math.max(top, 5.91);
@@ -450,7 +451,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     knees = [];
     feet = [];
     dust = null;
-    hover = rider = null;
+    hover = rider = vara = null;
     const worn = wornPieces(v);
     const made = (slot) => worn.includes(slot + v[slot]);
     const cloth = fabrics(v);
@@ -510,39 +511,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     head = group(spine, 0, neck - origin);
     studioPart(head, 'Head', k, 0, neck);
     drawFace(face);
-    layer = 'glasses';
-    if (g >= 5) {
-      const frames = group(head);
-      art.eyewear(frames, g, v.tints?.['glasses' + g]);
-      exports.push([frames, head, 'head']);
-    } else if ((g && g !== 4) || (face === 3 && !v.custom?.glasses)) {
-      const headColor = v.tints?.['glasses' + g] || '#201c37';
-      const y = g === 1 ? 0.686 : 0.67;
-      const temple = g === 1 ? 0.59 : 0.69;
-      for (const i of [-1, 1]) box(head, headColor, temple * i, y, 0.29, 0.042, 0.067, 0.79, 0.02);
-      if (g === 1) {
-        const x = 0.224,
-          radius = 0.19,
-          span = temple - x - radius;
-        for (const i of [-1, 1]) {
-          ring(head, headColor, i * x, y, 0.689, radius, 0.021);
-          box(head, headColor, i * (temple - span / 2), y, 0.68, span + 0.024, 0.042, 0.047, 0.017);
-        }
-        box(head, headColor, 0, y + 0.035, 0.69, 0.092, 0.041, 0.046, 0.019);
-      } else if (g === 3) {
-        box(head, headColor, 0, 0.696, 0.675, 1.39, 0.115, 0.067, 0.024);
-        for (const i of [-1, 1]) {
-          box(head, headColor, i * 0.322, 0.578, 0.674, 0.502, 0.242, 0.076, 0.03);
-          for (const j of [0, 1])
-            box(head, snow, i * 0.34 + j * 0.067, 0.648 - j * 0.075, 0.72, 0.071, 0.071, 0.025, 0.006);
-        }
-      } else {
-        box(head, headColor, 0, 0.606, 0.674, 1.37, 0.411, 0.136, 0.111);
-        box(head, g ? a : '#423e63', 0, 0.606, 0.747, 1.205, 0.249, 0.031, 0.023, true);
-        for (const i of [-0.43, -0.32])
-          box(head, snow, i, 0.61, 0.775, 0.041, 0.205, 0.027, 0.014).rotation.z = -0.53;
-      }
-    }
     // Separar cada pieza permite apilar y teñir un accesorio sin alterar
     // los colores ni el material compartido de sus vecinos.
     const dye = (slot, i = v[slot]) => v.tints?.[slot + i];
@@ -595,14 +563,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       batches(locks, b.finish());
       exports.push([locks, head, 'head']);
     }
-    if (g === 4) {
-      layer = 'glasses';
-      const glasses = group(head),
-        b = builder();
-      holidayHead(b, { ...v, cap: 0 });
-      batches(glasses, b.finish(), dye('glasses'));
-      exports.push([glasses, head, 'head']);
-    }
     layer = 'hat';
     if (hat === 1) {
       const crown = group(head, 0, 1.13, 0);
@@ -626,17 +586,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         gem(point, j ? s : snow, 0, 0.086, 0.77, 0.072, 0.105);
       }
     }
-    if (hat === 3) {
-      const staff = group(
-        block ? arms[1] : hands[1],
-        0,
-        block ? -1.25 : -0.13,
-        0.51,
-      );
-      cyl(staff, a, 0, 0.5, 0, 0.053, 2.47);
-      gem(staff, a, 0, 1.854, 0, 0.247, 0.361);
-      gem(staff, snow, 0, 1.86, 0.173, 0.106, 0.15);
-    }
     layer = 'cap';
     const capHost = head;
     // Varios gorros a la vez van uno encima de otro
@@ -656,29 +605,8 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       if (cap >= 11) art.headwear(head, cap, paint, v);
       else if (cap >= 7) {
         const b = builder();
-        holidayHead(b, { ...v, cap, glasses: 0 });
+        holidayHead(b, { ...v, cap });
         batches(head, b.finish(), paint);
-      } else if (cap === 3) {
-        line(
-          head,
-          a,
-          0,
-          0,
-          0,
-          [
-            [-0.776, 0.552],
-            [-0.771, 1.1],
-            [-0.468, 1.364],
-            [0.471, 1.364],
-            [0.772, 1.1],
-            [0.779, 0.56],
-          ],
-          0.071,
-        );
-        for (const i of [-1, 1]) {
-          box(head, l, i * 0.753, 0.618, 0, 0.287, 0.672, 0.596, 0.138);
-          cyl(head, a, i * 0.904, 0.62, 0, 0.226, 0.089).rotation.z = Math.PI / 2;
-        }
       } else if (cap === 4) {
         hover = ring(head, a, 0, 1.521, 0, 0.841, 0.057);
         hover.rotation.x = 1.42;
@@ -721,7 +649,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     }
 
     const additions = [
-      ['neck', outfit, art.necklace],
       ['front', outfit, art.front],
       ['shoulder', spine, (mount, index, color) => art.companion(mount, index, color, block)],
       ['waist', pelvis, art.belt],
@@ -734,7 +661,6 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         mount.scale.copy(outfit.scale);
         if (bulky) mount.scale.multiply({ x: gorda ? 1.09 : 1.07, y: 1, z: gorda ? 1.23 : 1.16 });
       }
-      if (slot === 'neck' && v.neck === 2) mount.position.z = bulky;
       draw(mount, v[slot], dye(slot), v);
       exports.push([mount, outfit, 'back']);
       if (slot === 'shoulder') {
@@ -754,7 +680,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
       const parts = piece(sku);
       if (!parts) continue;
       const slot = sku.replace(/\d+$/, ''),
-        paint = zoneColors(v, sku, hairColors[v.hairColor]);
+        paint = slot === 'glasses' && !g ? { Cristal: '#423e63' } : zoneColors(v, sku, hairColors[v.hairColor]);
       layer = slot === 'jacket' ? 'details' : slot;
       for (const [j, part] of parts.entries()) {
         const bone = part.hueso.replace(/^(Left|Right)/, '');
@@ -763,6 +689,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
           : bone === 'UpperTorso' ? [[spine, 1]]
           : bone === 'LowerTorso' ? [[pelvis, 1]]
           : bone === 'Hombro' ? [[spine, 1]]
+          : bone === 'Mano' ? [[(block ? arms : hands)[0], 1]]
           : part.hueso.startsWith('Left') && !parts.some((p) => p.hueso === 'Right' + bone) ? [[limbs[bone][1], 1], [limbs[bone][0], -1]]
           : [[limbs[bone][part.hueso.startsWith('Left') ? 1 : 0], 1]];
         const tucked =
@@ -783,15 +710,21 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
             node.scale.setScalar(scale);
             rider = { node, x, y, z, top: y, flota: sku === 'shoulder6' };
           }
+          if (bone === 'Mano') vara = node;
           if (slot === 'hair') node.userData = { tapa, extra: sku !== 'hair' + v.hair };
           if (slot === 'cap') apila(node, +sku.slice(3), caps.indexOf(+sku.slice(3)));
+          if (sku === 'cap3') {
+            const crece = Math.min(1.24, Math.max(1, (Math.max(0, ...worn.filter((k) => k.startsWith('hair') && k !== 'hair9').map(copete)) - 0.6) / 0.75));
+            node.scale.multiplyScalar(crece);
+            node.position.y += 0.64 * (1 - crece);
+          }
           if (sku === 'cap1') {
             const panel = group(node, 0, 1.25, 0.664);
             panel.rotation.x = -0.386;
             mark(panel, paint.Emblema, m % 3, 0, 0, 0, 0.56);
           }
           if (sku === 'back2') dust = node;
-          if (jacket && sku === 'neck4') node.position.z = frente('jacket' + jacket, 1.7, 1.95);
+          if (jacket && slot === 'neck') node.position.z = frente('jacket' + jacket, ...[, [1.05, 1.9], [1.2, 1.8], [1.65, 2], [1.4, 1.95]][v.neck]);
           if (jacket && sku === 'front3') node.position.z = frente('jacket' + jacket, 0.8, 1.6);
           if (sku === 'waist3')
             motion.push((pose) => {
@@ -830,6 +763,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
           mats.delete(key);
         }
     }
+    if (vara) sujeta({ swingL: -0.08, armL: 0.17 });
     if (game || !canvas) return;
     if (flat) outline(player);
     for (const [slot, sku] of Object.entries(v.custom || {})) {
@@ -848,6 +782,25 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
             notify('Una prenda del creador no se pudo mostrar. Tu inventario sigue intacto.');
         });
     }
+  }
+  // La mano derecha coge el báculo: el brazo va delante y la vara siempre de pie, apoyada en el suelo
+  function sujeta(pose) {
+    const block = skeleton === 6,
+      agarre = block ? -1.2 : -0.13,
+      vaiven = 0.3 * (pose.swingL + 0.08);
+    arms[0].rotation.set((block ? -1.3 : -0.34) + vaiven, 0, -0.1 - 0.12 * (pose.armL - 0.17));
+    arms[0].position.x = block ? -1.5 : -1.4721;
+    if (!block) {
+      lower[0].rotation.set(-1.12, 0, 0);
+      hands[0].rotation.z = 0;
+    }
+    const mano = vara.parent;
+    player.updateWorldMatrix(true, true);
+    const gira = mano.getWorldQuaternion(vara.quaternion.clone()).invert().multiply(player.getWorldQuaternion(vara.quaternion.clone()));
+    const y = player.worldToLocal(mano.localToWorld(new T.Vector3(0, agarre, 0))).y;
+    vara.quaternion.copy(gira);
+    vara.position.set(0, Math.max(0, 3.16 * scale + 0.01 - y) / scale, 0).applyQuaternion(gira);
+    vara.position.y += agarre;
   }
   let lastSize = '';
   function render(pose, yaw, zoom) {
@@ -898,6 +851,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         feet[idx].rotation.x = limb.ankle;
       }
     }
+    if (vara) sujeta(pose);
     if (rider) {
       const top = armTop(skeleton, arms[1], skeleton === 15 && lower[1], rider.x, rider.z);
       rider.node.position.y = rider.y + Math.max(0, top - rider.top + 0.01) + (rider.flota ? 0.09 + 1.5 * pose.halo : 0);
@@ -982,8 +936,14 @@ export function gameLimbs(look, rig) {
       out[name + 'LowerArm'] = { center: arm.center, v: [0, 0, 0], n: [0, 1, 0], i: [0, 0, 0] };
     } else viste('jacket' + look.jacket, name + 'LowerArm', 'LowerArm', side, side * 1.4721, y - 0.7738);
   }
+  // Los juegos ponen el báculo delante de la mano izquierda: se le cierran los dedos encima
+  if (rig && look.hat === 3) {
+    const name = block ? 'Left Arm' : 'LeftHand', c = out[name].center;
+    viste('mano1', name, 'Hand', 1, c[0], c[1] - (block ? 0.82 : 0));
+  }
   // Lo que ya va hecho en costume no lo dibuja otra vez el juego
-  for (const slot of ['cap', 'hat', 'back']) if (piece(slot + look[slot])) look[slot] = 0;
+  for (const slot of ['cap', 'hat', 'glasses', 'back']) if (slot + look[slot] !== 'hat3' && piece(slot + look[slot])) look[slot] = 0;
+  if (look.face === 3 && piece('glasses2')) look.face = 0;
   if (pantalon) Object.assign(look, { pants: 0, legs: trousers });
   // En R6 el SDK solo da mangas largas a su sudadera, que siempre es morada
   if (zone && !(block && look.jacket === 7 && !Object.keys(look.tints || {}).some((k) => k.split(':')[0] === 'jacket7')))

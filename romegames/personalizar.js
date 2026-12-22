@@ -14,8 +14,8 @@ import {
   creatorSku,
   resolve,
   fabrics,
-} from './appearance.js?v=18';
-import { zonas, zoneKey, zoneColors, conGorro } from './zonas.js?v=10';
+} from './appearance.js?v=19';
+import { zonas, zoneKey, zoneColors, conGorro } from './zonas.js?v=11';
 import { sceneLabels, landscape } from './escenas.js?v=3';
 
 const sceneKeys = Object.keys(sceneLabels);
