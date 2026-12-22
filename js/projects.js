@@ -12,12 +12,12 @@
   const YT_ID = /^[\w-]{11}$/;
 
   const staticProjects = [
-    { type: 'img', src: 'img/GodotLuau.webp', kickerKey: 'projects.kicker.openSource', kicker: 'Open source',
+    { type: 'img', src: 'img/GodotLuau.svg', kickerKey: 'projects.kicker.openSource', kicker: 'Open source',
       titleKey: 'projects.godotluau.title', title: 'GodotLuau', descKey: 'projects.godotluau.desc', desc: '',
       link: 'https://github.com/Pimpoli/GodotLuau', linkKey: 'projects.viewGithub', linkText: 'View on GitHub' },
-    { type: 'img', src: 'img/Nodos.webp', kickerKey: 'projects.kicker.system', kicker: 'System',
+    { type: 'img', src: 'img/Nodos.webp', srcset: 'img/Nodos-640.webp 640w, img/Nodos.webp 1280w', kickerKey: 'projects.kicker.system', kicker: 'System',
       titleKey: 'projects.nodes.title', title: 'Nodes System', descKey: 'projects.nodes.desc', desc: '' },
-    { type: 'img', src: 'img/NodosDemostracion.webp', kickerKey: 'projects.kicker.demo', kicker: 'Demo',
+    { type: 'img', src: 'img/NodosDemostracion.webp', srcset: 'img/NodosDemostracion-960.webp 960w, img/NodosDemostracion.webp 1920w', kickerKey: 'projects.kicker.demo', kicker: 'Demo',
       titleKey: 'projects.nodesDemo.title', title: 'Nodes System Demo', descKey: 'projects.nodesDemo.desc', desc: 'Visual connection between nodes.' },
   ];
   let videos = [];
@@ -77,6 +77,10 @@
 
   function card(p, i) {
     const img = el('img', { class: 'media-card__img', src: p.type === 'img' ? p.src : p.thumb, alt: '', loading: 'lazy' });
+    if (p.srcset) {
+      img.sizes = '435px';
+      img.srcset = p.srcset;
+    }
     const thumb = p.type === 'youtube'
       ? [img, el('span', { class: 'play-badge' }, [icon(ICONS.play, { fill: true, size: 24 })])]
       : [img];

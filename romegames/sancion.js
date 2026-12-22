@@ -1,5 +1,5 @@
-import { request } from './api.js?v=10';
-import { escapeHtml as esc } from './accounts.js?v=6';
+import { request } from './api.js?v=11';
+import { escapeHtml as esc } from './accounts.js?v=7';
 
 // Lo que ve quien recibe una sancion: que paso, por que, hasta cuando y como apelar
 const Textos = {

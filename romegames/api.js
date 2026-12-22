@@ -82,7 +82,7 @@ export function robloxGameUrl(value) {
 export function mediaUrl(value, slug) {
   const prefix = base + 'media/' + slug + '/';
   return typeof value === 'string' && /^[a-z0-9-]{1,64}$/.test(slug) && value.startsWith(prefix)
-    && /^[a-f0-9]{64}\.(?:webp|mp4)$/.test(value.slice(prefix.length)) ? value : '';
+    && /^[a-f0-9]{64}\.(?:png|webp|mp4)$/.test(value.slice(prefix.length)) ? value : '';
 }
 
 export async function uploadMedia(slug, kind, file, token) {

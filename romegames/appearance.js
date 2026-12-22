@@ -424,7 +424,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=1`;
+  const src = `./objetos/${part}${index}.webp?v=2`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;

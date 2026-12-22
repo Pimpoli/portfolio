@@ -1,6 +1,7 @@
 import { icon } from './icons.js?v=8';
-import { markedName } from './accounts.js?v=6';
-import { chat, face } from './friends.js?v=11';
+import { imagen } from './imagen.js?v=1';
+import { markedName } from './accounts.js?v=7';
+import { chat, face } from './friends.js?v=12';
 
 const folders = { inbox: 'Buzón', sent: 'Enviados', news: 'Noticias', archive: 'Archivo' };
 const stamp = (t) =>
@@ -67,7 +68,7 @@ export async function mailbox(root, { api, me, slug, key, esc, toast, get, refre
         return events
           .map(
             (text) => `<article class="mail-row"><a href="#juego/${g.gameId || g.id}">
-        <img src="${esc(g.icon)}" alt=""><span><strong>${esc(g.title)}</strong></span>
+        ${imagen(g.icon, { ancho: '28px' })}<span><strong>${esc(g.title)}</strong></span>
         <small>${esc(g.author || '')}</small><span>${esc(text)}</span></a></article>`,
           )
           .join('');

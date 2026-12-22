@@ -11,8 +11,7 @@ const path = require('path');
 const sharp = require('sharp');
 
 const DIR = path.join(__dirname, '..', 'img');
-const MAX_WIDTH = 1600;
-const QUALITY = 82;
+const MAX_WIDTH = 2560;
 const KEEP_AS_IS = new Set(['PimpoliDev.png', 'RocketMeteor.png']); // imágenes para redes sociales (Open Graph)
 
 (async () => {
@@ -30,7 +29,7 @@ const KEEP_AS_IS = new Set(['PimpoliDev.png', 'RocketMeteor.png']); // imágenes
     const before = fs.statSync(file).size;
     const buf = await sharp(file)
       .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-      .webp({ quality: QUALITY, effort: 6 })
+      .webp({ lossless: true, effort: 6 })
       .toBuffer();
     fs.writeFileSync(out, buf);
     console.log(`${name} (${meta.format} ${meta.width}px, ${Math.round(before / 1024)} KB) → ${path.basename(out)} ${Math.round(buf.length / 1024)} KB`);

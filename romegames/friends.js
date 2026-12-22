@@ -1,4 +1,4 @@
-import { markedName, escapeHtml } from './accounts.js?v=6';
+import { markedName, escapeHtml } from './accounts.js?v=7';
 import {
   character,
   creatorSku,
@@ -8,13 +8,14 @@ import {
   items,
   names,
   normalize,
-} from './appearance.js?v=7';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=4';
+} from './appearance.js?v=8';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=5';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { icon } from './icons.js?v=8';
-import { paintItems } from './items.js?v=5';
-import { proEnabled, inventoryPrice } from './pro.js?v=6';
-import { localLooks } from './local-looks.js?v=4';
+import { imagen, fondo } from './imagen.js?v=1';
+import { paintItems } from './items.js?v=6';
+import { proEnabled, inventoryPrice } from './pro.js?v=7';
+import { localLooks } from './local-looks.js?v=5';
 
 export function presenceKind(p) {
   if (!p) return '';
@@ -539,7 +540,7 @@ function earnedBadges(games, esc) {
             b,
             i,
           ) => `<a class="profile-item earned-badge" href="#juego/${g.gameId || g.id}/insignias" title="${esc(g.title)} · En este dispositivo">
-      <span><i data-tier="${i % 3}"><img src="${esc(g.icon)}" alt="" loading="lazy">${icon('medal')}</i></span><b>${esc(b.title)}</b></a>`,
+      <span><i data-tier="${i % 3}">${imagen(g.icon, { ancho: '120px' })}${icon('medal')}</i></span><b>${esc(b.title)}</b></a>`,
         );
     })
     .join('');
@@ -689,8 +690,11 @@ function wireProfileTools(root, toast, { api, handle, view, valid }) {
     if (!picker.hidden) return cancel();
     if (!picker.dataset.ready) {
       for (const el of picker.querySelectorAll('[data-cover]')) {
-        if (validOption(sceneLabels, el.dataset.cover))
-          el.querySelector('i').style.background = `url("${landscape(el.dataset.cover)}") center / cover`;
+        if (validOption(sceneLabels, el.dataset.cover)) {
+          const muestra = el.querySelector('i');
+          muestra.style.background = 'center';
+          fondo(muestra, landscape(el.dataset.cover));
+        }
       }
       picker.dataset.ready = '1';
     }
@@ -840,7 +844,7 @@ export async function profilePage({
         const stats = social.stats?.[g.id],
           live = social.plays?.[g.id]?.live;
         const votes = stats?.up + stats?.down;
-        return `<a class="profile-item" href="#juego/${g.gameId || g.id}"><span><img src="${esc(g.icon)}" alt="" loading="lazy"></span>
+        return `<a class="profile-item" href="#juego/${g.gameId || g.id}"><span>${imagen(g.icon, { ancho: '140px' })}</span>
       <b>${esc(g.title)}</b><small>${votes ? icon('up') + Math.round((stats.up * 100) / votes) + '%' : ''} ${Number.isFinite(live) ? icon('user') + live : ''}</small></a>`;
       })
       .join('');
@@ -866,7 +870,7 @@ export async function profilePage({
         ${editTheme ? '<div class="profile-tools"><a href="#configuracion/herramientas">Herramientas</a><a href="#temas"><span>Temas del sitio ›</span></a></div>' : ''}
         ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}</div>
       <div class="profile-actions">
-        ${playing ? `<a class="profile-playing" href="#juego/${playing.gameId || playing.id}"><img src="${esc(playing.icon)}" alt="">${esc(playing.title)}${icon('play')}</a>` : ''}
+        ${playing ? `<a class="profile-playing" href="#juego/${playing.gameId || playing.id}">${imagen(playing.icon, { ancho: '36px' })}${esc(playing.title)}${icon('play')}</a>` : ''}
         <div>${actions}${quickTry ? tryOn : ''}
         <details class="profile-more"><summary aria-label="Más acciones">•••</summary>
         <div>${extra}${link}${p.userId ? `<small>ID · ${Number(p.userId)}</small>` : ''}</div></details></div>
@@ -986,7 +990,7 @@ export function chat(
   }
   function row(m) {
     const g = games.find((g) => g.id === m.game);
-    return `<div class="line ${m.mine ? 'mine' : ''}"><div class="bubble">${g ? `<a class="chat-game" href="#juego/${g.gameId || g.id}"><img src="${esc(g.icon)}" alt=""><b>${esc(g.title)}</b>${icon('play')}</a>` : ''}${esc(m.body)}</div><small>${time(m.stamp)} · ${m.mine ? `<button type="button" data-erase="${m.id}">Borrar</button>` : `<a href="#reportar/message/${m.id}">Denunciar</a>`}</small></div>`;
+    return `<div class="line ${m.mine ? 'mine' : ''}"><div class="bubble">${g ? `<a class="chat-game" href="#juego/${g.gameId || g.id}">${imagen(g.icon, { ancho: '42px' })}<b>${esc(g.title)}</b>${icon('play')}</a>` : ''}${esc(m.body)}</div><small>${time(m.stamp)} · ${m.mine ? `<button type="button" data-erase="${m.id}">Borrar</button>` : `<a href="#reportar/message/${m.id}">Denunciar</a>`}</small></div>`;
   }
   async function read(older = false) {
     const p = byId(open);

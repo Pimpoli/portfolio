@@ -134,11 +134,11 @@
     "badges": [],
     "orientation": "landscape",
     "web": "isolated",
-    "cover": "games-web/build-a-mountain/cover.webp",
+    "cover": "games-web/build-a-mountain/cover.webp?v=2",
     "covers": [
-      "games-web/build-a-mountain/cover.webp"
+      "games-web/build-a-mountain/cover.webp?v=2"
     ],
-    "icon": "games-web/build-a-mountain/icon.webp",
+    "icon": "games-web/build-a-mountain/icon.webp?v=2",
     "silentVersion": 3,
     "assetHash": "30d27793ad3b25cf85b94a6a40436481241b35f532e222e4c503ec3ef535987a",
     "gpuBytes": 69917789,

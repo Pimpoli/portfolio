@@ -1,7 +1,8 @@
-import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=10';
+import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=11';
 import { icon } from './icons.js?v=8';
-import { escapeHtml as esc } from './accounts.js?v=6';
-import { previewProduct } from './items.js?v=5';
+import { escapeHtml as esc } from './accounts.js?v=7';
+import { previewProduct } from './items.js?v=6';
+import { imagen, paraSubir } from './imagen.js?v=1';
 
 const format = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
 const number = (value) => (Number.isFinite(value) ? format.format(value) : '—');
@@ -40,26 +41,13 @@ function ensure(valid, publicMessage) {
 const images = 'image/jpeg,image/png,image/webp';
 async function prepareImage(file, kind) {
   ensure(images.split(',').includes(file.type), 'Elige una imagen JPG, PNG o WebP.');
-  const source = await createImageBitmap(file).catch(() => null);
-  ensure(source, 'No pudimos abrir la imagen. Prueba con otra.');
-  const out = document.createElement('canvas');
-  try {
-    const { width, height } = source;
-    ensure(Math.min(width, height) >= 32, 'La imagen debe tener al menos 32 píxeles en cada lado.');
-    const square = kind === 'icon';
-    out.width = square ? 512 : 1280;
-    out.height = square ? 512 : 720;
-    const k = Math.max(out.width / width, out.height / height);
-    const context = out.getContext('2d');
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(source, (out.width - width * k) / 2, (out.height - height * k) / 2, width * k, height * k);
-  } finally {
-    source.close();
-  }
-  const result = await new Promise((resolve) => out.toBlob(resolve, 'image/webp', 0.92));
-  ensure(result && result.size <= 3 * 1024 * 1024, 'No se pudo preparar la imagen en el tamaño admitido.');
-  return result;
+  const { archivo, ancho, alto } = await paraSubir(file, kind).catch(() => ({}));
+  ensure(archivo, 'No pudimos abrir la imagen. Prueba con otra.');
+  ensure(!ancho || Math.min(ancho, alto) >= 32, 'La imagen debe tener al menos 32 píxeles en cada lado.');
+  ensure(archivo.size <= 8 * 1024 * 1024, 'La imagen pesa más de 8 MiB. Prueba con otra más ligera.');
+  return { file: archivo, small: kind === 'icon' ? ancho < 512 : ancho < 1280 || alto < 720 };
 }
+const blurry = '<small>Esta imagen es pequeña y puede verse borrosa en pantallas grandes.</small>';
 
 async function checkVideo(file, url) {
   ensure(file.type === 'video/mp4' && file.size <= 8 * 1024 * 1024, 'El vídeo debe ser MP4 de hasta 8 MiB.');
@@ -448,9 +436,10 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       </section>
       <section class="cp-card">
         <div class="cp-row"><h2>Portadas</h2><small data-quantity></small></div>
-        <p>La primera es la principal. Al subir imágenes se recortan al centro en 16:9. Elige hasta cinco archivos JPG, PNG o WebP.</p>
+        <p>La primera es la principal. Se recortan al centro en 16:9 y se ven mejor desde 1920 × 1080. Elige hasta cinco archivos JPG, PNG o WebP.</p>
         <div class="cp-covers"></div>
         <div class="cp-controls">${upload('cover', 'Añadir portadas', images, true)}${button('covers', 'Usar originales')}</div>
+        <div data-small-cover hidden>${blurry}</div>
         <small data-default-note>Al añadir la primera portada crearás una galería que sustituirá las originales.</small>
       </section>
     </div>
@@ -458,7 +447,8 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       <section class="cp-card">
         <h2>Icono</h2>
         <div class="cp-icon"></div>
-        <p>Se recorta al centro en formato cuadrado de 512 × 512. JPG, PNG o WebP.</p>
+        <p>Se recorta al centro en cuadrado y se ve mejor desde 1024 × 1024. JPG, PNG o WebP.</p>
+        <div data-small-icon hidden>${blurry}</div>
         <div class="cp-controls">${upload('icon', 'Cambiar icono')}${button('icon', 'Usar original')}</div>
       </section>
       <section class="cp-card"><h2>Vídeo</h2>
@@ -511,12 +501,14 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     const coverImages = gallery.length ? gallery.map((c) => c.src) : defaults;
     $('[data-quantity]').textContent = gallery.length ? gallery.length + ' / 5' : 'Originales';
     $('[data-default-note]').hidden = !!gallery.length;
+    $('[data-small-cover]').hidden = !gallery.some((c) => c.small);
+    $('[data-small-icon]').hidden = !picture?.small;
     $('.cp-icon').innerHTML =
-      `<img alt="Icono del juego" src="${esc(picture?.src || original.icon)}"><strong data-preview-title></strong>`;
+      `${imagen(picture?.src || original.icon, { ancho: '128px', alt: 'Icono del juego' })}<strong data-preview-title></strong>`;
     $('.cp-covers').innerHTML = coverImages
       .map(
         (url, i) => `<div>
-      <img src="${esc(url)}" alt="Portada ${i + 1}">
+      ${imagen(url, { forma: 16 / 9, ancho: '320px', alt: 'Portada ' + (i + 1) })}
       ${i === 0 ? '<span>Principal</span>' : ''}
       ${
         gallery.length
@@ -586,9 +578,9 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
         'Puedes publicar hasta cinco portadas. Quita una antes de añadir otra.',
       );
       for (const file of files) {
-        const blob = kind === 'video' ? file : await prepareImage(file, kind);
+        const entry = kind === 'video' ? { file } : await prepareImage(file, kind);
         if (!panel.isConnected) return;
-        const entry = { file: blob, src: URL.createObjectURL(blob) };
+        entry.src = URL.createObjectURL(entry.file);
         localUrls.add(entry.src);
         pending.push(entry);
         if (kind === 'video') await checkVideo(file, entry.src);
@@ -627,7 +619,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       function image(path, src) {
         if (!path) return null;
         const media = mediaUrl(path, slug);
-        ensure(media.endsWith('.webp') && typeof src === 'string' && /^data:image\/webp;base64,[a-zA-Z0-9+/]+={0,2}$/.test(src),
+        ensure(/\.(png|webp)$/.test(media) && typeof src === 'string' && /^data:image\/(?:png|webp);base64,[a-zA-Z0-9+/]+={0,2}$/.test(src),
           'No se pudo validar la imagen recibida.');
         return { src, media };
       }

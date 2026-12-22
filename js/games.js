@@ -10,7 +10,7 @@
   const moreBtn = document.getElementById('load-more-games');
   const VISIBLE = 3;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FALLBACK_IMG = asset('img/RocketMeteor.webp');
+  const FALLBACK_IMG = asset('img/RocketMeteor.svg');
 
   let games = [];
 

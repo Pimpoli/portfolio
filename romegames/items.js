@@ -1,5 +1,5 @@
-import { request, objectImage } from './api.js?v=10';
-import { creatorSku } from './appearance.js?v=7';
+import { request, objectImage } from './api.js?v=11';
+import { creatorSku } from './appearance.js?v=8';
 const engine = () => import('./three-core.js?v=2');
 const assets = new Map();
 const done = new WeakSet();

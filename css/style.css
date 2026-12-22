@@ -144,7 +144,7 @@ body::before {
    en sentidos opuestos (40 s y 60 s), ahora encima de los orbes de color del cristal */
 html::before, body::after {
   content: ''; position: fixed; top: 0; bottom: 0; width: calc(100% + 1000px); pointer-events: none;
-  background-image: url("../img/FondoRepetido.webp");
+  background-image: url("../img/FondoRepetido.svg");
   background-repeat: repeat; background-size: 1000px 1000px;
   will-change: transform; backface-visibility: hidden;
 }

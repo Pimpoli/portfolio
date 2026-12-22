@@ -1,6 +1,6 @@
-import { request } from './api.js?v=10';
-import { markedName } from './accounts.js?v=6';
-import { character } from './appearance.js?v=7';
+import { request } from './api.js?v=11';
+import { markedName } from './accounts.js?v=7';
+import { character } from './appearance.js?v=8';
 import { icon } from './icons.js?v=8';
 import '../js/dispositivo.js';
 

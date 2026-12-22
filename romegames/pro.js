@@ -1,7 +1,8 @@
-import {applySkin} from './temas.js?v=4';
-import { escapeHtml as esc } from './accounts.js?v=6';
+import {applySkin} from './temas.js?v=5';
+import { escapeHtml as esc } from './accounts.js?v=7';
 import { icon } from './icons.js?v=8';
-import { character, baseLook, items } from './appearance.js?v=7';
+import { character, baseLook, items } from './appearance.js?v=8';
+import { imagen } from './imagen.js?v=1';
 
 const labels = {
   time: 'Registrar y mostrar mi tiempo de juego',
@@ -189,7 +190,7 @@ export function playtime(root, games, me, only, plays) {
   const steps = root.querySelectorAll('[data-step]');
   function renderPage() {
     track.innerHTML = ranking.slice(offset, offset + pageSize)
-      .map(({ g, ms }) => `<a href="#juego/${g.gameId || g.id}"><img src="${esc(g.icon || g.cover)}" alt=""><span>${esc(g.title)}</span><strong>${duration(ms)}</strong></a>`)
+      .map(({ g, ms }) => `<a href="#juego/${g.gameId || g.id}">${imagen(g.icon || g.cover, { forma: g.icon ? 1 : 16 / 9, ancho: '40px' })}<span>${esc(g.title)}</span><strong>${duration(ms)}</strong></a>`)
       .join('') || (!me
         ? '<button class="rp-verify" data-act="account">Iniciar sesión en ROME</button>'
         : '<a class="rp-verify" href="#descubrir">Explorar juegos</a>');
@@ -260,7 +261,7 @@ export function pressPage(main, games) {
    .sort((a, b) => b.updated.localeCompare(a.updated))
    .map(
      (g) =>
-       `<a class="rp-news" href="#juego/${g.gameId || g.id}"><img src="${g.cover}" alt=""><div><small>${esc(g.updated)} · Versión ${g.version}</small><h2>${esc(g.title)}</h2><p>${esc(g.notes || g.summary)}</p></div></a>`,
+       `<a class="rp-news" href="#juego/${g.gameId || g.id}">${imagen(g.cover, { forma: 16 / 9, ancho: '32vw' })}<div><small>${esc(g.updated)} · Versión ${g.version}</small><h2>${esc(g.title)}</h2><p>${esc(g.notes || g.summary)}</p></div></a>`,
    )
    .join('')}
  <a class="cfg-go" href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor <span>›</span></a><a class="cfg-go" href="../ROME-Studio/">ROME Studio <span>›</span></a></section>`;

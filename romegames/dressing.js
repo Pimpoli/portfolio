@@ -1,4 +1,4 @@
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=2';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, paintStage } from './personalizar.js?v=3';
 import {
   baseLook,
   faceNames,
@@ -19,12 +19,13 @@ import {
   hairStyles,
   skins,
   equip,
-} from './appearance.js?v=7';
+} from './appearance.js?v=8';
 import { pose, mixPose } from './motion.js?v=3';
-import { paintItems } from './items.js?v=5';
+import { paintItems } from './items.js?v=6';
 import { icon } from './icons.js?v=8';
-import { localLooks, stages } from './local-looks.js?v=4';
-import { avatarEditor } from './avatar-save.js?v=2';
+import { localLooks, stages } from './local-looks.js?v=5';
+import { avatarEditor } from './avatar-save.js?v=3';
+import { imagen } from './imagen.js?v=1';
 
 const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
 const options = {
@@ -192,7 +193,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}) {
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=7');
+      const { figure } = await import('./figure.js?v=8');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,
@@ -841,7 +842,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
             .map(
               (
                 g,
-              ) => `<a class="wd-piece" href="#juego/${esc(g.gameId || g.id)}"><span class="wd-art"><img src="${esc(g.icon)}" alt=""></span>
+              ) => `<a class="wd-piece" href="#juego/${esc(g.gameId || g.id)}"><span class="wd-art">${imagen(g.icon, { ancho: '150px' })}</span>
        <strong>${esc(g.title)}</strong><small>De ${esc(g.author)}</small></a>`,
             )
             .join(''),
@@ -873,7 +874,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
           : creatorSku(i.sku)
             ? esc(i.hint || 'Ver juego')
             : 'Juega 1 minuto';
-        return `<a href="#juego/${esc(g.gameId || g.id)}"><img alt="" src="${esc(g.icon)}" loading="lazy">
+        return `<a href="#juego/${esc(g.gameId || g.id)}">${imagen(g.icon, { ancho: '96px' })}
           <span>${esc(g.title)}<strong>${esc(i.name)}</strong><span>${label}</span></span>${icon('next')}</a>`;
       });
     $('.wd-rewards').innerHTML = `

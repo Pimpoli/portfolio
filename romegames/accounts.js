@@ -1,6 +1,6 @@
-import { request, application } from './api.js?v=10';
+import { request, application } from './api.js?v=11';
 import { icon } from './icons.js?v=8';
-import { baseLook, character } from './appearance.js?v=7';
+import { baseLook, character } from './appearance.js?v=8';
 import { authWall } from './auth-wall.js?v=1';
 import { wantsRemember, chooseRemember } from './sesion.js?v=1';
 export const escapeHtml = (s) =>
@@ -28,7 +28,7 @@ export function markedName(name, record, community = false) {
       </svg>`
     : '';
   const logo = staff
-    ? '<img class="rome-staff" width="20" height="20" src="../img/RocketMeteor.webp" alt="Equipo de Rocket Meteor" title="Desarrollador de ROME · Rocket Meteor">'
+    ? '<img class="rome-staff" width="20" height="20" src="../img/RocketMeteor.svg" alt="Equipo de Rocket Meteor" title="Desarrollador de ROME · Rocket Meteor">'
     : '';
   return `<span class="rome-name"><bdi>${text}</bdi>${check}${logo}</span>`;
 }
@@ -206,7 +206,7 @@ export function access({ modal, dialog, get, enter, toast }) {
     <button type="button" class="auth-alt" data-act="pair">Inicio de sesión rápido</button>
     <button type="button" class="auth-alt" aria-expanded="false" data-auth="methods">Otras opciones de inicio de sesión ${icon('downchev')}</button>
     <div data-options hidden>
-     ${state.oauth !== false ? '<button type="button" class="auth-alt auth-discord" data-act="authorize"><img src="../img/discord.webp" alt="">Continuar con Discord</button>' : ''}
+     ${state.oauth !== false ? '<button type="button" class="auth-alt auth-discord" data-act="authorize"><img src="../img/discord.svg" alt="">Continuar con Discord</button>' : ''}
      <div id="google-login"></div>
      <button type="button" class="auth-alt" data-act="close">Continuar como invitado</button>
     </div>

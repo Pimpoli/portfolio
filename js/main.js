@@ -167,7 +167,7 @@
     if (place !== lastIconPlace) {
       lastIconPlace = place;
       if (!place) {
-        icon.src = window.U.asset('img/roblox.webp');
+        icon.src = window.U.asset('img/roblox.svg');
       } else {
         // Se precarga y solo se cambia cuando el icono del juego ya está listo
         window.Roblox.placeIcon(place).then((url) => {

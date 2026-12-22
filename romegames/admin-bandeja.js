@@ -1,5 +1,5 @@
-import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Categorias, Gravedad, Lugares, Sanciones, plazo, quien } from './admin-comun.js?v=1';
-import { sancionar } from './admin-sancionar.js?v=1';
+import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Categorias, Gravedad, Lugares, Sanciones, plazo, quien } from './admin-comun.js?v=2';
+import { sancionar } from './admin-sancionar.js?v=2';
 
 const Tipos = { ia: 'Avisos de la IA', denuncia: 'Denuncias', apelacion: 'Apelaciones' };
 const Objeto = { message: 'Mensaje privado', post: 'Publicación', person: 'Persona', club: 'Comunidad', game: 'Juego' };

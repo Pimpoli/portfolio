@@ -1,4 +1,4 @@
-import { request } from './api.js?v=10';
+import { request } from './api.js?v=11';
 
 const validity = 5 * 60 * 1000;
 const passwordField = `<label>Contraseña actual

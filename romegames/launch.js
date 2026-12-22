@@ -1,10 +1,11 @@
-import { escapeHtml as esc } from './accounts.js?v=6';
+import { escapeHtml as esc } from './accounts.js?v=7';
 import { appleTouch, chooseMode, modes, validMode, graphicsHistory } from './graphics.js?v=2';
-import { request } from './api.js?v=10';
+import { request } from './api.js?v=11';
 import { gameShop } from './game-stars.js?v=1';
-import { costume } from './winter.js?v=3';
-import { garments } from './items.js?v=5';
-import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=7';
+import { costume } from './winter.js?v=4';
+import { garments } from './items.js?v=6';
+import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=8';
+import { imagen } from './imagen.js?v=1';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
@@ -95,7 +96,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     request('play', { op, game: game.id, ...extra }, token, op === 'launch' ? accessRequest.signal : undefined);
   const overlay = document.createElement('div');
   overlay.className = 'boot';
-  overlay.innerHTML = `<div class="boot-body"><img alt="" src="${game.icon}"><h2>${esc(game.title)}</h2>
+  overlay.innerHTML = `<div class="boot-body">${imagen(game.icon, { ancho: '112px' })}<h2>${esc(game.title)}</h2>
     <p role="status"></p><small data-boot="api" hidden></small><progress aria-label="Carga del juego" max="100"></progress><small></small>
     <div class="boot-buttons" hidden><button class="btn primary" data-boot="retry">Reintentar</button>
     <button class="btn" data-boot="safe">Usar WebGL 2</button><a class="btn" href="#juego/${game.gameId || game.id}">Salir</a></div>
@@ -249,7 +250,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (!look || !(look.extraWear?.length || look.tints || look.cap>=11 || look.back>=7 || look.glasses>=5 ||
         look.jacket>=9 || look.hair>=9 || look.neck || look.front || look.waist || look.pants===3)) return;
     try {
-      const {gameCostume} = await import('./figure.js?v=7');
+      const {gameCostume} = await import('./figure.js?v=8');
       return gameCostume(look);
     } catch { return null; }
   }
@@ -347,7 +348,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           if (run !== serial || !active || signal.aborted) return;
           if (!pulsed || resumeAutomatic) {
             const selected = room;
-            import('./salas.js?v=6').then(({joinParty, joinAutomatic}) => {
+            import('./salas.js?v=7').then(({joinParty, joinAutomatic}) => {
               if (signal.aborted || run !== serial || !active) return;
               if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
               else return joinAutomatic(play, startedTicket, signal);

@@ -1,4 +1,4 @@
-import { esc, icon, chip, boton } from './admin-comun.js?v=1';
+import { esc, icon, chip, boton } from './admin-comun.js?v=2';
 
 const Modos = { exacta: 'Palabra exacta', empieza: 'Empieza por', contiene: 'En cualquier parte', permitida: 'Permitida siempre' };
 let filtro = '';

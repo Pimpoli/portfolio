@@ -1,18 +1,19 @@
-import { readAccount } from './lecturas.js?v=2';
-import { flushAvatar, avatarState } from './avatar-save.js?v=2';
-import { accountMenu } from './account-menu.js?v=3';
+import { readAccount } from './lecturas.js?v=3';
+import { flushAvatar, avatarState } from './avatar-save.js?v=3';
+import { accountMenu } from './account-menu.js?v=4';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=27';
-import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=7';
-import { access, markedName, escapeHtml as escape } from './accounts.js?v=6';
+import {socialPages} from './social-ui.js?v=28';
+import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=8';
+import { access, markedName, escapeHtml as escape } from './accounts.js?v=7';
 
-import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=10';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=11';
-import { paintItems, registerThumbnails } from './items.js?v=5';
-import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=6';
-import { rooms, takeRoom } from './salas.js?v=6';
+import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=11';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=12';
+import { paintItems, registerThumbnails } from './items.js?v=6';
+import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=7';
+import { rooms, takeRoom } from './salas.js?v=7';
 import { icon } from './icons.js?v=8';
+import { imagen } from './imagen.js?v=1';
 import { fitNames } from './nombres.js?v=1';
 
 browserTheme();
@@ -99,7 +100,7 @@ const publisher = g => {
 const groupUrl = (group) => '#comunidad/' + (group.clubId || group.id);
 const origin = (g) => publisher(g) ? groupUrl(publisher(g)) : '#creador/' + g.creator;
 const publisherName = g => publisher(g) ? markedName(publisher(g).name,publisher(g),true) : escape(g.author);
-const authorImg = '<img width="26" height="26" src="../img/RocketMeteor.webp" alt="">';
+const authorImg = imagen('../img/RocketMeteor.svg', { ancho: '26px', mas: 'width="26" height="26"' });
 const genreNames = () => Object.keys(categories).filter((name) => games.some((g) => g.genre === name));
 const more = (href, extra = '') => `<a class="more" href="${href}"${extra}>Ver todo</a>`;
 const loginButton = `<button class="btn primary" data-act="account">Iniciar sesión</button>`;
@@ -118,13 +119,18 @@ const face = () => currentAvatar(social.profile)?character(currentAvatar(social.
 
 // En los cuadrados va el icono como en Roblox; si el juego no trae, la portada recortada al centro
 function art(g, square = false) {
-  const src = square && g.icon ? g.icon : g.cover;
-  return '<div aria-hidden="true" class="art" style="background-image:url(' + src + ')"></div>';
+  const conIcono = square && g.icon;
+  return imagen(conIcono ? g.icon : g.cover, {
+    clase: 'art',
+    forma: conIcono ? 1 : 16 / 9,
+    ancho: square ? '148px' : '(max-width: 700px) 100vw, 480px',
+    mas: 'aria-hidden="true"',
+  });
 }
 const covers = (g) => (g.covers?.length ? g.covers : [g.cover]);
 // Portadas y video de la ficha. El video va segundo y no baja nada hasta que se ve su hoja
 function gallery(g) {
-  const list = covers(g).map((c, i) => `<div class="slide"><img src="${c}" alt="${escape(g.title)}, imagen ${i + 1}"${i ? ' loading="lazy"' : ''}></div>`);
+  const list = covers(g).map((c, i) => `<div class="slide">${imagen(c, { forma: 16 / 9, ancho: '(max-width: 700px) 100vw, 480px', alt: `${g.title}, imagen ${i + 1}` })}</div>`);
   if (g.video)
     list.splice(1, 0, `<div class="slide"><video src="${g.video}" poster="${covers(g)[1] || g.cover}" muted loop playsinline preload="none" aria-label="Video de ${escape(g.title)}"></video></div>`);
   if (list.length < 2) return `<a class="shot" href="#jugar/${g.gameId || g.id}" aria-label="Jugar a ${escape(g.title)}">${art(g)}</a>`;
@@ -615,7 +621,7 @@ function detailPanel(g, key) {
       ${g.badges?.length?badges([g]):''}
       ${official || roblox ? `<h2>Enlaces sociales</h2><div class="game-networks">
         ${official ? `<a class="game-social" href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener noreferrer">
-          <img src="../img/discord.webp" alt="" width="40" height="40">Únete al Discord de Rocket Meteor</a>` : ''}
+          ${imagen('../img/discord.svg', { ancho: '40px', mas: 'width="40" height="40"' })}Únete al Discord de Rocket Meteor</a>` : ''}
         ${roblox ? `<a class="game-social" href="${escape(socialUrl)}" target="_blank" rel="noopener noreferrer external"
           aria-label="Jugar en Roblox (se abre en otra pestaña)"><span class="network-game">${icon('play')}</span>Jugar en Roblox ${icon('external')}</a>` : ''}
       </div>` : ''}`,
@@ -654,7 +660,7 @@ function applyListings() {
     if (Number.isSafeInteger(state.gameId) && state.gameId > 0) g.gameId = state.gameId;
     const listing = state.listing || {};
     const photos = Array.isArray(listing.covers)
-      ? listing.covers.slice(0, 5).map((url) => mediaUrl(url, g.id)).filter((url) => url.endsWith('.webp'))
+      ? listing.covers.slice(0, 5).map((url) => mediaUrl(url, g.id)).filter((url) => /\.(png|webp)$/.test(url))
       : [];
     const next = {
       title: typeof listing.title === 'string' && listing.title || base.title,
@@ -707,7 +713,7 @@ async function manage(g, tab, id) {
     return;
   }
   try {
-    const { creator } = await import('./creator.js?v=5');
+    const { creator } = await import('./creator.js?v=6');
     if (id !== routeId || !canEdit(g)) return;
     const tokenAtOpen = token;
     creator(main, {
@@ -970,7 +976,7 @@ async function sancion() {
   if (s) return mostrarSancion(s);
 }
 async function mostrarSancion(s) {
-  const { avisar } = await import('./sancion.js?v=1');
+  const { avisar } = await import('./sancion.js?v=2');
   avisar(s, { token, alCambiar: loadState });
 }
 let cuidada = '';
@@ -978,7 +984,7 @@ async function cuidado() {
   const nota = social.care;
   if (!nota || nota.id === cuidada || stop || suspendida() || $('dialog.sancion-caja')) return;
   cuidada = nota.id;
-  const { cuidar } = await import('./sancion.js?v=1');
+  const { cuidar } = await import('./sancion.js?v=2');
   cuidar(nota, { token, alVer: () => social.care?.id === nota.id && (social.care = null) });
 }
 // Quien intenta escribir con el chat suspendido vuelve a ver por que, y puede apelar
@@ -1254,7 +1260,7 @@ function handle(button) {
       privacy();
       break;
     case 'pair':
-      import('./pair.js?v=4').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
+      import('./pair.js?v=5').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
       break;
     case 'settings':
       $('#settings').hidden = !$('#settings').hidden;
@@ -1275,7 +1281,7 @@ function handle(button) {
     case 'email':login('email');break;
     case 'mfa':
       if(social.provider!=='rome'||!logged())return;
-      import('./mfa-ui.js?v=2').then(({manageMfa})=>manageMfa({
+      import('./mfa-ui.js?v=3').then(({manageMfa})=>manageMfa({
         modal,dialog,get,toast,reload:async()=>{
           await loadState();
           if(location.hash==='#configuracion/seguridad'&&!modal.open)await route();
@@ -1535,7 +1541,7 @@ async function route(typing = false) {
     document.body.classList.remove('playing');
     document.body.dataset.page = 'sancion';
     document.title = 'Tu cuenta · ROME Games';
-    const { pantalla } = await import('./sancion.js?v=1');
+    const { pantalla } = await import('./sancion.js?v=2');
     if (id === routeId && suspendida()) pantalla(main, social.sanction, { token, alCambiar: loadState });
     return;
   }
@@ -1580,7 +1586,7 @@ async function route(typing = false) {
   wantSearch = false;
   if(page==='temas'){
     document.title='Temas · ROME Games';
-    const {themePage}=await import('./temas.js?v=4');
+    const {themePage}=await import('./temas.js?v=5');
     await initialState;
     const ownerToken=token;
     if(id===routeId)themePage({main,hash:slug,toast,dialog,me:social.profile,
@@ -1605,25 +1611,25 @@ async function route(typing = false) {
   }
   if (page === 'entrar') {
     document.title='Inicio de sesión rápido · ROME Games';
-    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=4')]);
+    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=5')]);
     if(id===routeId)confirmPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'studio') {
     document.title='Conectar ROME Studio · ROME Games';
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=6')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=7')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'envio') {
     document.title = 'Prueba tu juego · ROME Games';
-    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=1')]);
+    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=2')]);
     if (id === routeId) return envioPage({ main, get, login, slug, valid: () => id === routeId });
     return;
   }
   if (page === 'admin') {
     document.title = 'Admin · ROME Games';
-    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=1')]);
+    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=2')]);
     if (id === routeId) return adminPage({ main, get, login, slug, key, toast, valid: () => id === routeId });
     return;
   }
@@ -1665,7 +1671,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=26');
+    const { mount } = await import('./rome-player.js?v=27');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;
@@ -1695,7 +1701,7 @@ function suggest(){
   if(!q)return;
   const categories=[['buscar/','Experiencias'],['personas/','Personas'],['mercado/buscar/','Mercado'],['comunidades/buscar/','Comunidades']];
   queryList.innerHTML=categories.map(([route,type])=>`<a href="#${route}${encodeURIComponent(q)}">${icon('search')}<span><b>${escape(q)}</b> en ${type}</span></a>`).join('')
-    + games.filter(g=>plain(g.title).includes(plain(q))).slice(0,4).map(g=>`<a href="${link(g)}"><img src="${g.icon||g.cover}" alt="">${escape(g.title)}</a>`).join('') + quickItems(q);
+    + games.filter(g=>plain(g.title).includes(plain(q))).slice(0,4).map(g=>`<a href="${link(g)}">${imagen(g.icon||g.cover,{forma:g.icon?1:16/9,ancho:'34px'})}${escape(g.title)}</a>`).join('') + quickItems(q);
 }
 search.addEventListener('input',suggest);
 search.addEventListener('focus',suggest);

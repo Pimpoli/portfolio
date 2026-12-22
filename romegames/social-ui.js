@@ -1,15 +1,16 @@
-import {launchPanel,setupLaunch} from './studio-link.js?v=6';
-import { markedName, nameError } from './accounts.js?v=6';
-import { colors, names, character } from './appearance.js?v=7';
+import {launchPanel,setupLaunch} from './studio-link.js?v=7';
+import { markedName, nameError } from './accounts.js?v=7';
+import { colors, names, character } from './appearance.js?v=8';
 import { icon } from './icons.js?v=8';
-import { dressing, preview } from './dressing.js?v=11';
-import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=11';
+import { imagen, fondo } from './imagen.js?v=1';
+import { dressing, preview } from './dressing.js?v=12';
+import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=12';
 import { landscape, sceneLabels } from './escenas.js?v=3';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=4';
-import { mailbox, desktopChat } from './bandeja.js?v=8';
-import { readAccount } from './lecturas.js?v=2';
-import { request } from './api.js?v=10';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=19';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=5';
+import { mailbox, desktopChat } from './bandeja.js?v=9';
+import { readAccount } from './lecturas.js?v=3';
+import { request } from './api.js?v=11';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=20';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -106,7 +107,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         .games.slice(0, 2)
         .map(
           (g) =>
-            `<a href="#juego/${g.gameId || g.id}"><img loading="lazy" alt="Portada de ${esc(g.title)}" src="${esc(g.cover)}"><strong>${esc(g.title)}</strong></a>`,
+            `<a href="#juego/${g.gameId || g.id}">${imagen(g.cover, { forma: 16 / 9, ancho: '420px', alt: 'Portada de ' + g.title })}<strong>${esc(g.title)}</strong></a>`,
         )
         .join('')}</div>
       <p>En la propuesta describe los controles, plataformas y permisos sobre los recursos. El equipo revisa el arranque, el guardado y el paquete de distribución antes de publicarlo. Conserva en privado el proyecto editable y las credenciales.</p>
@@ -202,7 +203,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       ? `${sceneLabels[curSkin.scene]} · ${styles[curSkin.pattern] || 'Paisaje'}`
       : sceneLabels[curCover] || editCovers[curCover] || 'Grafito';
     const dotAttr = sceneId
-      ? `style="background-image:url('${landscape(sceneId)}')"`
+      ? `data-foto="${landscape(sceneId)}" style="background-image:url('${landscape(sceneId)}')"`
       : `data-cover="${esc(editCovers[curCover] ? curCover : 'slate')}"`;
 
     view.editState = { me, disp, curCover, curSkin, curFrame, curZoom, curLastSeen };
@@ -327,7 +328,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
                 const checked = (curCover === id || (curCover === 'theme' && curSkin?.scene === id));
                 return `<label class="pe-bg-choice">
                   <input type="radio" name="bgChoice" value="scene:${id}" ${checked ? 'checked' : ''}>
-                  <span style="background-image:url('${landscape(id)}')"></span>
+                  <span data-foto="${landscape(id)}" style="background-image:url('${landscape(id)}')"></span>
                   <small>${esc(title)}</small>
                 </label>`;
               })
@@ -378,7 +379,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=10');
+      const { communityPage } = await import('./comunidades.js?v=11');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
@@ -515,9 +516,9 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
           const [kind, id] = inp.value.split(':');
           if (kind === 'scene') {
             stage.removeAttribute('data-cover');
-            stage.style.backgroundImage = `url('${landscape(id)}')`;
+            fondo(stage, landscape(id));
           } else {
-            stage.style.backgroundImage = '';
+            fondo(stage);
             stage.setAttribute('data-cover', id);
           }
         }
