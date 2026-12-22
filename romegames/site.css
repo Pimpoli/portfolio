@@ -7,11 +7,11 @@
 :root {
   color-scheme: dark;
   /* PimpoliDev's dark palette, shared with the game player. */
-  --bg: #0b0a12;
-  --chrome: #17161f;
-  --panel: #252235;
-  --hover: #363047;
-  --line: #332f46;
+  --bg: #0d0d0f;
+  --chrome: #18181c;
+  --panel: #28272e;
+  --hover: #38363f;
+  --line: #36353e;
   --ink: #f3f1fa;
   --muted: #b6b1cd;
   --accent: #7c4dff;
@@ -438,8 +438,8 @@ header .square[aria-current] {
   padding: 0 15px;
 }
 #account {
-  background: #292739;
-  border: 1px solid #413d58;
+  background: #2c2b33;
+  border: 1px solid #45434f;
   height: 34px;
   padding-inline: 12px;
   font-size: 14px;
@@ -708,6 +708,9 @@ section.library {
   border-radius: 8px;
   gap: 5px;
 }
+.follow-btn[data-wait] {
+  visibility: hidden;
+}
 .follow-btn[aria-pressed='true'] {
   color: var(--accent-text);
   border-color: #7c4dff80;
@@ -823,7 +826,7 @@ dialog {
   box-shadow: 0 18px 100px #0006;
 }
 dialog::backdrop {
-  background: #05070cba;
+  background: #080809ba;
 }
 .dialog-title {
   justify-content: space-between;
@@ -875,7 +878,7 @@ form input {
   left: 50%;
   transform: translate(-50%, 16px);
   background: #eef3ff;
-  color: #10131c;
+  color: #141517;
   z-index: 18;
   padding: 12px 20px;
   border-radius: 10px;
@@ -958,7 +961,7 @@ form input {
   gap: 8px;
 }
 .stage {
-  background: #0d0b17;
+  background: #100f12;
   border-radius: 8px;
   overflow: hidden;
   position: relative;
@@ -989,7 +992,7 @@ form input {
   display: flex;
 }
 .stage .square {
-  background: #110d20cf;
+  background: #151418cf;
   width: 36px;
   height: 36px;
 }

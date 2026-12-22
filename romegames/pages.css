@@ -68,7 +68,7 @@
   bottom: 6px;
   padding: 2px 7px;
   border-radius: 5px;
-  background: #0b0a12d9;
+  background: #0d0d0fd9;
   font-size: 11px;
   font-weight: 700;
 }
@@ -563,7 +563,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
-  background: #13121b;
+  background: #151418;
 }
 /* Cada dato dibuja su linea de arriba y de la izquierda; las del borde quedan fuera y no se ven */
 .facts div {
@@ -881,7 +881,7 @@
     bottom: 0;
     z-index: 10;
     padding: 12px 16px calc(18px + env(safe-area-inset-bottom));
-    background: #17161ff2;
+    background: #18181cf2;
     border-top: 1px solid var(--line);
   }
   .playbar div {
@@ -1146,8 +1146,8 @@
 .manage-game { position: relative; flex: none; z-index: 5 }
 .manage-game summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; cursor: pointer; list-style: none; color: #eaeafa }
 .manage-game summary::-webkit-details-marker { display: none }
-.manage-game[open] summary, .manage-game summary:hover, .manage-game a:is(:focus-visible,:hover) { background: #353852 }
-.manage-game > div { position: absolute; top: calc(100% + 6px); right: 0; display: grid; gap: 3px; padding: 6px; border-radius: 14px; background: #202334; border: 1px solid #3c4056; box-shadow: 0 10px 36px #0006; width: min(226px,80vw) }
+.manage-game[open] summary, .manage-game summary:hover, .manage-game a:is(:focus-visible,:hover) { background: #3d3e47 }
+.manage-game > div { position: absolute; top: calc(100% + 6px); right: 0; display: grid; gap: 3px; padding: 6px; border-radius: 14px; background: #26272c; border: 1px solid #42444d; box-shadow: 0 10px 36px #0006; width: min(226px,80vw) }
 .manage-game:not([open]) > div { display: none }
 .manage-game a { display: flex; align-items: center; gap: 10px; border-radius: 9px; padding: 12px; color: #f7f8ff; font-weight: 600; font-size: 15px }
 .manage-game a svg { width: 19px; height: 19px; color: #bbb0ff }
