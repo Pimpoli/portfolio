@@ -941,3 +941,9 @@ a.ad-autor[href]:hover {
     width: 82px;
   }
 }
+.ad-captura {
+  display: block;
+  width: min(100%, 560px);
+  margin-top: 10px;
+  border-radius: 10px;
+}

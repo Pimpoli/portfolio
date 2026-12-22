@@ -169,7 +169,7 @@ async function detalle(ctx, ficha, id) {
 function conversacion(f) {
   return `<div class="ad-charla">${f.lines
     .map((l) => `<p class="${l.mark ? 'marcado' : ''}"><small>${l.who === 'A' ? 'Esta persona' : l.who === 'B' ? 'La otra persona' : esc(l.who)}</small>${esc(l.body)}</p>`)
-    .join('')}</div>${f.partial ? '<small>Los mensajes de alrededor ya se borraron.</small>' : ''}`;
+    .join('')}</div>${/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(f.shot || '') ? `<img class="ad-captura" src="${f.shot}" alt="Captura denunciada">` : ''}${f.partial ? '<small>Los mensajes de alrededor ya se borraron.</small>' : ''}`;
 }
 
 export { plazo };
