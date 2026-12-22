@@ -1,5 +1,5 @@
-import { request } from './api.js?v=12';
-import { esc, icon, chip, fallo, Niveles, vacio } from './admin-comun.js?v=11';
+import { request } from './api.js?v=13';
+import { esc, icon, chip, fallo, Niveles, vacio } from './admin-comun.js?v=12';
 
 const Partes = [
   { id: 'revision', texto: 'Revisión', dibujo: 'game', permiso: 'revisar', cuenta: 'review' },
@@ -12,20 +12,20 @@ const Partes = [
 ];
 
 const Modulos = {
-  revision: () => import('./admin-revision.js?v=11'),
-  bandeja: () => import('./admin-bandeja.js?v=11'),
-  usuarios: () => import('./admin-usuarios.js?v=11'),
-  juegos: () => import('./admin-juegos.js?v=11'),
-  censura: () => import('./admin-censura.js?v=11'),
-  equipo: () => import('./admin-equipo.js?v=11'),
-  registro: () => import('./admin-equipo.js?v=11'),
+  revision: () => import('./admin-revision.js?v=12'),
+  bandeja: () => import('./admin-bandeja.js?v=12'),
+  usuarios: () => import('./admin-usuarios.js?v=12'),
+  juegos: () => import('./admin-juegos.js?v=12'),
+  censura: () => import('./admin-censura.js?v=12'),
+  equipo: () => import('./admin-equipo.js?v=12'),
+  registro: () => import('./admin-equipo.js?v=12'),
 };
 
 function estilos() {
   if (document.querySelector('link[data-admin]')) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = './admin.css?v=1';
+  css.href = './admin.css?v=2';
   css.dataset.admin = '';
   document.head.append(css);
 }

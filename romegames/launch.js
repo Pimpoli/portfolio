@@ -1,10 +1,10 @@
-import { escapeHtml as esc } from './accounts.js?v=16';
+import { escapeHtml as esc } from './accounts.js?v=17';
 import { appleTouch, chooseMode, modes, validMode, graphicsHistory } from './graphics.js?v=2';
-import { request } from './api.js?v=12';
+import { request } from './api.js?v=13';
 import { gameShop } from './game-stars.js?v=1';
 import { costume } from './winter.js?v=12';
 import { wornPieces } from './zonas.js?v=8';
-import { garments } from './items.js?v=15';
+import { garments } from './items.js?v=16';
 import { baseLook, resolve, gameAvatar, items } from './appearance.js?v=16';
 import { imagen } from './imagen.js?v=2';
 
@@ -251,7 +251,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (!look || !(wornPieces(look).length || look.extraWear?.length || look.tints || look.cap>=11 || look.back>=7 || look.glasses>=5 ||
         look.jacket>=9 || look.hair>=9 || look.neck || look.front || look.waist || look.pants===3)) return;
     try {
-      const {gameCostume,gameLimbs} = await import('./figure.js?v=17');
+      const {gameCostume,gameLimbs} = await import('./figure.js?v=18');
       return [await gameCostume(look),gameLimbs];
     } catch { return null; }
   }
@@ -352,7 +352,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           if (run !== serial || !active || signal.aborted) return;
           if (!pulsed || resumeAutomatic) {
             const selected = room;
-            import('./salas.js?v=16').then(({joinParty, joinAutomatic}) => {
+            import('./salas.js?v=17').then(({joinParty, joinAutomatic}) => {
               if (signal.aborted || run !== serial || !active) return;
               if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
               else return joinAutomatic(play, startedTicket, signal);

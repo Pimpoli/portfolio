@@ -1,7 +1,7 @@
-import { request } from './api.js?v=12';
-import { markedName } from './accounts.js?v=16';
+import { request } from './api.js?v=13';
+import { markedName } from './accounts.js?v=17';
 import { character } from './appearance.js?v=16';
-import { icon } from './icons.js?v=8';
+import { icon } from './icons.js?v=9';
 import '../js/dispositivo.js';
 
 const { Sistema, Nombre, Listo } = window.Dispositivo;

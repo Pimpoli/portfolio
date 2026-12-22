@@ -111,3 +111,55 @@ dialog.informe textarea {
   color: #62d6a3;
   font-size: 14px;
 }
+
+/* Captura para el chat: un destello y el aviso con la foto */
+.stage.flash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: white;
+  pointer-events: none;
+  animation: foto-flash 0.35s ease-out forwards;
+}
+@keyframes foto-flash {
+  from { opacity: 0.75; }
+  to { opacity: 0; }
+}
+.foto-aviso {
+  position: absolute;
+  z-index: 6;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(340px, calc(100% - 24px));
+  padding: 8px 14px 8px 8px;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  background: #1b1b22f2;
+  color: white;
+  pointer-events: none;
+  animation: foto-sale 0.25s ease-out;
+}
+.foto-aviso[hidden] { display: none; }
+.foto-aviso img {
+  width: 96px;
+  max-height: 72px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.foto-aviso > svg {
+  width: 24px;
+  margin-left: 6px;
+}
+.foto-aviso b { display: block; font-size: 15px; }
+.foto-aviso small { color: #c3c1d1; font-size: 13px; line-height: 1.35; }
+@keyframes foto-sale {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage.flash::after { display: none; }
+  .foto-aviso { animation: none; }
+}

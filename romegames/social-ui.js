@@ -1,16 +1,18 @@
-import {launchPanel,setupLaunch} from './studio-link.js?v=16';
-import { markedName, nameError } from './accounts.js?v=16';
+import {launchPanel,setupLaunch} from './studio-link.js?v=17';
+import { markedName, nameError } from './accounts.js?v=17';
 import { colors, names, character } from './appearance.js?v=16';
-import { icon } from './icons.js?v=8';
+import { icon } from './icons.js?v=9';
 import { imagen, fondo } from './imagen.js?v=2';
-import { dressing, preview } from './dressing.js?v=21';
-import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=21';
+import { dressing, preview } from './dressing.js?v=22';
+import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=22';
 import { landscape, sceneLabels } from './escenas.js?v=3';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=14';
-import { mailbox, desktopChat } from './bandeja.js?v=18';
-import { readAccount } from './lecturas.js?v=4';
-import { request } from './api.js?v=12';
-import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=29';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=15';
+import { mailbox } from './bandeja.js?v=19';
+import { central } from './chat-comun.js?v=2';
+import { muelle } from './chat-muelle.js?v=2';
+import { readAccount } from './lecturas.js?v=5';
+import { request } from './api.js?v=13';
+import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=30';
 
 const pages = {
   amigos: 'Mis amistades',
@@ -73,6 +75,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       return readAccount(op, token, () => token === get().token);
     return request(path, { op, ...fields }, token);
   };
+  const centro = central({ get, api, refresh });
   const game = (op, fields) => api(op, fields, 'play');
   const error = (e) =>
     (e.code === 'friend_limit' && (e.friendLimit
@@ -379,7 +382,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (page === 'personas' || page === 'amigos')
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
-      const { communityPage } = await import('./comunidades.js?v=20');
+      const { communityPage } = await import('./comunidades.js?v=21');
       return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
@@ -465,10 +468,10 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (node('[data-editor]'))
       return dressing(node('[data-editor]'), { get, api, login, refresh, toast, esc, handle }, page, slug, q);
     if (node('[data-chat]'))
-      return mailbox(node('[data-chat]'), {api, me, slug, key, esc, toast, get, refresh, handle});
+      return mailbox(node('[data-chat]'), {api, me, slug, key, esc, toast, get, refresh, handle, centro});
     if (node('.profile-view')) {
       preview(node('.profile-view'),view.look);
-      wireProfile(root,toast,{api,handle,view,valid});
+      wireProfile(root,toast,{api,handle,view,valid,get,refresh});
     }
     if (page === 'amigos' || page === 'personas') {
       const filter = wirePeople(root,{api,reload,handle,again,valid,toast});
@@ -718,7 +721,8 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     });
   }
   return {
-    dock: desktopChat({ get, api, esc, toast, refresh, error }),
+    centro,
+    dock: muelle({ get, api, toast, refresh, centro }),
     home: (el) => strip(el, get(), esc, api),
     match: (page) => (Object.hasOwn(pages, page) ? pages[page] : null),
     show,

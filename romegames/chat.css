@@ -1,0 +1,1047 @@
+/* Chat: la lista, las conversaciones y las ventanas de abajo */
+.ch-charla,
+.ch-lista {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+.ch-arriba {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 48px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--chrome);
+}
+.ch-arriba h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 19px;
+  font-weight: 670;
+}
+.ch-botones {
+  display: flex;
+  flex: none;
+}
+.ch-boton {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.ch-boton:hover,
+.ch-boton[aria-expanded='true'][data-abrir] {
+  background: var(--hover);
+  color: #fff;
+}
+.ch-boton .ico {
+  width: 18px;
+  height: 18px;
+}
+.ch-charla :focus-visible,
+.ch-lista :focus-visible,
+.ch-muelle :focus-visible,
+.ch-ventana :focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+.ch-vacio {
+  margin: auto;
+  padding: 26px 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.ch-vacio a {
+  display: block;
+  margin-top: 8px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.ch-buscar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin: 10px 10px 6px;
+  padding: 0 11px;
+  height: 36px;
+  border-radius: 10px;
+  background: #0f0f12;
+  border: 1px solid transparent;
+  color: var(--muted);
+}
+.ch-buscar:focus-within {
+  border-color: var(--accent-text);
+}
+.ch-buscar .ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ch-buscar input {
+  outline: 0 !important;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.ch-gente {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover) transparent;
+  padding: 2px 6px 8px;
+}
+.ch-gente > a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px;
+  border-radius: 11px;
+}
+.ch-gente > a:hover {
+  background: var(--subtle);
+}
+.ch-gente > a[aria-current] {
+  background: #35325a;
+}
+.ch-gente .face-ball {
+  width: 42px;
+}
+.ch-gente a:hover > .face-ball,
+.ch-quien a:hover > .face-ball {
+  box-shadow: none;
+}
+.ch-fila-datos {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.ch-fila-datos > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ch-fila-datos b,
+.ch-fila-datos small {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ch-fila-datos b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.ch-fila-datos small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ch-fila-datos time {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ch-fila-datos .count-dot {
+  font-style: normal;
+  min-width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+.sin-leer .ch-fila-datos :is(small, time) {
+  color: var(--ink);
+}
+.ch-charla .face-ball.here::after,
+.ch-lista .face-ball.here::after {
+  border-width: 2px;
+  width: 24%;
+  right: 0;
+  bottom: 0;
+}
+
+.ch-quien {
+  flex: 1;
+  min-width: 0;
+}
+.ch-quien a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 0;
+}
+.ch-quien .face-ball {
+  width: 34px;
+}
+.ch-quien a > span:last-child {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.ch-quien :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ch-quien b {
+  font-size: 15px;
+  font-weight: 620;
+}
+.ch-quien small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ch-registro {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover) transparent;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 14px;
+}
+.ch-registro > * {
+  flex: none;
+}
+.ch-registro > :first-child {
+  margin-top: auto;
+}
+.ch-inicio {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 18px 10px 10px;
+}
+.ch-inicio .face-ball {
+  width: 64px;
+  margin-bottom: 6px;
+}
+.ch-inicio small,
+.ch-politica {
+  color: var(--muted);
+  font-size: 12px;
+}
+.ch-anteriores {
+  align-self: center;
+  padding: 6px 12px;
+  color: var(--accent-text);
+  font-size: 13px;
+}
+.ch-dia {
+  text-align: center;
+  padding: 14px 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ch-dia span {
+  text-transform: none;
+}
+.ch-dia span::first-letter {
+  text-transform: uppercase;
+}
+.ch-linea {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: end;
+  justify-items: start;
+  padding-top: 2px;
+}
+.ch-linea.primero {
+  padding-top: 8px;
+}
+.ch-dia + .ch-linea {
+  padding-top: 0;
+}
+.ch-linea.mia {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+}
+.ch-linea.enviando {
+  opacity: 0.6;
+}
+.ch-cara .face-ball {
+  width: 28px;
+}
+.ch-cosa {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  max-width: 100%;
+  min-width: 0;
+}
+.mia .ch-cosa {
+  justify-items: end;
+}
+.ch-globo {
+  max-width: min(420px, 100%);
+  padding: 8px 12px;
+  border-radius: 6px 16px 16px 6px;
+  background: #303239;
+  font-size: 14.5px;
+  line-height: 1.38;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Texto resaltado: chat, notas de regalo y comunidades */
+:is(.ch-globo, .rg-nota, .cg-post, .cg-post-text) b {
+  font-weight: 700;
+}
+:is(.ch-globo, .rg-nota, .cg-post) code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #0005;
+  font: 0.9em ui-monospace, Consolas, monospace;
+}
+.tx-cita {
+  display: block;
+  margin: 2px 0;
+  padding-left: 10px;
+  border-left: 3px solid #ffffff59;
+  color: #d5d7de;
+}
+.tx-oculto {
+  border-radius: 5px;
+  background: #ffffff1f;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.tx-oculto:not(.visto) {
+  background: #0b0c0f;
+  cursor: pointer;
+}
+.tx-oculto:not(.visto):hover {
+  background: #1b1d23;
+}
+.tx-oculto:not(.visto) > span {
+  visibility: hidden;
+}
+.tx-barra {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  background: #26282f;
+  box-shadow: 0 8px 24px #0007;
+}
+.tx-barra button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #eceef2;
+  font-size: 15px;
+  cursor: pointer;
+}
+.tx-barra button:hover {
+  background: #ffffff1a;
+}
+.tx-barra .ico {
+  width: 18px;
+  height: 18px;
+}
+.ch-linea:not(.mia) .ch-globo {
+  margin-right: 34px;
+}
+.mia .ch-globo {
+  margin-left: 48px;
+  background: #5643cf;
+  border-radius: 16px 6px 6px 16px;
+}
+.primero .ch-globo:first-child {
+  border-top-left-radius: 16px;
+}
+.mia.primero .ch-globo:first-child {
+  border-top-right-radius: 16px;
+}
+.ultimo .ch-globo:last-child {
+  border-bottom-left-radius: 16px;
+}
+.mia.ultimo .ch-globo:last-child {
+  border-bottom-right-radius: 16px;
+}
+/* La hora y Denunciar solo al pasar el raton o tocar. El sitio ya esta guardado para que nada salte */
+.ch-pie {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  max-height: 0;
+  overflow: hidden;
+  padding: 0 2px 0 38px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.ultimo .ch-pie,
+.ch-linea:is(:focus-within, .tocada) .ch-pie {
+  max-height: 20px;
+  padding-top: 3px;
+}
+@media (hover: hover) {
+  .ch-linea:hover .ch-pie {
+    max-height: 20px;
+    padding-top: 3px;
+  }
+  .ch-linea:not(:hover, :focus-within, .tocada) .ch-pie > :not(time) {
+    visibility: hidden;
+  }
+}
+@media (hover: none) {
+  .ch-linea:not(:focus-within, .tocada) .ch-globo:last-child ~ *,
+  .ch-linea:not(:focus-within, .tocada):has(.ch-globo) .ch-pie > :not(time) {
+    visibility: hidden;
+  }
+}
+.mia .ch-pie {
+  flex-direction: row-reverse;
+}
+.ch-pie :is(a, button) {
+  color: inherit;
+  font: inherit;
+}
+.ch-pie :is(a, button):hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.ch-nuevos {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  bottom: 96px;
+  z-index: 2;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px #0007;
+}
+.ch-cuidado {
+  margin: 0;
+  flex: none;
+  padding: 9px 14px;
+  background: #3a2c12;
+  color: #ffe2ae;
+  font-size: 13px;
+}
+.ch-cuidado a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.ch-escribir[hidden] {
+  display: none !important;
+}
+.ch-escribir {
+  display: block;
+  margin: 0;
+  flex: none;
+  padding: 8px 8px 7px;
+  border-top: 1px solid var(--line);
+  background: var(--chrome);
+}
+.ch-teclas {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.ch-teclas > .ch-boton {
+  height: 38px;
+  width: 34px;
+}
+.ch-teclas > .ch-boton .ico {
+  width: 20px;
+  height: 20px;
+}
+.ch-caja {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  margin-left: 4px;
+  border: 1px solid transparent;
+  border-radius: 19px;
+  background: #0f0f12;
+}
+.ch-caja:focus-within {
+  border-color: var(--accent-text);
+}
+.ch-caja textarea {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 8px 2px 8px 14px;
+  border: 0;
+  outline: 0 !important;
+  resize: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 20px;
+  scrollbar-width: none;
+}
+.ch-enviar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+.ch-enviar:hover {
+  background: var(--accent-hover);
+}
+.ch-enviar:disabled {
+  background: none;
+  color: #6d7078;
+}
+.ch-enviar .ico {
+  width: 16px;
+  height: 16px;
+}
+.ch-politica {
+  display: block;
+  padding-top: 6px;
+  text-align: center;
+  font-size: 11px;
+}
+.ch-politica button {
+  font: inherit;
+  color: var(--accent-text);
+}
+.ch-politica button:hover {
+  text-decoration: underline;
+}
+
+.ch-adjunto {
+  margin-bottom: 8px;
+  padding: 7px;
+  border-radius: 13px;
+  background: var(--panel);
+}
+.ch-adjunto-juego {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ch-adjunto-juego img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.ch-adjunto-juego b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.ch-fotos {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-items: center;
+}
+.ch-fotos[hidden] {
+  display: none;
+}
+.ch-fotos small {
+  flex: 0 0 70px;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.ch-fotos button {
+  flex: none;
+  width: 72px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0f0f12;
+  outline-offset: -2px;
+}
+.ch-fotos button[aria-pressed='true'] {
+  outline: 2px solid #a293ff;
+}
+.ch-fotos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ch-hoja {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: min(290px, 62%);
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.ch-hoja[hidden] {
+  display: none;
+}
+.ch-hoja-arriba {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 8px 0 14px;
+  font-size: 14px;
+}
+.ch-hoja .ch-buscar {
+  margin-top: 4px;
+}
+.ch-hoja-lista {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover) transparent;
+  padding: 2px 10px 12px;
+}
+.ch-hoja-lista > :is(small, p) {
+  display: block;
+  margin: 8px 4px 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ch-juegos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 6px;
+}
+.ch-juegos button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 5px 2px;
+  min-width: 0;
+  border-radius: 11px;
+}
+.ch-juegos button:hover {
+  background: var(--hover);
+}
+.ch-juegos img {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.ch-juegos span {
+  width: 100%;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+/* El juego compartido: portada detras, icono y nombre encima */
+.cj {
+  width: 238px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid #ffffff12;
+}
+.cj-nada {
+  padding: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cj-portada {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #22242a;
+}
+.cj-portada > img,
+.cj-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cj-portada::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0000 15%, #16171bb0 55%, #16171bf2 88%);
+}
+.cj-datos {
+  position: absolute;
+  z-index: 1;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cj-datos > img {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  object-fit: cover;
+  box-shadow: 0 3px 10px #0008;
+}
+.cj-datos > span {
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+.cj-datos :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cj-datos b {
+  font-size: 15.5px;
+  color: #fff;
+}
+.cj-datos small {
+  font-size: 12px;
+  color: #d3d4da;
+}
+.cj-foto {
+  display: block;
+  width: 100%;
+  background: #0f0f12;
+  cursor: zoom-in;
+}
+.cj-foto.sin-foto {
+  cursor: default;
+}
+.cj-foto.sin-foto img {
+  visibility: hidden;
+}
+.con-foto .cj-portada {
+  aspect-ratio: auto;
+  height: 58px;
+}
+.con-foto .cj-portada::after {
+  background: linear-gradient(90deg, #16171be8 30%, #16171b99);
+}
+.con-foto .cj-datos {
+  bottom: 9px;
+}
+.con-foto .cj-datos > img {
+  width: 40px;
+  height: 40px;
+}
+.cj-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 9px;
+}
+.cj-botones .btn,
+.rg-caja .btn {
+  justify-content: center;
+  min-height: 34px;
+  padding: 5px 8px;
+  font-size: 13.5px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.cj-botones .btn:not(.primary),
+.rg-caja .btn:not(.primary) {
+  background: #3a3c44;
+}
+.cj-botones .btn .ico {
+  width: 13px;
+  height: 13px;
+}
+
+/* Ventanas de abajo a la derecha */
+.ch-muelle {
+  position: fixed;
+  z-index: 28;
+  right: 16px;
+  bottom: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+body.playing .ch-muelle,
+body:has(.cp-thumbs) .ch-muelle,
+body:has(.page-mensajes [data-thread]) .ch-muelle {
+  display: none;
+}
+.ch-muelle > section {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 13px 13px 0 0;
+  background: var(--chrome);
+  box-shadow: 0 6px 26px #0007;
+  pointer-events: auto;
+}
+.ch-muelle-lista {
+  width: 268px;
+  height: min(500px, 100dvh - 90px);
+  order: 9;
+}
+.ch-muelle-dentro {
+  flex: 1;
+}
+.ch-muelle-charla {
+  width: 300px;
+  height: min(500px, 100dvh - 90px);
+}
+.ch-muelle > .plegada {
+  height: 48px;
+}
+.ch-muelle-lista.plegada {
+  width: 230px;
+}
+.ch-muelle > .plegada > :not(.ch-arriba) {
+  display: none;
+}
+.ch-muelle > .plegada .ch-arriba {
+  border-bottom: 0;
+}
+.ch-muelle-charla.plegada {
+  width: 230px;
+}
+.ch-muelle-charla.plegada .ch-botones > a {
+  display: none;
+}
+.ch-muelle [data-lista] {
+  flex: 1;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+}
+.ch-muelle [data-lista] .ico {
+  width: 18px;
+  height: 18px;
+}
+.ch-muelle [data-lista] [data-unread] {
+  position: static;
+}
+
+/* Pagina de chats */
+.ch-pagina {
+  display: grid;
+  grid-template-columns: clamp(250px, 31%, 330px) minmax(0, 1fr);
+  height: calc(100dvh - var(--head) - 122px);
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #18191d;
+}
+.ch-columna {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--chrome);
+}
+.ch-columna > :last-child {
+  flex: 1;
+}
+.ch-pagina .ch-arriba {
+  min-height: 58px;
+  padding-inline: 16px 10px;
+}
+.ch-pagina .ch-quien .face-ball {
+  width: 40px;
+}
+.ch-centro {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ch-pagina .ch-registro {
+  padding: 14px 20px 18px;
+}
+.ch-pagina .cj {
+  width: 310px;
+}
+.ch-pagina .ch-escribir {
+  padding: 10px 14px 8px;
+}
+.ch-pagina .ch-juegos {
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+}
+.ch-volver {
+  display: none;
+}
+.ch-apagado {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  margin: auto;
+  padding: 30px 20px;
+  text-align: center;
+}
+.ch-pagina.ch-apagado {
+  margin: 0;
+}
+.ch-apagado > .ico {
+  width: 44px;
+  height: 44px;
+  color: #a293ff;
+}
+.ch-apagado :is(h2, p) {
+  margin: 0;
+  max-width: 430px;
+}
+.ch-apagado p {
+  color: var(--muted);
+}
+
+.ch-ventana {
+  width: min(440px, 100vw - 24px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--chrome);
+  color: var(--ink);
+  scrollbar-width: thin;
+}
+.ch-ventana:focus-visible {
+  outline: 0;
+}
+.ch-ventana::backdrop {
+  background: #08080bb8;
+}
+.ch-ventana-arriba {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 10px 18px;
+  background: var(--chrome);
+}
+.ch-ventana-arriba h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.ch-visor {
+  width: min(1100px, 100vw - 24px);
+}
+.ch-visor > img {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 100px);
+  min-height: 180px;
+  object-fit: contain;
+  background: #0f0f12;
+}
+
+@media (max-width: 899px) {
+  .ch-muelle {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .ch-pagina {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - var(--head) - 122px);
+  }
+  .ch-columna {
+    border-right: 0;
+  }
+  .ch-pagina:not(.con-charla) .ch-centro,
+  .con-charla .ch-columna {
+    display: none;
+  }
+  /* La conversacion llena la pantalla y sigue al teclado */
+  .ch-pagina.con-charla {
+    position: fixed;
+    z-index: 60;
+    inset: var(--desde, 0) 0 auto;
+    height: var(--alto, 100dvh);
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .con-charla .ch-volver {
+    display: grid;
+    margin-left: -8px;
+  }
+  .ch-pagina .ch-arriba {
+    padding-inline: 14px 10px;
+  }
+  .ch-pagina .ch-registro {
+    padding: 10px 12px 14px;
+  }
+  .ch-pagina .cj {
+    width: 270px;
+  }
+  .ch-pagina .ch-escribir {
+    padding: 8px 8px max(7px, env(safe-area-inset-bottom));
+  }
+  /* Menos de 16 px y el iPhone acerca la pagina al escribir */
+  .ch-caja textarea,
+  .ch-buscar input,
+  .ch-ventana input {
+    font-size: 16px;
+  }
+  .ch-boton {
+    width: 40px;
+    height: 40px;
+  }
+  .ch-teclas > .ch-boton {
+    width: 38px;
+    height: 38px;
+  }
+  .ch-ventana:not(.ch-visor) {
+    margin: auto 0 0;
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92dvh;
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+}

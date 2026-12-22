@@ -1,4 +1,4 @@
-import { request, objectImage } from './api.js?v=12';
+import { request, objectImage } from './api.js?v=13';
 import { imagen } from './imagen.js?v=2';
 import { creatorSku } from './appearance.js?v=16';
 const engine = () => import('./three-core.js?v=2');

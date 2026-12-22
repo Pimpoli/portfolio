@@ -200,7 +200,7 @@
   overflow-y: auto;
 }
 /* El chat flotante tapaba los botones de decidir */
-body:has(.ad) .chat-dock {
+body:has(.ad) .ch-muelle {
   display: none;
 }
 .ad-lista > h2,
@@ -940,4 +940,10 @@ a.ad-autor[href]:hover {
   .ad-linea time {
     width: 82px;
   }
+}
+.ad-captura {
+  display: block;
+  width: min(100%, 560px);
+  margin-top: 10px;
+  border-radius: 10px;
 }

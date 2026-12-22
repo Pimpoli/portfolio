@@ -1,4 +1,4 @@
-import { uploadClub } from './api.js?v=12';
+import { uploadClub } from './api.js?v=13';
 import { paraSubir } from './imagen.js?v=2';
 
 export const symbols = ['game', 'bolt', 'trophy', 'group', 'build', 'heart', 'compass', 'star'];

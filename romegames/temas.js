@@ -1,6 +1,6 @@
 import { currentAvatar } from './appearance.js?v=16';
 import { landscape, sceneLabels, sceneColors } from './escenas.js?v=3';
-import { icon } from './icons.js?v=8';
+import { icon } from './icons.js?v=9';
 
 const palette = {
   rome: [252, 54, 22],
@@ -238,7 +238,7 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
         input.select();
       }
     } else if (action === 'fit') {
-      const { preview } = await import('./dressing.js?v=21');
+      const { preview } = await import('./dressing.js?v=22');
       if (!root.isConnected || document.querySelector('dialog[open]')) return;
       dialog(themes[draft.scene][0] + ' · Vista de perfil',
         '<div class="ts-fitting page-perfil"><div class="profile-view"></div></div>');

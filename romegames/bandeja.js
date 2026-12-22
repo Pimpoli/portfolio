@@ -1,7 +1,8 @@
-import { icon } from './icons.js?v=8';
+import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
-import { markedName } from './accounts.js?v=16';
-import { chat, face } from './friends.js?v=21';
+import { markedName } from './accounts.js?v=17';
+import { face } from './friends.js?v=22';
+import { paginaChats } from './chat.js?v=2';
 
 const folders = { inbox: 'Buzón', sent: 'Enviados', news: 'Noticias', archive: 'Archivo' };
 const stamp = (t) =>
@@ -24,21 +25,11 @@ function pager(tab, page, pages) {
     ${jump(page + 1, '›', 'Siguiente')}</nav>`;
 }
 
-export async function mailbox(root, { api, me, slug, key, esc, toast, get, refresh, handle }) {
+export async function mailbox(root, { api, me, slug, key, esc, toast, get, refresh, handle, centro }) {
   const { games, social } = get();
   if (slug === 'chats' || /^[a-f0-9]{20}$/.test(slug)) {
-    root.innerHTML = `<div class="mail-shortcuts"><a href="#mensajes">${icon('back')} Volver al buzón</a>
-      <a href="#configuracion/privacidad/comunicacion">${icon('settings')} Privacidad</a></div><div data-thread></div>`;
-    chat(root.querySelector('[data-thread]'), {
-      api,
-      me,
-      slug: slug === 'chats' ? '' : slug,
-      esc,
-      toast,
-      games,
-      refresh,
-      handle,
-    });
+    root.innerHTML = `<div class="mail-shortcuts"><a href="#mensajes">${icon('back')} Volver al buzón</a></div><div data-thread></div>`;
+    paginaChats(root.querySelector('[data-thread]'), { slug, centro, get, api, toast, refresh, handle });
     return;
   }
   const tab = Object.hasOwn(folders, slug) ? slug : 'inbox';
@@ -52,7 +43,7 @@ export async function mailbox(root, { api, me, slug, key, esc, toast, get, refre
     .join('')}</nav>`;
   function mail(r) {
     const g = games.find((g) => g.id === r.game);
-    const text = [r.body, g?.title].filter(Boolean).join(' · ') || 'Juego compartido';
+    const text = r.gift ? 'Regalo' : [r.body, g?.title].filter(Boolean).join(' · ') || 'Juego compartido';
     return `<article class="mail-row ${r.read ? '' : 'is-unread'}">
       ${hasActions ? `<input type="checkbox" data-line="${r.id}" aria-label="Mensaje de ${esc(r.person.handle)}, ${stamp(r.stamp)}">` : ''}
       <a href="#mensajes/${r.person.id}">${face(r.person)}
@@ -140,136 +131,4 @@ export async function mailbox(root, { api, me, slug, key, esc, toast, get, refre
       root.querySelector('button').onclick = () => handle(render);
     }
   }
-}
-
-export function desktopChat({ get, api, esc, toast, refresh, error }) {
-  const desktop = matchMedia('(min-width: 900px)');
-  let dock, account, picker;
-  const visible = () =>
-    desktop.matches &&
-    !document.body.classList.contains('playing') &&
-    !document.querySelector('.page-mensajes [data-thread]');
-  const handle = async (fn) => {
-    try {
-      await fn();
-    } catch (e) {
-      toast(error(e));
-    }
-  };
-  function mount(el, id = '') {
-    const current = get().social.profile;
-    chat(el, {
-      api,
-      me: current,
-      slug: id,
-      esc,
-      toast,
-      games: get().games,
-      refresh,
-      handle,
-      panel: true,
-      active: () =>
-        visible() &&
-        el.isConnected &&
-        !el.hidden &&
-        !el.closest('.is-minimized') &&
-        current === get().social.profile,
-    });
-  }
-  function toggle(expanded, focus = false) {
-    const me = get().social.profile;
-    if (!me?.chat) {
-      location.hash = '#mensajes/chats';
-      return;
-    }
-    picker.hidden = !expanded;
-    dock.querySelector('[data-chat-toggle]').setAttribute('aria-expanded', String(expanded));
-    if (expanded && !picker.childElementCount) mount(picker);
-    if (expanded && focus) picker.querySelector('input')?.focus();
-  }
-  function open(id) {
-    if (!/^[a-f0-9]{20}$/.test(id)) return;
-    let panel = dock.querySelector(`[data-window="${id}"]`);
-    if (!panel) {
-      const other = dock.querySelectorAll('[data-window]');
-      if (other.length >= (window.innerWidth >= 1120 ? 2 : 1))
-        (dock.querySelector('.is-minimized') || other[0]).remove();
-      panel = document.createElement('section');
-      panel.dataset.window = id;
-      panel.className = 'dock-window';
-      panel.innerHTML = `<div class="dock-controls">
-        <button type="button" data-minimize-chat aria-label="Minimizar chat" aria-expanded="true">−</button>
-        <a href="#mensajes/${id}" aria-label="Abrir en Mensajes">${icon('expand')}</a>
-        <button type="button" data-close-chat aria-label="Cerrar chat">${icon('close')}</button></div>
-        <div data-thread></div>`;
-      const minimize = panel.querySelector('[data-minimize-chat]');
-      minimize.onclick = () => {
-        const mini = panel.classList.toggle('is-minimized');
-        minimize.textContent = mini ? '+' : '−';
-        minimize.setAttribute('aria-label', mini ? 'Restaurar chat' : 'Minimizar chat');
-        minimize.setAttribute('aria-expanded', String(!mini));
-        if (!mini) panel.querySelector('.composer input')?.focus({ preventScroll: true });
-      };
-      panel.querySelector('[data-close-chat]').onclick = () => {
-        panel.remove();
-        dock.querySelector('[data-chat-toggle]')?.focus();
-      };
-      dock.insertBefore(panel, dock.lastElementChild);
-      mount(panel.querySelector('[data-thread]'), id);
-    }
-    if (panel.classList.contains('is-minimized')) panel.querySelector('[data-minimize-chat]').click();
-    panel.querySelector('.composer input')?.focus({ preventScroll: true });
-  }
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[data-direct],.dock-picker .threads-list a[href^="#mensajes/"]');
-    if (
-      e.defaultPrevented ||
-      !link ||
-      !dock ||
-      !visible() ||
-      !get().social.profile?.chat ||
-      e.metaKey ||
-      e.altKey ||
-      e.ctrlKey ||
-      e.shiftKey ||
-      e.button
-    )
-      return;
-    e.preventDefault();
-    open(link.dataset.direct || link.hash.split('/')[1]);
-  });
-  return function sync() {
-    const { token, social } = get(),
-      me = token && social.profile;
-    if (!me?.handle || me.muted || account !== me || (!me.chat && !picker?.hidden)) {
-      dock?.remove();
-      dock = picker = null;
-      account = null;
-    }
-    if (!me?.handle || me.muted) return;
-    if (!dock) {
-      account = me;
-      dock = document.createElement('aside');
-      dock.className = 'chat-dock';
-      dock.setAttribute('aria-label', 'Chat con amigos');
-      dock.innerHTML = `<section class="dock-overview">
-        <div class="dock-bar"><button type="button" data-chat-toggle aria-expanded="false">Chat <span class="count-dot" data-unread hidden></span></button>
-        <button type="button" data-start-chat aria-label="Nuevo chat"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 4H4v16h16v-9M10 11l9-9 3 3-9 9H10Z"/></svg></button></div>
-        <div class="dock-picker" hidden></div></section>`;
-      document.body.append(dock);
-      picker = dock.querySelector('.dock-picker');
-      dock.querySelector('[data-chat-toggle]').onclick = () => toggle(picker.hidden);
-      dock.querySelector('[data-start-chat]').onclick = () => toggle(true, true);
-      dock.onkeydown = (e) => {
-        if (e.key !== 'Escape') return;
-        const panel = e.target.closest('.dock-window');
-        if (panel) panel.remove();
-        else if (!picker.hidden) toggle(false);
-        dock.querySelector('[data-chat-toggle]').focus();
-      };
-    } else if (!picker.hidden) {
-      const count = dock.querySelector('[data-unread]');
-      if (count.textContent !== String(me.unread)) count.textContent = String(me.unread || '');
-    }
-  };
 }

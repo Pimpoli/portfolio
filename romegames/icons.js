@@ -3,6 +3,7 @@ const paths = {
   resetView: 'M3 4v6h6M4 9a8.5 8.5 0 1 1 0 7',
   orbit: 'M9 7C1 8-1 14 9 16m-3-4 3 4-4 2M14 7c10 1 11 8 0 9M12 2v4m0 12v4',
   message: 'M3 8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H9l-6 3Zm5 3h.2m3.7 0h.2m3.7 0h.2',
+  eye: 'M2 12q4-7 10-7t10 7q-4 7-10 7T2 12ZM12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6',
   send: 'M3 3l18 9-18 9 3-9Zm3 9h14',
   store: 'M3 9l2-6h14l2 6q0 6-6 2-3 0-6 0-6 4-6-2Zm2 4v8h14v-8m-9 8v5h4v-5',
   inventory: 'M3 8l3-4h12l3 4v12H3ZM3 8h18M10 12h4',
@@ -58,6 +59,10 @@ const paths = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 20h16',
   rotate:
     'M9 3h6q1.5 0 1.5 1.5v15q0 1.5-1.5 1.5H9q-1.5 0-1.5-1.5v-15Q7.5 3 9 3ZM3 9a6 6 0 0 1 2-4.5M21 15a6 6 0 0 1-2 4.5M3 5h2.5V2.5m13 19V19H21',
+  gift: 'M4 11h16v7q0 2-2 2H6q-2 0-2-2ZM3 7h18v4H3ZM12 7v13M12 7C6 7 5.500 2.500 8.500 2.500 11 2.500 12 5 12 7c0-2 1-4.500 3.500-4.500C18.500 2.500 18 7 12 7',
+  camera: 'M5 7h3l2-3h4l2 3h3q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2Zm11 6.300a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  minus: 'M6 12h12',
+  compose: 'M12 4H6Q4 4 4 6v12q0 2 2 2h12q2 0 2-2v-6M9.500 11.500 18 3l3 3-8.500 8.500-4 1Z',
 };
 export function icon(k) {
   const filled = ['play', 'pause', 'star', 'bolt'].includes(k);

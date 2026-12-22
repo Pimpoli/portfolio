@@ -69,8 +69,7 @@
 .profile-item b,
 .profile-friends :is(b, small),
 .person-id :is(small, strong, .who-game),
-.mail-row a > :is(span, small),
-.chat-dock .id-card b {
+.mail-row a > :is(span, small) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -743,181 +742,6 @@
 .mail-shortcuts a:hover {
   color: var(--accent-text);
 }
-
-.chat-dock {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  position: fixed;
-  z-index: 28;
-  right: 16px;
-  bottom: 0;
-  max-width: calc(100vw - 32px);
-  font-size: 13px;
-  pointer-events: none;
-}
-body.playing .chat-dock,
-body:has(.cp-thumbs) .chat-dock,
-body:has(.page-mensajes [data-thread]) .chat-dock {
-  display: none;
-}
-.dock-overview,
-.dock-window {
-  border-radius: 11px 11px 0 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--chrome);
-  box-shadow: 0 4px 20px #0005;
-  pointer-events: auto;
-}
-.dock-overview {
-  flex: none;
-  width: 214px;
-}
-.dock-overview:has(.dock-picker:not([hidden])) {
-  width: 270px;
-}
-.dock-bar,
-.dock-bar button,
-.dock-controls {
-  display: flex;
-  align-items: center;
-}
-.dock-bar button {
-  height: 36px;
-  padding-inline: 11px;
-  gap: 7px;
-}
-.dock-bar button:first-child {
-  flex: 1;
-  font-weight: 600;
-}
-.dock-bar button:hover,
-.dock-controls :is(a, button):hover {
-  background: var(--hover);
-}
-.dock-bar .ico,
-.dock-controls .ico,
-.chat-dock .chat-empty .ico {
-  width: 16px;
-  height: 16px;
-}
-.dock-bar [data-unread] {
-  position: static;
-}
-.dock-picker .talk,
-.dock-window .threads,
-.dock-window .chat-top .text-link,
-.dock-picker .threads .split-head {
-  display: none;
-}
-.chat-dock .messenger {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: min(430px, calc(100dvh - 116px));
-  width: 100%;
-  border: 0;
-  border-radius: 0;
-}
-.chat-dock .threads,
-.chat-dock .talk {
-  display: flex;
-  flex: 1;
-}
-.chat-dock .dock-picker .talk,
-.chat-dock .dock-window .threads {
-  display: none;
-}
-.chat-dock .threads {
-  padding: 7px;
-  border: 0;
-}
-.chat-dock .threads-list a {
-  padding: 8px;
-}
-.chat-dock .threads-list :is(small, strong) {
-  font-size: 12px;
-}
-.chat-dock .threads-list .face-ball {
-  width: 38px;
-}
-.chat-dock .inline-search {
-  height: 32px;
-  min-height: 0;
-  padding: 0 7px;
-}
-.chat-dock .inline-search input {
-  font-size: 13px;
-}
-.dock-window {
-  position: relative;
-  width: 318px;
-  min-width: 269px;
-}
-.dock-controls {
-  position: absolute;
-  right: 6px;
-  top: 7px;
-}
-.dock-controls :is(button, a) {
-  padding: 6px;
-  display: flex;
-  border-radius: 5px;
-}
-.dock-window .chat-top {
-  min-height: 43px;
-  padding: 5px 74px 5px 8px;
-}
-.dock-window .chat-top .face-ball {
-  width: 31px;
-}
-.dock-window .chat-top .id-card {
-  display: flex;
-  gap: 8px;
-}
-.dock-window .chat-lines {
-  padding: 10px;
-  gap: 10px;
-}
-.dock-window .line {
-  max-width: 89%;
-}
-.dock-window .bubble {
-  padding: 8px 11px;
-}
-.dock-window small {
-  color: var(--muted);
-  font-size: 11px;
-}
-.dock-window .chat-empty {
-  padding: 8px;
-}
-.dock-window .chat-empty h2 {
-  font-size: 16px;
-  margin: 0;
-}
-.dock-window .composer {
-  gap: 5px;
-  padding: 8px;
-}
-.dock-window .composer :is(input, select, button) {
-  height: 35px;
-  min-height: 0;
-  padding: 6px;
-  font-size: 13px;
-  min-width: 0;
-}
-.dock-window .composer select {
-  width: 74px;
-}
-.dock-window .composer .btn {
-  padding: 6px 10px;
-}
-.dock-window .composer .ico {
-  width: 16px;
-  height: 16px;
-}
 @media (min-width: 900px) and (hover: hover) {
   .person-cell:not(:hover, :focus-within) .person-chat {
     opacity: 0;
@@ -927,9 +751,6 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
   }
 }
 @media (max-width: 899px) {
-  .chat-dock {
-    display: none;
-  }
   .profile-identity > .face-ball {
     width: 82px;
   }
@@ -1483,21 +1304,6 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
 .page-mensajes .people-nav a:not([aria-current]):hover {
   border-color: transparent;
 }
-.dock-controls [data-minimize-chat] {
-  height: 28px;
-  font-size: 18px;
-  line-height: 1;
-  align-items: center;
-}
-.dock-window .chat-top {
-  padding-right: 94px;
-}
-.dock-window.is-minimized .messenger {
-  height: 43px;
-}
-.dock-window.is-minimized :is(.chat-lines, .composer, .chat-policy) {
-  display: none;
-}
 
 @media (min-width: 1100px) {
   /* La referencia usa 31px de cabecera y el margen del scrollbar clásico. */
@@ -1791,19 +1597,6 @@ body:has(.page-mensajes [data-thread]) .chat-dock {
     min-height: 27px;
     height: 27px;
     font-size: 11px;
-  }
-  .chat-dock {
-    right: 15px;
-    font-size: 12px;
-  }
-  .chat-dock .dock-bar button {
-    height: 35px;
-    padding-inline: 7px;
-    font-size: 11px;
-  }
-  .chat-dock .dock-bar button .ico {
-    width: 14px;
-    height: 14px;
   }
 }
 @media (max-width: 930px) {

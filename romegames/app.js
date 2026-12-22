@@ -1,18 +1,18 @@
-import { readAccount } from './lecturas.js?v=4';
-import { flushAvatar, avatarState } from './avatar-save.js?v=12';
-import { accountMenu } from './account-menu.js?v=13';
+import { readAccount } from './lecturas.js?v=5';
+import { flushAvatar, avatarState } from './avatar-save.js?v=13';
+import { accountMenu } from './account-menu.js?v=14';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=2';
-import {socialPages} from './social-ui.js?v=37';
+import {socialPages} from './social-ui.js?v=38';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=16';
-import { access, markedName, escapeHtml as escape } from './accounts.js?v=16';
+import { access, markedName, escapeHtml as escape } from './accounts.js?v=17';
 
-import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=12';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=21';
-import { paintItems, registerThumbnails } from './items.js?v=15';
-import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=16';
-import { rooms, takeRoom } from './salas.js?v=16';
-import { icon } from './icons.js?v=8';
+import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=13';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=22';
+import { paintItems, registerThumbnails } from './items.js?v=16';
+import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=17';
+import { rooms, takeRoom } from './salas.js?v=17';
+import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
 import { fitNames } from './nombres.js?v=1';
 
@@ -713,7 +713,7 @@ async function manage(g, tab, id) {
     return;
   }
   try {
-    const { creator } = await import('./creator.js?v=15');
+    const { creator } = await import('./creator.js?v=16');
     if (id !== routeId || !canEdit(g)) return;
     const tokenAtOpen = token;
     creator(main, {
@@ -805,7 +805,7 @@ function counts() {
     ...updates.map(g=>`<a href="${link(g)}">${icon('bell')}Nueva versión de ${escape(g.title)}</a>`),
     prefs.friends && invitations ? `<a href="#amigos/received">${icon('group')}Solicitudes pendientes (${invitations})</a>` : '',
     prefs.messages && unread ? `<a href="#mensajes">${icon('message')}Mensajes sin leer (${unread})</a>` : '',
-    prefs.trades && me?.gifts ? `<a href="#regalos">${icon('inventory')}Regalos recibidos (${me.gifts})</a>` : '',
+    prefs.trades && me?.gifts ? `<a href="#regalos">${icon('gift')}Regalos por abrir (${me.gifts})</a>` : '',
     prefs.trades && me?.offers ? `<a href="#intercambio">${icon('share')}Ofertas recibidas (${me.offers})</a>` : ''
   ].join('') || '<p>Estás al día</p>';
   $('#reports-link').hidden = !me?.handle;
@@ -867,7 +867,7 @@ async function updateCounts(){
     if(me===social.profile){
      if(!modal.open&&!stop&&inboxSettings(me).trades&&proEnabled('trades')){
        if(state.offers>me.offers)toast('Tienes una oferta nueva en Intercambio.');
-       else if(state.gifts>me.gifts)toast('Has recibido una tarjeta regalo.');
+       else if(state.gifts>me.gifts)toast('Un amigo te mandó un regalo.');
      }
      Object.assign(me,state);counts();
      // Una sancion o un aviso nuevo no interrumpe la partida: sale al volver
@@ -976,7 +976,7 @@ async function sancion() {
   if (s) return mostrarSancion(s);
 }
 async function mostrarSancion(s) {
-  const { avisar } = await import('./sancion.js?v=11');
+  const { avisar } = await import('./sancion.js?v=12');
   avisar(s, { token, alCambiar: loadState });
 }
 let cuidada = '';
@@ -984,7 +984,7 @@ async function cuidado() {
   const nota = social.care;
   if (!nota || nota.id === cuidada || stop || suspendida() || $('dialog.sancion-caja')) return;
   cuidada = nota.id;
-  const { cuidar } = await import('./sancion.js?v=11');
+  const { cuidar } = await import('./sancion.js?v=12');
   cuidar(nota, { token, alVer: () => social.care?.id === nota.id && (social.care = null) });
 }
 // Quien intenta escribir con el chat suspendido vuelve a ver por que, y puede apelar
@@ -1048,7 +1048,7 @@ function graphics() {
 function vigilancia() {
   const ia = {
     propia: ' Un programa nuestro, en nuestro propio servidor, lee los mensajes y textos y avisa al equipo si ve algo peligroso.',
-    externa: ' Un programa de otra empresa, Anthropic, lee los mensajes, los textos y los nombres que eliges, y avisa al equipo si ve algo peligroso. No le decimos de qué cuenta es cada texto. No los usa para entrenar y los borra en 30 días como máximo, salvo lo que sus sistemas marquen como peligroso, que puede guardar hasta 2 años, o lo que le exija la ley.',
+    externa: ' Un programa de otra empresa, Anthropic, lee los mensajes, los textos y los nombres que eliges, mira las capturas que mandas por el chat, y avisa al equipo si ve algo peligroso. No le decimos de qué cuenta es cada cosa. No los usa para entrenar y los borra en 30 días como máximo, salvo lo que sus sistemas marquen como peligroso, que puede guardar hasta 2 años, o lo que le exija la ley.',
   }[social.ia] || '';
   const actua = !ia ? '' : social.iaActs
     ? '<p><b>Qué puede hacer la IA.</b> Si ve algo peligroso, revisa los últimos mensajes de esa conversación. Puede avisar a la otra persona, poner una advertencia o quitar el chat por un tiempo. Solo en casos muy graves, como acosar a menores, puede suspender una cuenta, y nunca más de 24 horas. No puede borrar nada ni banear para siempre. Si crees que se equivocó, puedes apelar, y si no te da la razón decide una persona.</p>'
@@ -1061,10 +1061,10 @@ function vigilancia() {
 function privacy() {
   dialog(
     'Tus datos',
-    `<p>Los récords, las insignias y los juegos recientes se guardan en este dispositivo. Jugar no requiere cuenta.</p>
+    `<p>Los récords y las insignias se guardan en este dispositivo. Los últimos juegos que jugaste se guardan aquí y en tu cuenta, para que los tengas a mano al compartir uno. Solo los ves tú. Jugar no requiere cuenta.</p>
     <p>Guardamos el identificador y nombre de tu cuenta, tu perfil, relaciones, actividad en grupos y preferencias. Las cuentas de ROME guardan una huella de la contraseña y, si lo vinculas, un correo verificado. Cuando inicias sesión, las partidas compatibles se guardan en el navegador y en tu cuenta. Puedes desactivar la copia en la nube por juego. Si eliges «Recordarme», la llave de tu sesión se guarda en este navegador, se renueva al visitarnos y caduca tras 60 días sin entrar o a los 180 días. Sin esa opción termina al cerrar la pestaña. Guardamos el tipo de navegador y la última visita de cada sesión para que puedas cerrarlas desde Seguridad.</p>
     <p>Tu navegador guarda el tiempo total y el desglose de los últimos 90 días. El total de tu cuenta en ROME Games se conserva por separado. Puedes borrar o desactivar el registro local en Configuración, en Herramientas. Si te unes a una sala se muestra tu avatar, nombre y reacciones a quienes pueden verla.</p>
-    <p>El inventario, las Stars y los conjuntos se guardan en tu cuenta. Para repartir Stars entre jugadores y creadores, el servidor contabiliza el tiempo de juego por cuenta y juego. El chat entre amigos y la visibilidad de tu actividad son opcionales. Conservamos los mensajes hasta 30 días. Si denuncias un mensaje, se guarda una copia en la denuncia. Puedes configurar quién puede verte conectado, unirse a ti o chatear contigo en Configuración → Privacidad.</p>
+    <p>El inventario, las Stars y los conjuntos se guardan en tu cuenta. Para repartir Stars entre jugadores y creadores, el servidor contabiliza el tiempo de juego por cuenta y juego. El chat entre amigos y la visibilidad de tu actividad son opcionales. Conservamos los mensajes hasta 30 días. Si denuncias un mensaje, se guarda una copia en la denuncia. Las capturas que sacas dentro de un juego son privadas: de los jugadores, solo las ve la persona a la que se las mandas, y se borran con el mensaje, o a los 7 días si no las mandas. Si alguien denuncia una o la IA avisa, el equipo de ROME puede verla. De los regalos guardamos quién lo mandó, a quién, qué era y la nota, hasta 90 días. Puedes configurar quién puede verte conectado, unirse a ti o chatear contigo en Configuración → Privacidad.</p>
     ${vigilancia()}
     <p>Al jugar un rato se envía una sola vez, sin cuenta ni IP: el juego, los FPS medios y los más bajos, la resolución de la pantalla y si es un móvil. Sirve para saber en qué aparatos va lento. No se envía nada si tu navegador pide no ser rastreado. El botón Informe del reproductor solo copia el texto: tú decides si lo mandas.</p>
     <p>El nombre público, la biografía, el avatar y los recuentos se muestran en tu perfil si lo creas. Los juegos compatibles reciben tu aspecto. Las publicaciones en grupos abiertos son públicas. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
@@ -1260,7 +1260,7 @@ function handle(button) {
       privacy();
       break;
     case 'pair':
-      import('./pair.js?v=14').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
+      import('./pair.js?v=15').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast('No se pudo abrir el inicio de sesión rápido.'));
       break;
     case 'settings':
       $('#settings').hidden = !$('#settings').hidden;
@@ -1281,7 +1281,7 @@ function handle(button) {
     case 'email':login('email');break;
     case 'mfa':
       if(social.provider!=='rome'||!logged())return;
-      import('./mfa-ui.js?v=4').then(({manageMfa})=>manageMfa({
+      import('./mfa-ui.js?v=5').then(({manageMfa})=>manageMfa({
         modal,dialog,get,toast,reload:async()=>{
           await loadState();
           if(location.hash==='#configuracion/seguridad'&&!modal.open)await route();
@@ -1541,7 +1541,7 @@ async function route(typing = false) {
     document.body.classList.remove('playing');
     document.body.dataset.page = 'sancion';
     document.title = 'Tu cuenta · ROME Games';
-    const { pantalla } = await import('./sancion.js?v=11');
+    const { pantalla } = await import('./sancion.js?v=12');
     if (id === routeId && suspendida()) pantalla(main, social.sanction, { token, alCambiar: loadState });
     return;
   }
@@ -1586,7 +1586,7 @@ async function route(typing = false) {
   wantSearch = false;
   if(page==='temas'){
     document.title='Temas · ROME Games';
-    const {themePage}=await import('./temas.js?v=14');
+    const {themePage}=await import('./temas.js?v=15');
     await initialState;
     const ownerToken=token;
     if(id===routeId)themePage({main,hash:slug,toast,dialog,me:social.profile,
@@ -1604,32 +1604,32 @@ async function route(typing = false) {
     return;
   }
   if (page === 'configuracion' || page === 'intercambio' || page==='regalos') {
-    document.title=(page==='regalos'?'Tarjetas regalo':page==='configuracion'?'Configuración':'Intercambio')+' · ROME Games';
+    document.title=(page==='regalos'?'Regalos':page==='configuracion'?'Configuración':'Intercambio')+' · ROME Games';
     await initialState;
     if(id===routeId) return portalAccount({page,slug,key,main,get,login,toast,dialog,refresh,route,loadState,valid:()=>id===routeId});
     return;
   }
   if (page === 'entrar') {
     document.title='Inicio de sesión rápido · ROME Games';
-    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=14')]);
+    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=15')]);
     if(id===routeId)confirmPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'studio') {
     document.title='Conectar ROME Studio · ROME Games';
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=16')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=17')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'envio') {
     document.title = 'Prueba tu juego · ROME Games';
-    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=11')]);
+    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=12')]);
     if (id === routeId) return envioPage({ main, get, login, slug, valid: () => id === routeId });
     return;
   }
   if (page === 'admin') {
     document.title = 'Admin · ROME Games';
-    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=11')]);
+    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=12')]);
     if (id === routeId) return adminPage({ main, get, login, slug, key, toast, valid: () => id === routeId });
     return;
   }
@@ -1671,7 +1671,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = '<div class="loading">Preparando la partida…</div>';
   try {
-    const { mount } = await import('./rome-player.js?v=36');
+    const { mount } = await import('./rome-player.js?v=37');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;
@@ -1679,7 +1679,7 @@ async function route(typing = false) {
     const dispose=await mount(main,game,{room:takeRoom(game),mode:playMode(game,key),token,profile:social.profile,toast,ready:()=>{
       if(id!==routeId)return;
       closeClock?.();closeClock=startClock(game,social.profile);
-      try{localStorage.setItem('rg.recent',JSON.stringify([...new Set([game.id,...recent().map(g=>g.id)])].slice(0,6)))}catch{}
+      try{localStorage.setItem('rg.recent',JSON.stringify([...new Set([game.id,...recent().map(g=>g.id)])].slice(0,7)))}catch{}
     }});
     if(id!==routeId){dispose?.();return}
     stop=()=>{

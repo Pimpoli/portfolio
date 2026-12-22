@@ -1,4 +1,4 @@
-import { detectPlatform, socialPlatforms } from './comunidad-comun.js?v=3';
+import { detectPlatform, socialPlatforms } from './comunidad-comun.js?v=4';
 
 // Paginas de Configurar que solo dibujan: Nivel, Configuracion y Enlaces
 export function ajustes({ c, featured, links, checkbox, path, esc, action, customForm }) {
