@@ -200,7 +200,7 @@
   overflow-y: auto;
 }
 /* El chat flotante tapaba los botones de decidir */
-body:has(.ad) .chat-dock {
+body:has(.ad) .ch-muelle {
   display: none;
 }
 .ad-lista > h2,

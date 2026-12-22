@@ -30,10 +30,9 @@ const minimum = (key, value) =>
 
 export async function tradePanel(ctx, api, me) {
   const { main, valid, toast, dialog, route, loadState, get } = ctx;
-  const giftPage = ctx.page === 'regalos',
-    token = get().token;
-  main.innerHTML = `<section class="cfg rp-panel"><h1>${giftPage ? 'Tarjetas regalo' : 'Panel de intercambios'}</h1>
- <div class="cfg-pills"><a href="#intercambio">Intercambio</a><a href="#intercambio/panel" ${giftPage ? '' : 'aria-current="page"'}>Panel</a><a href="#regalos" ${giftPage ? 'aria-current="page"' : ''}>Regalos</a><a href="#configuracion/privacidad/inventario">Permisos</a></div><div data-pro-content role="region">Cargando…</div></section>`;
+  const token = get().token;
+  main.innerHTML = `<section class="cfg rp-panel"><h1>Panel de intercambios</h1>
+ <div class="cfg-pills"><a href="#intercambio">Intercambio</a><a href="#intercambio/panel" aria-current="page">Panel</a><a href="#regalos">Regalos</a><a href="#configuracion/privacidad/inventario">Permisos</a></div><div data-pro-content role="region">Cargando…</div></section>`;
   const root = main.querySelector('[data-pro-content]');
   if (!me) {
     root.innerHTML = '<button class="btn primary" data-act="account">Iniciar sesión</button>';
@@ -52,8 +51,8 @@ export async function tradePanel(ctx, api, me) {
     return;
   }
   if (!active()) return;
-  const { list, gifts, history, guard } = panel,
-    { enabled, friends, trades } = data;
+  const { list, history, guard } = panel,
+    { enabled, trades } = data;
   const giving = catalog.filter(
     (i) =>
       me.owned.includes(i.sku) &&
@@ -81,8 +80,6 @@ export async function tradePanel(ctx, api, me) {
           {
             proProtect: 'Protección guardada',
             proPost: 'Anuncio publicado',
-            proGift: 'Regalo enviado',
-            proAcceptGift: 'Regalo añadido al inventario',
             tradeOffer: 'Oferta enviada',
           }[op] || 'Cambios guardados',
         );
@@ -112,57 +109,6 @@ export async function tradePanel(ctx, api, me) {
       ok.closest('dialog').close();
       send(op, fields);
     };
-  }
-  if (giftPage) {
-    const free = giving.filter((i) => !gifts.some((g) => g.sent && g.sku === i.sku));
-    root.innerHTML = `<h2>Regalar un artículo</h2><p>Envía a un amigo una pieza de tu inventario. Si la acepta, la pieza pasa a su cuenta. Ambos debéis permitir intercambios. La tarjeta caduca en siete días.</p>
-   ${problem || (!friends.length ? '<p>No hay amigos con intercambios activos.</p>' : !free.length ? '<p>Ya enviaste todas tus piezas disponibles.</p>' : `<form data-gift>${field('Amigo', ['id', friends.map((f) => option(f.id, '@' + f.handle)).join('')])}${field('Artículo', ['sku', options(free)])}<div class="rp-listing"><div data-preview></div><button class="btn primary">Enviar regalo</button></div></form>`)}
-   ${[false, true]
-     .map(
-       (sent) =>
-         `<h2>${sent ? 'Enviados' : 'Recibidos'}</h2>${
-           gifts
-             .filter((t) => t.sent === sent)
-             .map(
-               (
-                 t,
-               ) => `<div class="rp-listing">${piece(t.sku)}<span>${sent ? 'Para' : 'De'} @${esc(t.handle)} · ${date(t.stamp)}</span>
-    ${!sent ? `<button data-accept="${t.id}">Aceptar</button>` : ''}<button data-cancel="${t.id}">${sent ? 'Cancelar' : 'Rechazar'}</button></div>`,
-             )
-             .join('') || '<p>Sin regalos pendientes.</p>'
-         }`,
-     )
-     .join('')}`;
-    const form = select('[data-gift]');
-    if (form) {
-      form.onchange = () => (select('[data-preview]').innerHTML = piece(form.elements.sku.value));
-      form.onchange();
-      form.onsubmit = (e) => {
-        e.preventDefault();
-        const d = Object.fromEntries(new FormData(form)),
-          f = friends.find((x) => x.id === d.id);
-        confirm(
-          'Enviar regalo',
-          `Al aceptar, @${esc(f.handle)} recibirá ${name(d.sku)}. Dejará de estar en tu inventario. La entrega es definitiva.`,
-          'proGift',
-          d,
-        );
-      };
-    }
-    root.onclick = (e) => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      const { accept, cancel } = b.dataset,
-        t = gifts.find((g) => g.id === (accept || cancel));
-      if (!t) return;
-      confirm(
-        accept ? 'Aceptar regalo' : t.sent ? 'Cancelar regalo' : 'Rechazar regalo',
-        `${name(t.sku)} · ${t.sent ? 'para' : 'de'} @${esc(t.handle)}${accept ? '. La pieza pasará a tu inventario.' : ''}`,
-        accept ? 'proAcceptGift' : 'proCancelGift',
-        { id: t.id },
-      );
-    };
-    return;
   }
   function activity(sku) {
     const days = panel.series?.[sku] || Array(30).fill(0);

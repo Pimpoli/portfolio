@@ -55,13 +55,6 @@ export function localDisplayName(person) {
   return person.handle || '';
 }
 const gameTitle = (games, p) => games.find((g) => g.id === p.playing)?.title;
-const time = (t) =>
-  new Date(t * 1000).toLocaleString('es-MX', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 const profile = (p) => `#perfil/${p.userId || p.id}`;
 const lastActive = (p) =>
   ({ minutes: 'Hace menos de una hora', hours: 'Hace unas horas', days: 'Hace más de un día' })[p.lastSeen] ||
@@ -818,7 +811,7 @@ export async function profilePage({
       nav('biblioteca/favoritos', 'Favoritos') +
       nav('configuracion/privacidad/visibilidad', 'Visibilidad') +
       tryOn
-    : (p.friend && me?.exchanges ? nav('regalos', 'Regalar artículo') : '') +
+    : (p.friend && p.chat ? '<button type="button" data-profile-gift>Mandar un regalo</button>' : '') +
       (me?.handle && (p.friend || p.received || p.sent || p.accepts)
         ? rel(p.id, p.follows ? 'unfollow' : 'follow')
         : '') +
@@ -930,6 +923,13 @@ export function wireProfile(root, toast, context) {
       if (!menu.contains(e.relatedTarget)) menu.open = false;
     };
   }
+  const gift = root.querySelector('[data-profile-gift]');
+  if (gift)
+    gift.onclick = async () => {
+      more.open = false;
+      const { regalar } = await import('./regalos.js?v=1');
+      void regalar(context.view.person, { api, get: context.get, refresh: context.refresh, alMandar: () => toast('Regalo enviado. Sale en su chat.') });
+    };
   root.querySelector('[data-copy-profile]').onclick = async (e) => {
     const url = new URL(location.pathname + e.currentTarget.dataset.copyProfile, location.origin).href;
     more.open = false;
@@ -940,213 +940,4 @@ export function wireProfile(root, toast, context) {
       window.prompt('Copia el enlace al perfil', url);
     }
   };
-}
-
-export function chat(
-  root,
-  { api, me, slug, esc, toast, games, refresh, handle, active = () => true, panel = false },
-) {
-  let list = [],
-    rows = [],
-    open = slug,
-    busy = false,
-    version = 0,
-    latest = '',
-    more = false,
-    filter = '',
-    waiting = false;
-  const byId = (id) => list.find((p) => p.id === id);
-  const $ = (s) => root.querySelector(s);
-  const lines = () => $('.chat-lines');
-  // Franja fija si la seguridad vio algo raro en la otra persona
-  function franja(p, on) {
-    const vieja = $('.chat-cuidado');
-    if (!on || !p) return vieja?.remove();
-    if (vieja) return;
-    lines().insertAdjacentHTML('beforebegin', `<p class="chat-cuidado" role="note"><b>Ten cuidado.</b> No le des tu teléfono, fotos ni dirección, y no sigas la charla en otra aplicación. <a href="${profile(p)}">Bloquear o denunciar</a></p>`);
-  }
-  root.innerHTML = `<div class="messenger ${open || !me.chat ? 'conversation' : ''}"><section class="threads"><div class="split-head"><h2>Chats</h2><a href="#configuracion/privacidad/comunicacion" aria-label="Privacidad del chat" title="Privacidad">${icon('settings')}</a></div>
- <label class="inline-search">${icon('search')}<input type="search" placeholder="Buscar amigos" aria-label="Buscar amigos"></label><div class="threads-list"></div></section>
- <section class="talk"><div class="chat-top"></div><div class="chat-lines" role="log" aria-label="Conversación"></div>
- <form class="composer" hidden><select name="game" aria-label="Compartir un juego"><option value="">+ Juego</option>${games.map((g) => `<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select>
- <input type="text" name="body" maxlength="400" autocomplete="off" placeholder="Escribe un mensaje…" aria-label="Mensaje"><button class="btn primary" aria-label="Enviar mensaje">${icon('send')}</button></form>
- <small class="chat-policy">Se conservan 30 días y un filtro tapa las palabrotas. No compartas datos personales. <button type="button" class="link" data-act="privacy">Quién puede leerlos</button></small></section></div>`;
-  const form = $('.composer');
-  const empty = (title, text, action) =>
-    `<div class="chat-empty">${icon('message')}<h2>${title}</h2><p>${text}</p>${action}</div>`;
-  function renderList() {
-    const visible = list.filter((p) => p.handle.toLowerCase().includes(filter));
-    const stamp = JSON.stringify([open, visible]);
-    if (stamp === latest) return;
-    const next =
-      visible
-        .map(
-          (p) => `<a href="#mensajes/${p.id}" ${p.id === open ? 'aria-current="page"' : ''}>${face(p)}
-   <div><strong>${markedName('@' + p.handle, p)}</strong><small>${esc(!p.chat ? 'Chat desactivado' : p.last?.body || games.find((g) => g.id === p.last?.game)?.title || 'Iniciar conversación')}</small></div>
-   ${p.unread ? `<span class="count-dot">${p.unread}</span>` : ''}</a>`,
-        )
-        .join('') || '<p>Sin amigos en esta lista.</p><a href="#personas">Buscar jugadores ›</a>';
-    $('.threads-list').innerHTML = next;
-    latest = stamp;
-  }
-  function row(m) {
-    const g = games.find((g) => g.id === m.game);
-    return `<div class="line ${m.mine ? 'mine' : ''}"><div class="bubble">${g ? `<a class="chat-game" href="#juego/${g.gameId || g.id}">${imagen(g.icon, { ancho: '42px' })}<b>${esc(g.title)}</b>${icon('play')}</a>` : ''}${esc(m.body)}</div><small>${time(m.stamp)} · ${m.mine ? `<button type="button" data-erase="${m.id}">Borrar</button>` : `<a href="#reportar/message/${m.id}">Denunciar</a>`}</small></div>`;
-  }
-  async function read(older = false) {
-    const p = byId(open);
-    if (!p?.chat || waiting || document.hidden || !active()) return;
-    waiting = true;
-    try {
-      const data = await api('thread', { id: open, before: older ? rows[0]?.seq : 0 });
-      if (!root.isConnected || !byId(open)?.chat || !active()) return;
-      franja(byId(open), data.care);
-      const log = lines(),
-        wasBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 65,
-        oldHeight = log.scrollHeight;
-      if (older || rows.length < 50 || !data.more) more = data.more;
-      const combined = older
-        ? [...data.lines, ...rows]
-        : data.more
-          ? [...rows.filter((m) => m.seq < data.lines[0].seq), ...data.lines]
-          : data.lines;
-      const checksum = combined.map((m) => m.id).join('|') + String(more);
-      if (checksum !== version) {
-        version = checksum;
-        rows = combined;
-        log.innerHTML =
-          (more ? '<button data-past type="button" class="text-link">Ver mensajes anteriores</button>' : '') +
-          (rows.map(row).join('') ||
-            empty('Saluda a ' + markedName('@' + p.handle, p), 'Comparte un juego o escribe un mensaje.', ''));
-        if (older) log.scrollTop += log.scrollHeight - oldHeight;
-        else if (wasBottom || rows.at(-1)?.mine) log.scrollTop = log.scrollHeight;
-      }
-      p.unread = 0;
-      if (me.unread !== data.unread) {
-        me.unread = data.unread;
-        refresh();
-      }
-      renderList();
-    } catch (e) {
-      if (e.status === 403 || e.status === 401) {
-        form.hidden = true;
-        p.chat = false;
-        p.last = null;
-        renderList();
-        lines().innerHTML = '<p>La conversación ya no está disponible.</p>';
-        version = 0;
-        rows = [];
-      } else if (root.isConnected) toast('No se pudo actualizar el chat.');
-    } finally {
-      waiting = false;
-    }
-  }
-  async function inbox() {
-    const result = await api('inbox');
-    if (!root.isConnected || !active()) return;
-    list = result.list;
-    renderList();
-    $('.messenger').classList.toggle('conversation', !!open || !me.chat);
-    const p = byId(open);
-    const goBack =
-      !open || panel
-        ? ''
-        : '<a class="chat-back" href="#mensajes/chats" aria-label="Volver a conversaciones">' +
-          icon('back') +
-          '</a>';
-    $('.chat-top').innerHTML = p
-      ? `${goBack}<a class="id-card" href="${profile(p)}">${face(p)}<b>${markedName('@' + p.handle, p)}</b></a><a class="text-link" href="${profile(p)}">Perfil</a>`
-      : goBack + '<h2>Mensajes</h2>';
-    form.hidden = !p?.chat;
-    if (!me.chat)
-      lines().innerHTML = empty(
-        'Tú decides quién te escribe',
-        'Al activar el chat podrás hablar solo con amigos que también lo activen. Puedes desactivarlo en Configuración.',
-        '<button type="button" class="btn primary" data-enable>Activar chat con amigos</button>',
-      );
-    else if (p && !p.chat)
-      lines().innerHTML = empty('Chat desactivado', 'Ambas personas deben permitir el chat entre amigos.', '');
-    else if (!p)
-      lines().innerHTML = empty(
-        list.length ? 'Selecciona un chat' : 'Habla con tus amigos',
-        'Añade a un jugador y espera a que acepte tu solicitud.',
-        '<a class="btn" href="#personas">Buscar personas</a>',
-      );
-    if (!p?.chat) {
-      rows = [];
-      version = 0;
-      form.reset();
-    }
-    if (p?.chat) await read();
-  }
-  $('.threads input').oninput = (e) => {
-    filter = e.target.value.trim().toLowerCase().replace(/^@/, '');
-    renderList();
-  };
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (busy || !byId(open)?.chat) return;
-    const d = Object.fromEntries(new FormData(form));
-    if (!d.body.trim() && !d.game) return;
-    busy = true;
-    form.querySelector('button').disabled = true;
-    try {
-      await api('send', { id: open, ...d });
-      if (!root.isConnected) return;
-      if (form.elements.body.value === d.body) form.reset();
-      await read();
-      form.elements.body.focus();
-    } catch (e) {
-      if (e.code === 'chat') document.dispatchEvent(new Event('rome-sin-chat'));
-      toast(
-        e.code === 'chat'
-          ? 'Tu chat está suspendido.'
-          : e.status === 400
-          ? 'Escribe sin enlaces ni datos de contacto.'
-          : e.status === 429
-            ? 'Espera un minuto antes de seguir escribiendo.'
-            : 'No se pudo enviar. Revisa la amistad y la privacidad.',
-      );
-    } finally {
-      busy = false;
-      form.querySelector('button').disabled = false;
-    }
-  };
-  root.onclick = (e) => {
-    if (e.target.closest('[data-past]')) return read(true);
-    if (e.target.closest('[data-enable]'))
-      return handle(async () => {
-        await api('profilePrivacy', { field: 'chat', value: true });
-        if (!root.isConnected) return;
-        me.chat = true;
-        refresh();
-        await inbox();
-        toast('Chat activado para amigos');
-      });
-    const line = e.target.closest('[data-erase]')?.dataset.erase;
-    if (line && confirm('¿Borrar el mensaje para ambos?'))
-      handle(async () => {
-        await api('eraseLine', { id: open, line });
-        rows = rows.filter((m) => m.id !== line);
-        version = 0;
-        await read();
-      });
-  };
-  let n = 0;
-  async function poll() {
-    if (!root.isConnected) return;
-    if (!document.hidden && active())
-      try {
-        if (!open || !list.length || n++ % 4 === 0) await inbox();
-        else await read();
-      } catch {
-        if (!list.length && root.isConnected) {
-          $('.messenger').classList.add('conversation');
-          lines().innerHTML = '<p>Se perdió la conexión. Reintentando…</p>';
-        }
-      }
-    if (root.isConnected) setTimeout(poll, open ? 3800 : 9000);
-  }
-  poll();
 }

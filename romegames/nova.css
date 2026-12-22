@@ -109,8 +109,7 @@ header:not(.hero) {
 }
 .social-page .surface,
 .friend-card,
-.club-tile,
-.messenger {
+.club-tile {
   background: var(--slab);
   border: 1px solid #ffffff0c;
   border-radius: 16px;
@@ -136,9 +135,7 @@ header:not(.hero) {
 .social-page .finder input,
 .inline-search,
 .piece-search label,
-.piece-search select,
-.composer input,
-.composer select {
+.piece-search select {
   border: 1px solid #42454e;
   border-radius: 11px;
   background: #17181c;
@@ -230,8 +227,6 @@ header:not(.hero) {
 .piece-search label,
 .fit-card,
 .balance,
-.chat-top,
-.composer,
 .model-actions,
 .friend-ops,
 .featured-game {
@@ -242,8 +237,7 @@ header:not(.hero) {
 }
 .split-head,
 .style-head,
-.club-search,
-.chat-top {
+.club-search {
   justify-content: space-between;
 }
 .split-head h2 {
@@ -261,13 +255,11 @@ header:not(.hero) {
   font-weight: 560;
 }
 .split-head > a:not(.btn):hover,
-.text-link:hover,
-.line small :is(a, button):hover {
+.text-link:hover {
   color: white;
   text-decoration: underline;
 }
-.blank-state,
-.chat-empty {
+.blank-state {
   margin: auto;
   display: grid;
   justify-items: center;
@@ -277,8 +269,7 @@ header:not(.hero) {
   max-width: 540px;
   padding: clamp(26px, 6vw, 76px) 16px;
 }
-.blank-state > .ico,
-.chat-empty > .ico {
+.blank-state > .ico {
   width: 52px;
   height: 52px;
   color: #a293ff;
@@ -824,8 +815,7 @@ header:not(.hero) {
   min-width: 0;
 }
 .faces-track :is(b, small),
-.friend-data :is(strong, small),
-.threads-list :is(strong, small) {
+.friend-data :is(strong, small) {
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
@@ -1126,172 +1116,6 @@ a:hover > .face-ball {
 .featured-game .ico {
   color: var(--mint);
 }
-/* Conversaciones */
-.messenger {
-  height: calc(100dvh - var(--head) - 124px);
-  min-height: 398px;
-  display: grid;
-  grid-template-columns: clamp(255px, 30%, 344px) minmax(0, 1fr);
-  overflow: hidden;
-}
-.threads,
-.talk {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-.threads {
-  padding: 18px 12px 12px;
-  gap: 12px;
-  border-right: 1px solid var(--line);
-}
-.threads .split-head {
-  padding: 0 6px;
-}
-.threads .inline-search {
-  flex: none;
-  max-width: none;
-}
-.threads-list,
-.chat-lines {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.threads-list > a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px;
-  border-radius: 12px;
-}
-.threads-list > a:hover,
-.threads-list > a[aria-current] {
-  background: #3b3d45;
-}
-.threads-list > a[aria-current] {
-  box-shadow: inset 3px 0 #a391ff;
-}
-.threads-list > a > div {
-  flex: 1;
-  min-width: 0;
-}
-.threads-list .face-ball,
-.chat-top .face-ball {
-  width: 46px;
-}
-.threads-list .face-ball.here:after {
-  border-width: 2px;
-}
-.talk {
-  background: #1b1c20;
-}
-.chat-top {
-  padding: 11px 18px;
-  min-height: 66px;
-  border-bottom: 1px solid var(--line);
-  background: #1d1e22;
-}
-.chat-top .id-card {
-  min-width: 0;
-  flex: 1;
-  flex-wrap: nowrap;
-}
-.chat-back {
-  display: none;
-}
-.chat-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  overflow-anchor: none;
-}
-.chat-lines > * {
-  flex: none;
-}
-.line {
-  align-self: flex-start;
-  display: grid;
-  justify-items: start;
-  max-width: min(78%, 510px);
-  gap: 4px;
-}
-.line.mine {
-  align-self: flex-end;
-  justify-items: end;
-}
-.bubble {
-  background: #33353c;
-  border-radius: 16px 16px 16px 4px;
-  padding: 10px 15px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  min-width: 0;
-  max-width: 100%;
-}
-.line.mine .bubble {
-  background: #5945cd;
-  border-radius: 16px 16px 4px 16px;
-}
-.line small {
-  font-size: 12px;
-}
-.line small button {
-  font-size: inherit;
-  color: inherit;
-}
-.chat-game {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px;
-  background: #1d1e2266;
-  border-radius: 11px;
-}
-.chat-game img {
-  width: 42px;
-  height: 42px;
-  border-radius: 7px;
-}
-.composer {
-  padding: 10px 14px 8px;
-  border-top: 1px solid var(--line);
-  gap: 7px;
-}
-.composer input {
-  flex: 1;
-  background: #2b2d33;
-}
-.composer select {
-  width: 23%;
-  max-width: 122px;
-  padding: 9px 5px;
-  font-size: 14px;
-}
-.composer .btn {
-  padding: 8px 13px;
-}
-.chat-cuidado {
-  margin: 0;
-  padding: 10px 18px;
-  background: #3a2c12;
-  color: #ffe2ae;
-  font-size: 14px;
-}
-.chat-cuidado a {
-  color: inherit;
-  text-decoration: underline;
-}
-.chat-policy {
-  text-align: center;
-  padding: 0 10px 10px;
-  font-size: 12px;
-}
 @media (min-width: 841px) and (max-width: 1120px) {
   .piece-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1388,42 +1212,6 @@ a:hover > .face-ball {
   }
   .page-mensajes > h1 {
     display: none;
-  }
-  .messenger {
-    grid-template-columns: minmax(0, 1fr);
-    height: calc(100dvh - var(--head) - 108px);
-    min-height: 320px;
-  }
-  .messenger.conversation .threads,
-  .messenger:not(.conversation) .talk {
-    display: none;
-  }
-  .chat-back {
-    display: flex;
-  }
-  .chat-top {
-    padding: 10px;
-    min-height: 58px;
-  }
-  .chat-top .face-ball {
-    width: 36px;
-  }
-  .composer {
-    padding: 8px;
-    gap: 6px;
-  }
-  .composer .btn {
-    width: 42px;
-  }
-  .composer select {
-    width: 26%;
-    font-size: 13px;
-  }
-  .line {
-    max-width: 89%;
-  }
-  .chat-lines {
-    padding: 12px;
   }
   .balance span:last-child {
     display: none;
@@ -1636,16 +1424,6 @@ a:hover > .face-ball {
   color: #ffe088;
   border-radius: 14px;
 }
-.line .bubble:has(.chat-game:not(:only-child)),
-.line .chat-game {
-  white-space: normal;
-}
-.line .chat-game {
-  margin-bottom: 5px;
-}
-.line .chat-game b {
-  font-size: 14px;
-}
 .profile-view,
 .preview-root {
   min-width: 0;
@@ -1679,13 +1457,6 @@ a:hover > .face-ball {
   }
   .club-tabs a {
     padding-inline: 7px;
-  }
-  .composer select {
-    font-size: 12px;
-    width: 30%;
-  }
-  .composer input {
-    padding-inline: 8px;
   }
   .piece-search label {
     padding-inline: 8px;

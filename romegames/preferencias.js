@@ -1,5 +1,6 @@
 import { tradePanel, comparison, starsText } from './panel-pro.js?v=12';
 import { request } from './api.js?v=12';
+import { paginaRegalos } from './regalos.js?v=1';
 import { escapeHtml as esc, markedName } from './accounts.js?v=14';
 import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=14';
 import { icon } from './icons.js?v=8';
@@ -138,7 +139,16 @@ export async function portalAccount(ctx) {
   const { social, token, games } = get(),
     me = social.profile;
   const api = (op, extra = {}) => request('social', { op, ...extra }, token);
-  if (page === 'regalos' || (page === 'intercambio' && slug === 'panel')) return tradePanel(ctx, api, me);
+  if (page === 'regalos') {
+    main.innerHTML = '<section class="cfg rg-pagina"><h1>Regalos</h1><div data-regalos><p class="ch-vacio">Cargando…</p></div></section>';
+    const lugar = main.querySelector('[data-regalos]');
+    if (!me?.handle) {
+      lugar.innerHTML = me ? '<a class="btn primary" href="#editar">Elegir nombre público</a>' : '<button class="btn primary" data-act="account">Iniciar sesión</button>';
+      return;
+    }
+    return paginaRegalos(lugar, { api, get, refresh, toast, valid });
+  }
+  if (page === 'intercambio' && slug === 'panel') return tradePanel(ctx, api, me);
   if (page === 'intercambio') return tradePage(ctx, api, me);
   const tab = Object.hasOwn(sections, slug) ? slug : 'cuenta';
   const nav = Object.entries(sections)

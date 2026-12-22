@@ -56,11 +56,6 @@
   min-width: 0;
 }
 
-:is(.dialog-title, .profile-banner, .club-hero, .chat-empty) h2 .rome-name > bdi {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
 .faces-track .rome-name {
   gap: 2px;
 }

@@ -805,7 +805,7 @@ function counts() {
     ...updates.map(g=>`<a href="${link(g)}">${icon('bell')}Nueva versión de ${escape(g.title)}</a>`),
     prefs.friends && invitations ? `<a href="#amigos/received">${icon('group')}Solicitudes pendientes (${invitations})</a>` : '',
     prefs.messages && unread ? `<a href="#mensajes">${icon('message')}Mensajes sin leer (${unread})</a>` : '',
-    prefs.trades && me?.gifts ? `<a href="#regalos">${icon('inventory')}Regalos recibidos (${me.gifts})</a>` : '',
+    prefs.trades && me?.gifts ? `<a href="#regalos">${icon('gift')}Regalos por abrir (${me.gifts})</a>` : '',
     prefs.trades && me?.offers ? `<a href="#intercambio">${icon('share')}Ofertas recibidas (${me.offers})</a>` : ''
   ].join('') || '<p>Estás al día</p>';
   $('#reports-link').hidden = !me?.handle;
@@ -867,7 +867,7 @@ async function updateCounts(){
     if(me===social.profile){
      if(!modal.open&&!stop&&inboxSettings(me).trades&&proEnabled('trades')){
        if(state.offers>me.offers)toast('Tienes una oferta nueva en Intercambio.');
-       else if(state.gifts>me.gifts)toast('Has recibido una tarjeta regalo.');
+       else if(state.gifts>me.gifts)toast('Un amigo te mandó un regalo.');
      }
      Object.assign(me,state);counts();
      // Una sancion o un aviso nuevo no interrumpe la partida: sale al volver
@@ -1604,7 +1604,7 @@ async function route(typing = false) {
     return;
   }
   if (page === 'configuracion' || page === 'intercambio' || page==='regalos') {
-    document.title=(page==='regalos'?'Tarjetas regalo':page==='configuracion'?'Configuración':'Intercambio')+' · ROME Games';
+    document.title=(page==='regalos'?'Regalos':page==='configuracion'?'Configuración':'Intercambio')+' · ROME Games';
     await initialState;
     if(id===routeId) return portalAccount({page,slug,key,main,get,login,toast,dialog,refresh,route,loadState,valid:()=>id===routeId});
     return;
@@ -1679,7 +1679,7 @@ async function route(typing = false) {
     const dispose=await mount(main,game,{room:takeRoom(game),mode:playMode(game,key),token,profile:social.profile,toast,ready:()=>{
       if(id!==routeId)return;
       closeClock?.();closeClock=startClock(game,social.profile);
-      try{localStorage.setItem('rg.recent',JSON.stringify([...new Set([game.id,...recent().map(g=>g.id)])].slice(0,6)))}catch{}
+      try{localStorage.setItem('rg.recent',JSON.stringify([...new Set([game.id,...recent().map(g=>g.id)])].slice(0,7)))}catch{}
     }});
     if(id!==routeId){dispose?.();return}
     stop=()=>{

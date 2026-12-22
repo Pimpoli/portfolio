@@ -58,6 +58,10 @@ const paths = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 20h16',
   rotate:
     'M9 3h6q1.5 0 1.5 1.5v15q0 1.5-1.5 1.5H9q-1.5 0-1.5-1.5v-15Q7.5 3 9 3ZM3 9a6 6 0 0 1 2-4.5M21 15a6 6 0 0 1-2 4.5M3 5h2.5V2.5m13 19V19H21',
+  gift: 'M4 11h16v7q0 2-2 2H6q-2 0-2-2ZM3 7h18v4H3ZM12 7v13M12 7C6 7 5.500 2.500 8.500 2.500 11 2.500 12 5 12 7c0-2 1-4.500 3.500-4.500C18.500 2.500 18 7 12 7',
+  camera: 'M5 7h3l2-3h4l2 3h3q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2Zm11 6.300a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  minus: 'M6 12h12',
+  compose: 'M12 4H6Q4 4 4 6v12q0 2 2 2h12q2 0 2-2v-6M9.500 11.500 18 3l3 3-8.500 8.500-4 1Z',
 };
 export function icon(k) {
   const filled = ['play', 'pause', 'star', 'bolt'].includes(k);

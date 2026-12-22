@@ -7,7 +7,9 @@ import { dressing, preview } from './dressing.js?v=19';
 import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=19';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=12';
-import { mailbox, desktopChat } from './bandeja.js?v=16';
+import { mailbox } from './bandeja.js?v=16';
+import { central } from './chat-comun.js?v=1';
+import { muelle } from './chat-muelle.js?v=1';
 import { readAccount } from './lecturas.js?v=4';
 import { request } from './api.js?v=12';
 import { cloudKey, cloudOn, cloudSupported } from './launch.js?v=27';
@@ -73,6 +75,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       return readAccount(op, token, () => token === get().token);
     return request(path, { op, ...fields }, token);
   };
+  const centro = central({ get, api, refresh });
   const game = (op, fields) => api(op, fields, 'play');
   const error = (e) =>
     (e.code === 'friend_limit' && (e.friendLimit
@@ -465,10 +468,10 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     if (node('[data-editor]'))
       return dressing(node('[data-editor]'), { get, api, login, refresh, toast, esc, handle }, page, slug, q);
     if (node('[data-chat]'))
-      return mailbox(node('[data-chat]'), {api, me, slug, key, esc, toast, get, refresh, handle});
+      return mailbox(node('[data-chat]'), {api, me, slug, key, esc, toast, get, refresh, handle, centro});
     if (node('.profile-view')) {
       preview(node('.profile-view'),view.look);
-      wireProfile(root,toast,{api,handle,view,valid});
+      wireProfile(root,toast,{api,handle,view,valid,get,refresh});
     }
     if (page === 'amigos' || page === 'personas') {
       const filter = wirePeople(root,{api,reload,handle,again,valid,toast});
@@ -718,7 +721,8 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     });
   }
   return {
-    dock: desktopChat({ get, api, esc, toast, refresh, error }),
+    centro,
+    dock: muelle({ get, api, toast, refresh, centro }),
     home: (el) => strip(el, get(), esc, api),
     match: (page) => (Object.hasOwn(pages, page) ? pages[page] : null),
     show,
