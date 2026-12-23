@@ -1,7 +1,7 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
 import { character } from './appearance.js?v=24';
-import { markedName } from './accounts.js?v=25';
+import { markedName } from './accounts.js?v=26';
 import { icon } from './icons.js?v=9';
 import { readAccounts, saveAccounts, remembered } from './sesion.js?v=1';
 
@@ -21,7 +21,7 @@ function same(a, b) {
 }
 
 function identity(profile, active) {
-  const name = profile.handle || (Number.isSafeInteger(profile.userId) ? tr`Cuenta ${profile.userId}` : tr`Cuenta ROME`);
+  const name = profile.handle || (Number.isSafeInteger(profile.userId) ? tr`Cuenta ${profile.userId}` : tr`Cuenta Romevox`);
   const avatar = profile.avatar ? character(profile.avatar, true) : icon('user');
   return `<span class="am-avatar" aria-hidden="true">${avatar}</span>
     <span class="am-name"><strong>${markedName(name, profile)}</strong>

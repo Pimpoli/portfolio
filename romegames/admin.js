@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { esc, icon, chip, fallo, Niveles, vacio } from './admin-comun.js?v=20';
+import { esc, icon, chip, fallo, Niveles, vacio } from './admin-comun.js?v=21';
 
 const Partes = [
   { id: 'revision', texto: tr`Revisión`, dibujo: 'game', permiso: 'revisar', cuenta: 'review' },
@@ -13,13 +13,13 @@ const Partes = [
 ];
 
 const Modulos = {
-  revision: () => import('./admin-revision.js?v=20'),
-  bandeja: () => import('./admin-bandeja.js?v=20'),
-  usuarios: () => import('./admin-usuarios.js?v=20'),
-  juegos: () => import('./admin-juegos.js?v=20'),
-  censura: () => import('./admin-censura.js?v=20'),
-  equipo: () => import('./admin-equipo.js?v=20'),
-  registro: () => import('./admin-equipo.js?v=20'),
+  revision: () => import('./admin-revision.js?v=21'),
+  bandeja: () => import('./admin-bandeja.js?v=22'),
+  usuarios: () => import('./admin-usuarios.js?v=21'),
+  juegos: () => import('./admin-juegos.js?v=21'),
+  censura: () => import('./admin-censura.js?v=21'),
+  equipo: () => import('./admin-equipo.js?v=21'),
+  registro: () => import('./admin-equipo.js?v=21'),
 };
 
 function estilos() {
@@ -135,7 +135,7 @@ function entrada({ main, api, yo, valid, otra }) {
       <p>${
         yo.local
           ? tr`Para entrar necesitas la verificación en dos pasos. Actívala en tu cuenta y vuelve aquí.`
-          : tr`Para entrar necesitas una cuenta de ROME con verificación en dos pasos. Las cuentas de Discord o Google no la tienen.`
+          : tr`Para entrar necesitas una cuenta de Romevox con verificación en dos pasos. Las cuentas de Discord o Google no la tienen.`
       }</p>${yo.local ? `<a class="btn primary" href="#configuracion/seguridad">${tr`Activar en Seguridad`}</a>` : ''}</section>`;
     return;
   }

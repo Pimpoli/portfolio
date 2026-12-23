@@ -1,7 +1,7 @@
 {
   "rome": {
     "meta": {
-      "title": "ROME Studio — Baixar | PimpoliDev"
+      "title": "Romevox Studio — Baixar | PimpoliDev"
     },
     "nav": {
       "about": "Visão geral",
@@ -12,17 +12,17 @@
     },
     "hero": {
       "badge": "Alpha · Pré-lançamento",
-      "lead": "O ROME Studio é um motor de jogos de código aberto baseado no Godot. Seu editor é inspirado no Roblox Studio e permite programar em Luau por meio do GodotLuau.",
+      "lead": "O Romevox Studio é um motor de jogos de código aberto baseado no Godot. Seu editor é inspirado no Roblox Studio e permite programar em Luau por meio do GodotLuau.",
       "download": "Baixar para Windows",
       "github": "Ver no GitHub",
       "version": "Versão",
       "base": "Baseado em",
-      "osNote": "Por enquanto o ROME só roda no Windows. As versões para Linux, macOS e Android estão a caminho.",
+      "osNote": "Por enquanto o Romevox Studio só roda no Windows. As versões para Linux, macOS e Android estão a caminho.",
       "tag": "Da Rocket Meteor",
       "downloadFor": "Baixar para {os}",
       "downloadSoon": "Em breve para {os}",
       "downloadNo": "Não disponível no {os}",
-      "iosNote": "O ROME Studio não pode ser usado no iPhone nem no iPad: a Apple decide quais apps podem ser instalados e tem regras muito rígidas para os que criam e executam outros jogos. Você ainda pode jogar no ROME Games pelo navegador. Para criar, use um computador."
+      "iosNote": "O Romevox Studio não pode ser usado no iPhone nem no iPad: a Apple decide quais apps podem ser instalados e tem regras muito rígidas para os que criam e executam outros jogos. Você ainda pode jogar no Romevox pelo navegador. Para criar, use um computador."
     },
     "stats": {
       "version": "Versão atual",
@@ -31,10 +31,10 @@
       "license": "Licença de código aberto"
     },
     "about": {
-      "eyebrow": "O que é o ROME Studio?",
+      "eyebrow": "O que é o Romevox Studio?",
       "title": "A engine do Godot, o fluxo de trabalho do Roblox Studio",
-      "lead1": "O ROME mantém o núcleo do Godot e suas cenas reutilizáveis, e constrói por cima sua própria interface, sua organização de recursos e suas ferramentas de criação. Se você já usou o Roblox Studio, vai se sentir em casa: Explorer, Propriedades, a barra de ferramentas, Inserir objeto e os mesmos atalhos.",
-      "lead2": "Você programa em Luau graças ao GodotLuau, que vem dentro do ROME e é atualizado junto com ele: game, os serviços, LocalScript, ServerScript e ModuleScript funcionam do jeito que você já conhece.",
+      "lead1": "O Romevox Studio mantém o núcleo do Godot e suas cenas reutilizáveis, e constrói por cima sua própria interface, sua organização de recursos e suas ferramentas de criação. Se você já usou o Roblox Studio, vai se sentir em casa: Explorer, Propriedades, a barra de ferramentas, Inserir objeto e os mesmos atalhos.",
+      "lead2": "Você programa em Luau graças ao GodotLuau, que vem dentro do Romevox Studio e é atualizado junto com ele: game, os serviços, LocalScript, ServerScript e ModuleScript funcionam do jeito que você já conhece.",
       "nameRow": "Nome completo",
       "typeRow": "O que é",
       "typeVal": "Engine de jogos e editor",
@@ -64,15 +64,15 @@
       "f7t": "Recursos organizados",
       "f7d": "Pastas para seus assets, scripts separados em Scripts/LocalScript, Scripts/ServerScript e Scripts/ModuleScript, e o navegador de arquivos completo a um clique.",
       "f8t": "Atualiza sozinho",
-      "f8d": "Ao iniciar, o ROME consulta o GitHub, baixa em segundo plano, confere o SHA-256 e instala quando você o fecha. Se algo falhar, a versão anterior volta.",
+      "f8d": "Ao iniciar, o Romevox Studio consulta o GitHub, baixa em segundo plano, confere o SHA-256 e instala quando você o fecha. Se algo falhar, a versão anterior volta.",
       "f9t": "Luau integrado",
-      "f9d": "O GodotLuau vai dentro do ROME: game, os serviços, sinais no estilo Roblox, RemoteEvents e a biblioteca task sem nenhuma configuração extra."
+      "f9d": "O GodotLuau vai dentro do Romevox Studio: game, os serviços, sinais no estilo Roblox, RemoteEvents e a biblioteca task sem nenhuma configuração extra."
     },
     "obby": {
       "alt": "Modelo Classic Obby visto de cima",
       "eyebrow": "Modelo",
       "title": "Classic Obby, pronto para jogar",
-      "lead": "Um percurso de obstáculos de seis fases para ver como um jogo completo é montado no ROME e para começar o seu a partir dele.",
+      "lead": "Um percurso de obstáculos de seis fases para ver como um jogo completo é montado no Romevox Studio e para começar o seu a partir dele.",
       "c1": "Plataformas móveis que levam o jogador junto.",
       "c2": "Blocos que matam, checkpoints e renascimento.",
       "c3": "Um HUD que mostra a fase atual.",
@@ -81,8 +81,8 @@
       "glCta": "Veja o que ele pode fazer →"
     },
     "dl": {
-      "title": "Baixe o ROME Studio",
-      "lead": "Um único .exe que você abre com duplo clique. Ele já inclui o runtime do ROME e o GodotLuau: você não precisa instalar o Godot nem colocar nenhuma pasta ao lado dele.",
+      "title": "Baixe o Romevox Studio",
+      "lead": "Um único .exe que você abre com duplo clique. Ele já inclui o runtime do Romevox Studio e o GodotLuau: você não precisa instalar o Godot nem colocar nenhuma pasta ao lado dele.",
       "ready": "Disponível",
       "winText": "Executável independente de 64 bits, sem instalador. É a versão que compilamos e testamos a cada lançamento.",
       "button": "Baixar .exe",
@@ -91,17 +91,17 @@
       "otherTitle": "Outras plataformas",
       "linuxNote": "Compilado por CI; será anexado quando o workflow passar",
       "inProgress": "Em andamento",
-      "macNote": "Ainda não há uma versão do ROME validada",
+      "macNote": "Ainda não há uma versão do Romevox Studio validada",
       "planned": "Planejado",
-      "androidNote": "Ainda não há um APK do ROME validado",
-      "otherText": "O Godot consegue exportar para muitas outras plataformas, mas elas ainda não foram testadas especificamente com o ROME.",
+      "androidNote": "Ainda não há um APK do Romevox Studio validado",
+      "otherText": "O Godot consegue exportar para muitas outras plataformas, mas elas ainda não foram testadas especificamente com o Romevox Studio.",
       "stepsTitle": "Como abrir",
       "s1t": "Baixe o .exe",
       "s1d": "Use o botão acima ou a seção Assets da versão no GitHub.",
       "s2t": "Abra com duplo clique",
       "s2d": "Se o Windows SmartScreen avisar sobre um aplicativo não reconhecido, clique em Mais informações e depois em Executar assim mesmo.",
       "s3t": "Dê um instante à primeira inicialização",
-      "s3d": "Na primeira vez, o ROME extrai seus componentes para um cache por usuário ligado à versão. As próximas inicializações reutilizam essa cópia.",
+      "s3d": "Na primeira vez, o Romevox Studio extrai seus componentes para um cache por usuário ligado à versão. As próximas inicializações reutilizam essa cópia.",
       "s4t": "Crie sua experiência",
       "s4d": "Escolha um modelo, salve suas cenas e recursos dentro da experiência e aperte F5 para testar o jogo.",
       "copied": "Copiado",
@@ -110,17 +110,17 @@
     },
     "up": {
       "title": "Sempre atualizado",
-      "lead": "Desde a 0.1.0-alpha.2 você não precisa voltar aqui a cada versão: o ROME se atualiza sozinho, e suas experiências também.",
+      "lead": "Desde a 0.1.0-alpha.2 você não precisa voltar aqui a cada versão: o Romevox Studio se atualiza sozinho, e suas experiências também.",
       "m1t": "Confere ao iniciar",
-      "m1d": "O ROME olha as versões publicadas e baixa em segundo plano o executável da sua plataforma.",
+      "m1d": "O Romevox Studio olha as versões publicadas e baixa em segundo plano o executável da sua plataforma.",
       "m2t": "Verifica o arquivo",
       "m2d": "Cada download é conferido com o seu SHA-256 antes de ser instalado. Se não bater, nada muda.",
       "m3t": "Instala ao fechar",
-      "m3d": "Ou na hora, em Ajuda › Atualizações do ROME › Atualizar e reiniciar, que reabre a mesma experiência. Se algo falhar, a versão anterior volta.",
+      "m3d": "Ou na hora, em Ajuda › Atualizações do Romevox Studio › Atualizar e reiniciar, que reabre a mesma experiência. Se algo falhar, a versão anterior volta.",
       "m4t": "Retoma downloads",
-      "m4d": "Se a conexão cair ou travar por um minuto, o download continua de onde parou, até mesmo na próxima vez que você abrir o ROME.",
+      "m4d": "Se a conexão cair ou travar por um minuto, o download continua de onde parou, até mesmo na próxima vez que você abrir o Romevox Studio.",
       "expTitle": "Suas experiências também se atualizam",
-      "expText": "Quando você abre uma experiência feita com outra versão, o ROME substitui a cópia dela do ROMEStudio e do GodotLuau antes de carregá-la. Ele nunca mexe nas cenas, nos assets, nas suas pastas de scripts nem no logo do jogo, respeita os scripts padrão que você editou e guarda o que substituiu em .rome/backup-… dentro da experiência.",
+      "expText": "Quando você abre uma experiência feita com outra versão, o Romevox Studio substitui a cópia dela do ROMEStudio e do GodotLuau antes de carregá-la. Ele nunca mexe nas cenas, nos assets, nas suas pastas de scripts nem no logo do jogo, respeita os scripts padrão que você editou e guarda o que substituiu em .rome/backup-… dentro da experiência.",
       "oldTitle": "Vindo de uma alpha mais antiga?",
       "old1": "A 0.1.0-alpha.1 não tinha atualizador: baixe a versão atual manualmente uma vez.",
       "old2": "A 0.1.0-alpha.2 não consegue retomar downloads interrompidos. Se a atualização nunca terminar numa conexão lenta, baixe a versão atual manualmente uma vez.",
@@ -130,8 +130,8 @@
     "log": {
       "latest": "Mais recente",
       "a4": {
-        "sum": "O ROME não trava mais ao ser fechado logo depois de abrir.",
-        "f1": "Fechar o ROME no primeiro segundo depois de abrir uma experiência podia terminar em um travamento (0xC0000374), e se havia uma atualização pronta, esse fechamento não a instalava.",
+        "sum": "O Romevox Studio não trava mais ao ser fechado logo depois de abrir.",
+        "f1": "Fechar o Romevox Studio no primeiro segundo depois de abrir uma experiência podia terminar em um travamento (0xC0000374), e se havia uma atualização pronta, esse fechamento não a instalava.",
         "f2": "Salvar uma cena ou um recurso a partir de um timer de um script ou plugin do editor, com outro timer pendente, podia derrubar o editor aleatoriamente. O bug estava nos timers e nos tweens da engine, e os dois foram corrigidos.",
         "n1": "Até você instalar esta versão, a que você tem ainda pode travar se for fechada logo depois de abrir. Se isso acontecer, a atualização é instalada no próximo fechamento normal."
       },
@@ -140,16 +140,16 @@
       "github": "Notas da versão no GitHub →",
       "a3": {
         "sum": "Os downloads de atualização não se perdem mais quando a conexão cai.",
-        "u1": "Se o download cair ou travar por um minuto, o ROME o retoma sozinho de onde parou, com esperas curtas entre as tentativas.",
-        "u2": "Se você fechar o ROME no meio de um download, da próxima vez que abri-lo ele continua dali. Cancelar agora pausa o download e mantém o que já foi baixado.",
-        "u3": "Ao terminar, o ROME confere o SHA-256 do arquivo completo antes de instalá-lo, como sempre."
+        "u1": "Se o download cair ou travar por um minuto, o Romevox Studio o retoma sozinho de onde parou, com esperas curtas entre as tentativas.",
+        "u2": "Se você fechar o Romevox Studio no meio de um download, da próxima vez que abri-lo ele continua dali. Cancelar agora pausa o download e mantém o que já foi baixado.",
+        "u3": "Ao terminar, o Romevox Studio confere o SHA-256 do arquivo completo antes de instalá-lo, como sempre."
       },
       "updates": "Atualizações",
       "a2": {
-        "sum": "A primeira versão do ROME que se atualiza sozinha.",
-        "u1": "Ao iniciar, o ROME procura versões novas, baixa em segundo plano e confere o SHA-256.",
-        "u2": "A versão nova é instalada ao fechar o editor, ou na hora em Ajuda › Atualizações do ROME › Atualizar e reiniciar, que reabre a mesma experiência. Se algo falhar, a versão anterior volta.",
-        "u3": "As experiências são atualizadas ao serem abertas: o ROME troca a cópia delas do ROMEStudio e do GodotLuau pela sua e guarda a antiga na pasta .rome da experiência.",
+        "sum": "A primeira versão do Romevox Studio que se atualiza sozinha.",
+        "u1": "Ao iniciar, o Romevox Studio procura versões novas, baixa em segundo plano e confere o SHA-256.",
+        "u2": "A versão nova é instalada ao fechar o editor, ou na hora em Ajuda › Atualizações do Romevox Studio › Atualizar e reiniciar, que reabre a mesma experiência. Se algo falhar, a versão anterior volta.",
+        "u3": "As experiências são atualizadas ao serem abertas: o Romevox Studio troca a cópia delas do ROMEStudio e do GodotLuau pela sua e guarda a antiga na pasta .rome da experiência.",
         "s1": "Menus suspensos em Peça, GUI, Script, Material, Cor, Grupo, Bloquear e Ancorar.",
         "s2": "Caixas de ajuste para mover e girar, e o grupo Testar com F5, F6 e Shift+F5.",
         "s3": "Atalhos do Studio: Ctrl+1 a Ctrl+5, Ctrl+L, Ctrl+G, Ctrl+Alt+G e Ctrl+U.",
@@ -166,19 +166,19 @@
       "new": "Nova"
     },
     "lim": {
-      "title": "O que o ROME ainda não faz",
+      "title": "O que o Romevox Studio ainda não faz",
       "lead": "É uma alpha, então aqui vai a lista sincera do que ainda falta ou não foi testado o bastante.",
       "edTitle": "Plataformas e editor",
-      "e1": "Só o Windows x86_64 foi compilado e testado. As outras plataformas herdadas do Godot não foram validadas para o ROME.",
+      "e1": "Só o Windows x86_64 foi compilado e testado. As outras plataformas herdadas do Godot não foram validadas para o Romevox Studio.",
       "e2": "A conversão do editor ainda está em andamento: algumas ferramentas avançadas estão desativadas e a interface ainda não reproduz todos os recursos do Studio.",
       "e3": "A base é o Godot 4.8 beta 1. As mudanças no núcleo do Godot são trazidas para este fork e testadas à mão; elas não chegam automaticamente.",
       "e4": "Os scripts são salvos com a extensão .lua mesmo contendo Luau, porque esse é o formato que o carregador da extensão integrada registra.",
       "rbTitle": "Compatibilidade com o Roblox",
-      "r1": "O ROME e o GodotLuau são independentes do Roblox e não incluem nenhum dos seus serviços na nuvem.",
+      "r1": "O Romevox Studio e o GodotLuau são independentes do Roblox e não incluem nenhum dos seus serviços na nuvem.",
       "r2": "Não há garantia de que qualquer experiência, plugin ou API do Roblox rode sem alterações.",
       "r3": "O modelo Classic Obby foi testado rodando localmente; rodá-lo com cliente e servidor em processos separados ainda precisa de mais testes.",
       "issues": "Achou um bug? Reporte em Issues →",
-      "disclaimer": "O ROME Studio é um projeto da Rocket Meteor / PimpoliDev. Não é afiliado, endossado nem patrocinado pela Roblox Corporation ou pela Godot Foundation. A licença MIT do Godot, seus autores e os avisos de suas dependências são mantidos no repositório."
+      "disclaimer": "O Romevox Studio é um projeto da Rocket Meteor / PimpoliDev. Não é afiliado, endossado nem patrocinado pela Roblox Corporation ou pela Godot Foundation. A licença MIT do Godot, seus autores e os avisos de suas dependências são mantidos no repositório."
     },
     "cta": {
       "title": "Pronto para experimentar?",

@@ -1,13 +1,13 @@
 import { region, tr, trApi } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { escapeHtml as esc } from './accounts.js?v=25';
+import { escapeHtml as esc } from './accounts.js?v=26';
 
 // Lo que ve quien recibe una sancion: que paso, por que, hasta cuando y como apelar
 const Textos = {
   aviso: [tr`Tienes una advertencia`, tr`No pierdes nada, pero otra falta puede acabar en una suspensión.`],
   chat: [tr`Tu chat está suspendido`, tr`Puedes seguir jugando, pero no escribir mensajes, publicaciones ni comentarios.`],
   suspension: [tr`Tu cuenta está suspendida`, tr`Mientras dure no puedes publicar, chatear ni usar tu perfil. Tus partidas y tus cosas se conservan.`],
-  ban: [tr`Tu cuenta está baneada`, tr`Ya no puedes publicar, chatear ni usar tu perfil en ROME Games.`],
+  ban: [tr`Tu cuenta está baneada`, tr`Ya no puedes publicar, chatear ni usar tu perfil en Romevox.`],
 };
 
 const dia = (t) => new Date(t * 1000).toLocaleString(region, { dateStyle: 'long', timeStyle: 'short' });

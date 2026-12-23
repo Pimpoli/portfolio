@@ -2,9 +2,9 @@ import { region, tr } from './idioma.js?v=1';
 import { character, items, equip, baseLook, tinta, deTinta, legible } from './appearance.js?v=24';
 import { paintItems } from './items.js?v=24';
 import { imagen } from './imagen.js?v=2';
-import { publicaciones } from './comunidad-publicaciones.js?v=13';
-import { resaltar } from './texto.js?v=10';
-import { ajustes } from './comunidad-ajustes.js?v=5';
+import { publicaciones } from './comunidad-publicaciones.js?v=14';
+import { resaltar } from './texto.js?v=11';
+import { ajustes } from './comunidad-ajustes.js?v=6';
 import {
   symbols,
   symbolsEs,
@@ -84,7 +84,7 @@ export async function communityPage({
   if (c) view.clubKey = c.id;
   const manage = c?.role === 'owner' || c?.role === 'mod',
     owner = c?.role === 'owner';
-  const fundsMod = owner && detail && adminPages.includes(key) ? await import('./fondos.js?v=3') : null;
+  const fundsMod = owner && detail && adminPages.includes(key) ? await import('./fondos.js?v=4') : null;
   const inside = manage || c?.role === 'member';
   const reserved = c?.reserved === true;
   const reservation =
@@ -501,7 +501,7 @@ export async function communityPage({
       ${!group ? `<select data-filter-role aria-label="${tr`Filtrar roles`}"><option value="">${tr`Todos los roles (${members.length})`}</option>${publishSettings ? `<option value="publishers">${tr`Permiso Studio (${members.filter((p) => p.publishGranted).length})`}</option>` : ''}${rankKeys.map((k) => `<option value="${k}">${roleName(k)} (${countRole(k)})</option>`).join('')}${ranks.map((r) => `<option value="${r.id}">${esc(r.name)} (${countRole(r.id)})</option>`).join('')}</select>` : ''}
       ${isAdmin && group === 'request' && list.length ? `<div class="cg-req-bulk">${list.slice(0, 1).map(() => `<small>${tr`${list.length} pendientes`}</small>`).join('')}</div>` : ''}</div>
       ${publishSettings && members.length < c.members ? `<details class="cg-publish-all">
-        <summary>${tr`Buscar permisos de ROME Studio en toda la comunidad`}</summary>
+        <summary>${tr`Buscar permisos de Romevox Studio en toda la comunidad`}</summary>
         <form data-cform="allPublishers" class="form-ui">
           <label>${tr`Nombre o ID público`}<input name="query" type="search" maxlength="26"></label>
           ${checkbox('granted', tr`Solo quienes tengan permiso de publicar experiencias`, false)}
@@ -750,7 +750,7 @@ export async function communityPage({
        <div data-rights="general" ${fixed ? '' : 'hidden'}><section class="form-ui">${rights}</section></div>
        <div data-rights="publish" ${fixed ? 'hidden' : ''}>${paused}${perms}</div>
        <div data-rights="create" hidden><section class="form-ui">${read(tr`Administrar categorías de foros`, highest)}${read(tr`Ver ganancias y enviar pagos en Stars`, highest)}${read(tr`Destacar publicaciones como anuncios`, elevated)}${read(tr`Moderar publicaciones y cancelar eventos ajenos`, elevated)}</section>
-       <p class="cg-subcopy">${tr`El permiso individual para publicar experiencias desde ROME Studio se asigna por miembro en <a href="${path('gestionar')}">Miembros</a>`}.</p></div>
+       <p class="cg-subcopy">${tr`El permiso individual para publicar experiencias desde Romevox Studio se asigna por miembro en <a href="${path('gestionar')}">Miembros</a>`}.</p></div>
        ${r ? `<div class="cg-role-ref"><small>${tr`ID del rol · ${r.id}`}</small>${action('copyRank', tr`Copiar ID`, r.id)}</div>` : ''}`
     );
   }
@@ -1808,7 +1808,7 @@ export async function communityPage({
         const enabled = !member.publishGranted;
         if (enabled && c.paused) return;
         const question = enabled
-          ? tr`¿Permitir que @${member.handle} publique experiencias en nombre de ${c.name} desde ROME Studio?`
+          ? tr`¿Permitir que @${member.handle} publique experiencias en nombre de ${c.name} desde Romevox Studio?`
           : tr`¿Retirar a @${member.handle} el permiso para publicar experiencias en nombre de ${c.name}?`;
         if (confirm(question)) save(op, { target, enabled });
         return;

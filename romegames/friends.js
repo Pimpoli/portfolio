@@ -1,5 +1,5 @@
 import { idioma, tr } from './idioma.js?v=1';
-import { markedName, escapeHtml } from './accounts.js?v=25';
+import { markedName, escapeHtml } from './accounts.js?v=26';
 import {
   character,
   creatorSku,
@@ -8,14 +8,14 @@ import {
   names,
   normalize,
 } from './appearance.js?v=24';
-import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=24';
+import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=25';
 import { landscape, sceneLabels } from './escenas.js?v=4';
 import { icon } from './icons.js?v=9';
 import { imageUrl } from './comunidad-comun.js?v=5';
 import { imagen, fondo } from './imagen.js?v=2';
 import { paintItems } from './items.js?v=24';
-import { proEnabled, inventoryPrice } from './pro.js?v=26';
-import { localLooks } from './local-looks.js?v=21';
+import { proEnabled, inventoryPrice } from './pro.js?v=27';
+import { localLooks } from './local-looks.js?v=22';
 
 export function presenceKind(p) {
   if (!p) return '';
@@ -37,7 +37,7 @@ export const face = (p) => {
   const label = kind === 'playing'
     ? ' data-status-title="Jugando"'
     : kind === 'studio'
-      ? ' data-status-title="En ROME Studio"'
+      ? ' data-status-title="En Romevox Studio"'
       : kind === 'online'
         ? ' data-status-title="En línea"'
         : '';
@@ -81,7 +81,7 @@ export const direct = (p, label, style = '') =>
   `<a class="${style}" href="#mensajes/${p.id}" data-direct="${p.id}">${label}</a>`;
 const portrait = (p, games, esc, menu = false) =>
   `<a href="${profile(p)}" ${menu ? `data-contact="${p.id}" aria-expanded="false"` : ''}>${face(p)}
-    <b>${markedName(localDisplayName(p), p)}</b>${p.playing ? `<small>${esc(gameTitle(games, p) || tr`Jugando`)}</small>` : p.studio ? '<small class="who-studio">ROME Studio</small>' : ''}</a>`;
+    <b>${markedName(localDisplayName(p), p)}</b>${p.playing ? `<small>${esc(gameTitle(games, p) || tr`Jugando`)}</small>` : p.studio ? '<small class="who-studio">Romevox Studio</small>' : ''}</a>`;
 
 function popover(el, list, games, esc) {
   const box = el.querySelector('.friend-pop'),
@@ -232,7 +232,7 @@ export async function friends({ api, slug, q, me, esc, rel, editHelp, searchBox,
       : g
         ? `<a class="who-game" href="#juego/${g.gameId || g.id}">${icon('play')} ${esc(g.title)}</a>`
         : p.studio
-          ? `<small class="who-studio">${tr`En ROME Studio`}</small>`
+          ? `<small class="who-studio">${tr`En Romevox Studio`}</small>`
           : `<small>${f ? (p.online ? tr`En línea` : lastActive(p) || tr`Desconectado`) : esc(p.bio || '')}</small>`;
     const actions = blocked
       ? rel(p.id, 'unblock')
@@ -844,7 +844,7 @@ export async function profilePage({
     <div class="profile-identity">
       ${face(p)}
       <div class="profile-name"><div><h2>${markedName(localDisplayName(p), p)}</h2>${likes}</div>
-        <small>@${esc(p.handle)}${playing ? tr` · Jugando` : p.studio ? tr` · En ROME Studio` : p.online ? tr` · En línea` : last ? ' · ' + last : ''}</small>
+        <small>@${esc(p.handle)}${playing ? tr` · Jugando` : p.studio ? tr` · En Romevox Studio` : p.online ? tr` · En línea` : last ? ' · ' + last : ''}</small>
         ${common}
         ${editTheme ? `<div class="profile-tools"><a href="#configuracion/herramientas">${tr`Herramientas`}</a><a href="#temas"><span>${tr`Temas del sitio ›`}</span></a></div>` : ''}
         ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}</div>
@@ -912,7 +912,7 @@ export function wireProfile(root, toast, context) {
   if (gift)
     gift.onclick = async () => {
       more.open = false;
-      const { regalar } = await import('./regalos.js?v=11');
+      const { regalar } = await import('./regalos.js?v=12');
       void regalar(context.view.person, { api: context.api, get: context.get, refresh: context.refresh, alMandar: () => toast(tr`Regalo enviado. Sale en su chat.`) });
     };
   root.querySelector('[data-copy-profile]').onclick = async (e) => {

@@ -92,7 +92,7 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
   const button = (action, label, symbol, show = false) =>
     `<button type="button" data-theme-action="${action}" title="${label}" aria-label="${label}">${icon(symbol)}${show ? label : ''}</button>`;
   main.innerHTML = `<section class="theme-studio">
- <div class="ts-heading"><div><h1>${tr`Temas`}</h1><p>${parts ? tr`Estás viendo un tema compartido. Guárdalo para usarlo en este navegador.` : tr`Elige un paisaje para tu perfil o personaliza el menú de ROME Games.`}</p></div>
+ <div class="ts-heading"><div><h1>${tr`Temas`}</h1><p>${parts ? tr`Estás viendo un tema compartido. Guárdalo para usarlo en este navegador.` : tr`Elige un paisaje para tu perfil o personaliza el menú de Romevox.`}</p></div>
  <div class="ts-actions">${button('share', tr`Compartir`, 'share', true)}${button('save', tr`Guardar tema`, 'check', true)}</div></div>
  <div class="ts-editor">
  <div class="ts-scene">
@@ -241,7 +241,7 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
         input.select();
       }
     } else if (action === 'fit') {
-      const { preview } = await import('./dressing.js?v=31');
+      const { preview } = await import('./dressing.js?v=32');
       if (!root.isConnected || document.querySelector('dialog[open]')) return;
       dialog(tr`${themes[draft.scene][0]} · Vista de perfil`,
         '<div class="ts-fitting page-perfil"><div class="profile-view"></div></div>');

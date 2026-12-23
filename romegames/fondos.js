@@ -79,7 +79,7 @@ export function panel(icon, mode = 'fondos', esc = (s) => String(s ?? '')) {
   return `<section class="cg-funds" data-funds data-funds-mode="fondos" aria-labelledby="funds-title">
     <div>
       <h2 id="funds-title">${tr`Pagos`}</h2>
-      <p class="cg-subcopy">${tr`Los pagos de grupo te permiten distribuir Stars ganadas con los colaboradores que te ayudaron a desarrollar contenido en ROME.`}</p>
+      <p class="cg-subcopy">${tr`Los pagos de grupo te permiten distribuir Stars ganadas con los colaboradores que te ayudaron a desarrollar contenido en Romevox.`}</p>
     </div>
     <div class="cg-pay-cards">
       <article class="cg-pay-card">

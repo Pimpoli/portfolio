@@ -1,12 +1,12 @@
 import { idioma, idiomas, region, tr, trApi } from './idioma.js?v=1';
-import { tradePanel, comparison, starsText } from './panel-pro.js?v=23';
+import { tradePanel, comparison, starsText } from './panel-pro.js?v=25';
 import { request } from './api.js?v=13';
-import { paginaRegalos } from './regalos.js?v=11';
-import { escapeHtml as esc, markedName } from './accounts.js?v=25';
+import { paginaRegalos } from './regalos.js?v=12';
+import { escapeHtml as esc, markedName } from './accounts.js?v=26';
 import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=24';
 import { icon } from './icons.js?v=9';
 import { modes, preference } from './graphics.js?v=3';
-import { playtime, proEnabled } from './pro.js?v=26';
+import { playtime, proEnabled } from './pro.js?v=27';
 
 function read(key) {
   try {
@@ -161,7 +161,7 @@ export async function portalAccount(ctx) {
     config = read('theme');
   let family = Object.keys(themes).find((k) => Object.hasOwn(themes[k], config.theme)) || Object.keys(themes)[0];
   const edit = `<a href="#editar" class="cfg-edit">${tr`Editar`}</a>`;
-  const provider = { rome: 'ROME', google: 'Google', discord: 'Discord' }[social.provider] || 'ROME';
+  const provider = { rome: 'Romevox', google: 'Google', discord: 'Discord' }[social.provider] || 'Romevox';
   function themeOptions() {
     return `<div class="cfg-pills">${Object.keys(themes)
       .map((k) => `<button data-group="${k}" aria-pressed="${k === family}">${tr(k)}</button>`)
@@ -258,7 +258,7 @@ export async function portalAccount(ctx) {
     <span><i class="cfg-dot cfg-dot-off"></i>${tr`Desconectado (sin punto)`}</span>
     <span><i class="cfg-dot cfg-dot-online"></i>${tr`En línea`}</span>
     <span><i class="cfg-dot cfg-dot-playing"></i>${tr`Jugando`}</span>
-    <span><i class="cfg-dot cfg-dot-studio"></i>${tr`En ROME Studio`}</span>
+    <span><i class="cfg-dot cfg-dot-studio"></i>${tr`En Romevox Studio`}</span>
   </div>`;
 
   function corePrivacyControls(online, playingVis, studioVis) {
@@ -280,8 +280,8 @@ export async function portalAccount(ctx) {
       ) +
       selectRow(
         'studioVisibility',
-        tr`¿Quién puede verme en ROME Studio?`,
-        tr`Muestra el punto morado cuando tienes ROME Studio conectado a tu cuenta.`,
+        tr`¿Quién puede verme en Romevox Studio?`,
+        tr`Muestra el punto morado cuando tienes Romevox Studio conectado a tu cuenta.`,
         audience,
         online === 'none' ? 'none' : studioVis,
       ) +
@@ -359,7 +359,7 @@ export async function portalAccount(ctx) {
     if (key === 'visibilidad')
       return (
         back(home, tr`Visibilidad y presencia`) +
-        `<p>${tr`La actividad en experiencias o en ROME Studio solo se muestra a quienes también pueden ver tu estado de conexión.`}</p>` +
+        `<p>${tr`La actividad en experiencias o en Romevox Studio solo se muestra a quienes también pueden ver tu estado de conexión.`}</p>` +
         corePrivacyControls(online, playingVis, studioVis) +
         switchRow(
           'shareLastSeen',
@@ -396,10 +396,10 @@ export async function portalAccount(ctx) {
       );
     const details = {
       contenido: () =>
-        `<p>${tr`Los juegos de ROME aún no tienen clasificación por edad. Consulta la descripción y los controles de cada juego.`}</p>` +
+        `<p>${tr`Los juegos de Romevox aún no tienen clasificación por edad. Consulta la descripción y los controles de cada juego.`}</p>` +
         games.map((g) => sublink(gameLink(g), esc(g.title), esc(g.summary || g.genre || ''))).join(''),
       tiempo: () =>
-        `<p>${tr`El navegador registra el tiempo con la pestaña visible. «Siempre» también tiene en cuenta el historial de tu cuenta en ROME Games.`}</p>` +
+        `<p>${tr`El navegador registra el tiempo con la pestaña visible. «Siempre» también tiene en cuenta el historial de tu cuenta en Romevox.`}</p>` +
         (proEnabled('time')
           ? '<div class="cfg-time" data-playtime></div>'
           : `<p>${tr`El registro de tiempo está desactivado.`}</p>`) +
@@ -533,8 +533,8 @@ export async function portalAccount(ctx) {
       ],
       noticias: [
         tr`Noticias de la plataforma`,
-        tr`Eventos y publicaciones de ROME`,
-        () => sublink('#mensajes/news', tr`Noticias de ROME`) + sublink('#prensa', tr`Sala de prensa`),
+        tr`Eventos y publicaciones de Romevox`,
+        () => sublink('#mensajes/news', tr`Noticias de Romevox`) + sublink('#prensa', tr`Sala de prensa`),
       ],
       social: [
         tr`Social`,
@@ -641,11 +641,11 @@ export async function portalAccount(ctx) {
     navegador:
       () => `${me ? '' : idiomaDeLaWeb(tr`Se guarda en este navegador.`)}<label class="cfg-mode">${note(tr`Modo`, tr`Este cambio solo se aplica en este navegador.`)}<select data-pref="mode">
       <option value="oscuro">${tr`Oscuro`}</option><option value="contraste" ${config.mode === 'contraste' ? 'selected' : ''}>${tr`Alto contraste`}</option></select></label>
-      ${heading(tr`Tema de la app`)}<p>${tr`Elige un color para las acciones principales de ROME.`}</p>
+      ${heading(tr`Tema de la app`)}<p>${tr`Elige un color para las acciones principales de Romevox.`}</p>
       <div class="cfg-choices"><button data-theme="" aria-pressed="${!config.theme}"><i></i>${tr`Predeterminado`}</button></div>
-      ${heading(tr`Temas de ROME`)}<div data-theme-list>${themeOptions()}</div>
-      ${sublink('#temas', tr`Portada del sitio`, tr`Personaliza la cabecera y el menú de ROME Games.`)}
-      ${toggle('fondo', note(tr`Fondo animado`, tr`Logos de ROME Games y Rocket Meteor que se mueven detrás de la página.`), config.fondo !== false)}
+      ${heading(tr`Temas de Romevox`)}<div data-theme-list>${themeOptions()}</div>
+      ${sublink('#temas', tr`Portada del sitio`, tr`Personaliza la cabecera y el menú de Romevox.`)}
+      ${toggle('fondo', note(tr`Fondo animado`, tr`Logos de Romevox y Rocket Meteor que se mueven detrás de la página.`), config.fondo !== false)}
       ${toggle('still', tr`Reducir movimiento de la interfaz`, config.still)}
       ${row(tr`API gráfica`, action('graphics', '<span data-api-label>' + modes[preference()] + '</span>'))}`,
   };
@@ -804,7 +804,7 @@ export async function portalAccount(ctx) {
       return;
     }
     if (b.hasAttribute('data-end')) {
-      if (!confirm(tr`¿Cerrar todas las demás sesiones de ROME Games, incluidas las de ROME Studio?`)) return;
+      if (!confirm(tr`¿Cerrar todas las demás sesiones de Romevox, incluidas las de Romevox Studio?`)) return;
       b.disabled = true;
       sessions('closeOthers');
       return;

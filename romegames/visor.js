@@ -149,7 +149,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}, whe
     spinning = false;
     controls();
     onMode(2, v.rig);
-    notify(tr`El navegador no pudo iniciar WebGL. La vista básica muestra solo las prendas originales de ROME.`);
+    notify(tr`El navegador no pudo iniciar WebGL. La vista básica muestra solo las prendas originales de Romevox.`);
   }
   async function load() {
     if (opening || lost || rig) return;

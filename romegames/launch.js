@@ -1,14 +1,14 @@
 import { tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=25';
+import { escapeHtml as esc } from './accounts.js?v=26';
 import { appleTouch, chooseMode, modes, validMode, graphicsHistory } from './graphics.js?v=3';
 import { request } from './api.js?v=13';
-import { gameShop } from './game-stars.js?v=2';
+import { gameShop } from './game-stars.js?v=3';
 import { costume } from './winter.js?v=20';
 import { wornPieces } from './zonas.js?v=14';
 import { garments } from './items.js?v=24';
 import { baseLook, resolve, gameAvatar, items, fabrics } from './appearance.js?v=24';
 import { imagen } from './imagen.js?v=2';
-import { persona } from './persona-juego.js?v=3';
+import { persona } from './persona-juego.js?v=4';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
@@ -299,7 +299,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       if (![502, 503, 504].includes(error.status) && !(error instanceof TypeError) && error.name !== 'TimeoutError')
         throw error;
       if (run !== serial || signal.aborted) throw error;
-      note.textContent = tr`Reconectando con ROME Games…`;
+      note.textContent = tr`Reconectando con Romevox…`;
       await new Promise((resolve) => setTimeout(resolve, 850));
       if (run !== serial || signal.aborted) throw error;
       return play('launch');
@@ -368,7 +368,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           if (run !== serial || !active || signal.aborted) return;
           if (!pulsed || resumeAutomatic) {
             const selected = room;
-            import('./salas.js?v=27').then(({joinParty, joinAutomatic}) => {
+            import('./salas.js?v=28').then(({joinParty, joinAutomatic}) => {
               if (signal.aborted || run !== serial || !active) return;
               if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
               else return joinAutomatic(play, startedTicket, signal);
@@ -469,7 +469,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       const identity = token ? access.identity ?? profile : null;
       userId = Number.isSafeInteger(identity?.userId) && identity.userId > 0 ? identity.userId : 0;
       username = userId && typeof identity.handle === 'string' && /^[A-Za-z0-9_]{3,24}$/.test(identity.handle)
-        ? identity.handle : userId ? 'ROME_' + userId : '';
+        ? identity.handle : userId ? 'Romevox_' + userId : '';
       const look = game.avatar || userId ? gameAvatar(identity) || resolve(baseLook) : null;
       if (look) look.costume = costume(look);
       const [studio, equipped] = await Promise.all([
@@ -521,7 +521,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
       if (e.status === 429) return fail(tr`Demasiados intentos. Espera un minuto antes de volver a jugar.`);
       if (e.status >= 500) return fail(tr`El servidor de juegos está temporalmente fuera de servicio.`);
       if (e.status) return fail(tr`No se pudo iniciar la partida (HTTP ${e.status}).`);
-      fail(tr`No se pudo contactar con ROME Games. Comprueba tu conexión y vuelve a intentarlo.`);
+      fail(tr`No se pudo contactar con Romevox. Comprueba tu conexión y vuelve a intentarlo.`);
     }
   }
   async function handle(e) {

@@ -29,7 +29,7 @@ export function markedName(name, record, community = false) {
       </svg>`
     : '';
   const logo = staff
-    ? `<img class="rome-staff" width="20" height="20" src="../img/RocketMeteor.svg" alt="${tr`Equipo de Rocket Meteor`}" title="${tr`Desarrollador de ROME · Rocket Meteor`}">`
+    ? `<img class="rome-staff" width="20" height="20" src="../img/RocketMeteor.svg" alt="${tr`Equipo de Rocket Meteor`}" title="${tr`Desarrollador de Romevox · Rocket Meteor`}">`
     : '';
   return `<span class="rome-name"><bdi>${text}</bdi>${check}${logo}</span>`;
 }
@@ -85,7 +85,7 @@ const otpField = `<label class="auth-field auth-otp">${tr`Código de verificaci�
 const rememberField = () => `<label class="auth-remember"><input type="checkbox" data-remember ${wantsRemember() ? 'checked' : ''}>
 <span>${tr`Recordarme en este dispositivo`}<small>${tr`Quita la marca si el equipo es compartido o prestado.`}</small></span></label>`;
 const modes = {
-  login: tr`Inicia sesión en ROME`,
+  login: tr`Inicia sesión en Romevox`,
   signup: tr`¡Regístrate y diviértete!`,
   reset: tr`Recuperación de la cuenta`,
   forgot: tr`Recuperar por correo`,
@@ -93,7 +93,7 @@ const modes = {
   verify: tr`Confirmar el correo`,
 };
 const again = actionLink('login', tr`Volver al inicio de sesión`);
-const brand = '<img src="./rome.svg" width="42" height="42" alt="">ROME <em>Games</em>';
+const brand = '<img src="./rome.svg" width="42" height="42" alt="">Romevox';
 function birthday() {
   const last = new Date().getFullYear();
   const options = (total, fmt) =>
@@ -180,14 +180,14 @@ export function access({ modal, dialog, get, enter, toast }) {
     const form = security
       ? fields[mode]
       : `${register ? birthday() : ''}
-    <label class="auth-field"><span>${tr`Usuario`}</span><input required name="login" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_]{2,23}" title="${tr`Empieza por una letra y usa letras sin acentos, números o guion bajo.`}" placeholder="${register ? tr`No uses tu nombre real` : tr`Usuario de ROME`}">
+    <label class="auth-field"><span>${tr`Usuario`}</span><input required name="login" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_]{2,23}" title="${tr`Empieza por una letra y usa letras sin acentos, números o guion bajo.`}" placeholder="${register ? tr`No uses tu nombre real` : tr`Usuario de Romevox`}">
     ${register ? '<small class="auth-user-tip invalid" hidden></small>' : ''}</label>
     ${credentials(register, register)}
     ${
       register
         ? invitation +
           `<fieldset class="auth-rig"><legend>${tr`Personaje inicial`} <small>${tr`(opcional)`}</small></legend><div>${[15, 6].map((r) => `<label><input type="radio" name="rig" value="${r}" ${r === 15 ? 'checked' : ''}><span>${character({ ...baseLook, hat: 0, rig: r })}${tr`R${r}`}</span></label>`).join('')}</div></fieldset>
-    <p class="auth-legal">${tr`Tu usuario de acceso es privado. Podrás elegir un nombre público después. ${actionLink('privacy', tr`Consulta la privacidad de ROME.`)}`}</p>`
+    <p class="auth-legal">${tr`Tu usuario de acceso es privado. Podrás elegir un nombre público después. ${actionLink('privacy', tr`Consulta la privacidad de Romevox.`)}`}</p>`
         : ''
     }`;
     const title = modes[mode];
@@ -211,14 +211,14 @@ export function access({ modal, dialog, get, enter, toast }) {
      <div id="google-login"></div>
      <button type="button" class="auth-alt" data-act="close">${tr`Continuar como invitado`}</button>
     </div>
-    <div data-discord hidden><p>${tr`Envía <b>rome</b> por privado a <a target="_blank" rel="noopener" href="https://discord.com/users/${application}">Rocket Meteor</a>. Tu código dura 5 minutos.`}</p>
+    <div data-discord hidden><p>${tr`Envía <b>romevox</b> por privado a <a target="_blank" rel="noopener" href="https://discord.com/users/${application}">Rocket Meteor</a>. Tu código dura 5 minutos.`}</p>
     <form id="code"><input aria-label="${tr`Código de Discord`}" autocomplete="one-time-code" placeholder="${tr`Código de Discord`}" required maxlength="14"><button class="auth-alt">${tr`Entrar`}</button></form></div>
     <p>${tr`¿No tienes una cuenta? ${actionLink('signup', tr`Regístrate`)}`}</p>
    </div>`
       : register
         ? ''
         : `<div class="auth-links">${mode === 'reset' && state.mail ? actionLink('forgot', tr`Recuperar por correo`) : ''}${mode === 'email' ? '' : again}</div>`;
-    const wordmark = `<button data-act="close" class="auth-brand" aria-label="${tr`Volver a ROME Games`}">${brand}</button>`;
+    const wordmark = `<button data-act="close" class="auth-brand" aria-label="${tr`Volver a Romevox`}">${brand}</button>`;
     dialog(
       title,
       `<div class="auth-page auth-${mode}">${security ? '' : authWall()}
@@ -316,7 +316,7 @@ export function access({ modal, dialog, get, enter, toast }) {
           if (response.recovery)
             dialog(
               tr`Guarda este código`,
-              `<p>${tr`Este código permite recuperar tu cuenta de ROME una sola vez. Cópialo y guárdalo en un lugar privado. No lo compartas.`}</p><input class="recovery" aria-label="${tr`Código de recuperación`}" readonly value="${escapeHtml(response.recovery)}">
+              `<p>${tr`Este código permite recuperar tu cuenta de Romevox una sola vez. Cópialo y guárdalo en un lugar privado. No lo compartas.`}</p><input class="recovery" aria-label="${tr`Código de recuperación`}" readonly value="${escapeHtml(response.recovery)}">
           <div class="cluster"><button class="btn" data-copy>${tr`Copiar`}</button><button class="btn primary" data-act="close">${tr`Ya lo guardé`}</button></div>`,
             );
           const recovery = modal.querySelector('.recovery');

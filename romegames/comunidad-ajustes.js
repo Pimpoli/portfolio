@@ -18,7 +18,7 @@ export function ajustes({ c, featured, links, checkbox, path, esc, action, custo
     const niveles = [
       [tr`Básica`, tr`Comparte novedades e información con tus miembros`, [tr`Todos los miembros`, '—', '—'], [true, '—', '—', '—']],
       [tr`Social`, tr`Dale a tu comunidad foros por categoría y reacciones`, [tr`Todos los miembros`, true, true], [true, true, true, '—']],
-      [tr`Profesional`, tr`Funciones de ROME Studio, fondos en Stars y analítica`, [tr`Todos los miembros`, tr`Permisos por rol`, tr`Fondos y reparto`], [true, true, true, hasPro]],
+      [tr`Profesional`, tr`Funciones de Romevox Studio, fondos en Stars y analítica`, [tr`Todos los miembros`, tr`Permisos por rol`, tr`Fondos y reparto`], [true, true, true, hasPro]],
     ];
     return `<section class="cg-block cg-tier">
       <h2>${tr`Nivel de la comunidad`}</h2>

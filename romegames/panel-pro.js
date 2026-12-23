@@ -1,5 +1,5 @@
 import { region, tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=25';
+import { escapeHtml as esc } from './accounts.js?v=26';
 import { character, baseLook, equip, equippedItem, items } from './appearance.js?v=24';
 
 export const starsText = (amount) =>

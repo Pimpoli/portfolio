@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { escapeHtml as esc } from './accounts.js?v=25';
+import { escapeHtml as esc } from './accounts.js?v=26';
 import { icon } from './icons.js?v=9';
 
 const Fallos = {
@@ -38,7 +38,7 @@ export async function envioPage({ main, get, login, slug, valid }) {
   } catch (e) {
     if (!valid()) return;
     if (e.status === 401) return login();
-    return aviso(tr`No se pudo abrir`, Fallos[e.status] || tr`No se pudo contactar con ROME Games. Vuelve a intentarlo.`);
+    return aviso(tr`No se pudo abrir`, Fallos[e.status] || tr`No se pudo contactar con Romevox. Vuelve a intentarlo.`);
   }
   if (!valid()) return;
   const url = new URL(r.url);

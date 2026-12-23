@@ -1,5 +1,5 @@
 import { region, tr } from './idioma.js?v=1';
-import { escapeHtml as esc, markedName } from './accounts.js?v=25';
+import { escapeHtml as esc, markedName } from './accounts.js?v=26';
 import { character } from './appearance.js?v=24';
 import { icon as base } from './icons.js?v=9';
 
@@ -31,7 +31,7 @@ export const Permisos = {
   insignias: tr`Dar y quitar la verificación azul`,
   palabras: tr`Editar la lista de la censura`,
   registro: tr`Ver el registro`,
-  equipo: tr`Decidir quién trabaja en ROME`,
+  equipo: tr`Decidir quién trabaja en Romevox`,
 };
 
 export const Sanciones = {
@@ -64,7 +64,7 @@ export const Lugares = {
 };
 
 // La IA firma sin @ porque no es una cuenta
-export const quien = (h) => (h === 'IA de ROME' ? tr`IA de ROME` : '@' + esc(h));
+export const quien = (h) => (h === 'IA de ROME' ? tr`IA de Romevox` : '@' + esc(h));
 
 export const Gravedad = ['', tr`Baja`, tr`Media`, tr`Alta`, tr`Máxima`];
 

@@ -1,6 +1,6 @@
 import { region, tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=25';
-import { localDisplayName } from './friends.js?v=31';
+import { escapeHtml as esc } from './accounts.js?v=26';
+import { localDisplayName } from './friends.js?v=32';
 import { icon } from './icons.js?v=9';
 
 export const servidor = 'https://140-82-29-142.sslip.io/romegames-api/';
@@ -10,7 +10,7 @@ export const esPersona = (id) => /^[a-f0-9]{20}$/.test(id || '');
 export const nombre = (p) => localDisplayName(p) || p.handle;
 export const estado = (p, games) => {
   if (p.playing) return tr`Jugando a ${games.find((g) => g.id === p.playing)?.title || tr`un juego`}`;
-  if (p.studio) return tr`En ROME Studio`;
+  if (p.studio) return tr`En Romevox Studio`;
   return p.online ? tr`En línea` : tr`Sin conexión`;
 };
 

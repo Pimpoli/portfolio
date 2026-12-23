@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { escapeHtml as esc, markedName } from './accounts.js?v=25';
+import { escapeHtml as esc, markedName } from './accounts.js?v=26';
 import { character } from './appearance.js?v=24';
 
 // Ver perfil, añadir y bloquear a alguien de la partida. El juego solo dice a quién:

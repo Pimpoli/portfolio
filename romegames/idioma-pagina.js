@@ -10,7 +10,7 @@
     'Mercado': 'Marketplace',
     'Crear': 'Create',
     'Buscar': 'Search',
-    'Buscar en ROME': 'Search ROME',
+    'Buscar en Romevox': 'Search Romevox',
     'Borrar búsqueda': 'Clear search',
     'Notificaciones': 'Notifications',
     'Configurar notificaciones': 'Notification settings',
@@ -40,7 +40,7 @@
     'Comunidades': 'Communities',
     'Temas': 'Themes',
     'Navidad en el mercado': 'Christmas in the Marketplace',
-    'Más de ROME': 'More from ROME',
+    'Más de Romevox': 'More from Romevox',
     'Herramientas': 'Tools',
     'Denuncias': 'Reports',
     'Avisos': 'Alerts',
@@ -63,13 +63,13 @@
     'Accesos rápidos': 'Shortcuts',
     'Mis juegos': 'My games',
     'Más': 'More',
-    'ROME Games · Juega desde el navegador': 'ROME Games · Play in your browser',
-    'Juega gratis en tu navegador, personaliza tu Personaje en 3D o 2D, consigue accesorios y encuentra comunidades en ROME Games.':
-      'Play for free in your browser, customize your Character in 3D or 2D, get accessories and find communities on ROME Games.',
-    'Press the Button, Meteor Miner y más juegos hechos con ROME, gratis en tu navegador.': 'Press the Button, Meteor Miner and more games made with ROME, free in your browser.',
+    'Romevox · Juega desde el navegador': 'Romevox · Play in your browser',
+    'Juega gratis en tu navegador, personaliza tu Personaje en 3D o 2D, consigue accesorios y encuentra comunidades en Romevox.':
+      'Play for free in your browser, customize your Character in 3D or 2D, get accessories and find communities on Romevox.',
+    'Press the Button, Meteor Miner y más juegos hechos con Romevox, gratis en tu navegador.': 'Press the Button, Meteor Miner and more games made with Romevox, free in your browser.',
     'Captura de Meteor Miner: un asteroide con vetas brillantes junto a la tienda de mejoras.': 'Meteor Miner screenshot: an asteroid with glowing veins next to the upgrade store.',
-    'Entrar en ROME Games': 'Log in to ROME Games',
-    'Comprobando tu acceso a ROME Games…': 'Checking your ROME Games login…',
+    'Entrar en Romevox': 'Log in to Romevox',
+    'Comprobando tu acceso a Romevox…': 'Checking your Romevox login…',
     'Volver a los juegos': 'Back to the games',
   };
   const html = document.documentElement;

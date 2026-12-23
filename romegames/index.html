@@ -9,17 +9,17 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; frame-src 'self' https://*.140-82-29-142.sslip.io https://accounts.google.com/gsi/; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://accounts.google.com/gsi/ https://140-82-29-142.sslip.io/romegames-api/; style-src 'self' https://accounts.google.com/gsi/ 'unsafe-inline'; img-src 'self' data: blob: https://140-82-29-142.sslip.io/romegames-api/media/; media-src 'self' blob: https://140-82-29-142.sslip.io/romegames-api/media/; script-src-attr 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
     />
-    <script src="./idioma-pagina.js?v=1"></script>
-    <title>ROME Games · Juega desde el navegador</title>
+    <script src="./idioma-pagina.js?v=2"></script>
+    <title>Romevox · Juega desde el navegador</title>
     <meta
       name="description"
-      content="Juega gratis en tu navegador, personaliza tu Personaje en 3D o 2D, consigue accesorios y encuentra comunidades en ROME Games."
+      content="Juega gratis en tu navegador, personaliza tu Personaje en 3D o 2D, consigue accesorios y encuentra comunidades en Romevox."
     />
     <link rel="canonical" href="https://pimpolidev.com/romegames/" />
-    <meta property="og:title" content="ROME Games" />
+    <meta property="og:title" content="Romevox" />
     <meta
       property="og:description"
-      content="Press the Button, Meteor Miner y más juegos hechos con ROME, gratis en tu navegador."
+      content="Press the Button, Meteor Miner y más juegos hechos con Romevox, gratis en tu navegador."
     />
     <meta property="og:image" content="https://pimpolidev.com/romegames/games-web/meteor-miner/cover.webp" />
     <meta property="og:image:alt" content="Captura de Meteor Miner: un asteroide con vetas brillantes junto a la tienda de mejoras." />
@@ -54,7 +54,7 @@
     <link rel="stylesheet" href="./chat.css?v=1" />
     <link rel="stylesheet" href="./regalos.css?v=1" />
     <script defer src="./inicio-seguro.js?v=1"></script>
-    <script type="module" src="./arranque.js?v=3"></script>
+    <script type="module" src="./arranque.js?v=4"></script>
   </head>
   <body>
     <div class="scenery" aria-hidden="true">
@@ -84,7 +84,7 @@
       </svg>
       <svg class="pattern near" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <text id="wordmark" y="20" fill="#ded2ff" font-family="Outfit, system-ui, sans-serif" font-weight="850" font-size="34" letter-spacing="-1.2">ROME<tspan fill="#a98bff" font-weight="730" dx="6">Games</tspan></text>
+          <text id="wordmark" y="20" fill="#ded2ff" font-family="Outfit, system-ui, sans-serif" font-weight="850" font-size="34" letter-spacing="-1.2">Romevox</text>
           <pattern id="rome-pattern" width="1000" height="1000" patternUnits="userSpaceOnUse">
             <use href="./rome.svg#rome-mark" width="104" height="81" transform="translate(90 70) rotate(12)" />
             <image href="./rocket-meteor.svg" width="158" height="102" transform="translate(420 60) rotate(-9)" />
@@ -113,11 +113,10 @@
         <i data-icon="menu"></i>
       </button>
       <button class="square head-back" data-act="back" aria-label="Volver"><i data-icon="back"></i></button>
-      <a class="logo" href="#inicio" aria-label="ROME Games">
+      <a class="logo" href="#inicio" aria-label="Romevox">
         <img src="./rome.svg" alt="" width="32" height="32" />
         <span>
-          ROME
-          <b>Games</b>
+          Romevox
         </span>
       </a>
       <strong class="head-title"></strong>
@@ -132,14 +131,14 @@
         <input
           type="search"
           placeholder="Buscar"
-          aria-label="Buscar en ROME"
+          aria-label="Buscar en Romevox"
           maxlength="55"
           autocomplete="off"
         />
         <button data-act="clear" aria-label="Borrar búsqueda"><i data-icon="close"></i></button>
         <kbd>/</kbd><div id="query-list" class="popmenu" hidden></div>
       </div>
-      <a class="square find" href="#descubrir" data-act="find" aria-label="Buscar en ROME"><i data-icon="search"></i></a>
+      <a class="square find" href="#descubrir" data-act="find" aria-label="Buscar en Romevox"><i data-icon="search"></i></a>
       <div class="right">
         <button class="square" id="notice-toggle" aria-label="Notificaciones" aria-controls="notices" aria-expanded="false">
           <i data-icon="bell"></i><span class="count-dot" hidden></span>
@@ -200,8 +199,8 @@
         <a href="#temas"><i data-icon="orbit"></i>Temas</a>
       </nav>
       <a href="#mercado/buscar/Navidad" id="rp-gift" aria-label="Navidad en el mercado"></a>
-      <details class="rp-expand"><summary>Más de ROME</summary>
-      <nav class="rp-more" aria-label="Más de ROME">
+      <details class="rp-expand"><summary>Más de Romevox</summary>
+      <nav class="rp-more" aria-label="Más de Romevox">
         <a href="#configuracion/herramientas"><i data-icon="settings"></i>Herramientas</a>
         <a href="#denuncias" id="reports-link" hidden><i data-icon="info"></i>Denuncias</a>
         <a href="#crear"><i data-icon="game"></i>Crear</a>
@@ -233,7 +232,7 @@
         </a>
         <a href="../ROME-Studio/">
           <i data-icon="build"></i>
-          ROME Studio
+          Romevox Studio
         </a>
         <a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">
           <img class="glyph" src="../img/discord.svg" alt="" width="20" height="20" />
@@ -251,12 +250,12 @@
       <div id="arranque" class="loading" role="status">
         Cargando juegos…
         <p hidden>Está tardando más de lo habitual. Aún se está cargando el portal y su catálogo. Puedes esperar o <button class="btn">Volver a intentar</button></p>
-        <noscript>Activa JavaScript para abrir ROME Games.</noscript>
+        <noscript>Activa JavaScript para abrir Romevox.</noscript>
       </div>
     </main>
     <footer id="portal-footer">
       <nav aria-label="Pie de página"><a href="../">Quiénes somos</a><a href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor</a>
-        <a href="../ROME-Studio/">ROME Studio</a><a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
+        <a href="../ROME-Studio/">Romevox Studio</a><a href="https://discord.gg/SgjguUvTwE" target="_blank" rel="noopener">Ayuda</a>
         <a href="#configuracion/seguridad">Seguridad</a><button data-act="privacy">Privacidad</button>
         <a href="#configuracion/navegador">Preferencias del navegador</a></nav>
       <div>
@@ -264,7 +263,7 @@
           <option value="es" lang="es">Español</option>
           <option value="en" lang="en">English</option>
         </select>
-        © Rocket Meteor · ROME Games
+        © Romevox, by Rocket Meteor
       </div>
     </footer>
     <noscript>Activa JavaScript en tu navegador para jugar.</noscript>

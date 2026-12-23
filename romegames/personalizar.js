@@ -136,7 +136,7 @@ export function tintEditor(v, i) {
 export function dyesPanel(v, list, draw) {
   const worn = list.filter(canTint);
   return `<section class="wd-tints"><h2>${tr`Color de las prendas`}</h2>
- <p>${worn.length ? tr`Toca un color para cambiarlo. Algunas piezas tienen varias partes, cada una con el suyo.` : tr`Equipa ropa, pelo o un accesorio de ROME para cambiar su color.`}</p>
+ <p>${worn.length ? tr`Toca un color para cambiarlo. Algunas piezas tienen varias partes, cada una con el suyo.` : tr`Equipa ropa, pelo o un accesorio de Romevox para cambiar su color.`}</p>
  ${worn.map((i) => `<div class="wd-fabric"><span class="wd-art" aria-hidden="true">${draw(i, v)}</span><div><strong>${i.name}</strong>${tintEditor(v, i)}</div></div>`).join('')}
  </section>`;
 }

@@ -1,6 +1,6 @@
 import { region, tr } from './idioma.js?v=1';
-import {applySkin} from './temas.js?v=24';
-import { escapeHtml as esc } from './accounts.js?v=25';
+import {applySkin} from './temas.js?v=25';
+import { escapeHtml as esc } from './accounts.js?v=26';
 import { icon } from './icons.js?v=9';
 import { character, baseLook, items } from './appearance.js?v=24';
 import { imagen } from './imagen.js?v=2';
@@ -193,7 +193,7 @@ export function playtime(root, games, me, only, plays) {
     track.innerHTML = ranking.slice(offset, offset + pageSize)
       .map(({ g, ms }) => `<a href="#juego/${g.gameId || g.id}">${imagen(g.icon || g.cover, { forma: g.icon ? 1 : 16 / 9, ancho: '40px' })}<span>${esc(g.title)}</span><strong>${duration(ms)}</strong></a>`)
       .join('') || (!me
-        ? `<button class="rp-verify" data-act="account">${tr`Iniciar sesión en ROME`}</button>`
+        ? `<button class="rp-verify" data-act="account">${tr`Iniciar sesión en Romevox`}</button>`
         : `<a class="rp-verify" href="#descubrir">${tr`Explorar juegos`}</a>`);
     for (const b of steps) {
       b.hidden = ranking.length <= pageSize;
@@ -253,10 +253,10 @@ export function bindChrome() {
     style: 0,
     rig: 15,
   };
-  el.innerHTML = `<small>ROME Games</small><strong>${tr`¡Fiesta de<br>regalos!`}</strong><span>${character(santa, true)}${character({ ...santa, face: 4, hair: 3, cap: 9, suit: 4 }, true)}${character({ ...santa, cap: 8, face: 0, hair: 1 }, true)}</span>`;
+  el.innerHTML = `<small>Romevox</small><strong>${tr`¡Fiesta de<br>regalos!`}</strong><span>${character(santa, true)}${character({ ...santa, face: 4, hair: 3, cap: 9, suit: 4 }, true)}${character({ ...santa, cap: 8, face: 0, hair: 1 }, true)}</span>`;
 }
 export function pressPage(main, games) {
-  main.innerHTML = `<section class="rp-press cfg"><h1>${tr`Sala de prensa`}</h1><h2>${tr`Novedades de ROME Games`}</h2>
+  main.innerHTML = `<section class="rp-press cfg"><h1>${tr`Sala de prensa`}</h1><h2>${tr`Novedades de Romevox`}</h2>
  ${games
    .slice()
    .sort((a, b) => b.updated.localeCompare(a.updated))
@@ -265,7 +265,7 @@ export function pressPage(main, games) {
        `<a class="rp-news" href="#juego/${g.gameId || g.id}">${imagen(g.cover, { forma: 16 / 9, ancho: '32vw' })}<div><small>${tr`${esc(g.updated)} · Versión ${g.version}`}</small><h2>${esc(g.title)}</h2><p>${esc(g.notes || g.summary)}</p></div></a>`,
    )
    .join('')}
- <a class="cfg-go" href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor <span>›</span></a><a class="cfg-go" href="../ROME-Studio/">ROME Studio <span>›</span></a></section>`;
+ <a class="cfg-go" href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor <span>›</span></a><a class="cfg-go" href="../ROME-Studio/">Romevox Studio <span>›</span></a></section>`;
 }
 export function quickItems(q) {
   if (!proEnabled('search')) return '';

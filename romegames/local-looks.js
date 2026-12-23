@@ -3,7 +3,7 @@ import { sceneLabels } from './escenas.js?v=4';
 import { normalize } from './appearance.js?v=24';
 
 export const stages = [
-  tr`Estudio ROME`,
+  tr`Estudio Romevox`,
   tr`Luz dorada`,
   tr`Noche polar`,
   tr`Cielo de meteoros`,

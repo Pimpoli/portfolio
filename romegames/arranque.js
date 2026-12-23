@@ -2,18 +2,18 @@
 import { idioma, usar, usarApi } from './idioma.js?v=1';
 
 async function abrir() {
-  const portal = () => import('./app.js?v=82');
+  const portal = () => import('./app.js?v=83');
   if (idioma !== 'en') return portal();
   const [api, ...listas] = await Promise.all([
-    import('./en-api.js?v=2'),
-    import('./en-portal.js?v=1'),
-    import('./en-cuenta.js?v=1'),
-    import('./en-tienda.js?v=2'),
-    import('./en-comunidades.js?v=1'),
-    import('./en-social.js?v=1'),
+    import('./en-api.js?v=3'),
+    import('./en-portal.js?v=2'),
+    import('./en-cuenta.js?v=2'),
+    import('./en-tienda.js?v=3'),
+    import('./en-comunidades.js?v=3'),
+    import('./en-social.js?v=2'),
     import('./en-crear.js?v=1'),
-    import('./en-admin.js?v=1'),
-    import('./en-juegos.js?v=1'),
+    import('./en-admin.js?v=3'),
+    import('./en-juegos.js?v=2'),
   ]);
   usarApi(api.default);
   usar(...listas.map((m) => m.default));

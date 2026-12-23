@@ -1,5 +1,5 @@
 import { idioma, region, tr, trApi } from './idioma.js?v=1';
-import { esc, icon, chip, boton, nombre, cara, fecha, ventana, motivo, Niveles, Permisos, quien as firma } from './admin-comun.js?v=20';
+import { esc, icon, chip, boton, nombre, cara, fecha, ventana, motivo, Niveles, Permisos, quien as firma } from './admin-comun.js?v=21';
 
 export const mostrar = (ctx) => (ctx.parte === 'registro' ? registro(ctx) : equipo(ctx));
 
@@ -10,7 +10,7 @@ async function equipo(ctx) {
   const otraVez = async () => {
     await equipo(ctx);
   };
-  cuerpo.innerHTML = `<div class="ad-equipo"><div class="ad-bloque"><div class="ad-entre"><h2>${tr`Trabajan en ROME`}</h2>${boton('anadir', tr`Añadir a alguien`, { estilo: 'primary', dibujo: 'follow' })}</div>
+  cuerpo.innerHTML = `<div class="ad-equipo"><div class="ad-bloque"><div class="ad-entre"><h2>${tr`Trabajan en Romevox`}</h2>${boton('anadir', tr`Añadir a alguien`, { estilo: 'primary', dibujo: 'follow' })}</div>
     ${t.list
       .map(
         (p) => `<div class="ad-linea ad-trabajador">${cara(p)}<span>${nombre(p)}<small>${p.mfa ? tr`Verificación en dos pasos activa` : tr`Sin verificación en dos pasos: no puede entrar al panel`}${p.seen ? tr` · entró el ${fecha(p.seen)}` : ''}</small></span>
@@ -70,7 +70,7 @@ async function equipo(ctx) {
         [1, tr`Revisor`, tr`Revisa juegos.`],
         [2, tr`Moderador`, tr`Además atiende denuncias y suspende hasta 7 días.`],
         [3, tr`Admin`, tr`Además banea, oculta juegos y da la verificación.`],
-        [0, tr`No trabaja en ROME`, tr`Pierde el acceso y la marca del equipo.`],
+        [0, tr`No trabaja en Romevox`, tr`Pierde el acceso y la marca del equipo.`],
       ]
         .map(([n, x, d]) => `<label><input type="radio" name="level" value="${n}" ${n === (actual || 1) ? 'checked' : ''}><span><b>${x}</b><small>${d}</small></span></label>`)
         .join('')}</div>${motivo(tr`Motivo`, tr`Queda en el registro.`)}`,

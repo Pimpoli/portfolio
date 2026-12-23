@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
-import { escapeHtml, markedName } from './accounts.js?v=25';
+import { escapeHtml, markedName } from './accounts.js?v=26';
 import { character } from './appearance.js?v=24';
 import { icon } from './icons.js?v=9';
 import { qrSvg } from './qr.js?v=2';
@@ -45,7 +45,7 @@ export async function pair({ get, dialog, modal, enter }) {
     <output class="qlogin-code" aria-label="${tr`Código`}">${spaced(code)}</output>
     <p>${tr`Allí te pedirán este número <strong class="qlogin-number">${number}</strong>`}</p></div>
     <p class="qlogin-state" role="status">${tr`Esperando a tu otro dispositivo…`}</p>
-    <p class="qlogin-warning">${tr`No envíes a nadie este código, el QR ni el número. ROME nunca te los pedirá.`}</p>`;
+    <p class="qlogin-warning">${tr`No envíes a nadie este código, el QR ni el número. Romevox nunca te los pedirá.`}</p>`;
   const state = box.querySelector('.qlogin-state');
   const deadline = Date.now() + item.expires * 1000;
   while (live()) {
@@ -89,7 +89,7 @@ export async function confirmPage({ main, get, login, slug, valid }) {
     return;
   }
   if (social.offline && !social.name) {
-    render(`<h1>${title}</h1><p role="alert">${tr`No hay conexión con ROME Games. Vuelve a intentarlo.`}</p><button class="btn primary">${tr`Reintentar`}</button>`)
+    render(`<h1>${title}</h1><p role="alert">${tr`No hay conexión con Romevox. Vuelve a intentarlo.`}</p><button class="btn primary">${tr`Reintentar`}</button>`)
       .querySelector('button').onclick = () => location.reload();
     return;
   }

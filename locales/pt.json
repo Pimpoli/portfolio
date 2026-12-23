@@ -24,7 +24,7 @@
   },
   "home": {
     "greeting": "Olá, sou o",
-    "subtitle": "Desenvolvedor de jogos com mais de 4 anos de experiência no Roblox Studio e no Godot Engine. Criei o ROME Studio e o Voxel Engine. Programo em Luau, GDScript e C++. Fundador da Rocket Meteor.",
+    "subtitle": "Desenvolvedor de jogos com mais de 4 anos de experiência no Roblox Studio e no Godot Engine. Criei o Romevox Studio e o Voxel Engine. Programo em Luau, GDScript e C++. Fundador da Rocket Meteor.",
     "cta": {
       "projects": "Ver projetos",
       "games": "Meus jogos"
@@ -73,7 +73,7 @@
       "systemsLabel": "Sistemas próprios",
       "systemsValue": "Frameworks modulares reutilizáveis",
       "enginesLabel": "Motores que uso",
-      "enginesValue": "Roblox Studio e Godot Engine. Também criei o ROME Studio (público) e o Voxel Engine (privado).",
+      "enginesValue": "Roblox Studio e Godot Engine. Também criei o Romevox Studio (público) e o Voxel Engine (privado).",
       "studioLabel": "Fundador da",
       "sinceLabel": "No Roblox desde"
     },
@@ -123,7 +123,7 @@
     "cta": "Baixar e ver detalhes →"
   },
   "games": {
-    "rome": "Jogue no navegador com ROME Games",
+    "rome": "Jogue no navegador com Romevox",
     "title": "Jogos que eu criei",
     "play": "Jogar",
     "more": "Ver os {n} jogos",

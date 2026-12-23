@@ -1,6 +1,6 @@
 import { tr, trApi } from './idioma.js?v=1';
-import { esc, icon, chip, boton, nombre, cara, vacio, dato, hace, fecha, ventana, motivo, frases, ponerFrases } from './admin-comun.js?v=20';
-import { probar } from './admin-prueba.js?v=20';
+import { esc, icon, chip, boton, nombre, cara, vacio, dato, hace, fecha, ventana, motivo, frases, ponerFrases } from './admin-comun.js?v=21';
+import { probar } from './admin-prueba.js?v=21';
 
 const Estados = {
   pendiente: [tr`Espera revisión`, 'alto'],

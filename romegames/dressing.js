@@ -1,8 +1,8 @@
 import { idioma, tr } from './idioma.js?v=1';
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, tonos, colorCuerpo, paintStage } from './personalizar.js?v=19';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, tonos, colorCuerpo, paintStage } from './personalizar.js?v=20';
 import { pasaColores } from './zonas.js?v=14';
 import { rueda, abrirRueda } from './rueda.js?v=2';
-import { carrito } from './carrito.js?v=3';
+import { carrito } from './carrito.js?v=4';
 import { enColor, sacarFotos } from './fotos.js?v=3';
 import {
   baseLook,
@@ -26,10 +26,10 @@ import {
   equip,
 } from './appearance.js?v=24';
 import { pose } from './motion.js?v=4';
-import { preview, segments, paint2 } from './visor.js?v=3';
+import { preview, segments, paint2 } from './visor.js?v=4';
 import { paintItems } from './items.js?v=24';
 import { icon } from './icons.js?v=9';
-import { localLooks, stages } from './local-looks.js?v=21';
+import { localLooks, stages } from './local-looks.js?v=22';
 import { avatarEditor } from './avatar-save.js?v=21';
 import { imagen } from './imagen.js?v=2';
 
@@ -289,7 +289,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const items = [...builtins.filter((i) => !i.basic && (!i.game || games.has(i.game) || me?.owned?.includes(i.sku))), ...catalog, ...builtins.filter((i) => i.basic)];
   const bySku = (sku) => items.find((i) => i.sku === sku);
   const owned = (i) => !!i.included || !!me?.owned?.includes(i.sku);
-  const author = (i) => games.get(i.game)?.author || (creatorSku(i.sku) ? tr`Creador del juego` : 'ROME');
+  const author = (i) => games.get(i.game)?.author || (creatorSku(i.sku) ? tr`Creador del juego` : 'Romevox');
   const price = (i) =>
     i.included
       ? tr`Gratis`
@@ -501,8 +501,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
           if (
             f.creator !== 'all' &&
             (f.creator === 'custom'
-              ? !clean('ROME').includes(clean(fields.creator))
-              : vendors[Number(f.creator.slice(1))] !== 'ROME')
+              ? !clean('Romevox').includes(clean(fields.creator))
+              : vendors[Number(f.creator.slice(1))] !== 'Romevox')
           )
             return '';
           if (f.state === 'equipped' && i !== (f.category === 'moves' ? v.motion : stage)) return '';

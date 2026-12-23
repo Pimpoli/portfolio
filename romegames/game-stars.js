@@ -43,7 +43,7 @@ export function gameShop(frame, play, tell, toast, game, ticket, userId, shop) {
     box.className = 'game-star-purchase';
     box.setAttribute('aria-labelledby', 'star-confirm-title');
     box.innerHTML = `<small></small><h2 id="star-confirm-title"></h2><p></p><div><button autofocus class="btn">${tr`Cancelar`}</button><button class="btn primary"></button></div>`;
-    box.querySelector('small').textContent = 'ROME Games · ' + game.title;
+    box.querySelector('small').textContent = 'Romevox · ' + game.title;
     box.querySelector('h2').textContent = item.name;
     box.querySelector('p').textContent = tr`Saldo de tu cuenta · ${balance} Star`;
     const [cancel, buy] = box.querySelectorAll('button');

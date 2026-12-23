@@ -68,7 +68,7 @@ export function vigilar(frame, g) {
       if (info) gpu = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
     } catch {}
     return [
-      tr`Informe de ROME Games`,
+      tr`Informe de Romevox`,
       tr`Juego: ${g.title} (${g.id}, versión ${g.version || 0})`,
       tr`Fecha: ${new Date().toISOString()}`,
       tr`Navegador: ${navigator.userAgent}`,
@@ -124,7 +124,7 @@ export function vigilar(frame, g) {
         'WebGL 2': 'WebGL 2',
         WebGPU: 'WebGPU',
       };
-      if (Object.hasOwn(labels, kind)) apuntar('ROME', [labels[kind]]);
+      if (Object.hasOwn(labels, kind)) apuntar('Romevox', [labels[kind]]);
     },
     fps(value) {
       if (!Number.isInteger(value) || value < 0 || value > 500) return;

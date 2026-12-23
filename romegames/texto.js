@@ -1,5 +1,5 @@
 import { tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=25';
+import { escapeHtml as esc } from './accounts.js?v=26';
 import { icon } from './icons.js?v=9';
 
 // Lo mismo que en Discord: **negrita**, *cursiva*, __subrayado__, ~~tachado~~, `codigo` y ||oculto||

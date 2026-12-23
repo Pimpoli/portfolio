@@ -21,7 +21,7 @@ function steps(current) {
 function errorText(status, op) {
   if (status === 429) return tr`Demasiados intentos. Espera unos minutos y vuelve a intentarlo.`;
   if (status === 409) return tr`El estado de la cuenta ha cambiado. Cierra esta ventana y actualiza la página.`;
-  if (status === 403) return tr`Comprueba la contraseña de tu cuenta ROME.`;
+  if (status === 403) return tr`Comprueba la contraseña de tu cuenta Romevox.`;
   if (status === 401 && op === 'mfaConfirm')
     return tr`El código no es válido. Espera al siguiente código de la aplicación o vuelve a empezar si la clave caducó.`;
   if (status === 401 && op === 'mfaDisable')
@@ -102,7 +102,7 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
     show(`${disabling ? '' : steps(0)}
       <p>${disabling
         ? tr`Volverás a iniciar sesión solo con tu contraseña. Los códigos de respaldo dejarán de funcionar.`
-        : tr`Para entrar en ROME necesitarás tu contraseña y un código de tu aplicación de autenticación.`}</p>
+        : tr`Para entrar en Romevox necesitarás tu contraseña y un código de tu aplicación de autenticación.`}</p>
       <form data-op="${disabling ? 'mfaDisable' : 'mfaBegin'}">
         ${passwordField}
         ${disabling ? otpField + `<button class="mfa-switch" type="button" data-switch>${tr`Usar un código de respaldo`}</button>` : ''}

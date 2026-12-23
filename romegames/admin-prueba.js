@@ -1,5 +1,5 @@
 import { tr } from './idioma.js?v=1';
-import { esc, icon } from './admin-comun.js?v=20';
+import { esc, icon } from './admin-comun.js?v=21';
 
 const seguro = (n, tope) => (Number.isFinite(n) && n >= 0 && n <= tope ? n : null);
 
