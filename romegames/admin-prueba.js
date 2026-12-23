@@ -1,12 +1,13 @@
-import { esc, icon } from './admin-comun.js?v=19';
+import { tr } from './idioma.js?v=1';
+import { esc, icon } from './admin-comun.js?v=20';
 
 const seguro = (n, tope) => (Number.isFinite(n) && n >= 0 && n <= tope ? n : null);
 
 function dispositivo() {
   const a = navigator.userAgent;
-  const sistema = [['iPhone', 'iPhone'], ['iPad', 'iPad'], ['Android', 'Android'], ['Windows', 'Windows'], ['Mac OS X', 'Mac'], ['CrOS', 'Chromebook'], ['Linux', 'Linux']].find(([k]) => a.includes(k))?.[1] || 'Otro';
-  const navegador = [['Edg', 'Edge'], ['OPR/', 'Opera'], ['FxiOS', 'Firefox'], ['Firefox/', 'Firefox'], ['CriOS', 'Chrome'], ['Chrome/', 'Chrome'], ['Safari/', 'Safari']].find(([k]) => a.includes(k))?.[1] || 'navegador';
-  return `${navegador} en ${sistema} · ${innerWidth}×${innerHeight}`;
+  const sistema = [['iPhone', 'iPhone'], ['iPad', 'iPad'], ['Android', 'Android'], ['Windows', 'Windows'], ['Mac OS X', 'Mac'], ['CrOS', 'Chromebook'], ['Linux', 'Linux']].find(([k]) => a.includes(k))?.[1] || tr`Otro`;
+  const navegador = [['Edg', 'Edge'], ['OPR/', 'Opera'], ['FxiOS', 'Firefox'], ['Firefox/', 'Firefox'], ['CriOS', 'Chrome'], ['Chrome/', 'Chrome'], ['Safari/', 'Safari']].find(([k]) => a.includes(k))?.[1] || tr`navegador`;
+  return tr`${navegador} en ${sistema} · ${innerWidth}×${innerHeight}`;
 }
 
 // El juego va en su propio origen, igual que cualquier juego ajeno. Lo que cuenta
@@ -15,21 +16,21 @@ export function probar(marco, { juego, permiso, guardar, error, salir }) {
   const url = new URL(permiso.url);
   marco.innerHTML = `<div class="ad-jugar"><div class="ad-medidas">${[
     ['fps', 'FPS'],
-    ['low', 'Más bajos'],
-    ['stutters', 'Tirones'],
-    ['load', 'Carga'],
-    ['memory', 'Memoria'],
-    ['api', 'API gráfica'],
-    ['errors', 'Errores'],
+    ['low', tr`Más bajos`],
+    ['stutters', tr`Tirones`],
+    ['load', tr`Carga`],
+    ['memory', tr`Memoria`],
+    ['api', tr`API gráfica`],
+    ['errors', tr`Errores`],
   ]
     .map(([k, t]) => `<div><small>${t}</small><b data-m="${k}">—</b></div>`)
     .join('')}</div>
-    <div class="ad-pantalla"><iframe title="Prueba de ${esc(juego.title)}" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe></div>
+    <div class="ad-pantalla"><iframe title="${tr`Prueba de ${esc(juego.title)}`}" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe></div>
     <ol class="ad-errores" hidden></ol>
-    <div class="ad-jugar-pie"><small>Los datos los envía el propio juego. Juega al menos 20 segundos.</small>
-      <button type="button" class="btn" data-p="grande">${icon('expand')}Pantalla completa</button>
-      <button type="button" class="btn" data-p="cerrar">Cerrar</button>
-      <button type="button" class="btn primary" data-p="guardar" disabled>Guardar prueba</button></div></div>`;
+    <div class="ad-jugar-pie"><small>${tr`Los datos los envía el propio juego. Juega al menos 20 segundos.`}</small>
+      <button type="button" class="btn" data-p="grande">${icon('expand')}${tr`Pantalla completa`}</button>
+      <button type="button" class="btn" data-p="cerrar">${tr`Cerrar`}</button>
+      <button type="button" class="btn primary" data-p="guardar" disabled>${tr`Guardar prueba`}</button></div></div>`;
   const frame = marco.querySelector('iframe'),
     lista = marco.querySelector('.ad-errores'),
     enviar = marco.querySelector('[data-p=guardar]');
@@ -90,7 +91,7 @@ export function probar(marco, { juego, permiso, guardar, error, salir }) {
       poner('memory', memoria + ' MB');
     }
     if (d.type === 'error' || d.type === 'failed') {
-      if (Errores.length < 50) Errores.push(String(d.message || d.reason || 'Error sin detalle').slice(0, 300));
+      if (Errores.length < 50) Errores.push(String(d.message || d.reason || tr`Error sin detalle`).slice(0, 300));
       poner('errors', Errores.length, 'mal');
       lista.hidden = false;
       lista.innerHTML = Errores.slice(-5).map((t) => `<li>${esc(t)}</li>`).join('');

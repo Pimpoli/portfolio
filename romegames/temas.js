@@ -1,7 +1,8 @@
-import { currentAvatar } from './appearance.js?v=23';
-import { landscape, sceneLabels, sceneColors } from './escenas.js?v=3';
+import { tr } from './idioma.js?v=1';
+import { currentAvatar } from './appearance.js?v=24';
+import { landscape, sceneLabels, sceneColors } from './escenas.js?v=4';
 import { icon } from './icons.js?v=9';
-import { disco } from './rueda.js?v=1';
+import { disco } from './rueda.js?v=2';
 
 const palette = {
   rome: [252, 54, 22],
@@ -23,14 +24,14 @@ const themes = Object.fromEntries(
   Object.entries(sceneLabels).map(([id, name]) => [id, [name, ...palette[id]]]),
 );
 export const styles = {
-  paisaje: 'Paisaje',
-  rayos: 'Rayos',
-  estrellas: 'Estrellas',
-  liso: 'Liso',
-  ondas: 'Olas',
-  cubos: 'Cubos',
-  malla: 'Malla',
-  discos: 'Discos',
+  paisaje: tr`Paisaje`,
+  rayos: tr`Rayos`,
+  estrellas: tr`Estrellas`,
+  liso: tr`Liso`,
+  ondas: tr`Olas`,
+  cubos: tr`Cubos`,
+  malla: tr`Malla`,
+  discos: tr`Discos`,
 };
 const ids = Object.keys(themes);
 const key = 'rome.pro.skin';
@@ -91,36 +92,36 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
   const button = (action, label, symbol, show = false) =>
     `<button type="button" data-theme-action="${action}" title="${label}" aria-label="${label}">${icon(symbol)}${show ? label : ''}</button>`;
   main.innerHTML = `<section class="theme-studio">
- <div class="ts-heading"><div><h1>Temas</h1><p>${parts ? 'Estás viendo un tema compartido. Guárdalo para usarlo en este navegador.' : 'Elige un paisaje para tu perfil o personaliza el menú de ROME Games.'}</p></div>
- <div class="ts-actions">${button('share', 'Compartir', 'share', true)}${button('save', 'Guardar tema', 'check', true)}</div></div>
+ <div class="ts-heading"><div><h1>${tr`Temas`}</h1><p>${parts ? tr`Estás viendo un tema compartido. Guárdalo para usarlo en este navegador.` : tr`Elige un paisaje para tu perfil o personaliza el menú de ROME Games.`}</p></div>
+ <div class="ts-actions">${button('share', tr`Compartir`, 'share', true)}${button('save', tr`Guardar tema`, 'check', true)}</div></div>
  <div class="ts-editor">
  <div class="ts-scene">
  <div class="ts-cover" aria-hidden="true"></div>
- <div class="ts-top">${button('fit', 'Probar con mi Personaje', 'user', true)}${button('expand', 'Ampliar diseño', 'expand')}</div>
+ <div class="ts-top">${button('fit', tr`Probar con mi Personaje`, 'user', true)}${button('expand', tr`Ampliar diseño`, 'expand')}</div>
  <div class="ts-bottom"><div><h2 aria-live="polite"></h2><div class="ts-swatches" aria-hidden="true">${[0, 1, 2, 3, 4].map(() => '<i></i>').join('')}</div></div>
- <div class="ts-actions">${button('prev', 'Tema anterior', 'prev')}${button('next', 'Tema siguiente', 'next')}</div></div>
+ <div class="ts-actions">${button('prev', tr`Tema anterior`, 'prev')}${button('next', tr`Tema siguiente`, 'next')}</div></div>
  </div>
  <div class="ts-panel">
- <div class="ts-heading"><h2>Personalizar</h2>${button('reset', 'Restablecer', 'resetView', true)}</div>
+ <div class="ts-heading"><h2>${tr`Personalizar`}</h2>${button('reset', tr`Restablecer`, 'resetView', true)}</div>
  <div class="ts-rueda"></div>
- <div class="ts-control"><label for="ts-luz">Luminosidad</label><output for="ts-luz"></output>
+ <div class="ts-control"><label for="ts-luz">${tr`Luminosidad`}</label><output for="ts-luz"></output>
  <input type="range" min="10" max="30" id="ts-luz"></div>
- <h3>Fondo</h3>
+ <h3>${tr`Fondo`}</h3>
  <div class="ts-patterns">${Object.entries(styles)
    .map(([pattern, label]) => `<button type="button" data-pattern="${pattern}"><span></span>${label}</button>`)
    .join('')}</div>
  </div></div>
  <div class="ts-profile"><span class="ts-profile-icon">${icon('user')}</span>
- <div><h2>Tema público del perfil</h2>
- <p data-profile-status>${me?.handle ? 'El diseño se verá detrás de tu Personaje y en los detalles de tu perfil.' : 'Crea un perfil para mostrar un tema a quienes te visiten.'}</p></div>
- <div class="ts-actions">${me?.handle ? button('profile', 'Usar en mi perfil', 'check', true) : ''}<a href="${profileLink}">Ver perfil ›</a></div></div>
- <div class="ts-heading ts-collection"><h2>Paisajes en pixel art</h2>${button('mix', 'Sorpréndeme', 'dice', true)}</div>
+ <div><h2>${tr`Tema público del perfil`}</h2>
+ <p data-profile-status>${me?.handle ? tr`El diseño se verá detrás de tu Personaje y en los detalles de tu perfil.` : tr`Crea un perfil para mostrar un tema a quienes te visiten.`}</p></div>
+ <div class="ts-actions">${me?.handle ? button('profile', tr`Usar en mi perfil`, 'check', true) : ''}<a href="${profileLink}">${tr`Ver perfil ›`}</a></div></div>
+ <div class="ts-heading ts-collection"><h2>${tr`Paisajes en pixel art`}</h2>${button('mix', tr`Sorpréndeme`, 'dice', true)}</div>
  <div class="ts-cards">${ids.map((k) => `<button type="button" data-theme="${k}"><span><img alt="" width="480" height="270" loading="lazy" decoding="async" src="${landscape(k)}"><i>${icon('check')}</i></span>${themes[k][0]}</button>`).join('')}</div>
  </section>`;
   const root = main.querySelector('.theme-studio');
   const luz = root.querySelector('#ts-luz');
   const circulo = disco({
-    etiqueta: 'Color del tema',
+    etiqueta: tr`Color del tema`,
     alMover(h, s) {
       draft.colors[0] = Math.round(h) % 360;
       draft.colors[1] = Math.round(s * 90);
@@ -198,13 +199,13 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
       try {
         localStorage.setItem(key, JSON.stringify(draft));
       } catch {
-        toast('Activa el almacenamiento para guardar el tema.');
+        toast(tr`Activa el almacenamiento para guardar el tema.`);
         return;
       }
       applySkin(draft);
       if (parts) history.replaceState(history.state, '', '#temas');
-      root.querySelector('.ts-heading p').textContent = 'Tema guardado en este navegador.';
-      toast('Tema guardado');
+      root.querySelector('.ts-heading p').textContent = tr`Tema guardado en este navegador.`;
+      toast(tr`Tema guardado`);
     } else if (action === 'profile' && me?.handle) {
       const skin = normalizeTheme(draft);
       b.disabled = true;
@@ -212,14 +213,14 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
         await api('profileTheme', { skin });
         if (!root.isConnected) return;
         root.querySelector('[data-profile-status]').textContent =
-          themes[skin.scene][0] + ' · ' + styles[skin.pattern] + ' guardado en tu perfil.';
-        toast('Tema del perfil guardado');
+          tr`${themes[skin.scene][0]} · ${styles[skin.pattern]} guardado en tu perfil.`;
+        toast(tr`Tema del perfil guardado`);
       } catch (err) {
         if (root.isConnected)
           toast(
             err?.status === 401
-              ? 'Vuelve a iniciar sesión.'
-              : 'No se pudo guardar el tema en tu perfil. Inténtalo de nuevo.',
+              ? tr`Vuelve a iniciar sesión.`
+              : tr`No se pudo guardar el tema en tu perfil. Inténtalo de nuevo.`,
           );
       } finally {
         b.disabled = false;
@@ -231,18 +232,18 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
       ).href;
       try {
         await navigator.clipboard.writeText(url);
-        toast('Enlace del tema copiado');
+        toast(tr`Enlace del tema copiado`);
       } catch {
         if (!root.isConnected) return;
-        dialog('Compartir tema', '<input id="ts-url" aria-label="Enlace del tema" readonly>');
+        dialog(tr`Compartir tema`, `<input id="ts-url" aria-label="${tr`Enlace del tema`}" readonly>`);
         const input = document.getElementById('ts-url');
         input.value = url;
         input.select();
       }
     } else if (action === 'fit') {
-      const { preview } = await import('./dressing.js?v=30');
+      const { preview } = await import('./dressing.js?v=31');
       if (!root.isConnected || document.querySelector('dialog[open]')) return;
-      dialog(themes[draft.scene][0] + ' · Vista de perfil',
+      dialog(tr`${themes[draft.scene][0]} · Vista de perfil`,
         '<div class="ts-fitting page-perfil"><div class="profile-view"></div></div>');
       const holder = document.querySelector('.ts-fitting .profile-view');
       if (!holder) return;

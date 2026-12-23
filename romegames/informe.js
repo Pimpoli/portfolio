@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 import { icon } from './icons.js?v=9';
 import { request } from './api.js?v=13';
 
@@ -59,7 +60,7 @@ export function vigilar(frame, g) {
 
   function texto() {
     const r = resumen();
-    let gpu = 'Desconocida';
+    let gpu = tr`Desconocida`;
     try {
       const gl =
         document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
@@ -67,26 +68,17 @@ export function vigilar(frame, g) {
       if (info) gpu = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
     } catch {}
     return [
-      'Informe de ROME Games',
-      'Juego: ' + g.title + ' (' + g.id + ', versión ' + (g.version || 0) + ')',
-      'Fecha: ' + new Date().toISOString(),
-      'Navegador: ' + navigator.userAgent,
-      'Pantalla: ' +
-        screen.width +
-        'x' +
-        screen.height +
-        ' a ' +
-        devicePixelRatio +
-        'x, ventana ' +
-        innerWidth +
-        'x' +
-        innerHeight,
-      'Táctil: ' + (matchMedia('(pointer: coarse)').matches ? 'sí' : 'no'),
-      'Gráfica: ' + gpu,
+      tr`Informe de ROME Games`,
+      tr`Juego: ${g.title} (${g.id}, versión ${g.version || 0})`,
+      tr`Fecha: ${new Date().toISOString()}`,
+      tr`Navegador: ${navigator.userAgent}`,
+      tr`Pantalla: ${screen.width}x${screen.height} a ${devicePixelRatio}x, ventana ${innerWidth}x${innerHeight}`,
+      tr`Táctil: ${matchMedia('(pointer: coarse)').matches ? tr`sí` : tr`no`}`,
+      tr`Gráfica: ${gpu}`,
       'FPS: ' +
-        (r ? 'media ' + r.media + ', los más bajos ' + r.bajo + ' (' + Fps.length + ' s)' : 'sin medir todavía'),
+        (r ? tr`media ${r.media}, los más bajos ${r.bajo} (${Fps.length} s)` : tr`sin medir todavía`),
       '',
-      'Actividad (últimos ' + Lineas.length + ' eventos):',
+      tr`Actividad (últimos ${Lineas.length} eventos):`,
       ...(Lineas.length ? Lineas : ['(nada)']),
     ].join('\n');
   }
@@ -100,12 +92,12 @@ export function vigilar(frame, g) {
       caja.setAttribute('aria-labelledby', 'informe-titulo');
       document.body.append(caja);
     }
-    caja.innerHTML = `<div class="informe-top"><h2 id="informe-titulo">Informe del juego</h2>
-      <button class="square" data-informe="cerrar" aria-label="Cerrar" title="Cerrar">${icon('close')}</button></div>
-      <p>Si algo falla, copia esto y pégalo en el <a href="${Discord}" target="_blank" rel="noopener">Discord de Rocket Meteor</a>. Solo lleva datos del juego y de tu aparato, nada de tu cuenta.</p>
-      <textarea readonly spellcheck="false" aria-label="Texto del informe"></textarea>
+    caja.innerHTML = `<div class="informe-top"><h2 id="informe-titulo">${tr`Informe del juego`}</h2>
+      <button class="square" data-informe="cerrar" aria-label="${tr`Cerrar`}" title="${tr`Cerrar`}">${icon('close')}</button></div>
+      <p>${tr`Si algo falla, copia esto y pégalo en el <a href="${Discord}" target="_blank" rel="noopener">Discord de Rocket Meteor</a>. Solo lleva datos del juego y de tu aparato, nada de tu cuenta.`}</p>
+      <textarea readonly spellcheck="false" aria-label="${tr`Texto del informe`}"></textarea>
       <div class="informe-botones"><span class="informe-ok" role="status"></span>
-      <button class="btn primary" data-informe="copiar">${icon('link')}Copiar</button></div>`;
+      <button class="btn primary" data-informe="copiar">${icon('link')}${tr`Copiar`}</button></div>`;
     const area = caja.querySelector('textarea');
     area.value = texto();
     caja.querySelector('[data-informe=cerrar]').onclick = () => caja.close();
@@ -116,7 +108,7 @@ export function vigilar(frame, g) {
         area.select();
         document.execCommand('copy');
       }
-      caja.querySelector('.informe-ok').textContent = 'Copiado';
+      caja.querySelector('.informe-ok').textContent = tr`Copiado`;
     };
     if (!caja.open) caja.showModal();
   }
@@ -125,10 +117,10 @@ export function vigilar(frame, g) {
     abrir,
     report(kind) {
       const labels = {
-        imagen: 'Primer fotograma',
-        avatar: 'Personaje aplicado',
-        aviso: 'Aviso del motor',
-        fallo: 'Error de inicio',
+        imagen: tr`Primer fotograma`,
+        avatar: tr`Personaje aplicado`,
+        aviso: tr`Aviso del motor`,
+        fallo: tr`Error de inicio`,
         'WebGL 2': 'WebGL 2',
         WebGPU: 'WebGPU',
       };

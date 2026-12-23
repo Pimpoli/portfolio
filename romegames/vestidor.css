@@ -1576,7 +1576,7 @@
   margin-top: 6px;
   font-size: 11px;
 }
-.wd-avatar .rig-row .switch-flat[aria-label='Tipo de cuerpo'] {
+.wd-avatar .rig-row .switch-flat.rig-body {
   display: none;
 }
 .wd-avatar .wd-worn > small {
@@ -1845,7 +1845,7 @@
 .wd-sandbox .wd-quickbody {
   display: none;
 }
-.wd-sandbox .rig-row .switch-flat[aria-label='Tipo de cuerpo'] {
+.wd-sandbox .rig-row .switch-flat.rig-body {
   display: flex;
 }
 .wd-sandbox form[data-local] {
@@ -2052,7 +2052,7 @@
   .wd-model .wd-redraw {
     display: none;
   }
-  .wd-avatar .rig-row .switch-flat[aria-label='Tipo de cuerpo'] {
+  .wd-avatar .rig-row .switch-flat.rig-body {
     display: flex;
   }
   .wd-storage .wd-options {

@@ -1,5 +1,6 @@
-import { escapeHtml as esc } from './accounts.js?v=24';
-import { localDisplayName } from './friends.js?v=30';
+import { region, tr } from './idioma.js?v=1';
+import { escapeHtml as esc } from './accounts.js?v=25';
+import { localDisplayName } from './friends.js?v=31';
 import { icon } from './icons.js?v=9';
 
 export const servidor = 'https://140-82-29-142.sslip.io/romegames-api/';
@@ -8,26 +9,26 @@ export const sello = (html) => html.replace(/\bshine\d+/g, '');
 export const esPersona = (id) => /^[a-f0-9]{20}$/.test(id || '');
 export const nombre = (p) => localDisplayName(p) || p.handle;
 export const estado = (p, games) => {
-  if (p.playing) return 'Jugando a ' + (games.find((g) => g.id === p.playing)?.title || 'un juego');
-  if (p.studio) return 'En ROME Studio';
-  return p.online ? 'En línea' : 'Sin conexión';
+  if (p.playing) return tr`Jugando a ${games.find((g) => g.id === p.playing)?.title || tr`un juego`}`;
+  if (p.studio) return tr`En ROME Studio`;
+  return p.online ? tr`En línea` : tr`Sin conexión`;
 };
 
 const dia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 const diasAtras = (t) => Math.round((dia(new Date()) - dia(new Date(t * 1000))) / 86400000);
-export const hora = (t) => new Date(t * 1000).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+export const hora = (t) => new Date(t * 1000).toLocaleTimeString(region, { hour: 'numeric', minute: '2-digit' });
 // En la lista: la hora si es de hoy, si no el dia
 export function fechaCorta(t) {
   const n = diasAtras(t);
   if (n <= 0) return hora(t);
-  if (n === 1) return 'Ayer';
-  return new Date(t * 1000).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+  if (n === 1) return tr`Ayer`;
+  return new Date(t * 1000).toLocaleDateString(region, { day: 'numeric', month: 'short' });
 }
 export function fechaDia(t) {
   const n = diasAtras(t);
-  if (n <= 0) return 'Hoy';
-  if (n === 1) return 'Ayer';
-  return new Date(t * 1000).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (n <= 0) return tr`Hoy`;
+  if (n === 1) return tr`Ayer`;
+  return new Date(t * 1000).toLocaleDateString(region, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 // Diferencia entre el reloj del servidor y el de este aparato
@@ -36,10 +37,10 @@ export const ajustarReloj = (t) => Number.isFinite(t) && (desfase = t - Date.now
 export function quedan(fin) {
   const s = Math.max(0, fin - Date.now() / 1000 - desfase);
   // Recien mandado tiene que decir 48 y no 47
-  if (s >= 7200) return Math.round(s / 3600) + ' horas';
-  if (s >= 3600) return '1 hora';
-  if (s >= 120) return Math.floor(s / 60) + ' minutos';
-  return s >= 60 ? '1 minuto' : 'menos de un minuto';
+  if (s >= 7200) return tr`${Math.round(s / 3600)} horas`;
+  if (s >= 3600) return tr`1 hora`;
+  if (s >= 120) return tr`${Math.floor(s / 60)} minutos`;
+  return s >= 60 ? tr`1 minuto` : tr`menos de un minuto`;
 }
 setInterval(() => {
   for (const el of document.querySelectorAll('[data-fin]')) el.textContent = quedan(Number(el.dataset.fin));
@@ -50,7 +51,7 @@ export function ventana(titulo, clase, cuerpo) {
   const caja = document.createElement('dialog');
   caja.className = 'ch-ventana ' + clase;
   caja.setAttribute('aria-label', titulo);
-  caja.innerHTML = `<div class="ch-ventana-arriba"><h2>${esc(titulo)}</h2><button type="button" class="ch-boton" data-cerrar aria-label="Cerrar">${icon('close')}</button></div>${cuerpo}`;
+  caja.innerHTML = `<div class="ch-ventana-arriba"><h2>${esc(titulo)}</h2><button type="button" class="ch-boton" data-cerrar aria-label="${tr`Cerrar`}">${icon('close')}</button></div>${cuerpo}`;
   caja.addEventListener('click', (e) => {
     if (e.target === caja || e.target.closest('[data-cerrar]')) caja.close();
   });

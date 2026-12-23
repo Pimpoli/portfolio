@@ -1,5 +1,6 @@
+import { tr } from './idioma.js?v=1';
 // El Personaje en 3D o en 2D que se puede girar, acercar y animar
-import { baseLook, character, normalize, resolve, slots } from './appearance.js?v=23';
+import { baseLook, character, normalize, resolve, slots } from './appearance.js?v=24';
 import { pose, mixPose } from './motion.js?v=4';
 import { icon } from './icons.js?v=9';
 
@@ -49,15 +50,15 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}, whe
     alive = true,
     frame = 0;
   root.innerHTML = `<div class="turntable"><div class="floor-halo"></div>
-  <div class="flat-rig"></div><canvas tabindex="0" aria-label="Personaje 3D. Arrastra o usa las flechas para girarlo."></canvas>
-  <div class="view-top"><div class="switch-flat" role="group" aria-label="Vista"><button type="button" data-view="3">3D</button><button type="button" data-view="2">2D</button></div>
-  ${circle('pause', icon('pause'), 'Pausar animación')}</div>
-  <div class="view-tools">${circle('spin', icon('orbit'), 'Giro automático')}${circle('minus', '−', 'Alejar')}${circle('plus', '+', 'Acercar')}${circle('home', icon('resetView'), 'Centrar')}</div>
+  <div class="flat-rig"></div><canvas tabindex="0" aria-label="${tr`Personaje 3D. Arrastra o usa las flechas para girarlo.`}"></canvas>
+  <div class="view-top"><div class="switch-flat" role="group" aria-label="${tr`Vista`}"><button type="button" data-view="3">3D</button><button type="button" data-view="2">2D</button></div>
+  ${circle('pause', icon('pause'), tr`Pausar animación`)}</div>
+  <div class="view-tools">${circle('spin', icon('orbit'), tr`Giro automático`)}${circle('minus', '−', tr`Alejar`)}${circle('plus', '+', tr`Acercar`)}${circle('home', icon('resetView'), tr`Centrar`)}</div>
   <span class="view-instruction" aria-live="polite"></span></div>
   <div class="rig-row">
-    <div class="switch-flat" role="group" aria-label="Tipo de cuerpo">
-      <button type="button" data-view="rig-6" title="Cuerpo de seis piezas">R6</button>
-      <button type="button" data-view="rig-15" title="Cuerpo articulado de quince piezas">R15</button>
+    <div class="switch-flat rig-body" role="group" aria-label="${tr`Tipo de cuerpo`}">
+      <button type="button" data-view="rig-6" title="${tr`Cuerpo de seis piezas`}">R6</button>
+      <button type="button" data-view="rig-15" title="${tr`Cuerpo articulado de quince piezas`}">R15</button>
     </div></div>`;
   const $ = (s) => root.querySelector(s),
     canvas = $('canvas'),
@@ -122,19 +123,21 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}, whe
     at('spin').hidden = lost;
     canvas.setAttribute(
       'aria-label',
-      `Personaje R${v.rig} en ${v.dim}D. Arrastra o usa las flechas para girarlo${wheel ? '; con la rueda o las teclas + y − lo acercas' : ''}.`,
+      wheel
+        ? tr`Personaje R${v.rig} en ${v.dim}D. Arrastra o usa las flechas para girarlo; con la rueda o las teclas + y − lo acercas.`
+        : tr`Personaje R${v.rig} en ${v.dim}D. Arrastra o usa las flechas para girarlo.`,
     );
     at('3').disabled = lost;
     at('pause').innerHTML = icon(paused ? 'play' : 'pause');
-    at('pause').title = paused ? 'Reproducir animación' : 'Pausar animación';
+    at('pause').title = paused ? tr`Reproducir animación` : tr`Pausar animación`;
     at('pause').setAttribute('aria-label', at('pause').title);
     $('.view-instruction').removeAttribute('title');
     $('.view-instruction').dataset.error = String(lost);
     $('.view-instruction').textContent = lost
-      ? 'Vista básica · WebGL no disponible'
+      ? tr`Vista básica · WebGL no disponible`
       : !rig
-        ? 'Preparando el Personaje…'
-        : 'Arrastra para girar';
+        ? tr`Preparando el Personaje…`
+        : tr`Arrastra para girar`;
     canvas.hidden = !rig || lost;
     flat.hidden = !canvas.hidden;
     fitFlat();
@@ -146,13 +149,13 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}, whe
     spinning = false;
     controls();
     onMode(2, v.rig);
-    notify('El navegador no pudo iniciar WebGL. La vista básica muestra solo las prendas originales de ROME.');
+    notify(tr`El navegador no pudo iniciar WebGL. La vista básica muestra solo las prendas originales de ROME.`);
   }
   async function load() {
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=25');
+      const { figure } = await import('./figure.js?v=26');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,
@@ -161,7 +164,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}, whe
         },
         (message) => {
           const note = $('.view-instruction');
-          note.textContent = 'Prenda no disponible';
+          note.textContent = tr`Prenda no disponible`;
           note.title = message;
           notify(message);
         },

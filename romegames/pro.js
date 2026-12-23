@@ -1,18 +1,19 @@
-import {applySkin} from './temas.js?v=23';
-import { escapeHtml as esc } from './accounts.js?v=24';
+import { region, tr } from './idioma.js?v=1';
+import {applySkin} from './temas.js?v=24';
+import { escapeHtml as esc } from './accounts.js?v=25';
 import { icon } from './icons.js?v=9';
-import { character, baseLook, items } from './appearance.js?v=23';
+import { character, baseLook, items } from './appearance.js?v=24';
 import { imagen } from './imagen.js?v=2';
 
 const labels = {
-  time: 'Registrar y mostrar mi tiempo de juego',
-  profiles: 'Herramientas de perfil',
-  genre: 'Búsqueda avanzada de géneros',
-  trades: 'Panel de intercambios',
-  servers: 'Filtros y salas recientes',
-  search: 'Búsqueda rápida de artículos',
-  quick: 'Jugar desde una tarjeta',
-  live: 'Actualizar votos y jugadores en directo',
+  time: tr`Registrar y mostrar mi tiempo de juego`,
+  profiles: tr`Herramientas de perfil`,
+  genre: tr`Búsqueda avanzada de géneros`,
+  trades: tr`Panel de intercambios`,
+  servers: tr`Filtros y salas recientes`,
+  search: tr`Búsqueda rápida de artículos`,
+  quick: tr`Jugar desde una tarjeta`,
+  live: tr`Actualizar votos y jugadores en directo`,
 };
 export function readLocal(key) {
   try {
@@ -40,16 +41,16 @@ export function initPro() {
 }
 export function optionsPage({ main, toast, me }) {
   const cfg = readLocal('options');
-  main.innerHTML = `<section class="rp-settings cfg"><h1>Herramientas</h1>
- <p>Elige las funciones que quieres usar en este navegador.</p>
- <a href="#temas" class="cfg-go">Temas <span>›</span></a>
- <a href="#avatar/sandbox" class="cfg-go">Sandbox de Personaje <span>›</span></a>
- <h2>Opciones del navegador</h2>
+  main.innerHTML = `<section class="rp-settings cfg"><h1>${tr`Herramientas`}</h1>
+ <p>${tr`Elige las funciones que quieres usar en este navegador.`}</p>
+ <a href="#temas" class="cfg-go">${tr`Temas`} <span>›</span></a>
+ <a href="#avatar/sandbox" class="cfg-go">${tr`Sandbox de Personaje`} <span>›</span></a>
+ <h2>${tr`Opciones del navegador`}</h2>
  ${Object.keys(labels)
    .map((k) => line(k, cfg[k] !== false))
    .join('')}
- <p>Este navegador guarda el total por cuenta y el detalle de los últimos 90 días. Solo cuenta cuando el juego está cargado y la pestaña está visible. Borrar estos datos no elimina el tiempo registrado en tu cuenta para las Stars.</p>
- <button data-del-time>Borrar mis tiempos en este navegador</button></section>`;
+ <p>${tr`Este navegador guarda el total por cuenta y el detalle de los últimos 90 días. Solo cuenta cuando el juego está cargado y la pestaña está visible. Borrar estos datos no elimina el tiempo registrado en tu cuenta para las Stars.`}</p>
+ <button data-del-time>${tr`Borrar mis tiempos en este navegador`}</button></section>`;
   const root = main.querySelector('.rp-settings');
   root.onchange = (e) => {
     const k = e.target.dataset.feature;
@@ -58,17 +59,17 @@ export function optionsPage({ main, toast, me }) {
     if (storeLocal('options', cfg)) initPro();
     else {
       e.target.checked = !e.target.checked;
-      toast('No se guardó el cambio');
+      toast(tr`No se guardó el cambio`);
     }
   };
   root.querySelector('[data-del-time]').onclick = (e) => {
     if (!e.target.dataset.confirm) {
       e.target.dataset.confirm = 'yes';
-      e.target.textContent = 'Confirmar borrado de tiempos';
+      e.target.textContent = tr`Confirmar borrado de tiempos`;
       return;
     }
-    if (!storeLocal(timeKey(me), {})) return toast('No se pudo borrar el historial de este navegador');
-    toast('Tiempo de juego borrado de este navegador');
+    if (!storeLocal(timeKey(me), {})) return toast(tr`No se pudo borrar el historial de este navegador`);
+    toast(tr`Tiempo de juego borrado de este navegador`);
     e.target.disabled = true;
   };
 }
@@ -138,12 +139,12 @@ function localTimes({ today, all }, days) {
   return times;
 }
 function duration(ms) {
-  if (!ms) return '0 min';
+  if (!ms) return tr`0 min`;
   const minutes = Math.floor(ms / 60000);
   if (!minutes) return Math.max(1, Math.floor(ms / 1000)) + ' s';
   const hours = Math.floor(minutes / 60);
   if (!hours) return minutes + ' min';
-  return hours.toLocaleString('es-ES') + ' h' + (minutes % 60 ? ' ' + (minutes % 60) + ' min' : '');
+  return hours.toLocaleString(region) + ' h' + (minutes % 60 ? ' ' + (minutes % 60) + ' min' : '');
 }
 export function playtime(root, games, me, only, plays) {
   if (!root) return;
@@ -153,11 +154,11 @@ export function playtime(root, games, me, only, plays) {
   }
   const key = only ? 'gameRange' : 'homeRange';
   const ranges = [
-    [0, 'Siempre'],
-    [1, '1 día'],
-    [7, '7 días'],
-    [30, '30 días'],
-    [90, '90 días'],
+    [0, tr`Siempre`],
+    [1, tr`1 día`],
+    [7, tr`7 días`],
+    [30, tr`30 días`],
+    [90, tr`90 días`],
   ];
   const saved = readLocal('ranges');
   let days = ranges.find(([d]) => saved[key] === d)?.[0] ?? (only ? 0 : 30);
@@ -168,18 +169,18 @@ export function playtime(root, games, me, only, plays) {
   root.innerHTML = `<div class="rp-time-panel">
     <div class="rp-time-head">
       <div class="rp-time-stat">
-        <span class="rp-time-caption">${icon('clock')}${only ? 'Tiempo jugado' : 'Tiempo total'}</span>
+        <span class="rp-time-caption">${icon('clock')}${only ? tr`Tiempo jugado` : tr`Tiempo total`}</span>
         <strong class="rp-duration" aria-live="polite" aria-atomic="true"></strong>
       </div>
       <label class="rp-period">
-        <select aria-label="Periodo de juego">${ranges.map(([n, label]) => `<option value="${n}" ${days === n ? 'selected' : ''}>${label}</option>`).join('')}</select>
+        <select aria-label="${tr`Periodo de juego`}">${ranges.map(([n, label]) => `<option value="${n}" ${days === n ? 'selected' : ''}>${label}</option>`).join('')}</select>
         ${icon('downchev')}
       </label>
     </div>
     ${only ? '' : `<div class="rp-time-ranking">
-      <div class="rp-time-nav"><strong>Tus más jugados</strong>
-      <button type="button" data-step="-1" aria-label="Anteriores">${icon('downchev')}</button>
-      <button type="button" data-step="1" aria-label="Siguientes">${icon('downchev')}</button></div>
+      <div class="rp-time-nav"><strong>${tr`Tus más jugados`}</strong>
+      <button type="button" data-step="-1" aria-label="${tr`Anteriores`}">${icon('downchev')}</button>
+      <button type="button" data-step="1" aria-label="${tr`Siguientes`}">${icon('downchev')}</button></div>
       <div class="rp-plays" aria-live="polite"></div>
     </div>`}
   </div>`;
@@ -192,8 +193,8 @@ export function playtime(root, games, me, only, plays) {
     track.innerHTML = ranking.slice(offset, offset + pageSize)
       .map(({ g, ms }) => `<a href="#juego/${g.gameId || g.id}">${imagen(g.icon || g.cover, { forma: g.icon ? 1 : 16 / 9, ancho: '40px' })}<span>${esc(g.title)}</span><strong>${duration(ms)}</strong></a>`)
       .join('') || (!me
-        ? '<button class="rp-verify" data-act="account">Iniciar sesión en ROME</button>'
-        : '<a class="rp-verify" href="#descubrir">Explorar juegos</a>');
+        ? `<button class="rp-verify" data-act="account">${tr`Iniciar sesión en ROME`}</button>`
+        : `<a class="rp-verify" href="#descubrir">${tr`Explorar juegos`}</a>`);
     for (const b of steps) {
       b.hidden = ranking.length <= pageSize;
       b.disabled = b.dataset.step === '1' ? offset + pageSize >= ranking.length : offset <= 0;
@@ -212,11 +213,11 @@ export function playtime(root, games, me, only, plays) {
     total.textContent = duration(ranking.reduce((sum, item) => sum + item.ms, 0));
     if (accountTime) {
       const sources = only
-        ? `Tu cuenta registra ${duration(accountTime)} y este navegador registra ${duration(validTime(local[only.id]))}.`
-        : 'Tu cuenta y este navegador pueden incluir las mismas partidas.';
-      stat.title = sources + ' Para cada juego se usa el mayor de los dos tiempos.';
+        ? tr`Tu cuenta registra ${duration(accountTime)} y este navegador registra ${duration(validTime(local[only.id]))}.`
+        : tr`Tu cuenta y este navegador pueden incluir las mismas partidas.`;
+      stat.title = tr`${sources} Para cada juego se usa el mayor de los dos tiempos.`;
     } else {
-      stat.title = 'Tiempo registrado en este navegador' + (days ? ' durante el periodo elegido.' : ' desde el primer día guardado.');
+      stat.title = tr`Tiempo registrado en este navegador${days ? tr` durante el periodo elegido.` : tr` desde el primer día guardado.`}`;
     }
     period.setAttribute('aria-description', stat.title);
     if (track) renderPage();
@@ -252,16 +253,16 @@ export function bindChrome() {
     style: 0,
     rig: 15,
   };
-  el.innerHTML = `<small>ROME Games</small><strong>¡Fiesta de<br>regalos!</strong><span>${character(santa, true)}${character({ ...santa, face: 4, hair: 3, cap: 9, suit: 4 }, true)}${character({ ...santa, cap: 8, face: 0, hair: 1 }, true)}</span>`;
+  el.innerHTML = `<small>ROME Games</small><strong>${tr`¡Fiesta de<br>regalos!`}</strong><span>${character(santa, true)}${character({ ...santa, face: 4, hair: 3, cap: 9, suit: 4 }, true)}${character({ ...santa, cap: 8, face: 0, hair: 1 }, true)}</span>`;
 }
 export function pressPage(main, games) {
-  main.innerHTML = `<section class="rp-press cfg"><h1>Sala de prensa</h1><h2>Novedades de ROME Games</h2>
+  main.innerHTML = `<section class="rp-press cfg"><h1>${tr`Sala de prensa`}</h1><h2>${tr`Novedades de ROME Games`}</h2>
  ${games
    .slice()
    .sort((a, b) => b.updated.localeCompare(a.updated))
    .map(
      (g) =>
-       `<a class="rp-news" href="#juego/${g.gameId || g.id}">${imagen(g.cover, { forma: 16 / 9, ancho: '32vw' })}<div><small>${esc(g.updated)} · Versión ${g.version}</small><h2>${esc(g.title)}</h2><p>${esc(g.notes || g.summary)}</p></div></a>`,
+       `<a class="rp-news" href="#juego/${g.gameId || g.id}">${imagen(g.cover, { forma: 16 / 9, ancho: '32vw' })}<div><small>${tr`${esc(g.updated)} · Versión ${g.version}`}</small><h2>${esc(g.title)}</h2><p>${esc(g.notes || g.summary)}</p></div></a>`,
    )
    .join('')}
  <a class="cfg-go" href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor <span>›</span></a><a class="cfg-go" href="../ROME-Studio/">ROME Studio <span>›</span></a></section>`;
@@ -289,7 +290,7 @@ export function quickItems(q) {
     .slice(0, 3)
     .map(
       (i) =>
-        `<a href="#mercado/${encodeURIComponent(i.sku)}">${icon('inventory')}<span>${esc(i.name)}</span><small>${i.price === null ? 'Premio' : i.price ? i.price + ' ★' : 'Gratis'}</small></a>`,
+        `<a href="#mercado/${encodeURIComponent(i.sku)}">${icon('inventory')}<span>${esc(i.name)}</span><small>${i.price === null ? tr`Premio` : i.price ? i.price + ' ★' : tr`Gratis`}</small></a>`,
     )
     .join('');
 }
@@ -297,18 +298,18 @@ export function genreTools(root, games, { slug, genres, sortBy, search, active }
   if (!root) return;
   const all = [...new Set(games.map((g) => g.genre))];
   const opt = (v, k) => `<option value="${esc(v)}">${esc(k)}</option>`;
-  root.innerHTML = `<div>Búsqueda por género</div>
- <div><select aria-label="Género avanzado"><option value="">Todos los géneros</option>${all.map((g) => opt(genres[g] || '', g)).join('')}</select>
- <select aria-label="Subgénero"></select><select aria-label="Clasificación"><option value="activos">Más jugadores</option><option value="tendencia">Más visitas</option><option value="votos">Más me gusta</option><option value="nuevos">Más recientes</option><option value="peso">Más ligeros</option></select>
- <button type="button">Buscar</button></div>`;
+  root.innerHTML = `<div>${tr`Búsqueda por género`}</div>
+ <div><select aria-label="${tr`Género avanzado`}"><option value="">${tr`Todos los géneros`}</option>${all.map((g) => opt(genres[g] || '', tr(g))).join('')}</select>
+ <select aria-label="${tr`Subgénero`}"></select><select aria-label="${tr`Clasificación`}"><option value="activos">${tr`Más jugadores`}</option><option value="tendencia">${tr`Más visitas`}</option><option value="votos">${tr`Más me gusta`}</option><option value="nuevos">${tr`Más recientes`}</option><option value="peso">${tr`Más ligeros`}</option></select>
+ <button type="button">${tr`Buscar`}</button></div>`;
   const [genre, sub, order] = root.querySelectorAll('select');
   genre.value = slug;
   function options() {
     sub.disabled = !genre.value;
     sub.innerHTML =
-      opt('', sub.disabled ? 'Elige un género' : 'Todos los subgéneros') +
+      opt('', sub.disabled ? tr`Elige un género` : tr`Todos los subgéneros`) +
       [...new Set(games.filter((g) => genres[g.genre] === genre.value).map((g) => g.subgenre))]
-        .map((g) => opt(g, g))
+        .map((g) => opt(g, tr(g)))
         .join('');
   }
   options();

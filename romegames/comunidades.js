@@ -1,9 +1,10 @@
-import { character, items, equip, baseLook, tinta, deTinta, legible } from './appearance.js?v=23';
-import { paintItems } from './items.js?v=23';
+import { region, tr } from './idioma.js?v=1';
+import { character, items, equip, baseLook, tinta, deTinta, legible } from './appearance.js?v=24';
+import { paintItems } from './items.js?v=24';
 import { imagen } from './imagen.js?v=2';
-import { publicaciones } from './comunidad-publicaciones.js?v=12';
-import { resaltar } from './texto.js?v=9';
-import { ajustes } from './comunidad-ajustes.js?v=4';
+import { publicaciones } from './comunidad-publicaciones.js?v=13';
+import { resaltar } from './texto.js?v=10';
+import { ajustes } from './comunidad-ajustes.js?v=5';
 import {
   symbols,
   symbolsEs,
@@ -15,6 +16,7 @@ import {
   revenuePages,
   plain,
   active,
+  sobre,
   count,
   imageUrl,
   detectPlatform,
@@ -24,29 +26,15 @@ import {
   vista,
   localPolicy,
   saveLocalPolicy,
-} from './comunidad-comun.js?v=4';
-import { abrirRueda } from './rueda.js?v=1';
+  openCommunity,
+} from './comunidad-comun.js?v=5';
+import { abrirRueda } from './rueda.js?v=2';
 
 // Al cambiar de pestaña en la misma comunidad se usa lo que ya esta cargado
 let salto = null;
 
 const calendario =
   '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.500h14q1.500 0 1.500 1.500v13q0 1.500-1.500 1.500H5q-1.500 0-1.500-1.500V6q0-1.500 1.500-1.500ZM8 2.500v4m8-4v4M3.500 9.500h17m-8.500 2 1 2.100 2.300.300-1.700 1.600.400 2.300-2-1.100-2 1.100.400-2.300-1.700-1.600 2.300-.300Z"/></svg>';
-
-const opened = new Set();
-async function openCommunity(api, id, key) {
-  if (adminPages.includes(key) || opened.has(id)) return api('club', { id });
-  opened.add(id);
-  try {
-    const club = await api('club', { id, visit: true });
-    opened.add(club.id);
-    if (club.clubId) opened.add(String(club.clubId));
-    return club;
-  } catch (error) {
-    opened.delete(id);
-    throw error;
-  }
-}
 
 export async function communityPage({
   page,
@@ -96,11 +84,11 @@ export async function communityPage({
   if (c) view.clubKey = c.id;
   const manage = c?.role === 'owner' || c?.role === 'mod',
     owner = c?.role === 'owner';
-  const fundsMod = owner && detail && adminPages.includes(key) ? await import('./fondos.js?v=2') : null;
+  const fundsMod = owner && detail && adminPages.includes(key) ? await import('./fondos.js?v=3') : null;
   const inside = manage || c?.role === 'member';
   const reserved = c?.reserved === true;
   const reservation =
-    '<p class="cg-reservation">El nombre y la propiedad de esta comunidad están reservados. Puedes editar su información, sus imágenes y sus permisos.</p>';
+    `<p class="cg-reservation">${tr`El nombre y la propiedad de esta comunidad están reservados. Puedes editar su información, sus imágenes y sus permisos.`}</p>`;
   const privateWall = c?.private && !inside;
   const membersHidden = privateWall || (c?.hidden && !inside);
   const members = (c?.people || []).filter((p) => rankKeys.includes(p.role));
@@ -132,7 +120,7 @@ export async function communityPage({
     .filter((g) => g && (!social.plays?.[g.id]?.mode || social.plays[g.id].mode === 'public'));
   const gameLink = (g) => `#juego/${g.gameId || g.id}`;
   const publicGames = (reserved || !!c?.game) && featured.length > 0 && showExperiences;
-  const roleName = (id) => (id === 'owner' ? 'Propietario' : roles[id]);
+  const roleName = (id) => (id === 'owner' ? tr`Propietario` : roles[id]);
   const roleFor = (p) => ranks.find((r) => r.id === p.rank)?.name || roleName(p.role);
   const roleColor = (p) => {
     const rank = ranks.find((r) => r.id === p.rank);
@@ -140,7 +128,7 @@ export async function communityPage({
     return p.role === 'owner' ? '#ffc961' : p.role === 'mod' ? '#b894ff' : '#5edfb9';
   };
   const roleTag = (p) => {
-    const title = esc(roleFor(p) || 'Visitante');
+    const title = esc(roleFor(p) || tr`Visitante`);
     if (!p?.role) return `<span class="cg-rank">${title}</span>`;
     const sym = p.role === 'owner' ? 'star' : p.role === 'mod' ? 'settings' : 'group';
     return `<span class="cg-rank" style="--role-ink:${roleColor(p)}"><i class="cg-rank-ico">${icon(sym)}</i>${title}</span>`;
@@ -155,7 +143,7 @@ export async function communityPage({
   const msg = (text) => `<p class="cg-empty">${text}</p>`;
   const action = (op, title, id = '', value = '', primary = false) =>
     `<button type="button" class="btn${primary ? ' primary' : ''}" data-caction="${op}" data-target="${id}" data-value="${value}">${title}</button>`;
-  const customForm = (op, body, submit = 'Guardar') =>
+  const customForm = (op, body, submit = tr`Guardar`) =>
     `<form data-cform="${op}" class="form-ui">${body}<div class="cg-save"><button class="btn primary">${submit}</button></div></form>`;
 
   const foro = publicaciones({
@@ -181,40 +169,40 @@ export async function communityPage({
 
   function sidebar() {
     const line = (g) => `<a class="cg-side-item" href="#comunidad/${g.clubId || g.id}" data-side-name="${esc(plain(g.name))}" ${active(g.id === c?.id)}>${badge(g)}
-      <span><b>${label(g)}</b><small>${count(g)}${g.role === 'owner' ? ' · En posesión' : g.role === 'request' ? ' · Pendiente' : ''}</small></span></a>`;
+      <span><b>${label(g)}</b><small>${count(g)}${g.role === 'owner' ? tr` · En posesión` : g.role === 'request' ? tr` · Pendiente` : ''}</small></span></a>`;
     const principal = myGroups.find((g) => g.primary);
-    return `<aside class="cg-side"><div class="cg-side-title"><a href="#comunidades/mias">Comunidades</a><a href="#comunidades/todas">Ver todas</a></div>
-      <label class="cg-search">${icon('search')}<input type="search" aria-label="Buscar en mis comunidades" placeholder="Buscar mis comunidades" data-side-search></label>
-      ${principal ? `<strong>Principal</strong>${line(principal)}` : ''}
-      <strong>Mis comunidades</strong>
+    return `<aside class="cg-side"><div class="cg-side-title"><a href="#comunidades/mias">${tr`Comunidades`}</a><a href="#comunidades/todas">${tr`Ver todas`}</a></div>
+      <label class="cg-search">${icon('search')}<input type="search" aria-label="${tr`Buscar en mis comunidades`}" placeholder="${tr`Buscar mis comunidades`}" data-side-search></label>
+      ${principal ? `<strong>${tr`Principal`}</strong>${line(principal)}` : ''}
+      <strong>${tr`Mis comunidades`}</strong>
       ${
         myGroups.length
           ? myGroups.filter((g) => !g.primary).map(line).join('')
-          : `<p>${me?.handle ? 'Únete a una comunidad para verla aquí.' : 'Inicia sesión para ver tus comunidades.'}</p>`
+          : `<p>${me?.handle ? tr`Únete a una comunidad para verla aquí.` : tr`Inicia sesión para ver tus comunidades.`}</p>`
       }
-      <p data-no-side hidden>Sin coincidencias</p>
-      <a class="btn" href="#nueva">Crear comunidad</a></aside>`;
+      <p data-no-side hidden>${tr`Sin coincidencias`}</p>
+      <a class="btn" href="#nueva">${tr`Crear comunidad`}</a></aside>`;
   }
 
   function directory() {
     const entries = mine ? myGroups : data.list;
-    return `<section class="cg-directory"><div class="cg-line"><h1>${mine ? 'Mis comunidades' : 'Descubrir comunidades'}</h1>${nav('nueva', 'Crear comunidad', 'primary')}</div>
-      <form class="cg-search" data-cform="search">${icon('search')}<input type="search" name="query" placeholder="Buscar por nombre o ID" aria-label="Buscar comunidades por nombre o ID" maxlength="40" value="${esc(q)}"><button>Buscar</button></form>
-      <div class="cg-filters"><a href="#comunidades/todas" ${active(!game && !mine)}>Todas</a><a href="#comunidades/mias" ${active(mine)}>Mis comunidades</a>${games.map((g) => `<a href="#comunidades/juego/${g.id}" ${active(g.id === game?.id)}>${esc(g.title)}</a>`).join('')}</div>
-      ${entries.length ? `<div class="cg-tools cg-browse"><b>Filtros</b><select data-group-access aria-label="Filtrar comunidades"><option value="">Todas las comunidades</option><option value="official">Verificadas</option><option value="open">Acceso abierto</option><option value="gated">Con aprobación</option>${me?.handle ? '<option value="managed">Las que administro</option><option value="requested">Solicitudes enviadas</option>' : ''}</select><select data-group-order aria-label="Ordenar comunidades"><option value="">Orden habitual</option><option value="members">Más miembros</option><option value="az">Nombre de A a Z</option></select><small aria-live="polite" data-group-count>${entries.length} en esta lista</small></div><p data-group-empty hidden>No hay coincidencias en esta lista.</p>` : ''}
+    return `<section class="cg-directory"><div class="cg-line"><h1>${mine ? tr`Mis comunidades` : tr`Descubrir comunidades`}</h1>${nav('nueva', tr`Crear comunidad`, 'primary')}</div>
+      <form class="cg-search" data-cform="search">${icon('search')}<input type="search" name="query" placeholder="${tr`Buscar por nombre o ID`}" aria-label="${tr`Buscar comunidades por nombre o ID`}" maxlength="40" value="${esc(q)}"><button>${tr`Buscar`}</button></form>
+      <div class="cg-filters"><a href="#comunidades/todas" ${active(!game && !mine)}>${tr`Todas`}</a><a href="#comunidades/mias" ${active(mine)}>${tr`Mis comunidades`}</a>${games.map((g) => `<a href="#comunidades/juego/${g.id}" ${active(g.id === game?.id)}>${esc(g.title)}</a>`).join('')}</div>
+      ${entries.length ? `<div class="cg-tools cg-browse"><b>${tr`Filtros`}</b><select data-group-access aria-label="${tr`Filtrar comunidades`}"><option value="">${tr`Todas las comunidades`}</option><option value="official">${tr`Verificadas`}</option><option value="open">${tr`Acceso abierto`}</option><option value="gated">${tr`Con aprobación`}</option>${me?.handle ? `<option value="managed">${tr`Las que administro`}</option><option value="requested">${tr`Solicitudes enviadas`}</option>` : ''}</select><select data-group-order aria-label="${tr`Ordenar comunidades`}"><option value="">${tr`Orden habitual`}</option><option value="members">${tr`Más miembros`}</option><option value="az">${tr`Nombre de A a Z`}</option></select><small aria-live="polite" data-group-count>${tr`${entries.length} en esta lista`}</small></div><p data-group-empty hidden>${tr`No hay coincidencias en esta lista.`}</p>` : ''}
       ${
         entries.length
           ? `<div class="cg-cards">${entries
               .map(
                 (g, i) => `<article data-group-index="${i}">
-      <a href="#comunidad/${g.clubId || g.id}">${badge(g)}<div><h2>${label(g)}</h2><small>${count(g)} · ${g.paused ? 'En pausa' : g.private ? 'Con aprobación' : 'Abierta'}</small></div></a>
-      <p>${esc(g.about)}</p>
-      ${me?.handle && !g.role && !g.paused ? btn('join', g.private ? 'Solicitar acceso' : 'Unirse', g.id, '', 'primary') : nav('comunidad/' + (g.clubId || g.id), g.role === 'request' ? 'Ver solicitud' : g.role ? roleName(g.role) + ' · Abrir' : 'Ver comunidad')}</article>`,
+      <a href="#comunidad/${g.clubId || g.id}">${badge(g)}<div><h2>${label(g)}</h2><small>${count(g)} · ${g.paused ? tr`En pausa` : g.private ? tr`Con aprobación` : tr`Abierta`}</small></div></a>
+      <p>${esc(sobre(g))}</p>
+      ${me?.handle && !g.role && !g.paused ? btn('join', g.private ? tr`Solicitar acceso` : tr`Unirse`, g.id, '', 'primary') : nav('comunidad/' + (g.clubId || g.id), g.role === 'request' ? tr`Ver solicitud` : g.role ? tr`${roleName(g.role)} · Abrir` : tr`Ver comunidad`)}</article>`,
               )
               .join('')}</div>`
-          : `<div class="cg-guide">${icon('group')}<h2>${q || game ? 'No se encontraron comunidades' : mine ? 'Aún no tienes comunidades' : 'Crea la primera comunidad'}</h2>
-      <p>${q || game ? 'Prueba con otro nombre o juego.' : 'Reúnete con otros jugadores, comparte tus partidas y organiza eventos.'}</p>
-      ${mine && !me?.handle ? editPrompt() : q || game || mine ? nav('comunidades/todas', 'Explorar comunidades') : nav('nueva', 'Crear comunidad', 'primary')}</div>`
+          : `<div class="cg-guide">${icon('group')}<h2>${q || game ? tr`No se encontraron comunidades` : mine ? tr`Aún no tienes comunidades` : tr`Crea la primera comunidad`}</h2>
+      <p>${q || game ? tr`Prueba con otro nombre o juego.` : tr`Reúnete con otros jugadores, comparte tus partidas y organiza eventos.`}</p>
+      ${mine && !me?.handle ? editPrompt() : q || game || mine ? nav('comunidades/todas', tr`Explorar comunidades`) : nav('nueva', tr`Crear comunidad`, 'primary')}</div>`
       }
       </section>`;
   }
@@ -226,28 +214,28 @@ export async function communityPage({
       edit ? 'editClub' : 'newClub',
       (edit
         ? ''
-        : field('name', 'Nombre de la comunidad', 40, 3) + '<p id="cg-name-error" role="alert" hidden></p>') +
-        `<label class="cg-counted-field">${edit ? '' : '<span>Descripción</span>'}<textarea rows="4" name="about" aria-label="Descripción" maxlength="240" required minlength="2" data-char-count>${descVal}</textarea><small class="cg-counter">${(group.about || '').length}/240</small></label>` +
-        `<fieldset class="cg-choices"><legend>Emblema ${group.icon ? 'alternativo' : ''}</legend>${symbols.map((s, i) => `<label title="${symbolsEs[i]}"><input type="radio" name="emblem" value="${i}" aria-label="${symbolsEs[i]}" ${(group.emblem || 0) === i ? 'checked' : ''}>${icon(s)}</label>`).join('')}</fieldset>` +
-        (edit ? '' : colorPicker(0, 'Color de la comunidad')) +
+        : field('name', tr`Nombre de la comunidad`, 40, 3) + '<p id="cg-name-error" role="alert" hidden></p>') +
+        `<label class="cg-counted-field">${edit ? '' : `<span>${tr`Descripción`}</span>`}<textarea rows="4" name="about" aria-label="${tr`Descripción`}" maxlength="240" required minlength="2" data-char-count>${descVal}</textarea><small class="cg-counter">${(group.about || '').length}/240</small></label>` +
+        `<fieldset class="cg-choices"><legend>${group.icon ? tr`Emblema alternativo` : tr`Emblema`}</legend>${symbols.map((s, i) => `<label title="${symbolsEs[i]}"><input type="radio" name="emblem" value="${i}" aria-label="${symbolsEs[i]}" ${(group.emblem || 0) === i ? 'checked' : ''}>${icon(s)}</label>`).join('')}</fieldset>` +
+        (edit ? '' : colorPicker(0, tr`Color de la comunidad`)) +
         (group.reserved
           ? ''
-          : `<label>Experiencia destacada<select name="game"><option value="">Ninguna</option>${games.map((g) => `<option value="${g.id}" ${g.id === group.game ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}</select></label>`) +
+          : `<label>${tr`Experiencia destacada`}<select name="game"><option value="">${tr`Ninguna`}</option>${games.map((g) => `<option value="${g.id}" ${g.id === group.game ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}</select></label>`) +
         (edit ? '' : accessFields(group)),
-      edit ? 'Guardar' : 'Crear comunidad',
+      edit ? tr`Guardar` : tr`Crear comunidad`,
     );
   }
 
   function accessFields(group) {
     return (
-      checkbox('private', 'Aprobación manual · Se deben aceptar las solicitudes para unirse a la comunidad', group.private) +
-      checkbox('restricted', 'Reservar la creación de publicaciones para el equipo y roles con permiso', group.restricted)
+      checkbox('private', tr`Aprobación manual · Se deben aceptar las solicitudes para unirse a la comunidad`, group.private) +
+      checkbox('restricted', tr`Reservar la creación de publicaciones para el equipo y roles con permiso`, group.restricted)
     );
   }
 
   function colorPicker(current, titulo) {
     return `<div class="cg-tinte"><span>${titulo}</span><input type="hidden" name="color" value="${current}">
-      <button type="button" data-tinte="${titulo}" style="--tone:${tinta(current)}"><i></i>Elegir color</button></div>`;
+      <button type="button" data-tinte="${titulo}" style="--tone:${tinta(current)}"><i></i>${tr`Elegir color`}</button></div>`;
   }
   function elegirTinte(b) {
     const campo = b.previousElementSibling;
@@ -260,9 +248,9 @@ export async function communityPage({
   }
 
   function newPage() {
-    return `<div class="cg-directory"><h1>Crear comunidad</h1>${
+    return `<div class="cg-directory"><h1>${tr`Crear comunidad`}</h1>${
       me?.handle
-        ? `<div class="cg-create">${infoForm()}<aside class="cg-live"><h2>Vista previa</h2><div data-preview-club></div><small>Después podrás subir un emblema y una foto de portada desde Configurar.</small></aside></div>`
+        ? `<div class="cg-create">${infoForm()}<aside class="cg-live"><h2>${tr`Vista previa`}</h2><div data-preview-club></div><small>${tr`Después podrás subir un emblema y una foto de portada desde Configurar.`}</small></aside></div>`
         : editHelp()
     }</div>`;
   }
@@ -288,68 +276,68 @@ export async function communityPage({
     const links = socialLinksList();
     return `<dialog class="cg-modal cg-about-modal" data-about-modal aria-labelledby="cg-about-title">
       <div class="cg-modal-head cg-about-head">
-        <button class="square" type="button" data-close-about aria-label="Cerrar">${icon('close')}</button>
+        <button class="square" type="button" data-close-about aria-label="${tr`Cerrar`}">${icon('close')}</button>
         <h2 id="cg-about-title">${label(c)}</h2>
       </div>
       <div class="cg-about-body">
         <section>
-          <h3>Sobre el grupo</h3>
-          <p class="cg-about-copy">${esc(c.about)}</p>
+          <h3>${tr`Sobre el grupo`}</h3>
+          <p class="cg-about-copy">${esc(sobre(c))}</p>
         </section>
-        ${links.length ? `<section><h3>Enlaces de redes sociales</h3>${socialPills(links)}</section>` : ''}
+        ${links.length ? `<section><h3>${tr`Enlaces de redes sociales`}</h3>${socialPills(links)}</section>` : ''}
         <section class="cg-about-facts">
-          ${creator ? `<div><small>Propietario</small><a href="#perfil/${creator.userId || creator.id}">${markedName(creator.handle, creator)}</a></div>` : ''}
-          <div><small>Ingreso</small><span>${c.private ? 'Requiere aprobación' : 'Abierto'}</span></div>
-          ${c.clubId ? `<div><small>ID de comunidad</small><span>#${c.clubId}</span></div>` : ''}
+          ${creator ? `<div><small>${tr`Propietario`}</small><a href="#perfil/${creator.userId || creator.id}">${markedName(creator.handle, creator)}</a></div>` : ''}
+          <div><small>${tr`Ingreso`}</small><span>${c.private ? tr`Requiere aprobación` : tr`Abierto`}</span></div>
+          ${c.clubId ? `<div><small>${tr`ID de comunidad`}</small><span>#${c.clubId}</span></div>` : ''}
         </section>
       </div>
     </dialog>`;
   }
 
   function header() {
-    const more = `<details class="cg-menu"><summary aria-label="Opciones de la comunidad">•••</summary><div>
-      ${manage ? `<a href="${path(owner ? 'configurar' : 'gestionar')}">Configurar comunidad</a>` : ''}
-      ${inside ? action('primaryClub', c.primary ? 'Eliminar grupo principal' : 'Hacer grupo principal', '', c.primary ? '0' : '1') : ''}
-      ${inside && !owner ? btn('leave', 'Salir de la comunidad', c.id) : ''}
-      ${owner && !reserved ? `<a href="${path('propiedad')}">Cambiar propietario ↗</a>` : ''}
-      ${owner ? `<a href="${path('pausa')}">${c.paused ? 'Reactivar' : 'Desactivar'} grupo ↗</a>` : ''}
-      ${action('share', 'Copiar enlace')}
-      ${!owner ? report('club', c.id) : c.clubId ? action('copyClub', 'Copiar ID · ' + c.clubId, c.clubId) : ''}
+    const more = `<details class="cg-menu"><summary aria-label="${tr`Opciones de la comunidad`}">•••</summary><div>
+      ${manage ? `<a href="${path(owner ? 'configurar' : 'gestionar')}">${tr`Configurar comunidad`}</a>` : ''}
+      ${inside ? action('primaryClub', c.primary ? tr`Eliminar grupo principal` : tr`Hacer grupo principal`, '', c.primary ? '0' : '1') : ''}
+      ${inside && !owner ? btn('leave', tr`Salir de la comunidad`, c.id) : ''}
+      ${owner && !reserved ? `<a href="${path('propiedad')}">${tr`Cambiar propietario ↗`}</a>` : ''}
+      ${owner ? `<a href="${path('pausa')}">${tr`${c.paused ? tr`Reactivar` : tr`Desactivar`} grupo ↗`}</a>` : ''}
+      ${action('share', tr`Copiar enlace`)}
+      ${!owner ? report('club', c.id) : c.clubId ? action('copyClub', tr`Copiar ID · ${c.clubId}`, c.clubId) : ''}
       </div></details>`;
     const join = inside
       ? ''
       : !me?.handle
         ? editPrompt()
         : c.role === 'request'
-          ? btn('leave', 'Cancelar solicitud', c.id)
+          ? btn('leave', tr`Cancelar solicitud`, c.id)
           : c.paused
             ? ''
-            : btn('join', c.private ? 'Solicitar acceso' : 'Unirse', c.id, '', 'primary');
+            : btn('join', c.private ? tr`Solicitar acceso` : tr`Unirse`, c.id, '', 'primary');
     const meSeat = members.find((p) => p.id === me?.id) || c;
     return `<div class="cg-cover ${c.cover ? '' : 'cg-no-cover'}" style="--tint:${tinta(c.color)}">${c.cover ? imagen(imageUrl(c.cover), { forma: 960 / 304 }) : ''}</div>
     <div class="cg-inner"><div class="cg-head">${badge(c)}<div class="cg-title"><h1>${label(c)}</h1>
-    ${creator ? `<a href="#perfil/${creator.userId || creator.id}">De ${markedName(creator.handle, creator)}</a>` : `<small>${c.private ? 'Con aprobación' : 'Comunidad abierta'}</small>`}</div>${join}${more}</div>
+    ${creator ? `<a href="#perfil/${creator.userId || creator.id}">${tr`De ${markedName(creator.handle, creator)}`}</a>` : `<small>${c.private ? tr`Con aprobación` : tr`Comunidad abierta`}</small>`}</div>${join}${more}</div>
     <div class="cg-pills">
       ${membersHidden ? `<span>${count(c, true)}</span>` : `<button type="button" data-members>${count(c, true)}</button>`}
       ${c.role ? roleTag(meSeat) : ''}
-      ${showFundsPublic && Number.isSafeInteger(c.publicFunds) ? `<span class="cg-fund-pill">${icon('star')} ${c.publicFunds.toLocaleString('es-MX')}</span>` : ''}
+      ${showFundsPublic && Number.isSafeInteger(c.publicFunds) ? `<span class="cg-fund-pill">${icon('star')} ${c.publicFunds.toLocaleString(region)}</span>` : ''}
     </div>
-    <p class="cg-desc cg-desc-clamped">${esc(c.about)}</p>
-    <button class="cg-more" type="button" data-caction="aboutModal">más</button>
-    ${c.paused ? msg('Comunidad en pausa. Las publicaciones y el ingreso están desactivados.') : ''}
-    ${!reserved && me?.id && c.successor === me.id ? `<div class="cg-line cg-offer">Te han ofrecido ser propietario. ${action('clubOwner', 'Aceptar', '', 'accept', true)}${action('clubOwner', 'Rechazar', '', 'cancel')}</div>` : ''}
+    <p class="cg-desc cg-desc-clamped">${esc(sobre(c))}</p>
+    <button class="cg-more" type="button" data-caction="aboutModal">${tr`más`}</button>
+    ${c.paused ? msg(tr`Comunidad en pausa. Las publicaciones y el ingreso están desactivados.`) : ''}
+    ${!reserved && me?.id && c.successor === me.id ? `<div class="cg-line cg-offer">${tr`Te han ofrecido ser propietario. ${action('clubOwner', tr`Aceptar`, '', 'accept', true)}${action('clubOwner', tr`Rechazar`, '', 'cancel')}`}</div>` : ''}
     ${
       privateWall
         ? publicGames
-          ? tabs([['', 'Inicio'], ['tienda', 'Tienda']], key === 'tienda' ? key : '')
+          ? tabs([['', tr`Inicio`], ['tienda', tr`Tienda`]], key === 'tienda' ? key : '')
           : ''
         : tabs(
             [
-              ['', 'Inicio'],
-              ['publicaciones', 'Publicaciones'],
-              ['eventos', 'Eventos'],
-              ['tienda', 'Tienda'],
-              ['afiliados', 'Afiliados'],
+              ['', tr`Inicio`],
+              ['publicaciones', tr`Publicaciones`],
+              ['eventos', tr`Eventos`],
+              ['tienda', tr`Tienda`],
+              ['afiliados', tr`Afiliados`],
             ],
             key || '',
           )
@@ -358,23 +346,23 @@ export async function communityPage({
 
   function events() {
     const upcoming = (c.events || []).filter((e) => e.stamp * 1000 > Date.now());
-    return `<section class="cg-block"><div class="cg-line"><h2>Eventos</h2>${c.canEvents && upcoming.length ? action('compose', 'Crear evento', '', '', true) : ''}</div>
-      ${c.canEvents ? `<div data-compose hidden>${customForm('clubEvent', field('title', 'Título del evento', 70, 3) + '<label>Fecha y hora local<input type="datetime-local" name="stamp" required></label>' + field('body', 'Descripción', 240, 0, '', true), 'Crear evento')}</div>` : ''}
+    return `<section class="cg-block"><div class="cg-line"><h2>${tr`Eventos`}</h2>${c.canEvents && upcoming.length ? action('compose', tr`Crear evento`, '', '', true) : ''}</div>
+      ${c.canEvents ? `<div data-compose hidden>${customForm('clubEvent', field('title', tr`Título del evento`, 70, 3) + `<label>${tr`Fecha y hora local`}<input type="datetime-local" name="stamp" required></label>` + field('body', tr`Descripción`, 240, 0, '', true), tr`Crear evento`)}</div>` : ''}
       ${
         upcoming
           .map(
             (e) => `<article class="cg-post cg-pinned"><small>${when(e.stamp)}</small><h3>${esc(e.title)}</h3><p>${resaltar(e.body)}</p><div class="cg-line">${person(e.person)}
-      ${manage || me?.id === e.person.id ? action('cancelClubEvent', 'Cancelar evento', e.id) : ''}</div></article>`,
+      ${manage || me?.id === e.person.id ? action('cancelClubEvent', tr`Cancelar evento`, e.id) : ''}</div></article>`,
           )
           .join('') ||
-        `<div class="cg-event-empty"><i>${calendario}</i><h3>${c.canEvents ? 'Involucra a tu comunidad con eventos' : 'No hay eventos programados'}</h3><p>${c.canEvents ? 'Crea un evento para que tus miembros sepan cuándo jugar juntos.' : 'Cuando la comunidad programe uno, aparecerá aquí.'}</p>${c.canEvents ? action('compose', 'Crear evento', '', '', true) : ''}</div>`
+        `<div class="cg-event-empty"><i>${calendario}</i><h3>${c.canEvents ? tr`Involucra a tu comunidad con eventos` : tr`No hay eventos programados`}</h3><p>${c.canEvents ? tr`Crea un evento para que tus miembros sepan cuándo jugar juntos.` : tr`Cuando la comunidad programe uno, aparecerá aquí.`}</p>${c.canEvents ? action('compose', tr`Crear evento`, '', '', true) : ''}</div>`
       }</section>`;
   }
 
   function gallery(title, cards, empty, limit = 6, extraClass = '', footerPager = false) {
     const n = Math.ceil(cards.length / limit);
     const pager = n
-      ? `<div class="cg-pager"><button type="button" data-step="-1" aria-label="Anterior" disabled>‹</button><span aria-live="polite">Página <b>1</b>${n > 1 ? ' / ' + n : ''}</span><button type="button" data-step="1" aria-label="Siguiente" ${n === 1 ? 'disabled' : ''}>›</button></div>`
+      ? `<div class="cg-pager"><button type="button" data-step="-1" aria-label="${tr`Anterior`}" disabled>‹</button><span aria-live="polite">${tr`Página <b>1</b>${n > 1 ? ' / ' + n : ''}`}</span><button type="button" data-step="1" aria-label="${tr`Siguiente`}" ${n === 1 ? 'disabled' : ''}>›</button></div>`
       : '';
     return `<section class="cg-block cg-gallery ${extraClass}">
       <div class="cg-line"><h2>${title}</h2>${!footerPager ? pager : ''}</div>
@@ -394,8 +382,8 @@ export async function communityPage({
       </span>
       <b>${esc(g.title)}</b>
       <small class="cg-exp-meta">
-        <span title="${st.up || 0} votos positivos">${icon('up')}${pct}</span>
-        <span title="Jugando ahora">${icon('user')}${Number(live).toLocaleString('es-MX')}</span>
+        <span title="${tr`${st.up || 0} votos positivos`}">${icon('up')}${pct}</span>
+        <span title="${tr`Jugando ahora`}">${icon('user')}${Number(live).toLocaleString(region)}</span>
       </small>
     </a>`;
   }
@@ -404,9 +392,9 @@ export async function communityPage({
     if (!showExperiences) return '';
     if (!featured.length && !reserved) return '';
     return gallery(
-      'Experiencias',
+      tr`Experiencias`,
       featured.map(experienceTile),
-      'Esta comunidad aún no tiene experiencias publicadas.',
+      tr`Esta comunidad aún no tiene experiencias publicadas.`,
       6,
       'cg-experiences',
     );
@@ -420,12 +408,12 @@ export async function communityPage({
       const g = featured.find((x) => x.id === i.game);
       const owned = me?.owned?.includes(i.sku);
       const priceLabel = owned
-        ? 'En inventario'
+        ? tr`En inventario`
         : i.price
-          ? `${icon('star')} ${Number(i.price).toLocaleString('es-MX')}`
+          ? `${icon('star')} ${Number(i.price).toLocaleString(region)}`
           : g
-            ? `Premio · ${esc(g.title)}`
-            : 'Premio del juego';
+            ? tr`Premio · ${esc(g.title)}`
+            : tr`Premio del juego`;
       return `<a class="cg-shop-item" href="#mercado/${encodeURIComponent(i.sku)}">
         <span class="cg-piece">${/^ugc[a-f0-9]{20}$/.test(i.sku) ? `<canvas data-piece-sku="${i.sku}" width="212" height="212"></canvas>` : character(equip(baseLook, i), false, i.slot)}</span>
         <b>${esc(i.name)}</b>
@@ -433,15 +421,15 @@ export async function communityPage({
       </a>`;
     });
     const banner = manage
-      ? `<div class="cg-store-banner"><p>Las comunidades pueden ofrecer objetos, accesorios y pases vinculados a sus experiencias oficiales. Las ganancias en Stars se depositan en los fondos de la comunidad.</p><a href="${path('ventas')}">Ver ventas de la comunidad →</a></div>`
+      ? `<div class="cg-store-banner"><p>${tr`Las comunidades pueden ofrecer objetos, accesorios y pases vinculados a sus experiencias oficiales. Las ganancias en Stars se depositan en los fondos de la comunidad.`}</p><a href="${path('ventas')}">${tr`Ver ventas de la comunidad →`}</a></div>`
       : '';
     return `<section class="cg-block cg-store-wrap">
-      <div class="cg-line"><h2>Tienda</h2><a class="cg-more-link" href="#mercado">Ver todo →</a></div>
+      <div class="cg-line"><h2>${tr`Tienda`}</h2><a class="cg-more-link" href="#mercado">${tr`Ver todo →`}</a></div>
       ${banner}
       ${
         cards.length
-          ? gallery('', cards, 'No hay artículos asociados a esta comunidad.', 18, 'cg-store-gallery', true)
-          : msg('Esta comunidad todavía no tiene objetos publicados en la tienda.')
+          ? gallery('', cards, tr`No hay artículos asociados a esta comunidad.`, 18, 'cg-store-gallery', true)
+          : msg(tr`Esta comunidad todavía no tiene objetos publicados en la tienda.`)
       }
     </section>`;
   }
@@ -449,9 +437,9 @@ export async function communityPage({
   function publisherButton(p) {
     return owner && typeof p.publishGranted === 'boolean'
       ? `<button type="button" class="cg-publisher" data-caction="clubPublisher" data-target="${p.id}"
-          aria-pressed="${p.publishGranted}" aria-label="Permiso para que @${esc(p.handle)} publique juegos"
+          aria-pressed="${p.publishGranted}" aria-label="${tr`Permiso para que @${esc(p.handle)} publique juegos`}"
           ${c.paused && !p.publishGranted ? 'disabled' : ''}>
-          Studio <b>${p.publishGranted ? 'Sí' : 'No'}</b></button>`
+          ${tr`Studio <b>${p.publishGranted ? tr`Sí` : tr`No`}</b>`}</button>`
       : '';
   }
 
@@ -461,10 +449,10 @@ export async function communityPage({
     const curVal = p.role === 'mod' ? '__mod__' : p.rank || '';
     return `<label class="cg-role-select-wrap" style="--role-ink:${roleColor(p)}">
       <i class="cg-rank-ico">${icon(p.role === 'mod' ? 'settings' : 'group')}</i>
-      <select data-assign="${p.id}" data-prev-role="${p.role}" aria-label="Rol de ${esc(p.handle)}">
-        <option value="__mod__" ${curVal === '__mod__' ? 'selected' : ''}>Moderador</option>
+      <select data-assign="${p.id}" data-prev-role="${p.role}" aria-label="${tr`Rol de ${esc(p.handle)}`}">
+        <option value="__mod__" ${curVal === '__mod__' ? 'selected' : ''}>${tr`Moderador`}</option>
         ${ranks.map((r) => `<option value="${r.id}" ${r.id === curVal ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
-        <option value="" ${curVal === '' ? 'selected' : ''}>Miembro</option>
+        <option value="" ${curVal === '' ? 'selected' : ''}>${tr`Miembro`}</option>
       </select>
     </label>`;
   }
@@ -472,12 +460,12 @@ export async function communityPage({
   function actions(p) {
     if (p.role === 'owner' || p.id === me?.id || (!owner && p.role === 'mod')) return '';
     const seat = (role, title) => btn('seat', title, p.id, role);
-    if (p.role === 'request') return seat('member', 'Aceptar') + seat('remove', 'Rechazar');
-    if (p.role === 'banned') return seat('remove', 'Desbloquear');
+    if (p.role === 'request') return seat('member', tr`Aceptar`) + seat('remove', tr`Rechazar`);
+    if (p.role === 'banned') return seat('remove', tr`Desbloquear`);
     return (
       memberRoleControl(p) +
       publisherButton(p) +
-      `<details class="cg-menu"><summary aria-label="Administrar a ${esc(p.handle)}">⋮</summary><div>${owner ? (p.role === 'mod' ? seat('member', 'Quitar moderación') : seat('mod', 'Nombrar moderador')) : ''}${seat('remove', 'Expulsar') + seat('banned', 'Bloquear')}</div></details>`
+      `<details class="cg-menu"><summary aria-label="${tr`Administrar a ${esc(p.handle)}`}">⋮</summary><div>${owner ? (p.role === 'mod' ? seat('member', tr`Quitar moderación`) : seat('mod', tr`Nombrar moderador`)) : ''}${seat('remove', tr`Expulsar`) + seat('banned', tr`Bloquear`)}</div></details>`
     );
   }
 
@@ -486,11 +474,11 @@ export async function communityPage({
       !me?.handle
         ? ''
         : ['ask', 'accept'].includes(p.friendAction)
-          ? btn('relation', p.friendAction === 'ask' ? 'Añadir' : 'Aceptar', p.id, p.friendAction, 'primary')
+          ? btn('relation', p.friendAction === 'ask' ? tr`Añadir` : tr`Aceptar`, p.id, p.friendAction, 'primary')
           : p.friendAction === 'friend'
-            ? '<small>Amigos</small>'
+            ? `<small>${tr`Amigos`}</small>`
             : p.friendAction === 'sent'
-              ? '<small>Enviada</small>'
+              ? `<small>${tr`Enviada`}</small>`
               : '';
     const countRole = (k) => members.filter((p) => (p.rank || p.role) === k).length;
     const group = isAdmin && key === 'solicitudes' ? 'request' : isAdmin && key === 'bloqueados' ? 'banned' : '';
@@ -501,29 +489,29 @@ export async function communityPage({
         isAdmin
           ? tabs(
               [
-                ['gestionar', 'Miembros'],
-                ['bloqueados', 'Bloqueados'],
-                ['solicitudes', `Solicitudes (${c.stats?.requests || 0})`],
+                ['gestionar', tr`Miembros`],
+                ['bloqueados', tr`Bloqueados`],
+                ['solicitudes', tr`Solicitudes (${c.stats?.requests || 0})`],
               ],
               key,
             )
-          : `<h2>Miembros (${Number(c.members || 0).toLocaleString('es-MX')})</h2>`
+          : `<h2>${tr`Miembros (${Number(c.members || 0).toLocaleString(region)})`}</h2>`
       }
-      <div class="cg-tools"><label class="cg-search">${icon('search')}<input data-filter-player type="search" placeholder="Buscar miembro" aria-label="Buscar miembros por nombre o ID"></label>
-      ${!group ? `<select data-filter-role aria-label="Filtrar roles"><option value="">Todos los roles (${members.length})</option>${publishSettings ? `<option value="publishers">Permiso Studio (${members.filter((p) => p.publishGranted).length})</option>` : ''}${rankKeys.map((k) => `<option value="${k}">${roleName(k)} (${countRole(k)})</option>`).join('')}${ranks.map((r) => `<option value="${r.id}">${esc(r.name)} (${countRole(r.id)})</option>`).join('')}</select>` : ''}
-      ${isAdmin && group === 'request' && list.length ? `<div class="cg-req-bulk">${list.slice(0, 1).map(() => `<small>${list.length} pendientes</small>`).join('')}</div>` : ''}</div>
+      <div class="cg-tools"><label class="cg-search">${icon('search')}<input data-filter-player type="search" placeholder="${tr`Buscar miembro`}" aria-label="${tr`Buscar miembros por nombre o ID`}"></label>
+      ${!group ? `<select data-filter-role aria-label="${tr`Filtrar roles`}"><option value="">${tr`Todos los roles (${members.length})`}</option>${publishSettings ? `<option value="publishers">${tr`Permiso Studio (${members.filter((p) => p.publishGranted).length})`}</option>` : ''}${rankKeys.map((k) => `<option value="${k}">${roleName(k)} (${countRole(k)})</option>`).join('')}${ranks.map((r) => `<option value="${r.id}">${esc(r.name)} (${countRole(r.id)})</option>`).join('')}</select>` : ''}
+      ${isAdmin && group === 'request' && list.length ? `<div class="cg-req-bulk">${list.slice(0, 1).map(() => `<small>${tr`${list.length} pendientes`}</small>`).join('')}</div>` : ''}</div>
       ${publishSettings && members.length < c.members ? `<details class="cg-publish-all">
-        <summary>Buscar permisos de ROME Studio en toda la comunidad</summary>
+        <summary>${tr`Buscar permisos de ROME Studio en toda la comunidad`}</summary>
         <form data-cform="allPublishers" class="form-ui">
-          <label>Nombre o ID público<input name="query" type="search" maxlength="26"></label>
-          ${checkbox('granted', 'Solo quienes tengan permiso de publicar experiencias', false)}
-          <button class="btn" type="submit">Buscar</button>
+          <label>${tr`Nombre o ID público`}<input name="query" type="search" maxlength="26"></label>
+          ${checkbox('granted', tr`Solo quienes tengan permiso de publicar experiencias`, false)}
+          <button class="btn" type="submit">${tr`Buscar`}</button>
         </form>
         <div data-publish-results aria-live="polite"></div>
-        <button class="btn" type="button" data-caction="nextPublishers" hidden>Ver más miembros</button>
+        <button class="btn" type="button" data-caction="nextPublishers" hidden>${tr`Ver más miembros`}</button>
       </details>` : ''}
       <div class="cg-member-rows">${list.map((p) => `<div class="cg-user" data-player="${esc(plain(p.handle))}" data-user-id="${p.userId || ''}" ${Number.isSafeInteger(p.userId) ? `style="--cg-public-id:'ID ${p.userId}'"` : ''} data-role="${p.rank || p.role}">${person(p)}${isAdmin && !group && owner && p.role !== 'owner' && p.id !== me?.id ? '' : roleTag(p)}${isAdmin ? actions(p) : contact(p)}</div>`).join('')}
-      <p data-none ${list.length ? 'hidden' : ''}>${group === 'request' ? 'No hay solicitudes para unirse.' : group === 'banned' ? 'No hay usuarios bloqueados.' : 'Sin miembros en esta lista.'}</p></div></section>`;
+      <p data-none ${list.length ? 'hidden' : ''}>${group === 'request' ? tr`No hay solicitudes para unirse.` : group === 'banned' ? tr`No hay usuarios bloqueados.` : tr`Sin miembros en esta lista.`}</p></div></section>`;
   }
 
   function allyRow(g, controls = '') {
@@ -534,10 +522,10 @@ export async function communityPage({
     const all = c.allies || [];
     const partners = (rival) => all.filter((g) => g.status === 'active' && !!g.rival === rival);
     const card = (g) => `<a href="#comunidad/${g.clubId || g.id}">${badge(g)}<b>${label(g)}</b><small>${count(g)}</small></a>`;
-    const empty = (rival) => (rival ? 'Esta comunidad no tiene enemigos.' : 'Esta comunidad no tiene aliados.');
+    const empty = (rival) => (rival ? tr`Esta comunidad no tiene enemigos.` : tr`Esta comunidad no tiene aliados.`);
     if (!edit)
       return `<div class="cg-partners">${[false, true]
-        .map((rival) => gallery(rival ? 'Enemigos' : 'Aliados', partners(rival).map(card), empty(rival)))
+        .map((rival) => gallery(rival ? tr`Enemigos` : tr`Aliados`, partners(rival).map(card), empty(rival)))
         .join('')}</div>`;
     const rival = parte === 'enemigos';
     const suyos = all.filter((g) => !!g.rival === rival);
@@ -549,33 +537,33 @@ export async function communityPage({
           .map((g) =>
             allyRow(
               g,
-              (state === 'received' ? action('alliance', 'Aceptar', g.id, 'accept', true) : '') +
-                action('alliance', state === 'sent' ? 'Cancelar solicitud' : 'Rechazar', g.id, 'remove'),
+              (state === 'received' ? action('alliance', tr`Aceptar`, g.id, 'accept', true) : '') +
+                action('alliance', state === 'sent' ? tr`Cancelar solicitud` : tr`Rechazar`, g.id, 'remove'),
             ),
           )
           .join('') || msg(emptyMsg)
       }</section>`;
     const panelBtn = (id, title) =>
       `<button type="button" data-caction="affTab" data-target="${id}" ${active(id === 'list')}>${title}</button>`;
-    const nombre = rival ? 'Enemigos' : 'Aliados';
-    return `<section class="cg-partners"><div class="cg-tabs">${panelBtn('list', nombre)}${panelBtn('requests', `Solicitudes${recibidas ? ` (${recibidas})` : ''}`)}</div>
+    const nombre = rival ? tr`Enemigos` : tr`Aliados`;
+    return `<section class="cg-partners"><div class="cg-tabs">${panelBtn('list', nombre)}${panelBtn('requests', tr`Solicitudes${recibidas ? ` (${recibidas})` : ''}`)}</div>
       <div data-aff="list">
-        <div class="cg-block"><div>${allowAffiliates ? action('compose', rival ? 'Declarar enemigo' : 'Enviar solicitud de aliado') : '<small>Las solicitudes están desactivadas en Configuración.</small>'}</div>
-        <div data-compose hidden><p>La relación se muestra cuando la acepta el propietario de la otra comunidad.</p>
-        <form class="cg-search" data-cform="affiliates">${icon('search')}<input type="search" name="query" required maxlength="40" placeholder="Buscar comunidad por nombre o ID" aria-label="Nombre o ID de la comunidad"><button>Buscar</button></form>
+        <div class="cg-block"><div>${allowAffiliates ? action('compose', rival ? tr`Declarar enemigo` : tr`Enviar solicitud de aliado`) : `<small>${tr`Las solicitudes están desactivadas en Configuración.`}</small>`}</div>
+        <div data-compose hidden><p>${tr`La relación se muestra cuando la acepta el propietario de la otra comunidad.`}</p>
+        <form class="cg-search" data-cform="affiliates">${icon('search')}<input type="search" name="query" required maxlength="40" placeholder="${tr`Buscar comunidad por nombre o ID`}" aria-label="${tr`Nombre o ID de la comunidad`}"><button>${tr`Buscar`}</button></form>
         <div data-ally-results></div></div></div>
         ${gallery(
           nombre,
           partners(rival).map(
             (g) =>
-              `<article>${card(g)}<details class="cg-menu"><summary aria-label="Opciones para ${esc(g.name)}">•••</summary><div>${action('alliance', rival ? 'Retirar enemistad' : 'Retirar alianza', g.id, 'remove')}</div></details></article>`,
+              `<article>${card(g)}<details class="cg-menu"><summary aria-label="${tr`Opciones para ${esc(g.name)}`}">•••</summary><div>${action('alliance', rival ? tr`Retirar enemistad` : tr`Retirar alianza`, g.id, 'remove')}</div></details></article>`,
           ),
           empty(rival),
           12,
           '',
           true,
         )}</div>
-      <div data-aff="requests" hidden>${requests('received', 'Solicitudes recibidas', 'No hay solicitudes pendientes.')}${requests('sent', 'Solicitudes enviadas', 'No hay solicitudes enviadas.')}</div></section>`;
+      <div data-aff="requests" hidden>${requests('received', tr`Solicitudes recibidas`, tr`No hay solicitudes pendientes.`)}${requests('sent', tr`Solicitudes enviadas`, tr`No hay solicitudes enviadas.`)}</div></section>`;
   }
 
   function publicPage() {
@@ -583,7 +571,7 @@ export async function communityPage({
       ? publicGames && key === 'tienda'
         ? shop()
         : (publicGames ? gameList() : '') +
-          `<section class="cg-gate">${icon('group')}<h2>${c.role === 'request' ? 'Solicitud enviada' : c.paused ? 'Ingreso en pausa' : 'Aprobación manual'}</h2><p>${c.role === 'request' ? 'El equipo revisará tu solicitud para entrar.' : c.paused ? 'El equipo ha pausado las solicitudes temporalmente.' : me?.handle ? 'Solicita unirte para participar en los foros y eventos de esta comunidad.' : 'Inicia sesión y elige un nombre público para solicitar acceso.'}</p><small>Solo los miembros pueden ver publicaciones, eventos y participantes.</small></section>`
+          `<section class="cg-gate">${icon('group')}<h2>${c.role === 'request' ? tr`Solicitud enviada` : c.paused ? tr`Ingreso en pausa` : tr`Aprobación manual`}</h2><p>${c.role === 'request' ? tr`El equipo revisará tu solicitud para entrar.` : c.paused ? tr`El equipo ha pausado las solicitudes temporalmente.` : me?.handle ? tr`Solicita unirte para participar en los foros y eventos de esta comunidad.` : tr`Inicia sesión y elige un nombre público para solicitar acceso.`}</p><small>${tr`Solo los miembros pueden ver publicaciones, eventos y participantes.`}</small></section>`
       : key === 'publicaciones'
         ? foro.foro()
         : key === 'eventos'
@@ -594,48 +582,48 @@ export async function communityPage({
               ? affiliations()
               : key === 'miembros'
                 ? membersHidden
-                  ? msg('Solo los miembros pueden consultar la lista de participantes.')
+                  ? msg(tr`Solo los miembros pueden consultar la lista de participantes.`)
                   : directoryMembers()
                 : foro.anuncios() + gameList() + foro.principales();
     return (
       header() +
       section +
       aboutModal() +
-      `</div>${membersHidden ? '' : `<dialog class="cg-modal cg-members-modal" data-members-modal aria-label="Miembros"><button class="square" type="button" data-close aria-label="Cerrar">${icon('close')}</button>${directoryMembers()}</dialog>`}`
+      `</div>${membersHidden ? '' : `<dialog class="cg-modal cg-members-modal" data-members-modal aria-label="${tr`Miembros`}"><button class="square" type="button" data-close aria-label="${tr`Cerrar`}">${icon('close')}</button>${directoryMembers()}</dialog>`}`
     );
   }
 
   function imageField(kind, title) {
     const hint = kind === 'icon'
       ? ''
-      : 'La foto de portada es panorámica. Para que se vea nítida, súbela de 1920×608 o más';
+      : tr`La foto de portada es panorámica. Para que se vea nítida, súbela de 1920×608 o más`;
     return `<section class="cg-block cg-media-card"><h2>${title}</h2>
       ${hint ? `<small class="cg-subcopy">${hint}</small>` : ''}
-      <label title="PNG, JPG o WebP" class="cg-drop ${kind === 'cover' ? 'cg-drop-wide' : ''}" data-drop="${kind}">
+      <label title="${tr`PNG, JPG o WebP`}" class="cg-drop ${kind === 'cover' ? 'cg-drop-wide' : ''}" data-drop="${kind}">
         <div data-caption="${title}">${c[kind] ? imagen(imageUrl(c[kind]), { forma: kind === 'icon' ? 1 : 960 / 304, ancho: '175px', alt: title }) : kind === 'icon' ? badge(c) : icon('group')}</div>
-        <div>Arrastrar una imagen aquí<small>- o -</small><span class="cg-upload-choice">Selecciona una imagen en tu equipo<input type="file" aria-label="Selecciona una imagen para ${title}" accept="image/png,image/jpeg,image/webp" data-image="${kind}"></span></div>
+        <div>${tr`Arrastrar una imagen aquí`}<small>${tr`- o -`}</small><span class="cg-upload-choice">${tr`Selecciona una imagen en tu equipo`}<input type="file" aria-label="${tr`Selecciona una imagen para ${title}`}" accept="image/png,image/jpeg,image/webp" data-image="${kind}"></span></div>
       </label>
-      <div class="cg-save"><button class="btn primary" type="button" data-caction="upload" data-target="${kind}" disabled>Guardar</button>${c[kind] ? action('clear', 'Eliminar', kind) : ''}</div></section>`;
+      <div class="cg-save"><button class="btn primary" type="button" data-caction="upload" data-target="${kind}" disabled>${tr`Guardar`}</button>${c[kind] ? action('clear', tr`Eliminar`, kind) : ''}</div></section>`;
   }
 
   function infoAdminSection() {
     return (
-      imageField('icon', 'Emblema') +
-      imageField('cover', 'Foto de portada') +
-      `<section class="cg-block cg-info-card"><h2>Descripción</h2>${infoForm(c)}</section>` +
+      imageField('icon', tr`Emblema`) +
+      imageField('cover', tr`Foto de portada`) +
+      `<section class="cg-block cg-info-card"><h2>${tr`Descripción`}</h2>${infoForm(c)}</section>` +
       `<section class="cg-block cg-info-card">
-        <h2>Información</h2>
+        <h2>${tr`Información`}</h2>
         <div class="cg-meta-row">
-          <div><small>Propietario</small><b>${creator ? markedName(creator.handle, creator) : '—'}</b></div>
+          <div><small>${tr`Propietario`}</small><b>${creator ? markedName(creator.handle, creator) : '—'}</b></div>
           <div class="cg-meta-actions">
-            ${!reserved ? `<a class="btn" href="${path('propiedad')}">Cambiar propietario ↗</a>` : ''}
-            <a class="btn cg-danger-outline" href="${path('pausa')}">${c.paused ? 'Reactivar grupo' : 'Desactivar grupo ↗'}</a>
+            ${!reserved ? `<a class="btn" href="${path('propiedad')}">${tr`Cambiar propietario ↗`}</a>` : ''}
+            <a class="btn cg-danger-outline" href="${path('pausa')}">${c.paused ? tr`Reactivar grupo` : tr`Desactivar grupo ↗`}</a>
           </div>
         </div>
         <div class="cg-meta-row">
-          <div><small>Nombre</small><div class="cg-locked-input"><span>${esc(c.name)}</span>${icon('lock')}</div></div>
+          <div><small>${tr`Nombre`}</small><div class="cg-locked-input"><span>${esc(c.name)}</span>${icon('lock')}</div></div>
         </div>
-        ${c.clubId ? `<div class="cg-meta-row"><div><small>ID de la comunidad</small><b>#${c.clubId}</b></div>${action('copyClub', 'Copiar ID', String(c.clubId))}</div>` : ''}
+        ${c.clubId ? `<div class="cg-meta-row"><div><small>${tr`ID de la comunidad`}</small><b>#${c.clubId}</b></div>${action('copyClub', tr`Copiar ID`, String(c.clubId))}</div>` : ''}
         ${reserved ? reservation : ''}
       </section>`
     );
@@ -646,16 +634,16 @@ export async function communityPage({
       customForm(
         'clubRank',
         `<input type="hidden" name="rank" value="${r.id || ''}">` +
-          `<label class="cg-counted-field"><span>Nombre</span><input name="name" maxlength="22" required minlength="2" value="${esc(r.name || '')}" data-char-count><small class="cg-counter">${(r.name || '').length}/22</small></label>` +
-          colorPicker(r.color || 0, 'Color del rol') +
+          `<label class="cg-counted-field"><span>${tr`Nombre`}</span><input name="name" maxlength="22" required minlength="2" value="${esc(r.name || '')}" data-char-count><small class="cg-counter">${(r.name || '').length}/22</small></label>` +
+          colorPicker(r.color || 0, tr`Color del rol`) +
           (r.id
             ? ''
-            : `<h3>Permisos iniciales</h3>` +
-              checkbox('publish', 'Escribir publicaciones y respuestas en el foro', !!r.publish) +
-              checkbox('announce', 'Publicar anuncios destacados en Inicio', !!r.announce) +
-              checkbox('events', 'Crear y organizar eventos de la comunidad', !!r.events)),
-        r.id ? 'Guardar configuración' : 'Crear rol',
-      ) + (r.id ? `<div class="cg-role-danger">${action('removeClubRank', 'Eliminar rol', r.id)}</div>` : '')
+            : `<h3>${tr`Permisos iniciales`}</h3>` +
+              checkbox('publish', tr`Escribir publicaciones y respuestas en el foro`, !!r.publish) +
+              checkbox('announce', tr`Publicar anuncios destacados en Inicio`, !!r.announce) +
+              checkbox('events', tr`Crear y organizar eventos de la comunidad`, !!r.events)),
+        r.id ? tr`Guardar configuración` : tr`Crear rol`,
+      ) + (r.id ? `<div class="cg-role-danger">${action('removeClubRank', tr`Eliminar rol`, r.id)}</div>` : '')
     );
   }
 
@@ -666,21 +654,21 @@ export async function communityPage({
         `<span class="cg-role-symbol cg-${id}">${icon(id === 'owner' ? 'star' : id === 'mod' ? 'settings' : 'group')}</span><span>${roleName(id)}</span>`,
         id,
       );
-    return `<section class="cg-roles" aria-label="Roles y permisos">
+    return `<section class="cg-roles" aria-label="${tr`Roles y permisos`}">
       <div class="cg-role-sidebar">
         ${fixed('owner')}
         ${fixed('mod')}
         ${ranks.map((r) => action('rank', `<span class="cg-role-symbol" style="color:${legible(tinta(r.color))}">${icon('group')}</span><span>${esc(r.name)}</span>`, r.id)).join('')}
         ${fixed('member')}
-        ${ranks.length < 12 ? action('rank', 'Crear rol', 'new') : '<small>Máximo de 12 roles alcanzado.</small>'}
+        ${ranks.length < 12 ? action('rank', tr`Crear rol`, 'new') : `<small>${tr`Máximo de 12 roles alcanzado.`}</small>`}
       </div>
       <div data-rank-body></div>
-      <dialog class="cg-modal cg-assign-modal" data-assign-modal aria-label="Agregar miembros al rol">
+      <dialog class="cg-modal cg-assign-modal" data-assign-modal aria-label="${tr`Agregar miembros al rol`}">
         <div class="cg-modal-head">
-          <h3 data-assign-title>Agregar miembros</h3>
-          <button type="button" class="square" data-close-assign aria-label="Cerrar">${icon('close')}</button>
+          <h3 data-assign-title>${tr`Agregar miembros`}</h3>
+          <button type="button" class="square" data-close-assign aria-label="${tr`Cerrar`}">${icon('close')}</button>
         </div>
-        <label class="cg-search">${icon('search')}<input type="search" data-assign-search placeholder="Buscar miembro de la comunidad"></label>
+        <label class="cg-search">${icon('search')}<input type="search" data-assign-search placeholder="${tr`Buscar miembro de la comunidad`}"></label>
         <div class="cg-member-rows" data-assign-list></div>
       </dialog>
     </section>`;
@@ -688,15 +676,15 @@ export async function communityPage({
 
   function fillRank(id, panel = 'permissions') {
     const r = ranks.find((x) => x.id === id);
-    if (id === 'new') return `<div class="cg-role-create"><h3>Crear nuevo rol</h3>${permissionsPanel({ publish: !c.restricted })}</div>`;
+    if (id === 'new') return `<div class="cg-role-create"><h3>${tr`Crear nuevo rol`}</h3>${permissionsPanel({ publish: !c.restricted })}</div>`;
     const fixed = !r,
       highest = id === 'owner',
       elevated = highest || id === 'mod';
     const rows = members.filter((p) => (p.rank || p.role) === id);
     const controls = `<div class="cg-tabs">${[
-      ['permissions', 'Permisos'],
-      ['members', `Miembros (${rows.length})`],
-      ['settings', 'Configuración'],
+      ['permissions', tr`Permisos`],
+      ['members', tr`Miembros (${rows.length})`],
+      ['settings', tr`Configuración`],
     ]
       .map(
         ([tabKey, title]) =>
@@ -708,12 +696,12 @@ export async function communityPage({
       return (
         controls +
         `<div class="cg-tools" data-role-members-box>
-          <label class="cg-search">${icon('search')}<input type="search" data-role-member-filter placeholder="Buscar miembros"></label>
-          ${canAdd ? `<button type="button" class="btn primary" data-caction="openAssignModal" data-target="${id}">Agregar miembros</button>` : ''}
+          <label class="cg-search">${icon('search')}<input type="search" data-role-member-filter placeholder="${tr`Buscar miembros`}"></label>
+          ${canAdd ? `<button type="button" class="btn primary" data-caction="openAssignModal" data-target="${id}">${tr`Agregar miembros`}</button>` : ''}
         </div>` +
         `<div class="cg-member-rows" data-role-rows>${
           rows.map((p) => `<div class="cg-user" data-role-person="${esc(plain(p.handle))}">${person(p)}${actions(p)}</div>`).join('') ||
-          msg('Ningún miembro tiene este rol todavía.')
+          msg(tr`Ningún miembro tiene este rol todavía.`)
         }</div>`
       );
     }
@@ -721,74 +709,74 @@ export async function communityPage({
       return (
         controls +
         (fixed
-          ? `<div class="cg-info-banner">${icon('lock')}<span><b>${roleName(id)}</b> es un rol base del sistema. Su color e insignia son fijos.</span></div>`
+          ? `<div class="cg-info-banner">${icon('lock')}<span>${tr`<b>${roleName(id)}</b> es un rol base del sistema. Su color e insignia son fijos.`}</span></div>`
           : customForm(
               'clubRank',
               `<input type="hidden" name="rank" value="${r.id}">` +
                 `<input type="hidden" name="publish" value="${r.publish ? '1' : ''}">` +
                 `<input type="hidden" name="announce" value="${r.announce ? '1' : ''}">` +
                 `<input type="hidden" name="events" value="${r.events ? '1' : ''}">` +
-                `<label class="cg-counted-field"><span>Nombre</span><input name="name" maxlength="22" required minlength="2" value="${esc(r.name)}" data-char-count><small class="cg-counter">${r.name.length}/22</small></label>` +
-                colorPicker(r.color || 0, 'Color del rol'),
-              'Guardar configuración',
-            ) + `<div class="cg-role-danger">${action('removeClubRank', 'Eliminar rol', r.id)}</div>`)
+                `<label class="cg-counted-field"><span>${tr`Nombre`}</span><input name="name" maxlength="22" required minlength="2" value="${esc(r.name)}" data-char-count><small class="cg-counter">${r.name.length}/22</small></label>` +
+                colorPicker(r.color || 0, tr`Color del rol`),
+              tr`Guardar configuración`,
+            ) + `<div class="cg-role-danger">${action('removeClubRank', tr`Eliminar rol`, r.id)}</div>`)
       );
     }
     const read = (labelText, on, hint = '') =>
       `<label class="check"><input type="checkbox" disabled ${on ? 'checked' : ''}><span>${labelText}${hint ? `<small>${hint}</small>` : ''}</span></label>`;
     const rights =
-      read('Administrar roles y jerarquía', highest, 'Crear, editar colores y asignar roles personalizados.') +
-      read('Nombrar o retirar moderadores', highest) +
-      read('Aceptar o rechazar solicitudes para unirse', elevated) +
-      read('Expulsar y bloquear miembros', elevated, 'Solo el propietario puede actuar sobre moderadores.') +
-      read('Configurar perfil, imágenes y enlaces sociales', highest) +
-      read('Consultar registro de auditoría y datos analíticos', elevated) +
-      read('Administrar aliados y enemigos', highest);
+      read(tr`Administrar roles y jerarquía`, highest, tr`Crear, editar colores y asignar roles personalizados.`) +
+      read(tr`Nombrar o retirar moderadores`, highest) +
+      read(tr`Aceptar o rechazar solicitudes para unirse`, elevated) +
+      read(tr`Expulsar y bloquear miembros`, elevated, tr`Solo el propietario puede actuar sobre moderadores.`) +
+      read(tr`Configurar perfil, imágenes y enlaces sociales`, highest) +
+      read(tr`Consultar registro de auditoría y datos analíticos`, elevated) +
+      read(tr`Administrar aliados y enemigos`, highest);
     const paused = c.paused
-      ? '<p class="cg-reservation">La pausa impide publicar y crear eventos. Los permisos guardados se aplicarán al reactivar la comunidad.</p>'
+      ? `<p class="cg-reservation">${tr`La pausa impide publicar y crear eventos. Los permisos guardados se aplicarán al reactivar la comunidad.`}</p>`
       : '';
     const perms = fixed
-      ? `<section class="form-ui">${read('Publicar y responder en categorías del foro', elevated || !c.restricted)}${read('Crear anuncios en la página de Inicio', elevated)}${read('Crear y organizar eventos', elevated)}</section>`
+      ? `<section class="form-ui">${read(tr`Publicar y responder en categorías del foro`, elevated || !c.restricted)}${read(tr`Crear anuncios en la página de Inicio`, elevated)}${read(tr`Crear y organizar eventos`, elevated)}</section>`
       : customForm(
           'setRights',
-          `<input type="hidden" name="rank" value="${id}">${checkbox('publish', '<span>Publicar y responder en categorías del foro<small>Permite crear publicaciones y comentarios.</small></span>', r.publish)}${checkbox('announce', '<span>Crear anuncios en la página de Inicio<small>Publica avisos destacados con imagen o texto.</small></span>', r.announce)}${checkbox('events', '<span>Crear y organizar eventos<small>Programa actividades visibles en Eventos.</small></span>', r.events)}<button type="reset" class="btn">Cancelar</button>`,
-          'Guardar',
+          `<input type="hidden" name="rank" value="${id}">${checkbox('publish', `<span>${tr`Publicar y responder en categorías del foro`}<small>${tr`Permite crear publicaciones y comentarios.`}</small></span>`, r.publish)}${checkbox('announce', `<span>${tr`Crear anuncios en la página de Inicio`}<small>${tr`Publica avisos destacados con imagen o texto.`}</small></span>`, r.announce)}${checkbox('events', `<span>${tr`Crear y organizar eventos`}<small>${tr`Programa actividades visibles en Eventos.`}</small></span>`, r.events)}<button type="reset" class="btn">${tr`Cancelar`}</button>`,
+          tr`Guardar`,
         );
     const section = (part, title) =>
       `<button type="button" data-caction="rights" data-target="${part}" aria-pressed="${part === (fixed ? 'general' : 'publish')}">${title}</button>`;
     return (
       controls +
-      `<div class="cg-rights-tabs">${section('general', 'General')}${section('publish', 'Comunidad')}${section('create', 'Creación')}</div>
+      `<div class="cg-rights-tabs">${section('general', tr`General`)}${section('publish', tr`Comunidad`)}${section('create', tr`Creación`)}</div>
        <div data-rights="general" ${fixed ? '' : 'hidden'}><section class="form-ui">${rights}</section></div>
        <div data-rights="publish" ${fixed ? 'hidden' : ''}>${paused}${perms}</div>
-       <div data-rights="create" hidden><section class="form-ui">${read('Administrar categorías de foros', highest)}${read('Ver ganancias y enviar pagos en Stars', highest)}${read('Destacar publicaciones como anuncios', elevated)}${read('Moderar publicaciones y cancelar eventos ajenos', elevated)}</section>
-       <p class="cg-subcopy">El permiso individual para publicar experiencias desde ROME Studio se asigna por miembro en <a href="${path('gestionar')}">Miembros</a>.</p></div>
-       ${r ? `<div class="cg-role-ref"><small>ID del rol · ${r.id}</small>${action('copyRank', 'Copiar ID', r.id)}</div>` : ''}`
+       <div data-rights="create" hidden><section class="form-ui">${read(tr`Administrar categorías de foros`, highest)}${read(tr`Ver ganancias y enviar pagos en Stars`, highest)}${read(tr`Destacar publicaciones como anuncios`, elevated)}${read(tr`Moderar publicaciones y cancelar eventos ajenos`, elevated)}</section>
+       <p class="cg-subcopy">${tr`El permiso individual para publicar experiencias desde ROME Studio se asigna por miembro en <a href="${path('gestionar')}">Miembros</a>`}.</p></div>
+       ${r ? `<div class="cg-role-ref"><small>${tr`ID del rol · ${r.id}`}</small>${action('copyRank', tr`Copiar ID`, r.id)}</div>` : ''}`
     );
   }
 
   function ownerSettings() {
     const target = members.find((p) => p.id === c.successor);
     const candidates = members.filter((p) => p.id !== me.id);
-    return `<h2>Cambiar propietario</h2><p>Selecciona un miembro de confianza. Tendrá siete días para aceptar. Al aceptar, recibirá el control de la comunidad y tú pasarás a moderador. La comunidad perderá su verificación hasta una nueva revisión.</p>
-      ${c.successor ? `<div class="cg-user">${target ? person(target) : 'Oferta pendiente'}${action('clubOwner', 'Cancelar oferta', '', 'cancel')}</div>` : candidates.length ? customForm('transfer', `<label>Nuevo propietario<select name="target" required><option value="">Selecciona un miembro</option>${candidates.map((p) => `<option value="${p.id}">@${esc(p.handle)}${p.userId ? ' · ID ' + p.userId : ''}</option>`).join('')}</select></label>`, 'Proponer cambio') : msg('No hay otros miembros disponibles.')}`;
+    return `<h2>${tr`Cambiar propietario`}</h2><p>${tr`Selecciona un miembro de confianza. Tendrá siete días para aceptar. Al aceptar, recibirá el control de la comunidad y tú pasarás a moderador. La comunidad perderá su verificación hasta una nueva revisión.`}</p>
+      ${c.successor ? `<div class="cg-user">${target ? person(target) : tr`Oferta pendiente`}${action('clubOwner', tr`Cancelar oferta`, '', 'cancel')}</div>` : candidates.length ? customForm('transfer', `<label>${tr`Nuevo propietario`}<select name="target" required><option value="">${tr`Selecciona un miembro`}</option>${candidates.map((p) => `<option value="${p.id}">@${esc(p.handle)}${p.userId ? ' · ID ' + p.userId : ''}</option>`).join('')}</select></label>`, tr`Proponer cambio`) : msg(tr`No hay otros miembros disponibles.`)}`;
   }
 
   function moderation() {
     const slowDescriptions = [
-      [0, 'Desactivado', 'Sin límite adicional de espera entre publicaciones de la comunidad.'],
-      [120, 'Lento', '1 publicación o respuesta cada 2 minutos por participante.'],
-      [300, 'Más lento', '1 publicación o respuesta cada 5 minutos por participante.'],
-      [600, 'Lo más lento', '1 publicación o respuesta cada 10 minutos por participante.'],
+      [0, tr`Desactivado`, tr`Sin límite adicional de espera entre publicaciones de la comunidad.`],
+      [120, tr`Lento`, tr`1 publicación o respuesta cada 2 minutos por participante.`],
+      [300, tr`Más lento`, tr`1 publicación o respuesta cada 5 minutos por participante.`],
+      [600, tr`Lo más lento`, tr`1 publicación o respuesta cada 10 minutos por participante.`],
     ];
     return `<section class="cg-block">
-      <h2>Configuración de actividad</h2>
+      <h2>${tr`Configuración de actividad`}</h2>
       ${
         owner
           ? `<form data-cform="slowMode" class="form-ui">
               <fieldset class="cg-options cg-slow-options">
-                <legend>Modo lento</legend>
-                <p class="cg-subcopy">Los miembros tendrán restricciones de frecuencia al enviar publicaciones y respuestas en los foros de la comunidad.</p>
+                <legend>${tr`Modo lento`}</legend>
+                <p class="cg-subcopy">${tr`Los miembros tendrán restricciones de frecuencia al enviar publicaciones y respuestas en los foros de la comunidad.`}</p>
                 ${slowDescriptions
                   .map(
                     ([s, title, hint]) =>
@@ -796,65 +784,65 @@ export async function communityPage({
                   )
                   .join('')}
               </fieldset>
-              <div class="cg-save"><button class="btn primary">Guardar modo lento</button></div>
+              <div class="cg-save"><button class="btn primary">${tr`Guardar modo lento`}</button></div>
             </form>
             <section class="cg-words-panel" data-words-panel>
-              <h2>Palabras bloqueadas</h2>
-              <p class="cg-subcopy">Las publicaciones y respuestas que contengan palabras o frases de esta lista se bloquearán automáticamente. Usa <code>*</code> al principio o al final para coincidencias parciales. Separa varias con comas (máx. 50).</p>
+              <h2>${tr`Palabras bloqueadas`}</h2>
+              <p class="cg-subcopy">${tr`Las publicaciones y respuestas que contengan palabras o frases de esta lista se bloquearán automáticamente. Usa <code>*</code> al principio o al final para coincidencias parciales. Separa varias con comas (máx. 50).`}</p>
               <form data-cform="addBlockedWord" class="form-ui cg-word-add">
                 <label class="cg-counted-field">
-                  <span>Añadir palabra o frase</span>
-                  <input name="newWord" maxlength="160" placeholder="Ingresa una palabra o varias separadas por comas" data-char-count>
+                  <span>${tr`Añadir palabra o frase`}</span>
+                  <input name="newWord" maxlength="160" placeholder="${tr`Ingresa una palabra o varias separadas por comas`}" data-char-count>
                   <small class="cg-counter">0/160</small>
                 </label>
-                <div class="cg-save"><button type="submit" class="btn primary">Añadir</button></div>
+                <div class="cg-save"><button type="submit" class="btn primary">${tr`Añadir`}</button></div>
               </form>
               <div class="cg-line cg-words-head">
-                <b data-words-title>Lista activa (${(c.words || []).length})</b>
+                <b data-words-title>${tr`Lista activa (${(c.words || []).length})`}</b>
                 <div class="cg-pager" data-words-pager ${(c.words || []).length > 8 ? '' : 'hidden'}>
-                  <button type="button" data-word-step="-1" aria-label="Anterior">‹</button>
+                  <button type="button" data-word-step="-1" aria-label="${tr`Anterior`}">‹</button>
                   <span data-word-page>1 / 1</span>
-                  <button type="button" data-word-step="1" aria-label="Siguiente">›</button>
+                  <button type="button" data-word-step="1" aria-label="${tr`Siguiente`}">›</button>
                 </div>
               </div>
               <div class="cg-words-list" data-words-list></div>
             </section>`
-          : `<p>Modo lento ${c.slow ? 'activo cada ' + c.slow / 60 + ' minutos' : 'desactivado'}.</p>`
+          : `<p>${tr`Modo lento ${c.slow ? tr`activo cada ${c.slow / 60} minutos` : tr`desactivado`}.`}</p>`
       }
     </section>`;
   }
 
   function audit() {
     const logs = c.audit || [];
-    return `<div class="cg-line"><h2>Registro de auditoría</h2><div class="cg-tools"><label class="cg-search">${icon('search')}<input type="search" data-filter-log placeholder="Buscar usuario" aria-label="Buscar usuario"></label>
-    <select data-log-kind aria-label="Filtrar por acción"><option value="">Filtrar por acción</option>${Array.from(new Set(logs.map((l) => l.action)), (k) => `<option value="${esc(k)}">${logLabels[k] || 'Otros cambios'}</option>`).join('')}</select></div></div>
-    <section class="cg-audit-table"><div class="cg-log cg-log-head"><b>Fecha</b><b>Usuario</b><b>Descripción</b></div>${logs.map((e) => `<div class="cg-log" data-log="${esc(e.action)}" data-name="${esc(plain(e.person.handle))}"><small>${when(e.stamp)}</small>${person(e.person)}<span>${logLabels[e.action] || 'Cambió la comunidad'}</span></div>`).join('')}<p class="cg-empty" data-no-logs ${logs.length ? 'hidden' : ''}>Sin actividad registrada.</p></section>`;
+    return `<div class="cg-line"><h2>${tr`Registro de auditoría`}</h2><div class="cg-tools"><label class="cg-search">${icon('search')}<input type="search" data-filter-log placeholder="${tr`Buscar usuario`}" aria-label="${tr`Buscar usuario`}"></label>
+    <select data-log-kind aria-label="${tr`Filtrar por acción`}"><option value="">${tr`Filtrar por acción`}</option>${Array.from(new Set(logs.map((l) => l.action)), (k) => `<option value="${esc(k)}">${logLabels[k] || tr`Otros cambios`}</option>`).join('')}</select></div></div>
+    <section class="cg-audit-table"><div class="cg-log cg-log-head"><b>${tr`Fecha`}</b><b>${tr`Usuario@@tabla`}</b><b>${tr`Descripción`}</b></div>${logs.map((e) => `<div class="cg-log" data-log="${esc(e.action)}" data-name="${esc(plain(e.person.handle))}"><small>${when(e.stamp)}</small>${person(e.person)}<span>${logLabels[e.action] || tr`Cambió la comunidad`}</span></div>`).join('')}<p class="cg-empty" data-no-logs ${logs.length ? 'hidden' : ''}>${tr`Sin actividad registrada.`}</p></section>`;
   }
 
   function forumsAdminSection() {
     return `<section class="cg-block">
       <div class="cg-line">
-        <h2>Categorías</h2>
-        ${categories.length < 12 ? action('compose', 'Añadir categoría', '', '', true) : '<small>Máximo de 12 categorías</small>'}
+        <h2>${tr`Categorías`}</h2>
+        ${categories.length < 12 ? action('compose', tr`Añadir categoría`, '', '', true) : `<small>${tr`Máximo de 12 categorías`}</small>`}
       </div>
-      <div data-compose hidden>${customForm('clubCategory', field('name', 'Nombre de la categoría (ej. Global Chat, Ayuda)', 32, 2), 'Añadir categoría')}</div>
+      <div data-compose hidden>${customForm('clubCategory', field('name', tr`Nombre de la categoría (ej. Global Chat, Ayuda)`, 32, 2), tr`Añadir categoría`)}</div>
       <details class="cg-cat">
-        <summary><span><b>General</b> <small>· Categoría predeterminada</small></span></summary>
-        <p class="cg-subcopy">Todas las comunidades incluyen <b>Anuncios</b> y <b>General</b>. Los permisos de publicación configurados en Roles se aplican automáticamente.</p>
+        <summary><span><b>${tr`General`}</b> <small>${tr`· Categoría predeterminada`}</small></span></summary>
+        <p class="cg-subcopy">${tr`Todas las comunidades incluyen <b>Anuncios</b> y <b>General</b>. Los permisos de publicación configurados en Roles se aplican automáticamente.`}</p>
       </details>
       ${
         categories
           .map(
             (g) => `<details class="cg-cat">
               <summary><span><b>${esc(g.name)}</b></span></summary>
-              ${customForm('clubCategory', `<input type="hidden" name="target" value="${g.id}">` + field('name', 'Nombre de la categoría', 32, 2, esc(g.name)), 'Guardar nombre')}
+              ${customForm('clubCategory', `<input type="hidden" name="target" value="${g.id}">` + field('name', tr`Nombre de la categoría`, 32, 2, esc(g.name)), tr`Guardar nombre`)}
               <div class="cg-cat-perms">
-                <b>Permisos de categoría del foro</b>
-                <small>Respeta los roles con permiso de publicación en el foro${c.restricted ? ' (actualmente restringido a equipo y roles autorizados)' : ' (abierto a miembros)'}.</small>
+                <b>${tr`Permisos de categoría del foro`}</b>
+                <small>${tr`Respeta los roles con permiso de publicación en el foro${c.restricted ? tr` (actualmente restringido a equipo y roles autorizados)` : tr` (abierto a miembros)`}.`}</small>
               </div>
               <div class="cg-line">
-                <small>Si eliminas esta categoría, sus publicaciones pasarán a General.</small>
-                ${action('removeCategory', 'Eliminar categoría', g.id)}
+                <small>${tr`Si eliminas esta categoría, sus publicaciones pasarán a General.`}</small>
+                ${action('removeCategory', tr`Eliminar categoría`, g.id)}
               </div>
             </details>`,
           )
@@ -866,42 +854,42 @@ export async function communityPage({
   function visitChart() {
     if (!manage || !Number.isSafeInteger(c.visits30) || !Number.isSafeInteger(c.visitsToday)) return '';
     const peak = Math.max(1, ...visitSeries);
-    return `<section class="cg-visits"><div class="cg-line"><h3>Aperturas diarias (30 días)</h3>${visitSeries.length ? action('visitCsv', 'Descargar CSV diario') : ''}</div>
-      <div class="cg-readings"><div>Últimos 30 días<strong>${c.visits30.toLocaleString('es-MX')}</strong></div><div>Hoy · UTC<strong>${c.visitsToday.toLocaleString('es-MX')}</strong></div></div>
+    return `<section class="cg-visits"><div class="cg-line"><h3>${tr`Aperturas diarias (30 días)`}</h3>${visitSeries.length ? action('visitCsv', tr`Descargar CSV diario`) : ''}</div>
+      <div class="cg-readings"><div>${tr`Últimos 30 días`}<strong>${c.visits30.toLocaleString(region)}</strong></div><div>${tr`Hoy · UTC`}<strong>${c.visitsToday.toLocaleString(region)}</strong></div></div>
       ${
         visitSeries.length
-          ? `<div class="cg-chart" aria-label="Aperturas diarias en UTC">${visitSeries.map((v, i) => `<button type="button" data-day="${i}" aria-label="${dateAt(i)} · ${v} aperturas" aria-pressed="${i === 29}"><i style="height:${Math.max(2, Math.round((v * 100) / peak))}%;opacity:${v ? 1 : 0.2}"></i></button>`).join('')}</div>
-      <div class="cg-line"><small>${dateAt(0)}</small><output data-day-readout>${dateAt(29)} · ${visitSeries[29]} aperturas</output><small>Hoy</small></div>`
+          ? `<div class="cg-chart" aria-label="${tr`Aperturas diarias en UTC`}">${visitSeries.map((v, i) => `<button type="button" data-day="${i}" aria-label="${tr`${dateAt(i)} · ${v} aperturas`}" aria-pressed="${i === 29}"><i style="height:${Math.max(2, Math.round((v * 100) / peak))}%;opacity:${v ? 1 : 0.2}"></i></button>`).join('')}</div>
+      <div class="cg-line"><small>${dateAt(0)}</small><output data-day-readout>${tr`${dateAt(29)} · ${visitSeries[29]} aperturas`}</output><small>${tr`Hoy`}</small></div>`
           : ''
       }
-      <small>Varias aperturas pueden corresponder a la misma persona.</small></section>`;
+      <small>${tr`Varias aperturas pueden corresponder a la misma persona.`}</small></section>`;
   }
 
   function analyticsAdminSection() {
     return `<section class="cg-block cg-analytics">
       <div class="cg-info-banner">
         ${icon('info')}
-        <span>Consulta las métricas agregadas de participación, visitas y publicaciones de la comunidad sin exponer datos personales.</span>
-        ${action('csv', 'Exportar CSV')}
+        <span>${tr`Consulta las métricas agregadas de participación, visitas y publicaciones de la comunidad sin exponer datos personales.`}</span>
+        ${action('csv', tr`Exportar CSV`)}
       </div>
       <div class="cg-line">
-        <h2>Datos analíticos</h2>
+        <h2>${tr`Datos analíticos`}</h2>
         <div class="cg-tools">
-          <select data-days aria-label="Periodo">
-            <option value="7">Últimos 7 días</option>
-            <option value="30">Últimos 30 días</option>
-            <option value="90">Últimos 90 días</option>
+          <select data-days aria-label="${tr`Periodo`}">
+            <option value="7">${tr`Últimos 7 días`}</option>
+            <option value="30">${tr`Últimos 30 días`}</option>
+            <option value="90">${tr`Últimos 90 días`}</option>
           </select>
         </div>
       </div>
       <div class="cg-analytics-grid" data-analytics-top></div>
       <div class="cg-analytics-cols">
         <div>
-          <h3>Foros</h3>
+          <h3>${tr`Foros`}</h3>
           <div class="cg-stats" data-analytics-forums></div>
         </div>
         <div>
-          <h3>Anuncios y acceso</h3>
+          <h3>${tr`Anuncios y acceso`}</h3>
           <div class="cg-stats" data-analytics-ads></div>
         </div>
       </div>
@@ -915,31 +903,31 @@ export async function communityPage({
       ? visitSeries.slice(-7).reduce((a, b) => a + b, 0)
       : c.visits30 ?? 0;
     return [
-      ['Visitas de la comunidad', visitsPeriod],
-      ['Miembros', c.members],
-      ['Publicaciones y respuestas', range?.total ?? 0],
-      ['Autores activos', range?.people ?? 0],
-      ['Comentarios / respuestas', range?.replies ?? 0],
-      ['Anuncios publicados', range?.announcements ?? 0],
-      ['Solicitudes pendientes', c.stats?.requests ?? 0],
+      [tr`Visitas de la comunidad`, visitsPeriod],
+      [tr`Miembros`, c.members],
+      [tr`Publicaciones y respuestas`, range?.total ?? 0],
+      [tr`Autores activos`, range?.people ?? 0],
+      [tr`Comentarios / respuestas`, range?.replies ?? 0],
+      [tr`Anuncios publicados`, range?.announcements ?? 0],
+      [tr`Solicitudes pendientes`, c.stats?.requests ?? 0],
     ];
   }
 
   function admin() {
     const paginas = ajustes({ c, featured, links: socialLinksList(), checkbox, path, esc, action, customForm });
     const sideItems = [
-      ['configurar', 'Información', owner],
-      ['nivel', 'Nivel de la comunidad', true],
-      ['acceso', 'Configuración', owner],
-      ['enlaces', 'Enlaces de redes sociales', owner],
-      ['ingresos', 'Ganancias', owner],
-      ['gestionar', 'Miembros', true],
-      ['roles', 'Roles', owner, 'Nuevo'],
-      ['moderacion', 'Moderación de contenido', true],
-      ['alianzas', 'Afiliados', owner],
-      ['registro', 'Registro de auditoría', true],
-      ['foros', 'Foros', owner],
-      ['datos', 'Datos analíticos', true],
+      ['configurar', tr`Información`, owner],
+      ['nivel', tr`Nivel de la comunidad`, true],
+      ['acceso', tr`Configuración`, owner],
+      ['enlaces', tr`Enlaces de redes sociales`, owner],
+      ['ingresos', tr`Ganancias`, owner],
+      ['gestionar', tr`Miembros`, true],
+      ['roles', tr`Roles`, owner, tr`Nuevo`],
+      ['moderacion', tr`Moderación de contenido`, true],
+      ['alianzas', tr`Afiliados`, owner],
+      ['registro', tr`Registro de auditoría`, true],
+      ['foros', tr`Foros`, owner],
+      ['datos', tr`Datos analíticos`, true],
     ].filter((x) => x[2]);
 
     let body;
@@ -948,7 +936,7 @@ export async function communityPage({
     else if (owner && key === 'acceso') body = paginas.configuracion({ showFunds: showFundsPublic, showGames: showExperiences, allowAffiliates, reserved });
     else if (owner && key === 'propiedad') body = reserved ? reservation : ownerSettings();
     else if (owner && key === 'pausa')
-      body = `<h2>${c.paused ? 'Reactivar' : 'Desactivar'} comunidad</h2><p>Durante la pausa se conservará el contenido. No se podrá entrar, escribir, reaccionar ni crear eventos.</p>${action('pause', c.paused ? 'Reactivar comunidad' : 'Desactivar temporalmente', '', '', !c.paused)}<hr>${reserved ? reservation : `<h3>Eliminar comunidad</h3><p>Se perderán de forma permanente los roles, eventos y publicaciones.</p>${btn('deleteClub', 'Eliminar comunidad', c.id, '', 'minor')}`}`;
+      body = `<h2>${c.paused ? tr`Reactivar comunidad` : tr`Desactivar comunidad`}</h2><p>${tr`Durante la pausa se conservará el contenido. No se podrá entrar, escribir, reaccionar ni crear eventos.`}</p>${action('pause', c.paused ? tr`Reactivar comunidad` : tr`Desactivar temporalmente`, '', '', !c.paused)}<hr>${reserved ? reservation : `<h3>${tr`Eliminar comunidad`}</h3><p>${tr`Se perderán de forma permanente los roles, eventos y publicaciones.`}</p>${btn('deleteClub', tr`Eliminar comunidad`, c.id, '', 'minor')}`}`;
     else if (owner && revenuePages.includes(key) && fundsMod) body = fundsMod.panel(icon, key, esc);
     else if (owner && key === 'roles') body = roleSettings();
     else if (owner && key === 'alianzas') body = affiliations(true);
@@ -959,17 +947,17 @@ export async function communityPage({
     else if (key === 'datos') body = analyticsAdminSection();
     else if (['gestionar', 'solicitudes', 'bloqueados'].includes(key)) body = directoryMembers(true);
     else
-      body = `<h2>Administración</h2><p>Tu rol permite moderar miembros, publicaciones y eventos, además de consultar la actividad.</p><a class="btn primary" href="${path('gestionar')}">Administrar miembros ›</a>`;
+      body = `<h2>${tr`Administración`}</h2><p>${tr`Tu rol permite moderar miembros, publicaciones y eventos, además de consultar la actividad.`}</p><a class="btn primary" href="${path('gestionar')}">${tr`Administrar miembros ›`}</a>`;
 
     const submenus = {
       ingresos: [
-        ['ingresos', 'Resumen'],
-        ['ventas', 'Ventas'],
-        ['fondos', 'Pagos'],
+        ['ingresos', tr`Resumen`],
+        ['ventas', tr`Ventas`],
+        ['fondos', tr`Pagos`],
       ],
       alianzas: [
-        ['alianzas', 'Aliados'],
-        ['alianzas/enemigos', 'Enemigos'],
+        ['alianzas', tr`Aliados`],
+        ['alianzas/enemigos', tr`Enemigos`],
       ],
     };
     const abierta = key + (parte ? '/' + parte : '');
@@ -988,11 +976,11 @@ export async function communityPage({
     return `<section class="cg-settings">
       <div class="cg-line cg-admin-head">
         <div>
-          <h1>Configurar ${label(c)}</h1>
-          ${creator ? `<small>De ${markedName(creator.handle, creator)}</small>` : ''}
-          ${owner && c.clubId ? `<small class="cg-head-funds">Fondos de la comunidad <span class="cg-star-amt">${icon('star')}<b data-head-funds>—</b></span></small>` : `<small>${count(c)}</small>`}
+          <h1>${tr`Configurar ${label(c)}`}</h1>
+          ${creator ? `<small>${tr`De ${markedName(creator.handle, creator)}`}</small>` : ''}
+          ${owner && c.clubId ? `<small class="cg-head-funds">${tr`Fondos de la comunidad`} <span class="cg-star-amt">${icon('star')}<b data-head-funds>—</b></span></small>` : `<small>${count(c)}</small>`}
         </div>
-        <a class="cg-back-link" href="${path()}">Volver a Comunidad →</a>
+        <a class="cg-back-link" href="${path()}">${tr`Volver a Comunidad →`}</a>
       </div>
       <div class="cg-panels">
         <aside>${sideItems.map(renderNavItem).join('')}</aside>
@@ -1067,7 +1055,7 @@ export async function communityPage({
       const pages = Math.max(1, Math.ceil(blockedWords.length / perPage));
       wordPage = Math.min(Math.max(1, wordPage), pages);
       const titleEl = node('[data-words-title]');
-      if (titleEl) titleEl.textContent = `Lista activa (${blockedWords.length})`;
+      if (titleEl) titleEl.textContent = tr`Lista activa (${blockedWords.length})`;
       const pager = node('[data-words-pager]');
       if (pager) {
         pager.hidden = blockedWords.length <= perPage;
@@ -1076,7 +1064,7 @@ export async function communityPage({
         node('[data-word-step="1"]').disabled = wordPage >= pages;
       }
       if (!blockedWords.length) {
-        listEl.innerHTML = '<p class="cg-empty">No hay palabras o frases bloqueadas.</p>';
+        listEl.innerHTML = `<p class="cg-empty">${tr`No hay palabras o frases bloqueadas.`}</p>`;
         return;
       }
       const start = (wordPage - 1) * perPage;
@@ -1086,8 +1074,8 @@ export async function communityPage({
           (w, idx) => `<div class="cg-word-row">
             <span>${esc(w)}</span>
             <div class="cg-word-actions">
-              <button type="button" class="btn" data-edit-word="${start + idx}">Editar</button>
-              <button type="button" class="btn" data-del-word="${start + idx}">Eliminar</button>
+              <button type="button" class="btn" data-edit-word="${start + idx}">${tr`Editar`}</button>
+              <button type="button" class="btn" data-del-word="${start + idx}">${tr`Eliminar`}</button>
             </div>
           </div>`,
         )
@@ -1132,27 +1120,27 @@ export async function communityPage({
       const topEl = node('[data-analytics-top]');
       if (topEl) {
         topEl.innerHTML = `
-          <article class="cg-stat-card"><span>Visitas de la comunidad</span><div><strong>${Number(visitsVal).toLocaleString('es-MX')}</strong>${pill(deltaPct)}</div></article>
-          <article class="cg-stat-card"><span>Miembros</span><div><strong>${Number(c.members || 0).toLocaleString('es-MX')}</strong>${pill(0)}</div></article>`;
+          <article class="cg-stat-card"><span>${tr`Visitas de la comunidad`}</span><div><strong>${Number(visitsVal).toLocaleString(region)}</strong>${pill(deltaPct)}</div></article>
+          <article class="cg-stat-card"><span>${tr`Miembros`}</span><div><strong>${Number(c.members || 0).toLocaleString(region)}</strong>${pill(0)}</div></article>`;
       }
       const forumsEl = node('[data-analytics-forums]');
       if (forumsEl) {
         forumsEl.innerHTML = [
-          ['Publicaciones y respuestas', range.total ?? 0],
-          ['Autores que participaron', range.people ?? 0],
-          ['Comentarios / respuestas', range.replies ?? 0],
+          [tr`Publicaciones y respuestas`, range.total ?? 0],
+          [tr`Autores que participaron`, range.people ?? 0],
+          [tr`Comentarios / respuestas`, range.replies ?? 0],
         ]
-          .map(([t, v]) => `<article><span>${t}</span><strong>${Number(v).toLocaleString('es-MX')}</strong></article>`)
+          .map(([t, v]) => `<article><span>${t}</span><strong>${Number(v).toLocaleString(region)}</strong></article>`)
           .join('');
       }
       const adsEl = node('[data-analytics-ads]');
       if (adsEl) {
         adsEl.innerHTML = [
-          ['Anuncios publicados', range.announcements ?? 0],
-          ['Visitas hoy · UTC', c.visitsToday ?? 0],
-          ['Solicitudes pendientes', c.stats?.requests ?? 0],
+          [tr`Anuncios publicados`, range.announcements ?? 0],
+          [tr`Visitas hoy · UTC`, c.visitsToday ?? 0],
+          [tr`Solicitudes pendientes`, c.stats?.requests ?? 0],
         ]
-          .map(([t, v]) => `<article><span>${t}</span><strong>${Number(v).toLocaleString('es-MX')}</strong></article>`)
+          .map(([t, v]) => `<article><span>${t}</span><strong>${Number(v).toLocaleString(region)}</strong></article>`)
           .join('');
       }
     }
@@ -1199,7 +1187,7 @@ export async function communityPage({
         order === 'members'
           ? info(b).members - info(a).members
           : order === 'az'
-            ? info(a).name.localeCompare(info(b).name, 'es')
+            ? info(a).name.localeCompare(info(b).name, idioma)
             : Number(a.dataset.groupIndex) - Number(b.dataset.groupIndex),
       );
       let n = 0;
@@ -1208,7 +1196,7 @@ export async function communityPage({
         if (!card.hidden) n++;
       }
       node('.cg-cards').replaceChildren(...cards);
-      node('[data-group-count]').textContent = n + ' de ' + groups.length + ' en esta lista';
+      node('[data-group-count]').textContent = tr`${n} de ${groups.length} en esta lista`;
       node('[data-group-empty]').hidden = !!n;
     }
 
@@ -1232,7 +1220,7 @@ export async function communityPage({
       const preview = () => {
         const d = Object.fromEntries(new FormData(createForm));
         node('[data-preview-club]').innerHTML =
-          badge(d) + `<h3>${esc(d.name || 'Tu comunidad')}</h3><p>${esc(d.about || 'Añade una descripción.')}</p>`;
+          badge(d) + `<h3>${esc(d.name || tr`Tu comunidad`)}</h3><p>${esc(d.about || tr`Añade una descripción.`)}</p>`;
       };
       preview();
       createForm.oninput = (event) => {
@@ -1252,7 +1240,7 @@ export async function communityPage({
       const archivo = await prepararFoto(file, kind).catch((err) => toast(err.message));
       if (!archivo || !valid() || selections[kind] !== attempt) return;
       pics[kind] = archivo;
-      node(`[data-drop="${kind}"]>div`).innerHTML = `<img src="${vista(kind, archivo)}" alt="Vista previa">`;
+      node(`[data-drop="${kind}"]>div`).innerHTML = `<img src="${vista(kind, archivo)}" alt="${tr`Vista previa`}">`;
       button.disabled = false;
     }
 
@@ -1288,7 +1276,7 @@ export async function communityPage({
             `<div class="cg-user"><a href="#perfil/${m.userId}">@${esc(m.handle)} · ID ${m.userId}</a>${publisherButton(m)}</div>`,
           );
         }
-        if (!extraMembers.size) list.innerHTML = msg('No hay miembros con esos datos.');
+        if (!extraMembers.size) list.innerHTML = msg(tr`No hay miembros con esos datos.`);
         publisherQuery = result.next ? { ...query, after: result.next } : null;
         node('[data-caction="nextPublishers"]').hidden = !publisherQuery;
       });
@@ -1306,8 +1294,8 @@ export async function communityPage({
           const warning = node('#cg-name-error');
           warning.textContent =
             error.code === 'reserved'
-              ? 'Este nombre está reservado. Elige otro para tu comunidad.'
-              : 'Ya existe una comunidad con ese nombre. Elige otro.';
+              ? tr`Este nombre está reservado. Elige otro para tu comunidad.`
+              : tr`Ya existe una comunidad con ese nombre. Elige otro.`;
           warning.hidden = false;
           const input = createForm.elements.name;
           input.setAttribute('aria-invalid', 'true');
@@ -1318,7 +1306,7 @@ export async function communityPage({
         if (!valid()) return;
         if (op === 'newClub') location.hash = 'comunidad/' + (result.clubId || result.id);
         else await again();
-        toast(['post', 'forumPost'].includes(op) ? 'Publicado' : 'Cambios guardados');
+        toast(['post', 'forumPost'].includes(op) ? tr`Publicado` : tr`Cambios guardados`);
       });
 
     // Publicar se activa cuando ya hay algo escrito
@@ -1390,7 +1378,7 @@ export async function communityPage({
         const preview = el.closest('.cg-editor-shell')?.querySelector('[data-post-preview]');
         if (preview) {
           preview.hidden = false;
-          preview.innerHTML = `<img src="${vista('post', archivo)}" alt="Adjunto"><button type="button" class="btn" data-clear-post-img>Quitar imagen</button>`;
+          preview.innerHTML = `<img src="${vista('post', archivo)}" alt="${tr`Adjunto`}"><button type="button" class="btn" data-clear-post-img>${tr`Quitar imagen`}</button>`;
         }
         return;
       }
@@ -1408,7 +1396,7 @@ export async function communityPage({
             if (nextVal) await api('assignRank', { id: c.id, target, rank: nextVal });
             if (valid()) {
               await again();
-              toast('Rol actualizado');
+              toast(tr`Rol actualizado`);
             }
           });
         }
@@ -1451,13 +1439,13 @@ export async function communityPage({
           } catch (err) {
             if (!img || err.status !== 400) throw err;
             delete img.nombre;
-            return toast('No se pudo publicar la imagen. Vuelve a intentarlo o quítala.');
+            return toast(tr`No se pudo publicar la imagen. Vuelve a intentarlo o quítala.`);
           }
           pendingPostImage = null;
           if (valid()) {
             foro.elegir(chosen);
             location.hash = path(isAd ? '' : 'publicaciones');
-            toast('Publicado');
+            toast(tr`Publicado`);
           }
         });
       }
@@ -1477,7 +1465,7 @@ export async function communityPage({
           merged.length > 50 ||
           incoming.some((w) => w.length > 32 || !w.replace(/[\s*]/g, '') || w.slice(1, -1).includes('*'))
         ) {
-          return toast('Máximo 50 palabras de hasta 32 caracteres (* solo al inicio o final).');
+          return toast(tr`Máximo 50 palabras de hasta 32 caracteres (* solo al inicio o final).`);
         }
         blockedWords = merged;
         f.reset();
@@ -1506,7 +1494,7 @@ export async function communityPage({
           }
           if (valid()) {
             await again();
-            toast('Configuración guardada');
+            toast(tr`Configuración guardada`);
           }
         });
       }
@@ -1525,11 +1513,11 @@ export async function communityPage({
                 allyRow(
                   g,
                   parte === 'enemigos'
-                    ? action('alliance', 'Declarar enemigo', g.id, 'rival')
-                    : action('alliance', 'Solicitar alianza', g.id, 'ask', true),
+                    ? action('alliance', tr`Declarar enemigo`, g.id, 'rival')
+                    : action('alliance', tr`Solicitar alianza`, g.id, 'ask', true),
                 ),
               )
-              .join('') || msg('Sin comunidades disponibles con ese nombre o ID.');
+              .join('') || msg(tr`Sin comunidades disponibles con ese nombre o ID.`);
         });
       if (op === 'search') {
         location.hash = d.query.trim()
@@ -1552,7 +1540,7 @@ export async function communityPage({
         if (
           target &&
           confirm(
-            `¿Ofrecer la propiedad a @${target.handle}? Si acepta, perderás el control de la comunidad y se retirará la verificación.`,
+            tr`¿Ofrecer la propiedad a @${target.handle}? Si acepta, perderás el control de la comunidad y se retirará la verificación.`,
           )
         )
           save('clubOwner', { target: target.id, action: 'offer' });
@@ -1564,7 +1552,7 @@ export async function communityPage({
           name: (d['name' + i] || '').trim(),
         })).filter((l) => l.url || l.name);
         if (links.some((l) => !l.name || !validSocialUrl(l.url))) {
-          return toast('Completa el título y una URL HTTPS válida de X, YouTube, Discord o Roblox.');
+          return toast(tr`Completa el título y una URL HTTPS válida de X, YouTube, Discord o Roblox.`);
         }
         const robloxOnly = links.filter((l) => detectPlatform(l.url) === 'roblox');
         const standard = links.filter((l) => detectPlatform(l.url) !== 'roblox');
@@ -1580,7 +1568,7 @@ export async function communityPage({
           }
           if (valid()) {
             await again();
-            toast('Enlaces sociales guardados');
+            toast(tr`Enlaces sociales guardados`);
           }
         });
       }
@@ -1600,7 +1588,7 @@ export async function communityPage({
       if (op === 'clubEvent') {
         d.stamp = Math.floor(new Date(d.stamp).getTime() / 1000);
         if (!(d.stamp > Date.now() / 1000 && d.stamp < Date.now() / 1000 + 366 * 86400))
-          return toast('Elige una fecha futura dentro de los próximos 12 meses.');
+          return toast(tr`Elige una fecha futura dentro de los próximos 12 meses.`);
       }
       if (op === 'clubRank') {
         d.color = Number(d.color);
@@ -1695,14 +1683,14 @@ export async function communityPage({
       if (editWord) {
         const idx = Number(editWord.dataset.editWord);
         const cur = blockedWords[idx];
-        const next = prompt('Editar palabra o frase bloqueada:', cur);
+        const next = prompt(tr`Editar palabra o frase bloqueada:`, cur);
         if (next === null) return;
         const cleaned = next.trim();
         if (!cleaned) {
           blockedWords.splice(idx, 1);
         } else {
           if (cleaned.length > 32 || cleaned.includes(',') || !cleaned.replace(/[\s*]/g, '') || cleaned.slice(1, -1).includes('*')) {
-            return toast('Máximo 32 caracteres, sin comas y con * solo al inicio o final.');
+            return toast(tr`Máximo 32 caracteres, sin comas y con * solo al inicio o final.`);
           }
           blockedWords[idx] = cleaned;
           blockedWords = [...new Set(blockedWords)];
@@ -1784,7 +1772,7 @@ export async function communityPage({
       if (op === 'recheck')
         return handle(async () => {
           await again();
-          toast('Nivel comprobado');
+          toast(tr`Nivel comprobado`);
         });
 
       if (op === 'formatBar') {
@@ -1796,16 +1784,16 @@ export async function communityPage({
       if (op === 'openAssignModal') {
         const modal = node('[data-assign-modal]');
         if (!modal) return;
-        const rName = target === 'mod' ? 'Moderador' : ranks.find((x) => x.id === target)?.name || 'Rol';
-        node('[data-assign-title]').textContent = `Agregar miembros a ${rName}`;
+        const rName = target === 'mod' ? tr`Moderador` : ranks.find((x) => x.id === target)?.name || tr`Rol`;
+        node('[data-assign-title]').textContent = tr`Agregar miembros a ${rName}`;
         const candidates = members.filter((m) => m.role !== 'owner' && (m.rank || m.role) !== target);
         node('[data-assign-list]').innerHTML =
           candidates
             .map(
               (m) =>
-                `<div class="cg-user" data-assign-candidate="${esc(plain(m.handle))}">${person(m, false)}${roleTag(m)}<button type="button" class="btn primary" data-assign-pick="${m.id}" data-assign-to="${target}">Asignar</button></div>`,
+                `<div class="cg-user" data-assign-candidate="${esc(plain(m.handle))}">${person(m, false)}${roleTag(m)}<button type="button" class="btn primary" data-assign-pick="${m.id}" data-assign-to="${target}">${tr`Asignar`}</button></div>`,
             )
-            .join('') || msg('Todos los miembros elegibles ya tienen este rol.');
+            .join('') || msg(tr`Todos los miembros elegibles ya tienen este rol.`);
         node('[data-assign-search]').value = '';
         modal.showModal();
         return;
@@ -1820,8 +1808,8 @@ export async function communityPage({
         const enabled = !member.publishGranted;
         if (enabled && c.paused) return;
         const question = enabled
-          ? `¿Permitir que @${member.handle} publique experiencias en nombre de ${c.name} desde ROME Studio?`
-          : `¿Retirar a @${member.handle} el permiso para publicar experiencias en nombre de ${c.name}?`;
+          ? tr`¿Permitir que @${member.handle} publique experiencias en nombre de ${c.name} desde ROME Studio?`
+          : tr`¿Retirar a @${member.handle} el permiso para publicar experiencias en nombre de ${c.name}?`;
         if (confirm(question)) save(op, { target, enabled });
         return;
       }
@@ -1847,9 +1835,9 @@ export async function communityPage({
         return handle(async () => {
           try {
             await navigator.clipboard.writeText(target);
-            toast(op === 'copyClub' ? 'ID de comunidad copiado' : 'ID de rol copiado');
+            toast(op === 'copyClub' ? tr`ID de comunidad copiado` : tr`ID de rol copiado`);
           } catch {
-            prompt(op === 'copyClub' ? 'Copia el ID de la comunidad' : 'Copia el ID del rol', target);
+            prompt(op === 'copyClub' ? tr`Copia el ID de la comunidad` : tr`Copia el ID del rol`, target);
           }
         });
       }
@@ -1914,20 +1902,20 @@ export async function communityPage({
         if (
           confirm(
             value === 'accept'
-              ? '¿Aceptar la propiedad de esta comunidad? Se retirarán la verificación y los permisos de publicación anteriores.'
-              : '¿Cancelar el cambio de propietario?',
+              ? tr`¿Aceptar la propiedad de esta comunidad? Se retirarán la verificación y los permisos de publicación anteriores.`
+              : tr`¿Cancelar el cambio de propietario?`,
           )
         )
           save(op, { action: value });
         return;
       }
       if (op === 'pause') {
-        if (confirm(c.paused ? '¿Reactivar la comunidad?' : '¿Pausar ingresos, publicaciones y eventos?'))
+        if (confirm(c.paused ? tr`¿Reactivar la comunidad?` : tr`¿Pausar ingresos, publicaciones y eventos?`))
           save('clubPolicy', { paused: !c.paused });
         return;
       }
       if (op === 'removeCategory') {
-        if (confirm('¿Quitar la categoría y mover sus publicaciones a General?'))
+        if (confirm(tr`¿Quitar la categoría y mover sus publicaciones a General?`))
           save('clubCategory', { target, remove: true });
         return;
       }
@@ -1935,10 +1923,10 @@ export async function communityPage({
         const days = node('[data-days]')?.value || '30';
         const csv =
           op === 'visitCsv'
-            ? ['Día UTC,Aperturas', ...visitSeries.map((n, i) => [dateAt(i), n].join(','))].join('\r\n')
+            ? [tr`Día UTC,Aperturas`, ...visitSeries.map((n, i) => [dateAt(i), n].join(','))].join('\r\n')
             : [
-                'Métrica,Días,Total',
-                ...metrics(days).map(([title, n], i) => [title, i < 2 ? 'Actual' : days, n].join(',')),
+                tr`Métrica,Días,Total`,
+                ...metrics(days).map(([title, n], i) => [title, i < 2 ? tr`Actual` : days, n].join(',')),
               ].join('\r\n');
         const link = document.createElement('a');
         link.download = op === 'visitCsv' ? 'rome-aperturas-30d.csv' : 'rome-comunidad-' + days + 'd.csv';
@@ -1948,7 +1936,7 @@ export async function communityPage({
         return;
       }
       if (op === 'alliance') {
-        if (value === 'remove' && !confirm('¿Confirmas esta acción? ' + b.textContent)) return;
+        if (value === 'remove' && !confirm(tr`¿Confirmas esta acción? ${b.textContent}`)) return;
         return save(op, { target, action: value === 'rival' ? 'ask' : value, rival: value === 'rival' });
       }
       if (op === 'compose') {
@@ -1965,30 +1953,30 @@ export async function communityPage({
           const url = location.href.split('#')[0] + path();
           try {
             await navigator.clipboard.writeText(url);
-            toast('Enlace copiado');
+            toast(tr`Enlace copiado`);
           } catch {
-            prompt('Copia el enlace de la comunidad', url);
+            prompt(tr`Copia el enlace de la comunidad`, url);
           }
         });
       if (
         ['clear', 'cancelClubEvent', 'removeClubRank'].includes(op) &&
-        !confirm('¿Confirmas esta acción? ' + b.textContent)
+        !confirm(tr`¿Confirmas esta acción? ${b.textContent}`)
       )
         return;
       if (op === 'clear') return save('clubImage', { kind: target, clear: true });
       if (op === 'upload')
         return handle(async () => {
           b.disabled = true;
-          b.textContent = 'Subiendo…';
+          b.textContent = tr`Subiendo…`;
           try {
             const subida = await subir(target, pics[target]);
             if (subida && valid()) {
               await again();
-              toast('Imagen actualizada');
+              toast(tr`Imagen actualizada`);
             }
           } finally {
             b.disabled = false;
-            b.textContent = 'Guardar';
+            b.textContent = tr`Guardar`;
           }
         });
       save(op, { target, enabled: value === '1' });

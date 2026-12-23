@@ -1,10 +1,11 @@
+import { region, tr } from './idioma.js?v=1';
 import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=13';
 import { icon } from './icons.js?v=9';
-import { escapeHtml as esc } from './accounts.js?v=24';
-import { previewProduct } from './items.js?v=23';
+import { escapeHtml as esc } from './accounts.js?v=25';
+import { previewProduct } from './items.js?v=24';
 import { imagen, paraSubir } from './imagen.js?v=2';
 
-const format = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
+const format = new Intl.NumberFormat(region, { maximumFractionDigits: 1 });
 const number = (value) => (Number.isFinite(value) ? format.format(value) : '—');
 const clock = (n) => {
   if (!Number.isFinite(n)) return '—';
@@ -15,24 +16,24 @@ const clock = (n) => {
   return Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
 };
 const date = (d) =>
-  new Date(d + 'T00:00:00Z').toLocaleDateString('es-MX', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  new Date(d + 'T00:00:00Z').toLocaleDateString(region, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const button = (act, text, cls = '') =>
   `<button type="button" data-manage="${act}" class="${cls}">${text}</button>`;
 const errorText = (e) =>
   e.publicMessage ||
-  (e.code === 'words' && 'El nombre tiene una palabra que no se permite aquí. Cámbiala y vuelve a guardar.') ||
+  (e.code === 'words' && tr`El nombre tiene una palabra que no se permite aquí. Cámbiala y vuelve a guardar.`) ||
   {
-    400: 'Revisa el título, la descripción y el formato de cada archivo.',
-    401: 'La sesión venció. Inicia sesión para continuar.',
-    403: 'Esta cuenta no puede gestionar el juego.',
-    404: 'Ya no está disponible el juego o uno de sus archivos.',
-    409: 'Otra persona modificó la ficha. Copia tus cambios antes de recargar la versión publicada.',
-    413: 'El archivo supera el límite permitido. Reduce el tamaño y vuelve a intentarlo.',
-    415: 'Formato no compatible. Para vídeo utiliza MP4 con H.264 y audio AAC opcional.',
-    422: 'No se pudo procesar este archivo. Comprueba el formato y las dimensiones.',
-    429: 'Espera un momento antes de volver a intentarlo.',
+    400: tr`Revisa el título, la descripción y el formato de cada archivo.`,
+    401: tr`La sesión venció. Inicia sesión para continuar.`,
+    403: tr`Esta cuenta no puede gestionar el juego.`,
+    404: tr`Ya no está disponible el juego o uno de sus archivos.`,
+    409: tr`Otra persona modificó la ficha. Copia tus cambios antes de recargar la versión publicada.`,
+    413: tr`El archivo supera el límite permitido. Reduce el tamaño y vuelve a intentarlo.`,
+    415: tr`Formato no compatible. Para vídeo utiliza MP4 con H.264 y audio AAC opcional.`,
+    422: tr`No se pudo procesar este archivo. Comprueba el formato y las dimensiones.`,
+    429: tr`Espera un momento antes de volver a intentarlo.`,
   }[e.status] ||
-  'No se pudo completar la solicitud. Revisa la conexión e inténtalo de nuevo.';
+  tr`No se pudo completar la solicitud. Revisa la conexión e inténtalo de nuevo.`;
 
 function ensure(valid, publicMessage) {
   if (!valid) throw Object.assign(new Error('invalid'), { publicMessage });
@@ -40,17 +41,17 @@ function ensure(valid, publicMessage) {
 
 const images = 'image/jpeg,image/png,image/webp';
 async function prepareImage(file, kind) {
-  ensure(images.split(',').includes(file.type), 'Elige una imagen JPG, PNG o WebP.');
+  ensure(images.split(',').includes(file.type), tr`Elige una imagen JPG, PNG o WebP.`);
   const { archivo, ancho, alto } = await paraSubir(file, kind).catch(() => ({}));
-  ensure(archivo, 'No pudimos abrir la imagen. Prueba con otra.');
-  ensure(!ancho || Math.min(ancho, alto) >= 32, 'La imagen debe tener al menos 32 píxeles en cada lado.');
-  ensure(archivo.size <= 8 * 1024 * 1024, 'La imagen pesa más de 8 MiB. Prueba con otra más ligera.');
+  ensure(archivo, tr`No pudimos abrir la imagen. Prueba con otra.`);
+  ensure(!ancho || Math.min(ancho, alto) >= 32, tr`La imagen debe tener al menos 32 píxeles en cada lado.`);
+  ensure(archivo.size <= 8 * 1024 * 1024, tr`La imagen pesa más de 8 MiB. Prueba con otra más ligera.`);
   return { file: archivo, small: kind === 'icon' ? ancho < 512 : ancho < 1280 || alto < 720 };
 }
-const blurry = '<small>Esta imagen es pequeña y puede verse borrosa en pantallas grandes.</small>';
+const blurry = `<small>${tr`Esta imagen es pequeña y puede verse borrosa en pantallas grandes.`}</small>`;
 
 async function checkVideo(file, url) {
-  ensure(file.type === 'video/mp4' && file.size <= 8 * 1024 * 1024, 'El vídeo debe ser MP4 de hasta 8 MiB.');
+  ensure(file.type === 'video/mp4' && file.size <= 8 * 1024 * 1024, tr`El vídeo debe ser MP4 de hasta 8 MiB.`);
   const video = document.createElement('video');
   video.muted = true;
   video.preload = 'metadata';
@@ -65,11 +66,11 @@ async function checkVideo(file, url) {
       video.onerror = () => finish(false);
       video.src = url;
     });
-    ensure(ok && video.duration > 0, 'No pudimos abrir el vídeo. Prueba con MP4 H.264 y audio AAC opcional.');
-    ensure(video.duration <= 30, 'El vídeo debe durar 30 segundos o menos.');
+    ensure(ok && video.duration > 0, tr`No pudimos abrir el vídeo. Prueba con MP4 H.264 y audio AAC opcional.`);
+    ensure(video.duration <= 30, tr`El vídeo debe durar 30 segundos o menos.`);
     ensure(
       video.videoWidth > video.videoHeight && video.videoWidth <= 1280 && video.videoHeight <= 720,
-      'Usa un vídeo horizontal de hasta 1280 × 720 píxeles.',
+      tr`Usa un vídeo horizontal de hasta 1280 × 720 píxeles.`,
     );
   } finally {
     video.removeAttribute('src');
@@ -84,16 +85,16 @@ export function creator(root, { game, token, listing = {}, original, catalog = [
   const href = '#gestionar/' + id + '/';
   root.innerHTML = `<div class="creator-panel">
     <div class="cp-top">
-      <a href="${esc(back || '#juego/' + id)}">${icon('back')}Ver juego</a>
-      <div class="cp-tabs" role="navigation" aria-label="Panel del creador">
-        <a href="${href}ficha" ${stats || thumbs ? '' : 'aria-current="page"'}>${icon('settings')}Ficha</a>
-        <a href="${href}miniaturas" ${thumbs ? 'aria-current="page"' : ''}>${icon('build')}Miniaturas</a>
+      <a href="${esc(back || '#juego/' + id)}">${icon('back')}${tr`Ver juego`}</a>
+      <div class="cp-tabs" role="navigation" aria-label="${tr`Panel del creador`}">
+        <a href="${href}ficha" ${stats || thumbs ? '' : 'aria-current="page"'}>${icon('settings')}${tr`Ficha`}</a>
+        <a href="${href}miniaturas" ${thumbs ? 'aria-current="page"' : ''}>${icon('build')}${tr`Miniaturas`}</a>
         <a href="${href}estadisticas" ${stats ? 'aria-current="page"' : ''}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></svg>Estadísticas
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></svg>${tr`Estadísticas`}
         </a>
       </div>
     </div>
-    <div class="cp-heading"><div><small>Panel del creador · ID ${esc(game.gameId || game.id)}</small><h1>${esc(listing?.title || game.title)}</h1></div>
+    <div class="cp-heading"><div><small>${tr`Panel del creador · ID ${esc(game.gameId || game.id)}`}</small><h1>${esc(listing?.title || game.title)}</h1></div>
       <div class="cp-toolbar"></div>
     </div>
     <div class="cp-content"></div>
@@ -105,15 +106,15 @@ export function creator(root, { game, token, listing = {}, original, catalog = [
 }
 
 const itemSlots = {
-  cap: ['Cabeza', -20, 12],
-  back: ['Espalda', 160, 12],
-  jacket: ['Torso', -12, 8],
-  glasses: ['Rostro', -15, 8],
+  cap: [tr`Cabeza`, -20, 12],
+  back: [tr`Espalda`, 160, 12],
+  jacket: [tr`Torso`, -12, 8],
+  glasses: [tr`Rostro`, -15, 8],
 };
 const cameraSettings = {
-  yaw: ['Giro', -180, 180, '°'],
-  pitch: ['Inclinación', -80, 80, '°'],
-  zoom: ['Zoom', 65, 140, '%'],
+  yaw: [tr`Giro`, -180, 180, '°'],
+  pitch: [tr`Inclinación`, -80, 80, '°'],
+  zoom: [tr`Zoom`, 65, 140, '%'],
 };
 function viewFrom(item, image) {
   const [, yaw, pitch] = Object.hasOwn(itemSlots, item.slot) ? itemSlots[item.slot] : itemSlots.cap;
@@ -136,9 +137,9 @@ function thumbnails(panel, { game, token, catalog, reload, toast }) {
     });
   if (!products.length) {
     $('.cp-content').innerHTML = `<section class="cp-card cp-no-products">${icon('build')}
-      <h2>Este juego aún no tiene artículos</h2>
-      <p>Publica ropa o accesorios con el juego. Aquí podrás elegir cómo se ve cada premio en el mercado y el inventario.</p>
-      <a href="#crear">Guía para creadores ${icon('arrow')}</a></section>`;
+      <h2>${tr`Este juego aún no tiene artículos`}</h2>
+      <p>${tr`Publica ropa o accesorios con el juego. Aquí podrás elegir cómo se ve cada premio en el mercado y el inventario.`}</p>
+      <a href="#crear">${tr`Guía para creadores ${icon('arrow')}`}</a></section>`;
     return;
   }
   const controls = Object.entries(cameraSettings)
@@ -150,40 +151,40 @@ function thumbnails(panel, { game, token, catalog, reload, toast }) {
     .join('');
   $('.cp-content').innerHTML = `<form class="cp-thumbs"><fieldset>
     <div class="cp-product">
-      <label for="cp-product">Artículo <small data-current></small></label>
+      <label for="cp-product">${tr`Artículo`} <small data-current></small></label>
       <select id="cp-product" name="sku"></select>
-      <button type="button" data-step="-1" aria-label="Artículo anterior">${icon('prev')}</button>
-      <button type="button" data-step="1" aria-label="Artículo siguiente">${icon('next')}</button>
+      <button type="button" data-step="-1" aria-label="${tr`Artículo anterior`}">${icon('prev')}</button>
+      <button type="button" data-step="1" aria-label="${tr`Artículo siguiente`}">${icon('next')}</button>
     </div>
     <section class="cp-card cp-live">
-      <div class="cp-row"><h2>Vista previa</h2><span data-mode></span></div>
+      <div class="cp-row"><h2>${tr`Vista previa`}</h2><span data-mode></span></div>
       <div class="cp-stage">
-        <canvas data-thumbnail-preview width="384" height="384" aria-label="Vista previa del artículo"></canvas>
-        <span data-loading role="status">Cargando modelo…</span>
+        <canvas data-thumbnail-preview width="384" height="384" aria-label="${tr`Vista previa del artículo`}"></canvas>
+        <span data-loading role="status">${tr`Cargando modelo…`}</span>
       </div>
-      <p data-instruction>${icon('orbit')} Arrastra para girar e inclinar el artículo.</p>
+      <p data-instruction>${icon('orbit')} ${tr`Arrastra para girar e inclinar el artículo.`}</p>
       <div class="cp-fallback" hidden>
-        <p>La vista en directo no está disponible. Puedes ajustar los valores y guardar la miniatura para ver el resultado.</p>
-        <button type="button" data-retry>Reintentar</button>
+        <p>${tr`La vista en directo no está disponible. Puedes ajustar los valores y guardar la miniatura para ver el resultado.`}</p>
+        <button type="button" data-retry>${tr`Reintentar`}</button>
       </div>
     </section>
     <section class="cp-card cp-camera">
       <div class="cp-sample"><canvas width="144" height="144" aria-hidden="true"></canvas>
-        <div><small data-slot></small><h2 data-product-name></h2><a data-market>Ver en el mercado ${icon('external')}</a></div>
+        <div><small data-slot></small><h2 data-product-name></h2><a data-market>${tr`Ver en el mercado ${icon('external')}`}</a></div>
       </div>
-      <div class="cp-row"><h2>Encuadre</h2>
-        <button type="button" data-auto>${icon('resetView')} Restaurar automática</button>
+      <div class="cp-row"><h2>${tr`Encuadre`}</h2>
+        <button type="button" data-auto>${icon('resetView')} ${tr`Restaurar automática`}</button>
       </div>
-      <div class="cp-angles" role="group" aria-label="Vistas rápidas">
-        <button type="button" data-angle="0">Frente</button>
-        <button type="button" data-angle="90">Perfil</button>
-        <button type="button" data-angle="180">Espalda</button>
+      <div class="cp-angles" role="group" aria-label="${tr`Vistas rápidas`}">
+        <button type="button" data-angle="0">${tr`Frente`}</button>
+        <button type="button" data-angle="90">${tr`Perfil`}</button>
+        <button type="button" data-angle="180">${tr`Espalda`}</button>
       </div>
       ${controls}
       <div class="cp-thumb-footer">
         <p role="status"></p><p role="alert" hidden></p>
-        <div class="cp-controls"><button type="button" data-undo>Descartar</button>
-          <button type="submit" class="cp-primary">${icon('check')} Guardar miniatura</button>
+        <div class="cp-controls"><button type="button" data-undo>${tr`Descartar`}</button>
+          <button type="submit" class="cp-primary">${icon('check')} ${tr`Guardar miniatura`}</button>
         </div>
       </div>
     </section>
@@ -215,14 +216,14 @@ function thumbnails(panel, { game, token, catalog, reload, toast }) {
       message ||
       (dirty
         ? auto
-          ? 'Guarda para volver a la miniatura automática.'
-          : 'Hay cambios sin guardar en este artículo.'
-        : 'La miniatura se muestra en el mercado y el inventario.');
+          ? tr`Guarda para volver a la miniatura automática.`
+          : tr`Hay cambios sin guardar en este artículo.`
+        : tr`La miniatura se muestra en el mercado y el inventario.`);
     if (status.textContent !== caption) status.textContent = caption;
-    const label = current.item.name + (dirty ? ' · Sin guardar' : '');
+    const label = current.item.name + (dirty ? tr` · Sin guardar` : '');
     const option = picker.options[picker.selectedIndex];
     if (option.textContent !== label) option.textContent = label;
-    $('[data-mode]').textContent = auto ? 'Automática' : 'Personalizada';
+    $('[data-mode]').textContent = auto ? tr`Automática` : tr`Personalizada`;
     $('[data-mode]').dataset.mode = auto ? 'auto' : 'manual';
     $('[data-auto]').disabled = auto;
     $('[data-undo]').disabled = !dirty;
@@ -279,9 +280,9 @@ function thumbnails(panel, { game, token, catalog, reload, toast }) {
     $('[data-step="-1"]').disabled = index === 0;
     $('[data-step="1"]').disabled = index === products.length - 1;
     $('[data-product-name]').textContent = current.item.name;
-    $('[data-slot]').textContent = itemSlots[current.item.slot]?.[0] || 'Accesorio';
+    $('[data-slot]').textContent = itemSlots[current.item.slot]?.[0] || tr`Accesorio`;
     $('[data-market]').href = '#mercado/' + current.item.sku;
-    canvas.setAttribute('aria-label', 'Vista previa de ' + current.item.name);
+    canvas.setAttribute('aria-label', tr`Vista previa de ${current.item.name}`);
     canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
     sample.getContext('2d')?.clearRect(0, 0, sample.width, sample.height);
     $('[data-loading]').hidden = false;
@@ -344,7 +345,7 @@ function thumbnails(panel, { game, token, catalog, reload, toast }) {
     form.querySelector('fieldset').disabled = true;
     form.setAttribute('aria-busy', 'true');
     error.hidden = true;
-    status.textContent = 'Guardando miniatura…';
+    status.textContent = tr`Guardando miniatura…`;
     try {
       const view = current.auto ? null : { ...current.view };
       const { thumbnail } = await request(
@@ -356,11 +357,11 @@ function thumbnails(panel, { game, token, catalog, reload, toast }) {
       current.automatic = thumbnail.auto;
       current.view = { ...current.saved };
       current.auto = current.automatic;
-      let message = current.auto ? 'Miniatura automática restaurada.' : 'Miniatura guardada.';
+      let message = current.auto ? tr`Miniatura automática restaurada.` : tr`Miniatura guardada.`;
       try {
         await reload();
       } catch {
-        message = 'Miniatura guardada. Recarga el juego para ver los cambios.';
+        message = tr`Miniatura guardada. Recarga el juego para ver los cambios.`;
       }
       if (panel.isConnected) {
         if (fallback.hidden) schedule();
@@ -373,9 +374,9 @@ function thumbnails(panel, { game, token, catalog, reload, toast }) {
       error.hidden = false;
       error.textContent =
         {
-          400: 'Revisa los valores del encuadre.',
-          404: 'Este artículo ya no está disponible.',
-          503: 'No se pudo generar la miniatura. Inténtalo de nuevo más tarde.',
+          400: tr`Revisa los valores del encuadre.`,
+          404: tr`Este artículo ya no está disponible.`,
+          503: tr`No se pudo generar la miniatura. Inténtalo de nuevo más tarde.`,
         }[e.status] || errorText(e);
     } finally {
       busy = false;
@@ -416,50 +417,50 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     `<label class="cp-upload">${name}<input data-file="${id}" type="file" accept="${mode}" ${many ? 'multiple' : ''}></label>`;
   $('.cp-content').innerHTML = `<form class="cp-editor" method="post"><fieldset>
     <div class="cp-left">
-      <section class="cp-card"><h2>Información del juego</h2>
-        <label>Título <span data-count="title"></span>
+      <section class="cp-card"><h2>${tr`Información del juego`}</h2>
+        <label>${tr`Título`} <span data-count="title"></span>
           <input name="title" required maxlength="90" autocomplete="off"></label>
-        <label>Descripción <span data-count="description"></span>
+        <label>${tr`Descripción`} <span data-count="description"></span>
           <textarea name="description" required maxlength="2000" rows="6"></textarea></label>
       </section>
       <section class="cp-card">
-        <div class="cp-row"><h2>Roblox</h2><small>Opcional</small></div>
-        <label>Enlace público del juego
+        <div class="cp-row"><h2>Roblox</h2><small>${tr`Opcional`}</small></div>
+        <label>${tr`Enlace público del juego`}
           <input name="robloxUrl" type="url" maxlength="1024" autocomplete="off" autocapitalize="none"
-            spellcheck="false" placeholder="https://www.roblox.com/games/123456789" aria-describedby="roblox-hint"></label>
-        <p id="roblox-hint">Al guardar el enlace, la ficha mostrará «Jugar en Roblox». Si importas las imágenes, podrás revisar el nuevo icono y la portada principal antes de guardar.</p>
+            spellcheck="false" placeholder="${tr`https://www.roblox.com/games/123456789`}" aria-describedby="roblox-hint"></label>
+        <p id="roblox-hint">${tr`Al guardar el enlace, la ficha mostrará «Jugar en Roblox». Si importas las imágenes, podrás revisar el nuevo icono y la portada principal antes de guardar.`}</p>
         <div class="cp-controls">
-          ${button('import', icon('link') + 'Importar icono y portada')}
-          ${button('unlink', 'Quitar enlace')}
+          ${button('import', tr`${icon('link')}Importar icono y portada`)}
+          ${button('unlink', tr`Quitar enlace`)}
         </div>
         <small data-import-note aria-live="polite" hidden></small>
       </section>
       <section class="cp-card">
-        <div class="cp-row"><h2>Portadas</h2><small data-quantity></small></div>
-        <p>La primera es la principal. Se recortan al centro en 16:9 y se ven mejor desde 1920 × 1080. Elige hasta cinco archivos JPG, PNG o WebP.</p>
+        <div class="cp-row"><h2>${tr`Portadas`}</h2><small data-quantity></small></div>
+        <p>${tr`La primera es la principal. Se recortan al centro en 16:9 y se ven mejor desde 1920 × 1080. Elige hasta cinco archivos JPG, PNG o WebP.`}</p>
         <div class="cp-covers"></div>
-        <div class="cp-controls">${upload('cover', 'Añadir portadas', images, true)}${button('covers', 'Usar originales')}</div>
+        <div class="cp-controls">${upload('cover', tr`Añadir portadas`, images, true)}${button('covers', tr`Usar originales`)}</div>
         <div data-small-cover hidden>${blurry}</div>
-        <small data-default-note>Al añadir la primera portada crearás una galería que sustituirá las originales.</small>
+        <small data-default-note>${tr`Al añadir la primera portada crearás una galería que sustituirá las originales.`}</small>
       </section>
     </div>
     <div class="cp-right">
       <section class="cp-card">
-        <h2>Icono</h2>
+        <h2>${tr`Icono`}</h2>
         <div class="cp-icon"></div>
-        <p>Se recorta al centro en cuadrado y se ve mejor desde 1024 × 1024. JPG, PNG o WebP.</p>
+        <p>${tr`Se recorta al centro en cuadrado y se ve mejor desde 1024 × 1024. JPG, PNG o WebP.`}</p>
         <div data-small-icon hidden>${blurry}</div>
-        <div class="cp-controls">${upload('icon', 'Cambiar icono')}${button('icon', 'Usar original')}</div>
+        <div class="cp-controls">${upload('icon', tr`Cambiar icono`)}${button('icon', tr`Usar original`)}</div>
       </section>
-      <section class="cp-card"><h2>Vídeo</h2>
+      <section class="cp-card"><h2>${tr`Vídeo`}</h2>
         <div class="cp-video"></div>
-        <p>MP4 horizontal H.264, hasta 1280 × 720, 30 segundos y 8 MiB. Audio AAC opcional.</p>
-        <div class="cp-controls">${upload('video', 'Elegir vídeo', 'video/mp4')}${button('video', 'Usar original')}</div>
+        <p>${tr`MP4 horizontal H.264, hasta 1280 × 720, 30 segundos y 8 MiB. Audio AAC opcional.`}</p>
+        <div class="cp-controls">${upload('video', tr`Elegir vídeo`, 'video/mp4')}${button('video', tr`Usar original`)}</div>
       </section>
     </div>
     <div class="cp-actions">
       <div><p role="alert" hidden></p><p role="status"></p></div>
-      ${button('reset', 'Descartar')}<button class="cp-primary" type="submit">Guardar cambios</button>
+      ${button('reset', tr`Descartar`)}<button class="cp-primary" type="submit">${tr`Guardar cambios`}</button>
     </div>
   </fieldset></form>`;
   const form = $('form');
@@ -467,7 +468,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
   const description = form.elements.description;
   const roblox = form.elements.robloxUrl;
   const savedUrl = () => robloxGameUrl(Object.hasOwn(listing, 'robloxUrl') ? listing.robloxUrl : original.robloxUrl);
-  const invalidUrl = 'Pega el enlace de la página del juego, por ejemplo https://www.roblox.com/games/123456789.';
+  const invalidUrl = tr`Pega el enlace de la página del juego, por ejemplo https://www.roblox.com/games/123456789.`;
   const importNote = (message = '') => {
     $('[data-import-note]').hidden = !message;
     $('[data-import-note]').textContent = message;
@@ -482,7 +483,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
   function summary() {
     $('[data-count=title]').textContent = title.value.length + ' / 90';
     $('[data-count=description]').textContent = description.value.length + ' / 2000';
-    $('[data-preview-title]').textContent = title.value.trim() || 'Sin título';
+    $('[data-preview-title]').textContent = title.value.trim() || tr`Sin título`;
     const url = robloxGameUrl(roblox.value);
     roblox.setCustomValidity(roblox.value.trim() && !url ? invalidUrl : '');
     $('[data-manage=import]').disabled = !roblox.value.trim() || outdated;
@@ -495,27 +496,27 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     form.querySelector('[type=submit]').disabled = outdated || !dirty;
     const resetButton = $('[data-manage=reset]');
     resetButton.disabled = !dirty && !outdated;
-    resetButton.textContent = outdated ? 'Recargar ficha' : 'Descartar';
+    resetButton.textContent = outdated ? tr`Recargar ficha` : tr`Descartar`;
   }
   function draw() {
     const coverImages = gallery.length ? gallery.map((c) => c.src) : defaults;
-    $('[data-quantity]').textContent = gallery.length ? gallery.length + ' / 5' : 'Originales';
+    $('[data-quantity]').textContent = gallery.length ? gallery.length + ' / 5' : tr`Originales`;
     $('[data-default-note]').hidden = !!gallery.length;
     $('[data-small-cover]').hidden = !gallery.some((c) => c.small);
     $('[data-small-icon]').hidden = !picture?.small;
     $('.cp-icon').innerHTML =
-      `${imagen(picture?.src || original.icon, { ancho: '128px', alt: 'Icono del juego' })}<strong data-preview-title></strong>`;
+      `${imagen(picture?.src || original.icon, { ancho: '128px', alt: tr`Icono del juego` })}<strong data-preview-title></strong>`;
     $('.cp-covers').innerHTML = coverImages
       .map(
         (url, i) => `<div>
-      ${imagen(url, { forma: 16 / 9, ancho: '320px', alt: 'Portada ' + (i + 1) })}
-      ${i === 0 ? '<span>Principal</span>' : ''}
+      ${imagen(url, { forma: 16 / 9, ancho: '320px', alt: tr`Portada ${i + 1}` })}
+      ${i === 0 ? `<span>${tr`Principal@@portada`}</span>` : ''}
       ${
         gallery.length
           ? `<div>
-        <button type="button" data-manage="left-${i}" aria-label="Mover portada ${i + 1} a la izquierda" ${i ? '' : 'disabled'}>${icon('back')}</button>
-        <button type="button" data-manage="right-${i}" aria-label="Mover portada ${i + 1} a la derecha" ${i < gallery.length - 1 ? '' : 'disabled'}>${icon('arrow')}</button>
-        <button type="button" data-manage="remove-${i}" aria-label="Quitar portada ${i + 1}">${icon('close')}</button>
+        <button type="button" data-manage="left-${i}" aria-label="${tr`Mover portada ${i + 1} a la izquierda`}" ${i ? '' : 'disabled'}>${icon('back')}</button>
+        <button type="button" data-manage="right-${i}" aria-label="${tr`Mover portada ${i + 1} a la derecha`}" ${i < gallery.length - 1 ? '' : 'disabled'}>${icon('arrow')}</button>
+        <button type="button" data-manage="remove-${i}" aria-label="${tr`Quitar portada ${i + 1}`}">${icon('close')}</button>
       </div>`
           : ''
       }
@@ -526,8 +527,8 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     if ($('.cp-video').dataset.source !== (src || '')) {
       $('.cp-video').dataset.source = src || '';
       $('.cp-video').innerHTML = src
-        ? `<video src="${esc(src)}" preload="metadata" playsinline controls muted aria-label="Vídeo de presentación"></video>`
-        : '<small>Sin vídeo</small>';
+        ? `<video src="${esc(src)}" preload="metadata" playsinline controls muted aria-label="${tr`Vídeo de presentación`}"></video>`
+        : `<small>${tr`Sin vídeo`}</small>`;
     }
     $('[data-manage=icon]').hidden = !picture;
     $('[data-manage=video]').hidden = !film;
@@ -571,11 +572,11 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     input.value = '';
     const pending = [];
     lock(true);
-    tell('Preparando vista previa…');
+    tell(tr`Preparando vista previa…`);
     try {
       ensure(
         kind !== 'cover' || files.length + gallery.length <= 5,
-        'Puedes publicar hasta cinco portadas. Quita una antes de añadir otra.',
+        tr`Puedes publicar hasta cinco portadas. Quita una antes de añadir otra.`,
       );
       for (const file of files) {
         const entry = kind === 'video' ? { file } : await prepareImage(file, kind);
@@ -598,7 +599,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
         changed.add('covers');
       }
       draw();
-      tell('Vista previa lista. Guarda los cambios para publicarlos.');
+      tell(tr`Vista previa lista. Guarda los cambios para publicarlos.`);
     } catch (e) {
       pending.forEach(release);
       tell(errorText(e), true);
@@ -610,22 +611,22 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     const url = robloxGameUrl(roblox.value);
     if (!url) return roblox.reportValidity();
     lock(true);
-    importNote('Buscando imágenes en Roblox…');
+    importNote(tr`Buscando imágenes en Roblox…`);
     try {
       const result = await request('media/' + encodeURIComponent(slug) + '/roblox', { robloxUrl: url }, token, lifetime.signal);
       if (!panel.isConnected) return;
-      ensure(result.robloxUrl === url, 'El enlace de la respuesta no coincide con el juego.');
+      ensure(result.robloxUrl === url, tr`El enlace de la respuesta no coincide con el juego.`);
       // La vista previa es privada. Al guardar solo se envían las rutas de ROME Games.
       function image(path, src) {
         if (!path) return null;
         const media = mediaUrl(path, slug);
         ensure(/\.(png|webp)$/.test(media) && typeof src === 'string' && /^data:image\/(?:png|webp);base64,[a-zA-Z0-9+/]+={0,2}$/.test(src),
-          'No se pudo validar la imagen recibida.');
+          tr`No se pudo validar la imagen recibida.`);
         return { src, media };
       }
       const importedIcon = image(result.icon, result.preview?.icon);
       const cover = image(result.covers?.[0], result.preview?.covers?.[0]);
-      ensure(importedIcon || cover, 'Roblox no devolvió imágenes disponibles.');
+      ensure(importedIcon || cover, tr`Roblox no devolvió imágenes disponibles.`);
       if (importedIcon) {
         release(picture);
         picture = importedIcon;
@@ -640,15 +641,15 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       }
       roblox.value = url;
       draw();
-      const status = importedIcon && cover ? 'Icono y portada listos.'
-        : cover ? 'Portada lista. Se conserva el icono anterior.' : 'Icono listo. Se conserva la portada anterior.';
-      importNote(status + ' Guarda los cambios para publicarlos.');
+      const status = importedIcon && cover ? tr`Icono y portada listos.`
+        : cover ? tr`Portada lista. Se conserva el icono anterior.` : tr`Icono listo. Se conserva la portada anterior.`;
+      importNote(tr`${status} Guarda los cambios para publicarlos.`);
     } catch (e) {
       if (!panel.isConnected) return;
       const message = {
         400: invalidUrl,
-        422: 'Este juego no tiene imágenes públicas disponibles en Roblox.',
-        502: 'No se pudo conectar con Roblox. Puedes guardar solo el enlace e importar las imágenes más tarde.',
+        422: tr`Este juego no tiene imágenes públicas disponibles en Roblox.`,
+        502: tr`No se pudo conectar con Roblox. Puedes guardar solo el enlace e importar las imágenes más tarde.`,
       }[e.status] || errorText(e);
       importNote(message);
     } finally {
@@ -665,7 +666,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
     if (key === 'unlink') {
       roblox.value = '';
       summary();
-      importNote('Al guardar se quitará el enlace. Las imágenes se conservarán.');
+      importNote(tr`Al guardar se quitará el enlace. Las imágenes se conservarán.`);
       roblox.focus();
       return;
     }
@@ -673,8 +674,8 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       if (
         !confirm(
           outdated
-            ? '¿Descartar tus cambios y cargar la última versión publicada?'
-            : '¿Descartar los cambios de la ficha?',
+            ? tr`¿Descartar tus cambios y cargar la última versión publicada?`
+            : tr`¿Descartar los cambios de la ficha?`,
         )
       )
         return;
@@ -684,7 +685,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
           const updated = await reload();
           ensure(
             updated && updated.revision >= (listing.revision ?? 0),
-            'No se pudo actualizar la ficha. Vuelve a intentarlo.',
+            tr`No se pudo actualizar la ficha. Vuelve a intentarlo.`,
           );
           listing = updated;
           $('h1').textContent = listing.title || game.title;
@@ -738,7 +739,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       data.robloxUrl = url || null;
     }
     if (!data.title || data.title.length > 90 || /["<>&\p{C}]/u.test(data.title)) {
-      tell('Escribe un título de hasta 90 caracteres sin comillas dobles ni los símbolos <, > o &.', true);
+      tell(tr`Escribe un título de hasta 90 caracteres sin comillas dobles ni los símbolos <, > o &.`, true);
       title.focus();
       return;
     }
@@ -747,7 +748,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       data.description.length > 2000 ||
       /[<>\p{C}]/u.test(data.description.replace(/\n/g, ''))
     ) {
-      tell('Escribe una descripción de hasta 2000 caracteres sin los símbolos < o >.', true);
+      tell(tr`Escribe una descripción de hasta 2000 caracteres sin los símbolos < o >.`, true);
       description.focus();
       return;
     }
@@ -757,11 +758,11 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       const send = async (entry, kind) => {
         if (!entry) return null;
         if (!entry.file) return entry.media || entry.src;
-        ensure(panel.isConnected, 'Se cerró el panel.');
-        tell('Subiendo archivo ' + ++count + '…');
+        ensure(panel.isConnected, tr`Se cerró el panel.`);
+        tell(tr`Subiendo archivo ${++count}…`);
         const result = await uploadMedia(slug, kind, entry.file, token);
         const url = mediaUrl(result.url, slug);
-        ensure(url, 'No se pudo validar el archivo subido.');
+        ensure(url, tr`No se pudo validar el archivo subido.`);
         return url;
       };
       if (changed.has('icon')) data.icon = await send(picture, 'icon');
@@ -772,7 +773,7 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       }
       if (changed.has('video')) data.video = await send(film, 'video');
       if (!panel.isConnected) return;
-      tell('Guardando ficha…');
+      tell(tr`Guardando ficha…`);
       const result = await request('play', data, token);
       listing = result.listing;
       let refreshed = true;
@@ -785,8 +786,8 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
       reset();
       $('h1').textContent = listing.title || game.title;
       const success = refreshed
-        ? 'Cambios publicados.'
-        : 'Cambios guardados. Vuelve a abrir la ficha para actualizar la vista.';
+        ? tr`Cambios publicados.`
+        : tr`Cambios guardados. Vuelve a abrir la ficha para actualizar la vista.`;
       tell(success);
       toast(success);
     } catch (e) {
@@ -803,10 +804,10 @@ function editor(panel, { game, token, listing, original, reload, toast }) {
 }
 
 const metrics = {
-  sessions: 'Sesiones',
-  launches: 'Intentos de inicio',
-  seconds: 'Tiempo de juego',
-  errors: 'Errores',
+  sessions: tr`Sesiones`,
+  launches: tr`Intentos de inicio`,
+  seconds: tr`Tiempo de juego`,
+  errors: tr`Errores`,
 };
 const duration = (metric, n) => (metric === 'seconds' ? clock(n) : number(n));
 const value = (label, format, description = '') =>
@@ -814,7 +815,7 @@ const value = (label, format, description = '') =>
 
 function graph(rows, metric) {
   const points = rows.map((row) => row[metric]);
-  if (!points.some(Number.isFinite)) return '<p class="cp-empty">Aún no hay datos para esta métrica.</p>';
+  if (!points.some(Number.isFinite)) return `<p class="cp-empty">${tr`Aún no hay datos para esta métrica.`}</p>`;
   const max = Math.max(1, ...points.filter(Number.isFinite));
   const x = (i) => (rows.length === 1 ? 500 : (i * 1000) / (rows.length - 1));
   const y = (n) => 192 - (n / max) * 178;
@@ -841,7 +842,7 @@ function graph(rows, metric) {
   flush();
   return `<div class="cp-graph">
     <div><small>${duration(metric, max)}</small><small>0</small></div>
-    <div><svg role="img" aria-label="${metrics[metric]} por día. Datos disponibles en la tabla inferior." viewBox="0 0 1000 200" preserveAspectRatio="none">
+    <div><svg role="img" aria-label="${tr`${metrics[metric]} por día. Datos disponibles en la tabla inferior.`}" viewBox="0 0 1000 200" preserveAspectRatio="none">
       <path d="M0 14H1000M0 58H1000M0 103H1000M0 147H1000M0 192H1000" stroke="currentColor" stroke-opacity=".25" vector-effect="non-scaling-stroke"/>
       ${pieces.join('')}
       ${rows.map((row, i) => `<rect fill="transparent" x="${x(i) - 500 / Math.max(1, rows.length - 1)}" width="${1000 / Math.max(1, rows.length - 1)}" height="200"><title>${date(row.day)} · ${duration(metric, row[metric])}</title></rect>`).join('')}
@@ -854,7 +855,7 @@ function csv(slug, days, rows) {
     [r.day, ...Object.keys(metrics).map((key) => (Number.isFinite(r[key]) ? r[key] : ''))].join(','),
   );
   const blob = new Blob(
-    ['\uFEFFFecha UTC,Sesiones,Intentos de inicio,Segundos,Errores\r\n' + lines.join('\r\n')],
+    [tr`\uFEFFFecha UTC,Sesiones,Intentos de inicio,Segundos,Errores\r\n${lines.join('\r\n')}`],
     {
       type: 'text/csv;charset=utf-8',
     },
@@ -874,39 +875,39 @@ async function analytics(panel, slug, token) {
     daily = [],
     revision = 0;
   const content = $('.cp-content');
-  $('.cp-toolbar').innerHTML = `<div role="group" aria-label="Periodo de estadísticas" class="cp-tabs">
-    ${ranges.map((n) => `<button type="button" data-days="${n}">${n} días</button>`).join('')}
-    </div>${button('refresh', icon('resetView') + 'Actualizar')}`;
+  $('.cp-toolbar').innerHTML = `<div role="group" aria-label="${tr`Periodo de estadísticas`}" class="cp-tabs">
+    ${ranges.map((n) => `<button type="button" data-days="${n}">${tr`${n} días`}</button>`).join('')}
+    </div>${button('refresh', tr`${icon('resetView')}Actualizar`)}`;
   async function load() {
     const current = ++revision;
     daily = [];
     for (const b of panel.querySelectorAll('[data-days]'))
       b.setAttribute('aria-pressed', Number(b.dataset.days) === days);
-    content.innerHTML = '<p class="cp-card" role="status">Cargando estadísticas…</p>';
+    content.innerHTML = `<p class="cp-card" role="status">${tr`Cargando estadísticas…`}</p>`;
     try {
       const result = await request('play', { op: 'analytics', game: slug, days }, token);
       if (!panel.isConnected || current !== revision) return;
       const t = result.totals;
       const since = /^\d{4}-\d\d-\d\d$/.test(result.trackingSince) ? date(result.trackingSince) : '';
       daily = result.daily.filter((r) => /^\d{4}-\d\d-\d\d$/.test(r.day));
-      const samples = (n) => (t.samples > 0 && Number.isFinite(n) ? number(n) + ' de ' + number(t.samples) : '—');
+      const samples = (n) => (t.samples > 0 && Number.isFinite(n) ? tr`${number(n)} de ${number(t.samples)}` : '—');
       const stat = (label, n) => `<div class="cp-row"><span>${label}</span><b>${number(n)}</b></div>`;
       content.innerHTML = `<div class="cp-dashboard">
-        <div class="cp-stats" aria-label="Resumen del juego">
-          ${value('En línea', number(result.live), 'Ahora')}
-          ${value('Visitas', number(result.visits), 'Histórico')}
-          ${value('Sesiones', number(t.sessions), 'Últimos ' + days + ' días')}
-          ${value('Tiempo de juego', clock(t.seconds), since && daily[0]?.day < result.trackingSince ? 'Desde el ' + since : 'Últimos ' + days + ' días')}
+        <div class="cp-stats" aria-label="${tr`Resumen del juego`}">
+          ${value(tr`En línea`, number(result.live), tr`Ahora`)}
+          ${value(tr`Visitas`, number(result.visits), tr`Histórico`)}
+          ${value(tr`Sesiones`, number(t.sessions), tr`Últimos ${days} días`)}
+          ${value(tr`Tiempo de juego`, clock(t.seconds), since && daily[0]?.day < result.trackingSince ? tr`Desde el ${since}` : tr`Últimos ${days} días`)}
         </div>
         <section class="cp-card">
-          <div class="cp-row"><h2>Actividad por día</h2>${button('csv', icon('download') + 'CSV')}</div>
-          <div class="cp-tabs" role="group" aria-label="Métrica de la gráfica">${Object.entries(metrics)
+          <div class="cp-row"><h2>${tr`Actividad por día`}</h2>${button('csv', icon('download') + 'CSV')}</div>
+          <div class="cp-tabs" role="group" aria-label="${tr`Métrica de la gráfica`}">${Object.entries(metrics)
             .map(([key, name]) => `<button type="button" data-metric="${key}">${name}</button>`)
             .join('')}</div>
           <div data-chart></div>
-          <small>Fechas en UTC. Las sesiones cuentan partidas con actividad confirmada y el tiempo suma los intervalos activos.${since ? ' Los intentos de inicio, el tiempo y los errores se miden desde el ' + since + '.' : ''} Un guion indica que no hay medición.</small>
-          <details><summary>Ver datos diarios</summary><div class="cp-scroll">
-          <table><thead><tr><th>Fecha</th>${Object.values(metrics)
+          <small>${tr`Fechas en UTC. Las sesiones cuentan partidas con actividad confirmada y el tiempo suma los intervalos activos.${since ? tr` Los intentos de inicio, el tiempo y los errores se miden desde el ${since}.` : ''} Un guion indica que no hay medición.`}</small>
+          <details><summary>${tr`Ver datos diarios`}</summary><div class="cp-scroll">
+          <table><thead><tr><th>${tr`Fecha`}</th>${Object.values(metrics)
             .map((head) => '<th>' + head + '</th>')
             .join('')}</tr></thead>
           <tbody>${daily
@@ -922,15 +923,15 @@ async function analytics(panel, slug, token) {
           </div></details>
         </section>
         <div class="cp-pair">
-          <section class="cp-card"><h2>Rendimiento</h2>
-            <small>${number(t.samples)} muestras en ${days} días</small>
-            ${stat('FPS medios', t.fps)}
-            ${stat('FPS bajos', t.low)}
-            <div class="cp-row"><span>Menos de 30 FPS</span><b>${samples(t.under30)}</b></div>
-            <div class="cp-row"><span>Desde móvil</span><b>${samples(t.mobile)}</b></div>
+          <section class="cp-card"><h2>${tr`Rendimiento`}</h2>
+            <small>${tr`${number(t.samples)} muestras en ${days} días`}</small>
+            ${stat(tr`FPS medios`, t.fps)}
+            ${stat(tr`FPS bajos`, t.low)}
+            <div class="cp-row"><span>${tr`Menos de 30 FPS`}</span><b>${samples(t.under30)}</b></div>
+            <div class="cp-row"><span>${tr`Desde móvil`}</span><b>${samples(t.mobile)}</b></div>
           </section>
-          <section class="cp-card"><h2>Comunidad</h2><small>Acumulado del juego</small>
-            ${stat('Favoritos', result.favorites)}${stat('Me gusta', result.up)}${stat('No me gusta', result.down)}
+          <section class="cp-card"><h2>${tr`Comunidad`}</h2><small>${tr`Acumulado del juego`}</small>
+            ${stat(tr`Favoritos`, result.favorites)}${stat(tr`Me gusta@@cuenta`, result.up)}${stat(tr`No me gusta@@cuenta`, result.down)}
           </section>
         </div>
       </div>`;
@@ -938,7 +939,7 @@ async function analytics(panel, slug, token) {
       draw();
     } catch (e) {
       if (current === revision && panel.isConnected)
-        content.innerHTML = `<div class="cp-card" role="alert">${esc(errorText(e))}${button('refresh', 'Reintentar')}</div>`;
+        content.innerHTML = `<div class="cp-card" role="alert">${esc(errorText(e))}${button('refresh', tr`Reintentar`)}</div>`;
     }
   }
   function draw() {

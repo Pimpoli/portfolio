@@ -1,6 +1,7 @@
+import { tr } from './idioma.js?v=1';
 import { icon } from './icons.js?v=9';
-import { charla, listaChats } from './chat.js?v=10';
-import { esPersona } from './chat-comun.js?v=10';
+import { charla, listaChats } from './chat.js?v=11';
+import { esPersona } from './chat-comun.js?v=11';
 
 const Ancho = 310; // Lo que ocupa cada conversacion con su hueco
 const AnchoLista = 280;
@@ -38,7 +39,7 @@ export function muelle({ get, api, toast, refresh, centro }) {
     v.el.classList.toggle('plegada', mini);
     const b = v.el.querySelector('[data-mini]');
     b.setAttribute('aria-expanded', String(!mini));
-    b.setAttribute('aria-label', mini ? 'Abrir el chat' : 'Minimizar el chat');
+    b.setAttribute('aria-label', mini ? tr`Abrir el chat` : tr`Minimizar el chat`);
     if (!mini) {
       void v.charla.leer();
       v.charla.enfocar();
@@ -75,9 +76,9 @@ export function muelle({ get, api, toast, refresh, centro }) {
       toast,
       refresh,
       activa: () => visible() && el.isConnected && !abiertas.get(id)?.mini,
-      botones: `<button type="button" class="ch-boton" data-mini aria-expanded="${!mini}" aria-label="${mini ? 'Abrir' : 'Minimizar'} el chat">${icon('minus')}</button>
-        <a class="ch-boton" href="#mensajes/${id}" aria-label="Ampliar" title="Ampliar">${icon('expand')}</a>
-        <button type="button" class="ch-boton" data-quitar-charla aria-label="Cerrar el chat">${icon('close')}</button>`,
+      botones: `<button type="button" class="ch-boton" data-mini aria-expanded="${!mini}" aria-label="${tr`${mini ? tr`Abrir` : tr`Minimizar`} el chat`}">${icon('minus')}</button>
+        <a class="ch-boton" href="#mensajes/${id}" aria-label="${tr`Ampliar`}" title="${tr`Ampliar`}">${icon('expand')}</a>
+        <button type="button" class="ch-boton" data-quitar-charla aria-label="${tr`Cerrar el chat`}">${icon('close')}</button>`,
     });
     // Al minimizar queda la barra de arriba: tocarla la vuelve a abrir
     el.addEventListener(
@@ -123,9 +124,9 @@ export function muelle({ get, api, toast, refresh, centro }) {
     dueño = me.id;
     barra = document.createElement('aside');
     barra.className = 'ch-muelle';
-    barra.setAttribute('aria-label', 'Chat con amigos');
-    barra.innerHTML = `<section class="ch-muelle-lista plegada"><div class="ch-arriba"><button type="button" data-lista aria-expanded="false">${icon('message')}<b>Chat</b><span class="count-dot" data-unread hidden></span></button>
-      <span class="ch-botones"><button type="button" class="ch-boton" data-nuevo aria-label="Nuevo mensaje" title="Nuevo mensaje">${icon('compose')}</button></span></div><div class="ch-muelle-dentro"></div></section>`;
+    barra.setAttribute('aria-label', tr`Chat con amigos`);
+    barra.innerHTML = `<section class="ch-muelle-lista plegada"><div class="ch-arriba"><button type="button" data-lista aria-expanded="false">${icon('message')}<b>${tr`Chat`}</b><span class="count-dot" data-unread hidden></span></button>
+      <span class="ch-botones"><button type="button" class="ch-boton" data-nuevo aria-label="${tr`Nuevo mensaje`}" title="${tr`Nuevo mensaje`}">${icon('compose')}</button></span></div><div class="ch-muelle-dentro"></div></section>`;
     document.body.append(barra);
     const tocar = (buscar) => {
       if (!get().social.profile?.chat) return void (location.hash = '#mensajes/chats');

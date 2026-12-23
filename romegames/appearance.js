@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 import { zonas, conGorro, zoneKey, zoneColors, claro, oscuro } from './zonas.js?v=14';
 import { gratis, precios } from './precios.js?v=2';
 // Descripción común de la figura de ROME, las miniaturas y las dos vistas del probador.
@@ -37,13 +38,13 @@ export const names = [
   'Cacao',
   'Lavanda',
   'Carmesí',
-];
+].map(tr);
 export const skins = ['#ffe3c5', '#efb783', '#c88358', '#8d523b', '#5b352b', '#77cfc9'];
-export const hairStyles = ['Sin pelo', 'Flequillo', 'Rizos', 'Melena', 'Coletas', 'Puntas', 'Trenzas', 'Moños', 'Ondas', 'Cresta', 'Bob asimétrico', 'Melena de león', 'Cola alta', 'Gorro de punto', 'Gorra al revés', 'Osito dormido', 'Sombrero pescador', 'Visera y coleta', 'Boina y trenza'];
-export const faceNames = ['Sonrisa','Guiño','Alegre','Sombra','Estrellitas','Carcajada','Asombro','Sonrojo','Decisión','Somnolencia','Corazones','Reno de Navidad','Pecas','Michi','Hipnosis','Rock','Nube triste','Pixel feliz'];
-export const hatNames = ['Sin accesorio', 'Corona', 'Cabello clásico', 'Báculo'];
-export const markNames = ['Rayo', 'Estrella', 'Órbita', 'Sin emblema'];
-export const hairNames = ['Azabache', 'Chocolate', 'Avellana', 'Cobre', 'Miel', 'Platino', 'Nieve', 'Rosa', 'Violeta', 'Índigo', 'Menta', 'Cereza'];
+export const hairStyles = ['Sin pelo', 'Flequillo', 'Rizos', 'Melena', 'Coletas', 'Puntas@@peinado', 'Trenzas', 'Moños', 'Ondas', 'Cresta', 'Bob asimétrico', 'Melena de león', 'Cola alta', 'Gorro de punto', 'Gorra al revés', 'Osito dormido', 'Sombrero pescador', 'Visera y coleta', 'Boina y trenza'].map(tr);
+export const faceNames = ['Sonrisa','Guiño','Alegre','Sombra','Estrellitas','Carcajada','Asombro','Sonrojo','Decisión','Somnolencia','Corazones','Reno de Navidad','Pecas','Michi','Hipnosis','Rock','Nube triste','Pixel feliz'].map(tr);
+export const hatNames = ['Sin accesorio', 'Corona', 'Cabello clásico', 'Báculo'].map(tr);
+export const markNames = ['Rayo', 'Estrella', 'Órbita', 'Sin emblema'].map(tr);
+export const hairNames = ['Azabache', 'Chocolate', 'Avellana', 'Cobre', 'Miel', 'Platino', 'Nieve', 'Rosa', 'Violeta', 'Índigo', 'Menta', 'Cereza'].map(tr);
 export const hairColors = ['#252039', '#60382c', '#985735', '#cb522c', '#efac49', '#ffdf9e', '#e9edff', '#fa80ad', '#965beb', '#4165dc', '#48d7be', '#ac2045'];
 export const baseLook = {
   hair: 0,
@@ -71,7 +72,7 @@ export const baseLook = {
   front: 0,
   waist: 0,
 };
-export const slots = { cap: 'Cabeza', back: 'Espalda', jacket: 'Camisetas', pants: 'Pantalones', glasses: 'Cara', neck: 'Cuello', shoulder: 'Hombros', front: 'Frente', waist: 'Cintura' };
+export const slots = { cap: tr`Cabeza`, back: tr`Espalda`, jacket: tr`Camisetas`, pants: tr`Pantalones`, glasses: tr`Cara`, neck: tr`Cuello`, shoulder: tr`Hombros`, front: tr`Frente`, waist: tr`Cintura` };
 // El cuarto dato es el juego que la da de premio
 const piezas = [
   ['cap', 11, 'Corona del arrecife'],
@@ -155,7 +156,7 @@ const basicas = Object.entries({ hat: hatNames, hair: hairStyles, face: faceName
 );
 export const items = [...piezas, ...basicas].map(([slot, index, name, game], n) => {
   const sku = slot + index;
-  return { slot, index, name, sku, game, price: game ? null : precios[sku] ?? 0, included: gratis.has(sku), basic: n >= piezas.length };
+  return { slot, index, name: tr(name), sku, game, price: game ? null : precios[sku] ?? 0, included: gratis.has(sku), basic: n >= piezas.length };
 });
 const limits = {
   suit: 11,
@@ -185,7 +186,7 @@ const limits = {
 const minimum = { dim: 2, width: 80, height: 85 };
 export const creatorSku = (value) => typeof value === 'string' && /^ugc[a-f0-9]{20}$/.test(value);
 const creatorSlots = new Set(['cap','glasses','back','jacket']);
-export const bodyParts = {head:'Cabeza',torso:'Torso',leftArm:'Brazo izquierdo',rightArm:'Brazo derecho',leftLeg:'Pierna izquierda',rightLeg:'Pierna derecha'};
+export const bodyParts = {head:tr`Cabeza`,torso:tr`Torso`,leftArm:tr`Brazo izquierdo`,rightArm:tr`Brazo derecho`,leftLeg:tr`Pierna izquierda`,rightLeg:tr`Pierna derecha`};
 export const attachmentSlots = ['cap','hat','hair','glasses','neck','shoulder','front','back','waist'];
 export const wearLimits = { cap:3, hair:2 };
 export const maxAccessories = 10;
@@ -475,7 +476,7 @@ function productImage(v, part) {
   if (!rendered.has(part) || v.custom?.[part]) return '';
   const index = v[part];
   if (part === 'mark' ? index === 3 : !index && !['jacket', 'pants', 'face'].includes(part)) return '';
-  const src = `./objetos/${part}${index}.webp?v=13`;
+  const src = `./objetos/${part}${index}.webp?v=12`;
   const img = `<img class="character rome-product" src="${src}" loading="lazy" decoding="async" width="320" height="320" alt="">`;
   if (index === 0 && (part === 'jacket' || part === 'pants')) {
     const color = part === 'jacket' ? v.suit : v.legs;
@@ -1188,7 +1189,7 @@ export function character(avatar, crop = false, part = '') {
   }
   const view = standalone?.[0] || framing();
   const transform = `translate(110 ${pivot}) scale(${width / 100} ${height / 100}) translate(-110 ${-pivot})`;
-  return `<svg class="character" role="img" aria-label="Personaje ${'Clásico'} R${rig}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
+  return `<svg class="character" role="img" aria-label="${tr`Personaje Clásico R${rig}`}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}">
   <defs><linearGradient id="${id}" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#170932" stop-opacity=".19"/></linearGradient></defs>
   ${standalone ? standalone[1] : `<g transform="${transform}"><ellipse cx="110" cy="${270}" rx="74" ry="11" fill="#110e29" opacity=".29"/>${tail}${legs}<g data-torso>${gear}${arms}${torso}${straps}${neckwear()}${bag()}${belt()}<g data-head>${head}</g>${pet()}${staff}${dedos}</g></g>`}</svg>`;
 }

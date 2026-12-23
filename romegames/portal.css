@@ -109,8 +109,11 @@ body:not(.playing) main:has(> .inicio) {
   text-align: center;
   font-size: 10px;
 }
-#portal-footer span {
-  padding: 6px 36px 6px 10px;
+#portal-footer select {
+  width: auto;
+  min-height: 32px;
+  padding: 6px 28px 6px 10px;
+  font-size: 12px;
   border: 1px solid var(--line);
   border-radius: 4px;
   margin-right: 15px;
@@ -829,6 +832,9 @@ body[data-page='mensajes'] #portal-footer {
   }
   .launch-pair button:after {
     content: 'Opciones para jugar';
+  }
+  html[lang='en'] .launch-pair button:after {
+    content: 'Play options';
   }
   .game .facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));

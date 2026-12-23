@@ -1,12 +1,13 @@
+import { tr } from './idioma.js?v=1';
 import { icon } from './icons.js?v=9';
-import { servidor } from './chat-comun.js?v=10';
-import { olvidarUltimos } from './chat-juegos.js?v=10';
+import { servidor } from './chat-comun.js?v=11';
+import { olvidarUltimos } from './chat-juegos.js?v=11';
 
 const Fallos = {
-  401: 'Tu sesión caducó. Vuelve a entrar.',
-  403: 'Espera a que el juego termine de cargar.',
-  429: 'Ya sacaste muchas capturas. Prueba más tarde.',
-  507: 'Ahora mismo no caben más capturas. Prueba más tarde.',
+  401: tr`Tu sesión caducó. Vuelve a entrar.`,
+  403: tr`Espera a que el juego termine de cargar.`,
+  429: tr`Ya sacaste muchas capturas. Prueba más tarde.`,
+  507: tr`Ahora mismo no caben más capturas. Prueba más tarde.`,
 };
 
 // El juego vive en otra direccion y desde aqui no se puede leer su imagen: se la pedimos y el la entrega
@@ -55,22 +56,22 @@ export function camara(stage, frame, g, token) {
       const { origin, pathname } = new URL(frame.src);
       const ticket = pathname.split('/')[3] || '';
       const foto = await pedir(frame, origin).catch(() => null);
-      if (!foto) return decir('No salió la captura', 'Espera a que el juego termine de cargar y prueba otra vez.');
+      if (!foto) return decir(tr`No salió la captura`, tr`Espera a que el juego termine de cargar y prueba otra vez.`);
       stage.classList.remove('flash');
       void stage.offsetWidth;
       stage.classList.add('flash');
       const r = await fetch(servidor + 'media/captura/' + g.id, {
         method: 'POST',
-        headers: { Authorization: 'Bearer ' + token, 'X-Rome-Ticket': ticket, 'Content-Type': foto.type },
+        headers: { Authorization: `Bearer ${token}`, 'X-Rome-Ticket': ticket, 'Content-Type': foto.type },
         body: foto,
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
       });
-      if (!r.ok) return decir('No se guardó la captura', Fallos[r.status] || 'Prueba otra vez en un momento.');
+      if (!r.ok) return decir(tr`No se guardó la captura`, Fallos[r.status] || tr`Prueba otra vez en un momento.`);
       olvidarUltimos();
-      decir('Captura guardada', 'Añádela al compartir este juego en un chat. Dura 7 días.', foto);
+      decir(tr`Captura guardada`, tr`Añádela al compartir este juego en un chat. Dura 7 días.`, foto);
     } catch {
-      decir('No se guardó la captura', 'Revisa tu conexión y prueba otra vez.');
+      decir(tr`No se guardó la captura`, tr`Revisa tu conexión y prueba otra vez.`);
     } finally {
       ocupada = false;
     }

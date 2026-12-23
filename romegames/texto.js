@@ -1,4 +1,5 @@
-import { escapeHtml as esc } from './accounts.js?v=24';
+import { tr } from './idioma.js?v=1';
+import { escapeHtml as esc } from './accounts.js?v=25';
 import { icon } from './icons.js?v=9';
 
 // Lo mismo que en Discord: **negrita**, *cursiva*, __subrayado__, ~~tachado~~, `codigo` y ||oculto||
@@ -34,7 +35,7 @@ const pintar = (trozos) =>
     .map(({ t, marca, hijos }) => {
       if (!marca) return esc(t);
       if (marca === 'oculto')
-        return `<span class="tx-oculto" role="button" tabindex="0" aria-label="Texto oculto. Toca para verlo"><span>${pintar(hijos)}</span></span>`;
+        return `<span class="tx-oculto" role="button" tabindex="0" aria-label="${tr`Texto oculto. Toca para verlo`}"><span>${pintar(hijos)}</span></span>`;
       return `<${marca}>${pintar(hijos)}</${marca}>`;
     })
     .join('');
@@ -62,7 +63,7 @@ export function mensaje(texto) {
 
 // Para la lista de chats: sin marcas y sin enseñar lo oculto
 export const liso = (texto) => {
-  const junta = (trozos) => trozos.map(({ t, marca, hijos }) => (marca === 'oculto' ? '(oculto)' : marca ? junta(hijos) : t)).join('');
+  const junta = (trozos) => trozos.map(({ t, marca, hijos }) => (marca === 'oculto' ? tr`(oculto)` : marca ? junta(hijos) : t)).join('');
   return junta(partir(String(texto || '').replace(/^> ?(?=\S)/gm, '')));
 };
 
@@ -76,12 +77,12 @@ function destapar(e) {
 }
 
 const Botones = [
-  ['**', 'Negrita', '<b>B</b>', 'b'],
-  ['*', 'Cursiva', '<i>I</i>', 'i'],
-  ['__', 'Subrayado', '<u>U</u>', 'u'],
-  ['~~', 'Tachado', '<s>S</s>'],
-  ['`', 'Código', '&lt;/&gt;'],
-  ['||', 'Ocultar', icon('eye')],
+  ['**', tr`Negrita`, `<b>B</b>`, 'b'],
+  ['*', tr`Cursiva`, `<i>I</i>`, 'i'],
+  ['__', tr`Subrayado`, `<u>U</u>`, 'u'],
+  ['~~', tr`Tachado`, `<s>S</s>`],
+  ['`', tr`Código`, '&lt;/&gt;'],
+  ['||', tr`Ocultar`, icon('eye')],
 ];
 
 // Pone o quita la marca en lo que esta elegido
@@ -123,7 +124,7 @@ function ponerBarra() {
     barra = document.createElement('div');
     barra.className = 'tx-barra';
     barra.setAttribute('role', 'toolbar');
-    barra.setAttribute('aria-label', 'Resaltar texto');
+    barra.setAttribute('aria-label', tr`Resaltar texto`);
     barra.innerHTML = Botones.map(([m, titulo, dibujo]) => `<button type="button" data-marca="${m}" title="${titulo}" aria-label="${titulo}">${dibujo}</button>`).join('');
     // Sin esto el Texto pierde lo que estaba elegido
     barra.onpointerdown = barra.onmousedown = (e) => e.preventDefault();

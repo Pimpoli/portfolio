@@ -1,8 +1,9 @@
+import { tr } from './idioma.js?v=1';
 import * as T from './three-core.js?v=2';
 import { limbPose, studioScale } from './motion.js?v=4';
-import { fabrics, faceArt, hairColors } from './appearance.js?v=23';
+import { fabrics, faceArt, hairColors } from './appearance.js?v=24';
 import { studio } from './studio.js?v=1';
-import { attachCreator, disposeItems } from './items.js?v=23';
+import { attachCreator, disposeItems } from './items.js?v=24';
 import { zonas, zoneColors, wornPieces } from './zonas.js?v=14';
 import { flatten, outline } from './plano.js?v=1';
 import { bulto, cintura, copete, hombro, frente, manga, piece, fetchPieces, shape, perch, armTop } from './piezas.js?v=14';
@@ -406,7 +407,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
     if (!forced && wornPieces(v).some((sku) => !piece(sku))) {
       ready = fetchPieces(v)
         .catch(() => {
-          if (build === revision) notify('Una pieza no se pudo cargar. Comprueba tu conexión.');
+          if (build === revision) notify(tr`Una pieza no se pudo cargar. Comprueba tu conexión.`);
         })
         .then(() => {
           if (build !== revision) return;
@@ -666,7 +667,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
         })
         .catch(() => {
           if (build === revision)
-            notify('Una prenda del creador no se pudo mostrar. Tu inventario sigue intacto.');
+            notify(tr`Una prenda del creador no se pudo mostrar. Tu inventario sigue intacto.`);
         });
     }
   }

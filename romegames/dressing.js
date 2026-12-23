@@ -1,8 +1,9 @@
-import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, tonos, colorCuerpo, paintStage } from './personalizar.js?v=18';
+import { idioma, tr } from './idioma.js?v=1';
+import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, tonos, colorCuerpo, paintStage } from './personalizar.js?v=19';
 import { pasaColores } from './zonas.js?v=14';
-import { rueda, abrirRueda } from './rueda.js?v=1';
-import { carrito } from './carrito.js?v=2';
-import { enColor, sacarFotos } from './fotos.js?v=2';
+import { rueda, abrirRueda } from './rueda.js?v=2';
+import { carrito } from './carrito.js?v=3';
+import { enColor, sacarFotos } from './fotos.js?v=3';
 import {
   baseLook,
   faceNames,
@@ -23,16 +24,16 @@ import {
   markNames,
   skins,
   equip,
-} from './appearance.js?v=23';
+} from './appearance.js?v=24';
 import { pose } from './motion.js?v=4';
-import { preview, segments, paint2 } from './visor.js?v=2';
-import { paintItems } from './items.js?v=23';
+import { preview, segments, paint2 } from './visor.js?v=3';
+import { paintItems } from './items.js?v=24';
 import { icon } from './icons.js?v=9';
-import { localLooks, stages } from './local-looks.js?v=20';
-import { avatarEditor } from './avatar-save.js?v=20';
+import { localLooks, stages } from './local-looks.js?v=21';
+import { avatarEditor } from './avatar-save.js?v=21';
 import { imagen } from './imagen.js?v=2';
 
-const actions = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
+const actions = [tr`Reposo`, tr`Caminar`, tr`Saludar`, tr`Bailar`];
 const options = {
   hat: hatNames,
   hair: hairStyles,
@@ -40,11 +41,11 @@ const options = {
   mark: markNames,
 };
 const palette = {
-  suit: 'Camiseta',
-  legs: 'Pantalón',
-  accent: 'Detalles',
-  skin: 'Tono de piel',
-  hairColor: 'Tinte',
+  suit: tr`Camiseta`,
+  legs: tr`Pantalón`,
+  accent: tr`Detalles`,
+  skin: tr`Tono de piel`,
+  hairColor: tr`Tinte`,
 };
 const stars = (amount) =>
   Number.isSafeInteger(amount) && amount >= 0 ? `${amount} ${amount === 1 ? 'Star' : 'Stars'}` : '—';
@@ -59,132 +60,132 @@ const article = (item, v) =>
         false,
         item.slot,
       );
-const groupNames = { ...slots, hat: 'Complementos', hair: 'Pelo', mark: 'Emblemas', face: 'Expresiones' };
+const groupNames = { ...slots, hat: tr`Complementos`, hair: tr`Pelo`, mark: tr`Emblemas`, face: tr`Expresiones` };
 const categoryNames = {
-  recent: 'Añadido recientemente',
-  all: 'Todos',
-  equipped: 'Equipados',
-  holiday: 'Navidad',
-  body: 'Tipos de cuerpo',
-  skin: 'Color del cuerpo',
-  tints: 'Color de las prendas',
-  size: 'Escala',
-  saved: 'Mis conjuntos',
-  moves: 'Animaciones',
-  hairColor: 'Tinte',
-  suit: 'Color de camiseta',
-  legs: 'Color de pantalón',
-  accent: 'Detalles',
-  classic: 'Ropa clásica',
-  layers: 'Ropa 3D',
-  game: 'Premios de juegos',
+  recent: tr`Añadido recientemente`,
+  all: tr`Todos`,
+  equipped: tr`Equipados`,
+  holiday: tr`Navidad`,
+  body: tr`Tipos de cuerpo`,
+  skin: tr`Color del cuerpo`,
+  tints: tr`Color de las prendas`,
+  size: tr`Escala`,
+  saved: tr`Mis conjuntos`,
+  moves: tr`Animaciones`,
+  hairColor: tr`Tinte`,
+  suit: tr`Color de camiseta`,
+  legs: tr`Color de pantalón`,
+  accent: tr`Detalles`,
+  classic: tr`Ropa clásica`,
+  layers: tr`Ropa 3D`,
+  game: tr`Premios de juegos`,
   ...groupNames,
 };
 Object.assign(categoryNames, {
-  worn: 'Vestido recientemente',
-  accessories: 'Accesorios',
-  clothing: 'Ropa',
-  parts: 'Partes del cuerpo',
-  characters: 'Personajes',
-  saved: 'Creaciones',
-  body: 'Tipos de cuerpo',
-  size: 'Escalado',
-  torso: 'Torso',
-  arms: 'Brazos',
-  lower: 'Piernas',
-  backgrounds: 'Fondos',
-  shirts: 'Camisas',
-  sweaters: 'Suéteres',
-  coats: 'Abrigos y similares',
-  classicTops: 'Camisetas clásicas',
-  classicLegs: 'Pantalones clásicos',
-  back: 'Espalda',
-  costumes: 'Conjuntos del Sandbox',
-  mygames: 'Creados por mí',
-  history: 'Recientes',
-  emotes: 'Emotes',
+  worn: tr`Vestido recientemente`,
+  accessories: tr`Accesorios`,
+  clothing: tr`Ropa`,
+  parts: tr`Partes del cuerpo`,
+  characters: tr`Personajes`,
+  saved: tr`Creaciones`,
+  body: tr`Tipos de cuerpo`,
+  size: tr`Escalado`,
+  torso: tr`Torso`,
+  arms: tr`Brazos`,
+  lower: tr`Piernas`,
+  backgrounds: tr`Fondos`,
+  shirts: tr`Camisas`,
+  sweaters: tr`Suéteres`,
+  coats: tr`Abrigos y similares`,
+  classicTops: tr`Camisetas clásicas`,
+  classicLegs: tr`Pantalones clásicos`,
+  back: tr`Espalda`,
+  costumes: tr`Conjuntos del Sandbox`,
+  mygames: tr`Creados por mí`,
+  history: tr`Recientes`,
+  emotes: tr`Emotes`,
 });
 const wardrobe = [
-  'Accesorios',
+  tr`Accesorios`,
   ['cap', 'glasses', 'neck', 'shoulder', 'front', 'back', 'waist', 'hat', 'holiday'],
 ];
 const editorMenus = [
-  ['Recientes', [['recent', 'worn', 'accessories', 'clothing', 'parts', 'moves', 'characters', 'equipped']]],
-  ['Personajes', [['body', 'saved', 'costumes']]],
-  ['Cuerpo', [['face', 'skin', 'hair', 'torso', 'arms', 'lower', 'size']]],
-  ['Pelo', [['hair', 'hairColor']]],
+  [tr`Recientes`, [['recent', 'worn', 'accessories', 'clothing', 'parts', 'moves', 'characters', 'equipped']]],
+  [tr`Personajes`, [['body', 'saved', 'costumes']]],
+  [tr`Cuerpo`, [['face', 'skin', 'hair', 'torso', 'arms', 'lower', 'size']]],
+  [tr`Pelo`, [['hair', 'hairColor']]],
   [
-    'Ropa',
+    tr`Ropa`,
     [
-      ['Camisas y similares', 'jacket', 'shirts', 'sweaters', 'suit'],
-      ['Abrigos', 'coats', 'layers'],
-      ['Pantalones y similares', 'pants', 'legs'],
-      ['Personalización', 'mark', 'accent'],
-      ['Clásico', 'classicTops', 'classicLegs'],
+      [tr`Camisas y similares`, 'jacket', 'shirts', 'sweaters', 'suit'],
+      [tr`Abrigos`, 'coats', 'layers'],
+      [tr`Pantalones y similares`, 'pants', 'legs'],
+      [tr`Personalización`, 'mark', 'accent'],
+      [tr`Clásico`, 'classicTops', 'classicLegs'],
     ],
   ],
   [wardrobe[0], [[...wardrobe[1], 'tints']]],
-  ['Fondos', [['backgrounds']]],
-  ['Animaciones', [['moves']]],
+  [tr`Fondos`, [['backgrounds']]],
+  [tr`Animaciones`, [['moves']]],
 ];
 const inventoryMenus = [
   wardrobe,
-  ['Animaciones', ['moves']],
-  ['Personajes', ['body', 'saved', 'costumes']],
+  [tr`Animaciones`, ['moves']],
+  [tr`Personajes`, ['body', 'saved', 'costumes']],
   [groupNames.face, ['face']],
-  ['Camisas y similares', ['jacket', 'shirts', 'sweaters', 'coats']],
-  ['Complementos', ['hat']],
-  ['Conjuntos', ['saved']],
-  ['Emblemas', ['mark']],
-  ['Emotes', ['emotes']],
-  ['Equipados', ['equipped']],
-  ['Fondos', ['backgrounds']],
-  ['Lugares', ['mygames', 'history']],
-  ['Navidad', ['holiday']],
-  ['Pantalones y similares', ['pants', 'classicLegs']],
-  ['Pelo', ['hair']],
-  ['Premios de juegos', ['game']],
-  ['Ropa clásica', ['classicTops', 'classicLegs']],
-  ['Ropa 3D', ['layers']],
-  ['Sandbox', ['costumes']],
-  ['Todos', ['all']],
+  [tr`Camisas y similares`, ['jacket', 'shirts', 'sweaters', 'coats']],
+  [tr`Complementos`, ['hat']],
+  [tr`Conjuntos`, ['saved']],
+  [tr`Emblemas`, ['mark']],
+  [tr`Emotes`, ['emotes']],
+  [tr`Equipados`, ['equipped']],
+  [tr`Fondos`, ['backgrounds']],
+  [tr`Lugares`, ['mygames', 'history']],
+  [tr`Navidad`, ['holiday']],
+  [tr`Pantalones y similares`, ['pants', 'classicLegs']],
+  [tr`Pelo`, ['hair']],
+  [tr`Premios de juegos`, ['game']],
+  [tr`Ropa clásica`, ['classicTops', 'classicLegs']],
+  [tr`Ropa 3D`, ['layers']],
+  [tr`Sandbox`, ['costumes']],
+  [tr`Todos`, ['all']],
 ];
 const stageName = (stage) => 'wd-scene-' + stage;
-const sandboxLink = `<a class="wd-sandbox-link" href="#avatar/sandbox" title="Probar sin comprar">${icon('build')} Sandbox</a>`;
-const clean = (text) => text.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '');
+const sandboxLink = `<a class="wd-sandbox-link" href="#avatar/sandbox" title="${tr`Probar sin comprar`}">${icon('build')} ${tr`Sandbox`}</a>`;
+const clean = (text) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const plainIcon = (id, label, action) =>
   `<button type="button" class="wd-icon-button" aria-label="${label}" title="${label}" data-fit="${action}">${icon(id)}</button>`;
 const crumbs = (first, second) =>
   `<span class="wd-path">${first} ${first !== second ? icon('next') + second : ''}</span>`;
 const tick = `<i class="wd-tick">${icon('check')}</i>`;
-const marketLink = `<div class="wd-more"><span>Explora el <a href="#mercado">Mercado</a> para encontrar más ropa.</span><a href="#mercado" class="wd-cta">Obtener más</a></div>`;
-const searchBox = `<label class="wd-search">${icon('search')}<input type="search" placeholder="Buscar" autocomplete="off" maxlength="60" aria-label="Buscar artículos"></label>`;
-const avatarButton = `<a class="wd-cta" href="#avatar">Editar Personaje</a>`;
+const marketLink = `<div class="wd-more"><span>${tr`Explora el <a href="#mercado">Mercado</a> para encontrar más ropa.`}</span><a href="#mercado" class="wd-cta">${tr`Obtener más`}</a></div>`;
+const searchBox = `<label class="wd-search">${icon('search')}<input type="search" placeholder="${tr`Buscar`}" autocomplete="off" maxlength="60" aria-label="${tr`Buscar artículos`}"></label>`;
+const avatarButton = `<a class="wd-cta" href="#avatar">${tr`Editar Personaje`}</a>`;
 const marketTags = [
-  'Navidad',
-  'Gorro',
-  'Pelo',
-  'Camisetas',
-  'Gafas',
-  'Espalda',
-  'Expresiones',
-  'Pantalones',
-  'Auriculares',
-  'Sudadera',
-  'Reno',
-  'Halo',
-  'Estrella',
-  'Mochila',
-  'Órbita',
+  tr`Navidad`,
+  tr`Gorro`,
+  tr`Pelo`,
+  tr`Camisetas`,
+  tr`Gafas`,
+  tr`Espalda`,
+  tr`Expresiones`,
+  tr`Pantalones`,
+  tr`Auriculares`,
+  tr`Sudadera`,
+  tr`Reno`,
+  tr`Halo`,
+  tr`Estrella`,
+  tr`Mochila`,
+  tr`Órbita`,
   '3D',
   '2D',
-  'Alas',
-  'Gorra',
-  'Corona',
-  'Báculo',
-  'Rizos',
-  'Visor',
-  'Chaleco',
+  tr`Alas`,
+  tr`Gorra`,
+  tr`Corona`,
+  tr`Báculo`,
+  tr`Rizos`,
+  tr`Visor`,
+  tr`Chaleco`,
 ];
 // puesta: la foto sale con los colores que lleva ahora
 function crop(i, v, puesta) {
@@ -208,53 +209,53 @@ function crop(i, v, puesta) {
   return character(look, i.slot !== 'mark', i.slot);
 }
 function editView(sandbox) {
-  return `<div class="wd-heading">${sandbox ? `<h1>Sandbox de Personajes</h1>${avatarButton}` : `<h1>Editor de Personajes</h1>${marketLink}`}</div>
-  ${sandbox ? '<p class="wd-intro">Combina prendas de todo el catálogo sin comprarlas. Tus conjuntos de prueba se guardan en este navegador y tu Personaje público se mantiene igual.</p>' : ''}
+  return `<div class="wd-heading">${sandbox ? `<h1>${tr`Sandbox de Personajes`}</h1>${avatarButton}` : `<h1>${tr`Editor de Personajes`}</h1>${marketLink}`}</div>
+  ${sandbox ? `<p class="wd-intro">${tr`Combina prendas de todo el catálogo sin comprarlas. Tus conjuntos de prueba se guardan en este navegador y tu Personaje público se mantiene igual.`}</p>` : ''}
   <div class="wd-studio">
     <aside class="wd-model"><div class="preview-root"></div>
       ${sandbox ? '<div class="wd-total"></div>' : ''}
-      ${sandbox ? `<div class="wd-history" role="group" aria-label="Historial del Sandbox">${button('stepBack', 'Deshacer')}${button('stepForward', 'Rehacer')}${button('compare', 'Comparar', '', false)}</div>` : ''}
-      ${sandbox ? `<form data-local><label>Nombre del conjunto<input required autocomplete="off" name="name" maxlength="32" placeholder="Mi conjunto"></label><button class="wd-cta">Guardar en este navegador</button></form>` : ''}
-      ${sandbox ? `<div class="wd-row wd-actions">${button('tab-costumes', 'Mis conjuntos', 'wd-cta')}${plainIcon('resetView', 'Restaurar mi Personaje', 'undo')}${plainIcon('dice', 'Estilo al azar', 'random')}</div>` : ''}
+      ${sandbox ? `<div class="wd-history" role="group" aria-label="${tr`Historial del Sandbox`}">${button('stepBack', tr`Deshacer`)}${button('stepForward', tr`Rehacer`)}${button('compare', tr`Comparar`, '', false)}</div>` : ''}
+      ${sandbox ? `<form data-local><label>${tr`Nombre del conjunto`}<input required autocomplete="off" name="name" maxlength="32" placeholder="${tr`Mi conjunto`}"></label><button class="wd-cta">${tr`Guardar en este navegador`}</button></form>` : ''}
+      ${sandbox ? `<div class="wd-row wd-actions">${button('tab-costumes', tr`Mis conjuntos`, 'wd-cta')}${plainIcon('resetView', tr`Restaurar mi Personaje`, 'undo')}${plainIcon('dice', tr`Estilo al azar`, 'random')}</div>` : ''}
       <div class="wd-status" role="status"></div>
       <div class="wd-worn"></div>
       <div class="wd-quickbody"></div>
-      ${sandbox ? `<div class="wd-motion"><label>Animación<select aria-label="Animación">${actions.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select></label></div>
-      <div class="wd-prolinks">${button('tab-backgrounds', icon('favorite') + ' Cambiar fondo')}${button('tab-all', icon('store') + ' Catálogo')}</div>` : ''}
-      ${button('controls', 'Ocultar controles', 'wd-show-controls', false)}
+      ${sandbox ? `<div class="wd-motion"><label>${tr`Animación`}<select aria-label="${tr`Animación`}">${actions.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select></label></div>
+      <div class="wd-prolinks">${button('tab-backgrounds', tr`${icon('favorite')} Cambiar fondo`)}${button('tab-all', tr`${icon('store')} Catálogo`)}</div>` : ''}
+      ${button('controls', tr`Ocultar controles`, 'wd-show-controls', false)}
     </aside>
     <div class="wd-library">
-      ${sandbox ? `<div class="wd-sandboxbar">${button('tab-all', 'Catálogo')}${button('tab-equipped', 'Equipado')}${button('tab-costumes', 'Mis conjuntos')}${searchBox}</div>` : ''}
+      ${sandbox ? `<div class="wd-sandboxbar">${button('tab-all', tr`Catálogo`)}${button('tab-equipped', tr`Equipado`)}${button('tab-costumes', tr`Mis conjuntos`)}${searchBox}</div>` : ''}
       <div class="wd-nav">
-        ${plainIcon('prev', 'Categorías anteriores', 'leftTabs')}
+        ${plainIcon('prev', tr`Categorías anteriores`, 'leftTabs')}
         <div class="wd-tabs">${editorMenus.map(([name], i) => `<button type="button" data-expand="${i}" aria-expanded="false" aria-controls="wd-options">${name}${icon('downchev')}</button>`).join('')}</div>
-        ${plainIcon('next', 'Más categorías', 'rightTabs')}<div class="wd-options" id="wd-options" hidden></div>
+        ${plainIcon('next', tr`Más categorías`, 'rightTabs')}<div class="wd-options" id="wd-options" hidden></div>
       </div>
       <div class="wd-browse"></div>
     </div>
   </div>`;
 }
 function inventoryView() {
-  return `<div class="wd-heading"><h1>Mi inventario</h1><div class="wd-row">${searchBox}${avatarButton}</div></div>
-  <div class="wd-storage"><aside><h2>Categoría</h2><div class="wd-nav">
+  return `<div class="wd-heading"><h1>${tr`Mi inventario`}</h1><div class="wd-row">${searchBox}${avatarButton}</div></div>
+  <div class="wd-storage"><aside><h2>${tr`Categoría`}</h2><div class="wd-nav">
     <div class="wd-tabs">${inventoryMenus.map(([name, keys], i) => (keys.length === 1 ? button('tab-' + keys[0], name) : `<button type="button" data-expand="${i}" aria-expanded="false" aria-controls="wd-options">${name}${icon('next')}</button>`)).join('')}</div>
     <div class="wd-options" id="wd-options" hidden></div>
   </div></aside><div class="wd-browse"></div></div>`;
 }
 function marketView() {
   return `<div class="wd-shopbar">
-    <div class="wd-heading"><h1>Mercado</h1>
+    <div class="wd-heading"><h1>${tr`Mercado`}</h1>
     <div class="wd-row">${searchBox}
-       <select aria-label="Categoría del mercado" data-search-type>${['all', 'parts', 'clothing', 'accessories', 'backgrounds', 'moves', ...Object.keys(groupNames)].map((k) => `<option value="${k}">${k === 'parts' ? 'Cuerpo' : categoryNames[k]}</option>`).join('')}</select>
-       ${button('stars', 'Ganar Stars', 'wd-cta')}
-       <button class="wd-bag" type="button" data-fit="basket" title="Ver el carrito" aria-label="Ver el carrito">
+       <select aria-label="${tr`Categoría del mercado`}" data-search-type>${['all', 'parts', 'clothing', 'accessories', 'backgrounds', 'moves', ...Object.keys(groupNames)].map((k) => `<option value="${k}">${k === 'parts' ? tr`Cuerpo` : categoryNames[k]}</option>`).join('')}</select>
+       ${button('stars', tr`Ganar Stars`, 'wd-cta')}
+       <button class="wd-bag" type="button" data-fit="basket" title="${tr`Ver el carrito`}" aria-label="${tr`Ver el carrito`}">
          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h3l3 11h11M6 7h16l-3 5H7"/><circle cx="10" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
          <span data-bag>0</span>
        </button>
     </div></div>
     <div class="wd-filters"><div class="wd-filterrow"></div><div class="wd-pop" hidden></div></div>
-    <div class="wd-strip">${plainIcon('prev', 'Ver etiquetas anteriores', 'prev')}
-    <div class="wd-tags"></div>${plainIcon('next', 'Ver más etiquetas', 'next')}</div>
+    <div class="wd-strip">${plainIcon('prev', tr`Ver etiquetas anteriores`, 'prev')}
+    <div class="wd-tags"></div>${plainIcon('next', tr`Ver más etiquetas`, 'next')}</div>
   </div>
   <div class="wd-browse"></div>`;
 }
@@ -277,8 +278,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   let stage = incoming?.stage ?? local.stage,
     localTrial = false,
     watchTabs;
-  let trialName = 'Conjunto del Sandbox';
-  const noStorage = 'No se pudo guardar en este navegador. Comprueba el espacio y los permisos del sitio.';
+  let trialName = tr`Conjunto del Sandbox`;
+  const noStorage = tr`No se pudo guardar en este navegador. Comprueba el espacio y los permisos del sitio.`;
   const games = new Map(get().games.map((g) => [g.id, g]));
   const catalog = (get().social.creatorItems || []).filter(
     (i) =>
@@ -288,17 +289,17 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const items = [...builtins.filter((i) => !i.basic && (!i.game || games.has(i.game) || me?.owned?.includes(i.sku))), ...catalog, ...builtins.filter((i) => i.basic)];
   const bySku = (sku) => items.find((i) => i.sku === sku);
   const owned = (i) => !!i.included || !!me?.owned?.includes(i.sku);
-  const author = (i) => games.get(i.game)?.author || (creatorSku(i.sku) ? 'Creador del juego' : 'ROME');
+  const author = (i) => games.get(i.game)?.author || (creatorSku(i.sku) ? tr`Creador del juego` : 'ROME');
   const price = (i) =>
     i.included
-      ? 'Gratis'
+      ? tr`Gratis`
       : owned(i)
-        ? 'En inventario'
+        ? tr`En inventario`
         : i.game
-          ? 'Premio del juego'
+          ? tr`Premio del juego`
           : i.price
             ? star + ' ' + stars(i.price)
-            : 'Gratis';
+            : tr`Gratis`;
   let part = 'all';
   let saved = account?.value || normalize(currentAvatar(me)),
     v = incoming?.avatar || normalize(saved),
@@ -329,7 +330,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
      ${
        editor
          ? ''
-         : `<dialog aria-labelledby="wd-product"><div class="wd-row wd-dtop"><h2 id="wd-product">Probador</h2>${plainIcon('close', 'Cerrar probador', 'end')}</div>
+         : `<dialog aria-labelledby="wd-product"><div class="wd-row wd-dtop"><h2 id="wd-product">${tr`Probador`}</h2>${plainIcon('close', tr`Cerrar probador`, 'end')}</div>
        <div class="wd-dialog-content"><div class="preview-root"></div><div class="wd-details"></div></div>
        <div class="wd-dialog-local"></div><div role="status" class="wd-status"></div></dialog>`
      }
@@ -375,8 +376,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     paintStage($('.turntable'), value ? local.stage : stage);
     const b = $('[data-fit=compare]');
     b.setAttribute('aria-pressed', value);
-    b.textContent = value ? 'Volver' : 'Comparar';
-    status(value ? 'Viendo mi Personaje actual.' : '');
+    b.textContent = value ? tr`Volver` : tr`Comparar`;
+    status(value ? tr`Viendo mi Personaje actual.` : '');
   }
   if (sandbox) {
     root.addEventListener(
@@ -411,7 +412,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function status(message = '') {
     if (!$('.wd-status')) return;
     if (sandbox || localTrial) {
-      $('.wd-status').textContent = message || (localTrial && !enCarrito() ? 'Prueba local. Tu Personaje público no cambia.' : '');
+      $('.wd-status').textContent = message || (localTrial && !enCarrito() ? tr`Prueba local. Tu Personaje público no cambia.` : '');
       if (sandbox) $('.wd-motion select').value = v.motion;
       return;
     }
@@ -419,10 +420,10 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     $('.wd-status').textContent =
       message ||
       (trial
-        ? 'Consigue la pieza para guardar el Personaje.'
+        ? tr`Consigue la pieza para guardar el Personaje.`
         : account
           ? account.message
-          : get().token ? 'Reconectando con tu cuenta…' : 'Como invitado, guardas en este navegador.');
+          : get().token ? tr`Reconectando con tu cuenta…` : tr`Como invitado, guardas en este navegador.`);
     const apply = $('[data-fit="apply"]');
     if (apply) apply.disabled = trial;
   }
@@ -431,31 +432,31 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const outfitCost = wornItems.reduce((sum, i) => sum + (i.price || 0), 0);
     const awards = wornItems.filter((i) => i.game).length;
     if (sandbox) $('.wd-total').innerHTML =
-      `Valor del conjunto · ${star} ${stars(outfitCost)}${awards ? ' + ' + awards + (awards === 1 ? ' premio' : ' premios') : ''}`;
+      tr`Valor del conjunto · ${star} ${stars(outfitCost)}${awards ? ' + ' + awards + (awards === 1 ? tr` premio` : tr` premios`) : ''}`;
     $('.wd-worn').innerHTML =
-      `<div class="wd-row"><h2>Equipado</h2>${sandbox ? button('tab-all', 'Catálogo ' + icon('next')) : `<a href="#inventario">Inventario ${icon('next')}</a>`}</div>
-      <small>Pulsa una pieza para quitarla.</small>
-      ${sandbox ? button('redraw', 'Redibujar Personaje', 'wd-redraw') : ''}
-      <div class="wd-equipped">${wornItems.map((i) => `<button type="button" data-fit="off-${i.sku}" aria-label="Quitar ${esc(i.name)}" title="Quitar ${esc(i.name)}">${crop(i, v, true)}${icon('close')}</button>`).join('')}
-      ${sandbox ? '<button type="button" data-fit="tab-all" aria-label="Añadir artículos">+</button>' : '<a href="#mercado" aria-label="Añadir artículos" title="Añadir artículos">+</a>'}</div>`;
+      `<div class="wd-row"><h2>${tr`Equipado`}</h2>${sandbox ? button('tab-all', tr`Catálogo ${icon('next')}`) : `<a href="#inventario">${tr`Inventario ${icon('next')}`}</a>`}</div>
+      <small>${tr`Pulsa una pieza para quitarla.`}</small>
+      ${sandbox ? button('redraw', tr`Redibujar Personaje`, 'wd-redraw') : ''}
+      <div class="wd-equipped">${wornItems.map((i) => `<button type="button" data-fit="off-${i.sku}" aria-label="${tr`Quitar ${esc(i.name)}`}" title="${tr`Quitar ${esc(i.name)}`}">${crop(i, v, true)}${icon('close')}</button>`).join('')}
+      ${sandbox ? `<button type="button" data-fit="tab-all" aria-label="${tr`Añadir artículos`}">+</button>` : `<a href="#mercado" aria-label="${tr`Añadir artículos`}" title="${tr`Añadir artículos`}">+</a>`}</div>`;
     const puntos = (lista) =>
       `<span class="wd-puntos" aria-hidden="true">${[...new Set(lista)].slice(0, 3).map((c) => `<i style="background:${c}"></i>`).join('')}</span>`;
     const ropa = wornItems.flatMap((i) => tonos(v, i).slice(0, 1).map((c) => c.color));
     $('.wd-worn').insertAdjacentHTML(
       'beforeend',
-      `<div class="wd-colorlinks">${button('tab-skin', puntos(['head', 'torso', 'leftLeg'].map((k) => colorCuerpo(v, k))) + '<span>Color del cuerpo</span>' + icon('next'))}${button('tab-tints', puntos(ropa.length ? ropa : [resolve(v).suit]) + '<span>Color de la ropa</span>' + icon('next'))}</div>
-      <small>${attachmentCount(v)} de 10 accesorios · Hasta 3 de cabeza y 2 peinados</small>`,
+      `<div class="wd-colorlinks">${button('tab-skin', puntos(['head', 'torso', 'leftLeg'].map((k) => colorCuerpo(v, k))) + `<span>${tr`Color del cuerpo`}</span>` + icon('next'))}${button('tab-tints', puntos(ropa.length ? ropa : [resolve(v).suit]) + `<span>${tr`Color de la ropa`}</span>` + icon('next'))}</div>
+      <small>${tr`${attachmentCount(v)} de 10 accesorios · Hasta 3 de cabeza y 2 peinados`}</small>`,
     );
     quickBody();
   }
   function quickBody() {
     $('.wd-quickbody').innerHTML =
-      `<div class="wd-row"><h2>Cuerpo</h2><div class="wd-rigs">${[6, 15].map((n) => button('rig-' + n, 'R' + n, '', v.rig === n)).join('')}</div>${button('restoreSize', 'Reiniciar')}</div>
+      `<div class="wd-row"><h2>${tr`Cuerpo`}</h2><div class="wd-rigs">${[6, 15].map((n) => button('rig-' + n, 'R' + n, '', v.rig === n)).join('')}</div>${button('restoreSize', tr`Reiniciar`)}</div>
     <div class="wd-shape">
-       <button type="button" data-fit="tab-size" title="Editar escalado" aria-label="Editar escalado">${bodySample(skins[v.skin])}</button>
-       <button type="button" class="wd-body-pad" aria-label="Ancho y altura. Arrastra o usa las flechas" title="Ajusta ancho y altura"><i></i></button>
+       <button type="button" data-fit="tab-size" title="${tr`Editar escalado`}" aria-label="${tr`Editar escalado`}">${bodySample(skins[v.skin])}</button>
+       <button type="button" class="wd-body-pad" aria-label="${tr`Ancho y altura. Arrastra o usa las flechas`}" title="${tr`Ajusta ancho y altura`}"><i></i></button>
     </div>
-    ${sandbox ? `<label>Anchura <output>${v.width} %</output><input type="range" data-size="width" min="80" max="120" step="1" value="${v.width}" aria-label="Anchura del Personaje"></label>` : ''}`;
+    ${sandbox ? `<label>${tr`Anchura`} <output>${v.width} %</output><input type="range" data-size="width" min="80" max="120" step="1" value="${v.width}" aria-label="${tr`Anchura del Personaje`}"></label>` : ''}`;
     updateBody();
   }
   function updateBody() {
@@ -463,7 +464,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const marker = $('.wd-body-pad i');
     marker.style.top = 10 + 75 * y + '%';
     marker.style.left = 50 + (v.width - 100) * 2 * (1 - 0.76 * y) + '%';
-    marker.parentElement.setAttribute('title', 'Anchura ' + v.width + ' %, altura ' + v.height + ' %');
+    marker.parentElement.setAttribute('title', tr`Anchura ${v.width} %, altura ${v.height} %`);
     const shape = $('.wd-shape svg');
     shape.style.transform = 'scale(' + v.width / 100 + ',' + v.height / 100 + ')';
     for (const slider of $$('[data-size]')) {
@@ -515,18 +516,18 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     return (
       includedGrid(
         stages,
-        'Fondos',
+        tr`Fondos`,
         (
           name,
           i,
         ) => `<button type="button" class="wd-piece" data-fit="scene-${i}" aria-pressed="${stage === i}">
       <span aria-hidden="true" class="wd-art" data-scene="${i}">${stage === i ? tick : ''}</span><strong>${name}</strong></button>`,
-      ) + '<p>El fondo se usa en este navegador, en el editor y el probador.</p>'
+      ) + `<p>${tr`El fondo se usa en este navegador, en el editor y el probador.`}</p>`
     );
   }
   function costumes() {
     if (!local.saved.length)
-      return `<div class="wd-empty"><p>Aún no has guardado conjuntos de prueba en este navegador.</p>${sandbox ? button('tab-all', 'Explorar catálogo', 'wd-cta') : sandboxLink}</div>`;
+      return `<div class="wd-empty"><p>${tr`Aún no has guardado conjuntos de prueba en este navegador.`}</p>${sandbox ? button('tab-all', tr`Explorar catálogo`, 'wd-cta') : sandboxLink}</div>`;
     return (
       grid(
         local.saved
@@ -535,10 +536,10 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
               look,
               i,
             ) => `<div><button type="button" class="wd-piece" data-fit="local-${i}"><span class="wd-art" data-scene="${look.stage}">${character(look.avatar)}</span><strong>${esc(look.name)}</strong></button>
-      ${sandbox ? button('forget-' + i, 'Eliminar') : ''}</div>`,
+      ${sandbox ? button('forget-' + i, tr`Eliminar`) : ''}</div>`,
           )
           .join(''),
-      ) + (sandbox ? '' : `<p>Conjuntos guardados en este navegador. ${sandboxLink}</p>`)
+      ) + (sandbox ? '' : `<p>${tr`Conjuntos guardados en este navegador. ${sandboxLink}`}</p>`)
     );
   }
   function localPreview(index) {
@@ -554,7 +555,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     trialName = look.name;
     stage = look.stage;
     change(look.avatar, {});
-    status('Prueba local · ' + look.name);
+    status(tr`Prueba local · ${look.name}`);
   }
   function places() {
     let recent = [];
@@ -575,11 +576,11 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
               (
                 g,
               ) => `<a class="wd-piece" href="#juego/${esc(g.gameId || g.id)}"><span class="wd-art">${imagen(g.icon, { ancho: '150px' })}</span>
-       <strong>${esc(g.title)}</strong><small>De ${esc(g.author)}</small></a>`,
+       <strong>${esc(g.title)}</strong><small>${tr`De ${esc(g.author)}`}</small></a>`,
             )
             .join(''),
         )
-      : '<p>No hay juegos en esta categoría.</p>';
+      : `<p>${tr`No hay juegos en esta categoría.`}</p>`;
   }
   function setTabEdges() {
     if (!editor) return;
@@ -593,8 +594,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const hasProgress = Number.isInteger(seconds) && seconds >= 0 && seconds < 60;
     const progress = hasProgress
       ? `<div class="wd-star-progress">
-        <div><b>${seconds} / 60 s</b><span>${seconds === 59 ? 'Falta 1 segundo' : 'Faltan ' + (60 - seconds) + ' segundos'}</span></div>
-        <progress value="${seconds}" max="60" aria-label="Progreso para tu próxima Star" aria-valuetext="${seconds} de 60 segundos"></progress>
+        <div><b>${tr`${seconds} / 60 s`}</b><span>${seconds === 59 ? tr`Falta 1 segundo` : tr`Faltan ${60 - seconds} segundos`}</span></div>
+        <progress value="${seconds}" max="60" aria-label="${tr`Progreso para tu próxima Star`}" aria-valuetext="${tr`${seconds} de 60 segundos`}"></progress>
       </div>`
       : '';
     const cards = items
@@ -602,44 +603,44 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       .map((i) => {
         const g = games.get(i.game);
         const label = owned(i)
-          ? icon('check') + ' En inventario'
+          ? tr`${icon('check')} En inventario`
           : creatorSku(i.sku)
-            ? esc(i.hint || 'Ver juego')
-            : 'Juega 1 minuto';
+            ? esc(i.hint || tr`Ver juego`)
+            : tr`Juega 1 minuto`;
         return `<a href="#juego/${esc(g.gameId || g.id)}">${imagen(g.icon, { ancho: '96px' })}
           <span>${esc(g.title)}<strong>${esc(i.name)}</strong><span>${label}</span></span>${icon('next')}</a>`;
       });
     $('.wd-rewards').innerHTML = `
       <div class="wd-earn">
         <div class="wd-row wd-earn-top">
-          <h2 id="wd-earn-title" tabindex="-1">Ganar Stars</h2>
-          ${me ? `<a href="#configuracion/estrellas" class="wd-balance" title="Ver mi saldo de Stars">Mi saldo ${star} <strong>${stars(me.stars)}</strong>${icon('next')}</a>` : button('login', 'Iniciar sesión', 'wd-cta')}
+          <h2 id="wd-earn-title" tabindex="-1">${tr`Ganar Stars`}</h2>
+          ${me ? `<a href="#configuracion/estrellas" class="wd-balance" title="${tr`Ver mi saldo de Stars`}">${tr`Mi saldo ${star} <strong>${stars(me.stars)}</strong>${icon('next')}`}</a>` : button('login', tr`Iniciar sesión`, 'wd-cta')}
         </div>
         <div class="wd-earn-body">
           <div class="wd-earn-player">
             <div class="wd-coin" aria-hidden="true">${icon('star')}</div>
-            <div><h3>1 Star por cada 60 segundos</h3>
-              <p>Juega con la sesión iniciada y el juego visible. Si sales antes de completar el minuto, conservas los segundos acumulados.</p>
+            <div><h3>${tr`1 Star por cada 60 segundos`}</h3>
+              <p>${tr`Juega con la sesión iniciada y el juego visible. Si sales antes de completar el minuto, conservas los segundos acumulados.`}</p>
               ${progress}
             </div>
           </div>
           <div class="wd-earn-owner">
-            <h3>${icon('build')} Si creas juegos</h3>
-            <p>También recibes <strong>1 Star</strong> por cada minuto que juegue cada persona en tus juegos.</p>
+            <h3>${icon('build')} ${tr`Si creas juegos`}</h3>
+            <p>${tr`También recibes <strong>1 Star</strong> por cada minuto que juegue cada persona en tus juegos.`}</p>
           </div>
         </div>
-        <div class="wd-earn-foot">${icon('bolt')}<span>Las cuentas nuevas empiezan con <strong>20 Stars</strong>.</span></div>
+        <div class="wd-earn-foot">${icon('bolt')}<span>${tr`Las cuentas nuevas empiezan con <strong>20 Stars</strong>`}.</span></div>
       </div>
       ${
         cards.length
-          ? `<div class="wd-game-prizes"><h2>Premios de los juegos</h2>
-        <p>Al completar tu primer minuto en Press the Button o Meteor Miner, desbloqueas el accesorio de ese juego.${catalog.length ? ' Cada creador elige cómo conseguir sus premios.' : ''}</p>
+          ? `<div class="wd-game-prizes"><h2>${tr`Premios de los juegos`}</h2>
+        <p>${tr`Al completar tu primer minuto en Press the Button o Meteor Miner, desbloqueas el accesorio de ese juego.${catalog.length ? tr` Cada creador elige cómo conseguir sus premios.` : ''}`}</p>
         <div>${cards.join('')}</div></div>`
           : ''
       }`;
   }
   function swatch(key) {
-    if (key === 'hairColor' && !v.hair) return '<p>Ponte un peinado para cambiar su color.</p>';
+    if (key === 'hairColor' && !v.hair) return `<p>${tr`Ponte un peinado para cambiar su color.`}</p>`;
     return `<section class="wd-base"><h2>${palette[key]}</h2><div data-rueda-fija="${key}"></div></section>`;
   }
   // La rueda que va dentro de la pagina: el cuerpo, la camiseta, el pantalon, los detalles y el pelo
@@ -667,7 +668,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         ...rueda({
           color: colorDe(id),
           colores: id === 'cuerpo' ? [...skins, ...colors] : id === 'hairColor' ? hairColors : colors,
-          nombre: id === 'cuerpo' ? 'cuerpo' : palette[id].toLowerCase(),
+          nombre: id === 'cuerpo' ? tr`cuerpo` : palette[id].toLowerCase(),
           alMover(color) {
             viewport.set(conColor(id, color));
             if (id !== 'cuerpo') return;
@@ -693,7 +694,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const sube = !dialog?.open && matchMedia('(max-width: 670px)').matches && $('.preview-root').getBoundingClientRect().top < 40;
     if (sube) root.scrollIntoView({ block: 'start' });
     abrirRueda(b, {
-      titulo: ['Color', item.name].includes(nombre) ? item.name : item.name + ' · ' + nombre,
+      titulo: [tr`Color`, item.name].includes(nombre) ? item.name : item.name + ' · ' + nombre,
       color,
       alMover(nuevo) {
         viewport?.set(dye(v, id, nuevo));
@@ -715,19 +716,19 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const item = `<button type="button" class="wd-piece" data-fit="try-${i.sku}" aria-pressed="${active}">
       <span class="wd-art" aria-hidden="true">${crop(i, v)}${active ? tick : ''}</span>
       <strong>${esc(i.name)}</strong>
-      ${showPrice ? `<small>De ${esc(author(i))}</small><span>${price(i)}</span>` : ''}
+      ${showPrice ? `<small>${tr`De ${esc(author(i))}`}</small><span>${price(i)}</span>` : ''}
       </button>`;
     if (!market) return item;
     const added = carro.tiene(i);
     const boton = carro.seCompra(i)
-      ? `<div class="wd-cart-anchor"><button type="button" data-fit="bag-${i.sku}" aria-pressed="${added}" aria-label="${added ? 'Quitar' : 'Añadir'} ${esc(i.name)} ${added ? 'del' : 'al'} carrito">${added ? 'Quitar' : 'Añadir'}</button></div>`
+      ? `<div class="wd-cart-anchor"><button type="button" data-fit="bag-${i.sku}" aria-pressed="${added}" aria-label="${added ? tr`Quitar ${esc(i.name)} del carrito` : tr`Añadir ${esc(i.name)} al carrito`}">${added ? tr`Quitar` : tr`Añadir`}</button></div>`
       : '';
     return `<div class="wd-cart-tile">${item}${boton}</div>`;
   }
   function cuentaCarrito() {
     $('[data-bag]').textContent = carro.cuantas;
     $('[data-bag]').hidden = !carro.cuantas;
-    $('[data-fit=basket]').setAttribute('aria-label', 'Ver el carrito, ' + carro.cuantas + (carro.cuantas === 1 ? ' pieza' : ' piezas'));
+    $('[data-fit=basket]').setAttribute('aria-label', carro.cuantas === 1 ? tr`Ver el carrito, ${carro.cuantas} pieza` : tr`Ver el carrito, ${carro.cuantas} piezas`);
   }
   function alCarrito(i) {
     // Si viene de su ficha se lleva los colores que tenia ahi
@@ -747,7 +748,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const n = pedido.skus.length;
     if (!me || !n) return;
     const queda = me.stars - pedido.expectedTotal;
-    if (!confirm(`¿Comprar ${n === 1 ? bySku(pedido.skus[0]).name : n + ' piezas'} por ${stars(pedido.expectedTotal)}? Te quedará${queda === 1 ? '' : 'n'} ${stars(queda)}.`)) return;
+    const que = n === 1 ? bySku(pedido.skus[0]).name : tr`${n} piezas`;
+    if (!confirm(queda === 1 ? tr`¿Comprar ${que} por ${stars(pedido.expectedTotal)}? Te quedará ${stars(queda)}.` : tr`¿Comprar ${que} por ${stars(pedido.expectedTotal)}? Te quedarán ${stars(queda)}.`)) return;
     return handle(async () => {
       Object.assign(me, await api('buyItems', pedido));
       carro.comprado(pedido.skus);
@@ -763,7 +765,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     localTrial = false;
     persist(next);
     closeDialog();
-    toast('Listo, tu Personaje ya lo lleva puesto.');
+    toast(tr`Listo, tu Personaje ya lo lleva puesto.`);
   }
   function choices(key) {
     return grid(
@@ -783,11 +785,11 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     );
   }
   function proportions() {
-    return `<div class="wd-scale"><div class="wd-row"><h2>Tipo de cuerpo</h2>${button('restoreSize', 'Restablecer')}</div>
+    return `<div class="wd-scale"><div class="wd-row"><h2>${tr`Tipo de cuerpo`}</h2>${button('restoreSize', tr`Restablecer`)}</div>
     <div class="wd-rigs">${[6, 15].map((n) => button('rig-' + n, 'R' + n, '', v.rig === n)).join('')}</div>
     ${[
-      ['height', 'Altura', 85, 115],
-      ['width', 'Anchura', 80, 120],
+      ['height', tr`Altura`, 85, 115],
+      ['width', tr`Anchura`, 80, 120],
     ]
       .map(
         ([key, label, min, max]) => `<label>${label}<output>${v[key]} %</output>
@@ -801,7 +803,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         .map((rig) => {
           const active = v.rig === rig;
           return `<button type="button" class="wd-piece" data-fit="rig-${rig}" aria-pressed="${active}">
-       <span class="wd-art" aria-hidden="true">${character({ ...v, rig })}${active ? tick : ''}</span><strong>Clásico R${rig}</strong></button>`;
+       <span class="wd-art" aria-hidden="true">${character({ ...v, rig })}${active ? tick : ''}</span><strong>${tr`Clásico R${rig}`}</strong></button>`;
         })
         .join(''),
     );
@@ -809,17 +811,17 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   function motions() {
     return includedGrid(
       actions,
-      'Animaciones Emotes',
+      tr`Animaciones Emotes`,
       (name, i) => `<button class="wd-piece" data-fit="pose-${i}" aria-pressed="${i === v.motion}">
     <span class="wd-art wd-action-${i}" aria-hidden="true">${character(v)}${v.motion === i ? tick : ''}</span><strong>${name}</strong></button>`,
     );
   }
   function outfits() {
     if (sandbox) return costumes();
-    if (!me) return button('login', 'Inicia sesión para guardar conjuntos', 'wd-cta');
+    if (!me) return button('login', tr`Inicia sesión para guardar conjuntos`, 'wd-cta');
     return (
       (editor
-        ? `<form data-outfit><input name="title" maxlength="26" required placeholder="Nombre del conjunto" aria-label="Nombre del conjunto"><button class="wd-cta">Guardar conjunto</button></form>`
+        ? `<form data-outfit><input name="title" maxlength="26" required placeholder="${tr`Nombre del conjunto`}" aria-label="${tr`Nombre del conjunto`}"><button class="wd-cta">${tr`Guardar conjunto`}</button></form>`
         : '') +
       grid(
         (me.looks || [])
@@ -828,11 +830,11 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
             (
               l,
             ) => `<div><button type="button" class="wd-piece" data-fit="outfit-${esc(l.id)}"><span class="wd-art">${character(l.avatar)}</span>
-      <strong>${esc(l.name)}</strong></button><details class="wd-edit-look"><summary aria-label="Opciones de ${esc(l.name)}">${icon('settings')}</summary>${button('remove-' + esc(l.id), 'Eliminar')}</details></div>`,
+      <strong>${esc(l.name)}</strong></button><details class="wd-edit-look"><summary aria-label="${tr`Opciones de ${esc(l.name)}`}">${icon('settings')}</summary>${button('remove-' + esc(l.id), tr`Eliminar`)}</details></div>`,
           )
           .join(''),
       ) +
-      '<p>Guarda hasta 16 conjuntos en el editor de Personajes.</p>'
+      `<p>${tr`Guarda hasta 16 conjuntos en el editor de Personajes.`}</p>`
     );
   }
   const filters = {
@@ -849,74 +851,74 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
   const vendors = [...new Set(items.map(author))];
   const filterOptions = {
     category: [
-      'Categoría',
+      tr`Categoría`,
       {
-        all: 'Todos',
-        parts: 'Cuerpo',
-        clothing: 'Ropa',
-        accessories: 'Accesorios',
-        backgrounds: 'Fondos',
-        moves: 'Animaciones',
+        all: tr`Todos`,
+        parts: tr`Cuerpo`,
+        clothing: tr`Ropa`,
+        accessories: tr`Accesorios`,
+        backgrounds: tr`Fondos`,
+        moves: tr`Animaciones`,
         ...groupNames,
       },
     ],
     creator: [
-      'Creador',
-      { all: 'Todos los creadores', ...Object.fromEntries(vendors.map((n, i) => ['v' + i, n])) },
+      tr`Creador`,
+      { all: tr`Todos los creadores`, ...Object.fromEntries(vendors.map((n, i) => ['v' + i, n])) },
     ],
     price: [
-      'Precio',
+      tr`Precio`,
       {
-        all: 'Cualquier precio',
-        free: 'Gratis',
-        paid: 'Con Stars',
-        low: 'Hasta 10 Stars',
-        high: 'Más de 10 Stars',
+        all: tr`Cualquier precio`,
+        free: tr`Gratis`,
+        paid: tr`Con Stars`,
+        low: tr`Hasta 10 Stars`,
+        high: tr`Más de 10 Stars`,
       },
     ],
     sort: [
-      'Ordenar por',
+      tr`Ordenar por`,
       {
-        relevance: 'Relevancia',
-        cheap: 'Precio (de menor a mayor)',
-        expensive: 'Precio (de mayor a menor)',
-        name: 'Nombre (A a Z)',
+        relevance: tr`Relevancia`,
+        cheap: tr`Precio (de menor a mayor)`,
+        expensive: tr`Precio (de mayor a menor)`,
+        name: tr`Nombre (A a Z)`,
       },
     ],
     sale: [
-      'Tipo de venta',
+      tr`Tipo de venta`,
       {
-        all: 'Tipo de venta',
-        included: 'Gratis para todos',
-        store: 'En el mercado',
-        game: 'En juegos',
-        creator: 'De creadores',
+        all: tr`Tipo de venta`,
+        included: tr`Gratis para todos`,
+        store: tr`En el mercado`,
+        game: tr`En juegos`,
+        creator: tr`De creadores`,
       },
     ],
-    availability: ['Objetos no disponibles', { hide: 'Ocultar', show: 'Mostrar' }],
+    availability: [tr`Objetos no disponibles`, { hide: tr`Ocultar`, show: tr`Mostrar` }],
     state: [
-      'Inventario',
-      { all: 'Todos los objetos', new: 'Sin obtener', owned: 'En inventario', equipped: 'Equipados' },
+      tr`Inventario`,
+      { all: tr`Todos los objetos`, new: tr`Sin obtener`, owned: tr`En inventario`, equipped: tr`Equipados` },
     ],
   };
   function filterLabel(k, list) {
-    if (k === 'availability') return 'Objetos no disponibles' + (filters[k] === 'show' ? ' · Mostrar' : '');
+    if (k === 'availability') return tr`Objetos no disponibles${filters[k] === 'show' ? tr` · Mostrar` : ''}`;
     if (filters[k] === 'custom') {
       if (k === 'creator') return fields.creator;
-      if (!fields.high) return 'Desde ' + stars(Number(fields.low));
+      if (!fields.high) return tr`Desde ${stars(Number(fields.low))}`;
       if (Number(fields.low || 0) === Number(fields.high)) return stars(Number(fields.high));
-      return (fields.low || '0') + ' – ' + fields.high + ' Stars';
+      return `${fields.low || '0'} – ${fields.high} Stars`;
     }
     return list[filters[k]];
   }
   function extraFields(k) {
     let html = '';
     if (k === 'creator')
-      html = `<input type="search" aria-label="Nombre del creador" data-criterion="creator" value="${esc(fields.creator)}" placeholder="Nombre del creador" maxlength="60">`;
+      html = `<input type="search" aria-label="${tr`Nombre del creador`}" data-criterion="creator" value="${esc(fields.creator)}" placeholder="${tr`Nombre del creador`}" maxlength="60">`;
     if (k === 'price')
-      html = `<input type="number" aria-label="Mínimo de Stars" data-criterion="low" value="${fields.low}" placeholder="Mín." min="0" step="1" inputmode="numeric"><input type="number" aria-label="Máximo de Stars" data-criterion="high" value="${fields.high}" placeholder="Máx." min="0" step="1" inputmode="numeric">`;
+      html = `<input type="number" aria-label="${tr`Mínimo de Stars`}" data-criterion="low" value="${fields.low}" placeholder="${tr`Mín.`}" min="0" step="1" inputmode="numeric"><input type="number" aria-label="${tr`Máximo de Stars`}" data-criterion="high" value="${fields.high}" placeholder="${tr`Máx.`}" min="0" step="1" inputmode="numeric">`;
     return html
-      ? `<div class="wd-bounds">${html}<input type="radio" name="wd-option" value="custom" aria-label="Personalizar filtro" ${pendingFilter === 'custom' ? 'checked' : ''}></div>`
+      ? `<div class="wd-bounds">${html}<input type="radio" name="wd-option" value="custom" aria-label="${tr`Personalizar filtro`}" ${pendingFilter === 'custom' ? 'checked' : ''}></div>`
       : '';
   }
   function proposed() {
@@ -943,8 +945,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     $('.wd-pop [role=status]').textContent = valid
       ? ''
       : activeFilter === 'creator'
-        ? 'Escribe un nombre.'
-        : 'Revisa los límites de Stars.';
+        ? tr`Escribe un nombre.`
+        : tr`Revisa los límites de Stars.`;
   }
   function renderFilters() {
     if (!market) return;
@@ -975,11 +977,11 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const valuesList = Object.entries(values);
     const compact = custom ? valuesList.slice(0, 1) : valuesList;
     const more = custom
-      ? `<details ${pendingFilter !== 'all' && pendingFilter !== 'custom' ? 'open' : ''}><summary>${k === 'creator' ? 'Ver creadores' : 'Rangos rápidos'}</summary>${valuesList.slice(1).map(option).join('')}</details>`
+      ? `<details ${pendingFilter !== 'all' && pendingFilter !== 'custom' ? 'open' : ''}><summary>${k === 'creator' ? tr`Ver creadores` : tr`Rangos rápidos`}</summary>${valuesList.slice(1).map(option).join('')}</details>`
       : '';
-    pop.innerHTML = `<div class="wd-row"><h2>${title}</h2>${plainIcon('close', 'Cerrar filtro', 'close')}</div>
+    pop.innerHTML = `<div class="wd-row"><h2>${title}</h2>${plainIcon('close', tr`Cerrar filtro`, 'close')}</div>
       <div class="wd-options-list">${compact.map(option).join('')}${extraFields(k)}${more}</div>
-      <small role="status"></small><button type="button" class="wd-cta" data-fit="filter" disabled>Aplicar</button>`;
+      <small role="status"></small><button type="button" class="wd-cta" data-fit="filter" disabled>${tr`Aplicar`}</button>`;
     pop.dataset.kind = k;
     placeMenu();
   }
@@ -1030,8 +1032,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         i.name,
         i.sku,
         groupNames[i.slot],
-        i.slot === 'face' ? 'Cara Caras Cabezas' : '',
-        holiday.includes(i) ? 'Navidad' : '',
+        i.slot === 'face' ? tr`Cara Caras Cabezas` : '',
+        holiday.includes(i) ? tr`Navidad` : '',
         author(i),
         games.get(i.game)?.title || '',
       ].join(' '),
@@ -1069,7 +1071,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
           (state === 'owned' && owned(i)) ||
           (state === 'equipped' && equipped(i))),
     );
-    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, idioma));
     if (sort === 'cheap' || sort === 'expensive')
       list.sort((a, b) =>
         a.price == null
@@ -1114,16 +1116,16 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     pageNo = Math.min(max, Math.max(pageNo, 1));
     const cards = list.slice((pageNo - 1) * count, pageNo * count);
     if (!cards.length && sandbox) {
-      return `<div class="wd-empty"><p>${q ? 'No hay coincidencias en el catálogo.' : 'Todavía no hay prendas en esta categoría.'}</p>${button('catalog', q ? 'Limpiar búsqueda' : 'Ver catálogo', 'wd-cta')}</div>`;
+      return `<div class="wd-empty"><p>${q ? tr`No hay coincidencias en el catálogo.` : tr`Todavía no hay prendas en esta categoría.`}</p>${button('catalog', q ? tr`Limpiar búsqueda` : tr`Ver catálogo`, 'wd-cta')}</div>`;
     }
     return (
       (cards.length
         ? grid(cards.map((i) => tile(i)).join(''))
-        : `<div class="wd-empty"><p>${market ? 'No hay coincidencias.' : 'No tienes artículos en esta categoría.'}</p>${market ? button('all', 'Restablecer filtros', 'wd-cta') : '<a class="wd-cta" href="#mercado">Explorar mercado</a>'}</div>`) +
+        : `<div class="wd-empty"><p>${market ? tr`No hay coincidencias.` : tr`No tienes artículos en esta categoría.`}</p>${market ? button('all', tr`Restablecer filtros`, 'wd-cta') : `<a class="wd-cta" href="#mercado">${tr`Explorar mercado`}</a>`}</div>`) +
       ((max > 1 || inventory) && cards.length
         ? `<div class="wd-pager">
-        <button type="button" aria-label="Anterior" data-fit="page-prev" ${pageNo === 1 ? 'disabled' : ''}>${icon('prev')}</button>
-        Página ${pageNo}<button type="button" aria-label="Siguiente" data-fit="page-next" ${pageNo === max ? 'disabled' : ''}>${icon('next')}</button>
+        <button type="button" aria-label="${tr`Anterior`}" data-fit="page-prev" ${pageNo === 1 ? 'disabled' : ''}>${icon('prev')}</button>
+        ${tr`Página ${pageNo}`}<button type="button" aria-label="${tr`Siguiente`}" data-fit="page-next" ${pageNo === max ? 'disabled' : ''}>${icon('next')}</button>
       </div>`
         : '')
     );
@@ -1146,7 +1148,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       if (cat === 'tints') return dyesPanel(v, worn(), (i, v) => crop(i, v, true));
       if (cat === 'hair' || cat === 'hairColor') {
         return (
-          '<p>Combina hasta dos peinados. Pulsa uno que lleves puesto para quitarlo.</p>' +
+          `<p>${tr`Combina hasta dos peinados. Pulsa uno que lleves puesto para quitarlo.`}</p>` +
           choices('hair') +
           swatch('hairColor')
         );
@@ -1155,7 +1157,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         const slot = { suit: 'jacket', legs: 'pants' }[cat];
         const garment = slot && worn().find((i) => i.slot === slot);
         return (
-          (garment ? button('off-' + garment.sku, 'Quitar ' + esc(garment.name), 'wd-cta') : '') + swatch(cat)
+          (garment ? button('off-' + garment.sku, tr`Quitar ${esc(garment.name)}`, 'wd-cta') : '') + swatch(cat)
         );
       }
       if (Object.hasOwn(options, cat)) return choices(cat);
@@ -1177,12 +1179,12 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         : all.filter((i) => !owned(i)).slice(0, inventory ? 6 : 7);
     const html =
       (editor && attachmentSlots.includes(cat)
-        ? `<p>${categoryNames[cat]} · ${worn().filter((i) => i.slot === cat).length} de ${cat === 'cap' ? 3 : 1} · ${attachmentCount(v)} de 10 accesorios</p>`
+        ? `<p>${tr`${categoryNames[cat]} · ${worn().filter((i) => i.slot === cat).length} de ${cat === 'cap' ? 3 : 1} · ${attachmentCount(v)} de 10 accesorios`}</p>`
         : '') + listing(list);
     return (
       html +
       (recommended.length
-        ? `<div class="wd-recommended"><div class="wd-row"><h2>Recomendado</h2><a href="#mercado">Ver todo ${icon('next')}</a></div>
+        ? `<div class="wd-recommended"><div class="wd-row"><h2>${tr`Recomendado`}</h2><a href="#mercado">${tr`Ver todo ${icon('next')}`}</a></div>
       ${grid(recommended.map((i) => tile(i, true)).join(''))}</div>`
         : '')
     );
@@ -1193,23 +1195,23 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       g = games.get(i.game);
     const active = autosave ? equippedItem(saved, i) : equipped(i);
     const action = owned(i)
-      ? market ? button('apply', equipped(i) ? 'Guardar Personaje' : 'Guardar sin esta pieza', 'wd-cta') : ''
+      ? market ? button('apply', equipped(i) ? tr`Guardar Personaje` : tr`Guardar sin esta pieza`, 'wd-cta') : ''
       : !me
-        ? button('login', 'Inicia sesión para obtenerlo', 'wd-cta')
+        ? button('login', tr`Inicia sesión para obtenerlo`, 'wd-cta')
         : i.game || creatorSku(i.sku)
           ? g
-            ? `<a class="wd-cta" href="#juego/${esc(g.gameId || g.id)}">Ir al juego</a>`
-            : 'Juego no disponible'
+            ? `<a class="wd-cta" href="#juego/${esc(g.gameId || g.id)}">${tr`Ir al juego`}</a>`
+            : tr`Juego no disponible`
           : me.stars < i.price
-            ? button('stars', 'Ganar Stars', 'wd-cta')
-            : button('get', i.price ? 'Canjear por ' + stars(i.price) : 'Obtener gratis', 'wd-cta');
-    const hint = creatorSku(i.sku) && !owned(i) ? esc(i.hint || 'Consigue el artículo en el juego.') : '';
-    return `<div class="wd-panel">${editor ? plainIcon('close', 'Cerrar prueba', 'end') : ''}<div><small>${groupNames[i.slot]} · ${price(i)}</small>
-      <h2>${esc(i.name)}</h2><small>De ${esc(author(i))}</small>
+            ? button('stars', tr`Ganar Stars`, 'wd-cta')
+            : button('get', i.price ? tr`Canjear por ${stars(i.price)}` : tr`Obtener gratis`, 'wd-cta');
+    const hint = creatorSku(i.sku) && !owned(i) ? esc(i.hint || tr`Consigue el artículo en el juego.`) : '';
+    return `<div class="wd-panel">${editor ? plainIcon('close', tr`Cerrar prueba`, 'end') : ''}<div><small>${groupNames[i.slot]} · ${price(i)}</small>
+      <h2>${esc(i.name)}</h2><small>${tr`De ${esc(author(i))}`}</small>
       ${g ? `<p>${esc(g.title)}</p>` : ''}${hint ? `<p>${hint}</p>` : ''}</div>
       ${tintEditor(v, i)}
-      ${owned(i) && (i.sku !== 'face0' || !active) ? button('toggle', active ? 'Quitar' : 'Equipar', autosave ? 'wd-cta' : '') : ''}${action}
-      ${market && carro.seCompra(i) ? button('bag-' + i.sku, carro.tiene(i) ? 'Quitar del carrito' : 'Añadir al carrito') : ''}
+      ${owned(i) && (i.sku !== 'face0' || !active) ? button('toggle', active ? tr`Quitar` : tr`Equipar`, autosave ? 'wd-cta' : '') : ''}${action}
+      ${market && carro.seCompra(i) ? button('bag-' + i.sku, carro.tiene(i) ? tr`Quitar del carrito` : tr`Añadir al carrito`) : ''}
       ${!editor && me ? `<span>${star} ${stars(me.stars)}</span>` : ''}</div>`;
   }
   function draw() {
@@ -1217,7 +1219,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     const focus = $('[data-fit]:focus')?.dataset.fit;
     const title =
       sandbox && cat === 'all'
-        ? 'Catálogo'
+        ? tr`Catálogo`
         : editor
           ? editorMenus[folder][0]
           : inventory
@@ -1246,22 +1248,22 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         $('[data-fit="' + focus + '"]')?.focus({ preventScroll: true });
     } else {
       dialog.classList.toggle('ca-abierto', enCarrito());
-      $('#wd-product').textContent = enCarrito() ? 'Tu carrito' : 'Probador';
+      $('#wd-product').textContent = enCarrito() ? tr`Tu carrito` : tr`Probador`;
       const alto = $('.ca-lista')?.scrollTop;
       $('.wd-details').innerHTML = localTrial
         ? trialName
-          ? `<h2>${esc(trialName)}</h2><p>Prueba local sin compras.</p>${button('return', 'Volver a mi Personaje', 'wd-cta')}`
+          ? `<h2>${esc(trialName)}</h2><p>${tr`Prueba local sin compras.`}</p>${button('return', tr`Volver a mi Personaje`, 'wd-cta')}`
           : carro.html(v, me)
         : selected
           ? details()
-          : market ? button('apply', 'Guardar Personaje', 'wd-cta') : button('close', 'Listo', 'wd-cta');
+          : market ? button('apply', tr`Guardar Personaje`, 'wd-cta') : button('close', tr`Listo`, 'wd-cta');
       if (alto && $('.ca-lista')) $('.ca-lista').scrollTop = alto;
       if (focus) $('dialog [data-fit="' + focus + '"]')?.focus({ preventScroll: true });
       $('.wd-dialog-local').innerHTML = local.saved.length && !enCarrito()
-        ? `<label>Probar conjunto local<select data-probe><option value="">Elige un conjunto</option>${local.saved.map((l, i) => `<option value="${i}">${esc(l.name)}</option>`).join('')}</select></label>`
+        ? `<label>${tr`Probar conjunto local`}<select data-probe><option value="">${tr`Elige un conjunto`}</option>${local.saved.map((l, i) => `<option value="${i}">${esc(l.name)}</option>`).join('')}</select></label>`
         : '';
       if (!localTrial && selected)
-        $('.wd-dialog-local').innerHTML += button('send', 'Combinar en el Sandbox', 'wd-sandbox-link');
+        $('.wd-dialog-local').innerHTML += button('send', tr`Combinar en el Sandbox`, 'wd-sandbox-link');
     }
     scene();
     snapshot();
@@ -1378,7 +1380,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     }
     if (!next) {
       next = equip(v, i);
-      toast('Vista previa con sustitución. Para conservar tus capas, quita una pieza antes de guardar.');
+      toast(tr`Vista previa con sustitución. Para conservar tus capas, quita una pieza antes de guardar.`);
     }
     if (trial) change(next, i);
     else edit(next, i);
@@ -1607,28 +1609,28 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       const name = input.value.trim().slice(0, 32);
       if (!name) {
         input.focus();
-        return status('Elige un nombre para tu conjunto.');
+        return status(tr`Elige un nombre para tu conjunto.`);
       }
       if (
         local.saved.some((entry) => entry.name === name) &&
-        !confirm('¿Reemplazar el conjunto «' + name + '»?')
+        !confirm(tr`¿Reemplazar el conjunto «${name}»?`)
       )
         return;
       if (!local.save(name, v, stage)) return status(noStorage);
       input.value = '';
       switchCategory('costumes');
-      status('Guardado en este navegador · ' + name);
+      status(tr`Guardado en este navegador · ${name}`);
       return;
     }
     if (!e.target.matches('[data-outfit]')) return;
     e.preventDefault();
     e.stopPropagation();
-    if (locked()) return toast('Consigue primero el artículo que estás probando.');
+    if (locked()) return toast(tr`Consigue primero el artículo que estás probando.`);
     const name = new FormData(e.target).get('title');
     handle(async () => {
       Object.assign(me, await api('look', { name, avatar: v }));
       draw();
-      toast('Conjunto guardado');
+      toast(tr`Conjunto guardado`);
     });
   });
   root.addEventListener('click', (e) => {
@@ -1666,7 +1668,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     }
     if (op === 'local') return localPreview(Number(val));
     if (op === 'return') return closeDialog();
-    if (op === 'forget' && sandbox && confirm('¿Eliminar el conjunto de este navegador?')) {
+    if (op === 'forget' && sandbox && confirm(tr`¿Eliminar el conjunto de este navegador?`)) {
       if (!local.remove(Number(val))) return status(noStorage);
       return draw();
     }
@@ -1680,7 +1682,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
     if (op === 'controls') {
       const hidden = $('.wd-model').classList.toggle('wd-compact');
       const b = $('[data-fit=controls]');
-      b.textContent = hidden ? 'Mostrar controles' : 'Ocultar controles';
+      b.textContent = hidden ? tr`Mostrar controles` : tr`Ocultar controles`;
       b.setAttribute('aria-pressed', hidden);
       return;
     }
@@ -1702,7 +1704,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         return change(v);
       }
       draw();
-      status('Fondo · ' + stages[stage]);
+      status(tr`Fondo · ${stages[stage]}`);
       return;
     }
     if (op === 'basket') return verCarrito();
@@ -1794,7 +1796,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       if (
         item.price &&
         !confirm(
-          `¿Canjear ${stars(item.price)} por ${item.name}? Te quedará${me.stars - item.price === 1 ? '' : 'n'} ${stars(me.stars - item.price)}.`,
+          tr`¿Canjear ${stars(item.price)} por ${item.name}? Te quedará${me.stars - item.price === 1 ? '' : 'n'} ${stars(me.stars - item.price)}.`,
         )
       )
         return;
@@ -1804,8 +1806,8 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
         if (selected === item && market) temp = null;
         draw();
         rewards();
-        const msg = market ? 'Artículo añadido al inventario. Guarda el Personaje para llevarlo puesto.'
-          : 'Artículo añadido al inventario. Pulsa Equipar para llevarlo puesto.';
+        const msg = market ? tr`Artículo añadido al inventario. Guarda el Personaje para llevarlo puesto.`
+          : tr`Artículo añadido al inventario. Pulsa Equipar para llevarlo puesto.`;
         status(msg);
         toast(msg);
       });
@@ -1841,7 +1843,7 @@ export function dressing(root, { get, api, login, refresh, toast, esc, handle },
       return change(saved, {});
     }
     if (op === 'outfit') return edit(me.looks.find((l) => String(l.id) === k.slice(7))?.avatar);
-    if (op === 'remove' && confirm('¿Eliminar este conjunto?'))
+    if (op === 'remove' && confirm(tr`¿Eliminar este conjunto?`))
       return handle(async () => {
         Object.assign(me, await api('forgetLook', { id: k.slice(7) }));
         draw();

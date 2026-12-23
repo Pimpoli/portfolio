@@ -1,49 +1,50 @@
-import { escapeHtml as esc, markedName } from './accounts.js?v=24';
-import { face } from './friends.js?v=30';
+import { tr } from './idioma.js?v=1';
+import { escapeHtml as esc, markedName } from './accounts.js?v=25';
+import { face } from './friends.js?v=31';
 import { icon } from './icons.js?v=9';
-import { ajustarReloj, esPersona, estado, fechaCorta, fechaDia, hora, nombre, sello } from './chat-comun.js?v=10';
-import { adjunto, hojaJuegos, olvidarUltimos, ponerCapturas, tarjetaJuego, verCaptura } from './chat-juegos.js?v=10';
-import { liso, mensaje } from './texto.js?v=9';
-import { abrirCaja, regalar, responderRegalo, tarjetaRegalo } from './regalos.js?v=10';
+import { ajustarReloj, esPersona, estado, fechaCorta, fechaDia, hora, nombre, sello } from './chat-comun.js?v=11';
+import { adjunto, hojaJuegos, olvidarUltimos, ponerCapturas, tarjetaJuego, verCaptura } from './chat-juegos.js?v=11';
+import { liso, mensaje } from './texto.js?v=10';
+import { abrirCaja, regalar, responderRegalo, tarjetaRegalo } from './regalos.js?v=11';
 
 const perfil = (p) => `#perfil/${p.userId || p.id}`;
 const plano = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/^@/, '');
 // Lo que se quedo a medio escribir con cada persona
 const borradores = new Map();
 const Errores = {
-  chat: 'Tu chat está suspendido.',
-  400: 'Escribe sin enlaces ni datos de contacto.',
-  429: 'Vas muy rápido. Espera un minuto.',
-  403: 'No se pudo enviar. Revisa la amistad y la privacidad.',
+  chat: tr`Tu chat está suspendido.`,
+  400: tr`Escribe sin enlaces ni datos de contacto.`,
+  429: tr`Vas muy rápido. Espera un minuto.`,
+  403: tr`No se pudo enviar. Revisa la amistad y la privacidad.`,
 };
 
 function resumen(p, games) {
   const m = p.last;
-  if (!p.chat) return 'Chat desactivado';
-  if (!m) return 'Dile hola';
-  const juego = games.find((g) => g.id === m.game)?.title || 'un juego';
-  if (m.gift) return m.mine ? 'Mandaste un regalo' : 'Te mandó un regalo';
-  const texto = liso(m.body) || (m.shot ? 'Captura de ' + juego : 'Compartió ' + juego);
-  return (m.mine ? 'Tú: ' : '') + texto;
+  if (!p.chat) return tr`Chat desactivado`;
+  if (!m) return tr`Dile hola`;
+  const juego = games.find((g) => g.id === m.game)?.title || tr`un juego`;
+  if (m.gift) return m.mine ? tr`Mandaste un regalo` : tr`Te mandó un regalo`;
+  const texto = liso(m.body) || (m.shot ? tr`Captura de ${juego}` : tr`Compartió ${juego}`);
+  return (m.mine ? tr`Tú: ` : '') + texto;
 }
 
 export function listaChats(el, { centro, get, actual = () => '', activa }) {
   let filtro = '',
     antes = '';
   el.classList.add('ch-lista');
-  el.innerHTML = `<label class="ch-buscar">${icon('search')}<input type="search" placeholder="Buscar amigos" aria-label="Buscar amigos" autocomplete="off"></label><div class="ch-gente"></div>`;
+  el.innerHTML = `<label class="ch-buscar">${icon('search')}<input type="search" placeholder="${tr`Buscar amigos`}" aria-label="${tr`Buscar amigos`}" autocomplete="off"></label><div class="ch-gente"></div>`;
   const gente = el.querySelector('.ch-gente');
   const fila = (p) => `<a href="#mensajes/${p.id}" data-direct="${p.id}" ${p.id === actual() ? 'aria-current="page"' : ''} ${p.unread ? 'class="sin-leer"' : ''}>${face(p)}
     <span class="ch-fila-datos"><span><b>${markedName(nombre(p), p)}</b>${p.last ? `<time>${fechaCorta(p.last.stamp)}</time>` : ''}</span>
-    <span><small>${esc(resumen(p, get().games))}</small>${p.unread ? `<i class="count-dot" aria-label="${p.unread} sin leer">${p.unread > 99 ? '99+' : p.unread}</i>` : ''}</span></span></a>`;
+    <span><small>${esc(resumen(p, get().games))}</small>${p.unread ? `<i class="count-dot" aria-label="${tr`${p.unread} sin leer`}">${p.unread > 99 ? '99+' : p.unread}</i>` : ''}</span></span></a>`;
   function pintar() {
     const lista = centro.lista;
-    let html = '<p class="ch-vacio">Cargando…</p>';
+    let html = `<p class="ch-vacio">${tr`Cargando…`}</p>`;
     if (lista) {
       const van = lista.filter((p) => plano(p.handle + ' ' + nombre(p)).includes(filtro));
       html =
         van.map(fila).join('') ||
-        (filtro ? '<p class="ch-vacio">Nadie con ese nombre.</p>' : '<p class="ch-vacio">Aquí salen tus amigos.<a href="#personas">Buscar jugadores</a></p>');
+        (filtro ? `<p class="ch-vacio">${tr`Nadie con ese nombre.`}</p>` : `<p class="ch-vacio">${tr`Aquí salen tus amigos.`}<a href="#personas">${tr`Buscar jugadores`}</a></p>`);
     }
     if (sello(html) === antes) return;
     antes = sello(html);
@@ -59,7 +60,7 @@ export function listaChats(el, { centro, get, actual = () => '', activa }) {
     activa,
     alCambiar: pintar,
     sinRed: (mal) => {
-      if (mal && !centro.lista) gente.innerHTML = antes = '<p class="ch-vacio">Sin conexión. Reintentando…</p>';
+      if (mal && !centro.lista) gente.innerHTML = antes = `<p class="ch-vacio">${tr`Sin conexión. Reintentando…`}</p>`;
     },
   });
   return { pintar, buscar: () => el.querySelector('input').focus() };
@@ -76,15 +77,15 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
     espera = [],
     hechos = new Map();
   el.classList.add('ch-charla');
-  el.innerHTML = `<div class="ch-arriba">${volver ? `<a class="ch-boton ch-volver" href="#mensajes/chats" aria-label="Volver a los chats">${icon('back')}</a>` : ''}<span class="ch-quien"></span><span class="ch-botones">${botones}</span></div>
-    <div class="ch-registro" role="log" aria-label="Conversación" tabindex="0"><p class="ch-vacio">Cargando…</p></div>
-    <button type="button" class="ch-nuevos" hidden>Mensajes nuevos</button>
+  el.innerHTML = `<div class="ch-arriba">${volver ? `<a class="ch-boton ch-volver" href="#mensajes/chats" aria-label="${tr`Volver a los chats`}">${icon('back')}</a>` : ''}<span class="ch-quien"></span><span class="ch-botones">${botones}</span></div>
+    <div class="ch-registro" role="log" aria-label="${tr`Conversación`}" tabindex="0"><p class="ch-vacio">${tr`Cargando…`}</p></div>
+    <button type="button" class="ch-nuevos" hidden>${tr`Mensajes nuevos`}</button>
     <div class="ch-hoja" hidden></div>
     <form class="ch-escribir" hidden><div class="ch-adjunto" hidden></div>
-      <div class="ch-teclas"><button type="button" class="ch-boton" data-abrir="juegos" aria-label="Compartir un juego" title="Compartir un juego">${icon('game')}</button>
-      <button type="button" class="ch-boton" data-abrir="regalo" aria-label="Mandar un regalo" title="Mandar un regalo">${icon('gift')}</button>
-      <div class="ch-caja"><textarea name="body" rows="1" maxlength="400" data-resaltar placeholder="Enviar un mensaje" aria-label="Mensaje" enterkeyhint="send"></textarea><button class="ch-enviar" aria-label="Enviar" disabled>${icon('send')}</button></div></div>
-      <small class="ch-politica">Duran 30 días. No des tus datos. <button type="button" data-act="privacy">Quién puede leerlos</button></small></form>`;
+      <div class="ch-teclas"><button type="button" class="ch-boton" data-abrir="juegos" aria-label="${tr`Compartir un juego`}" title="${tr`Compartir un juego`}">${icon('game')}</button>
+      <button type="button" class="ch-boton" data-abrir="regalo" aria-label="${tr`Mandar un regalo`}" title="${tr`Mandar un regalo`}">${icon('gift')}</button>
+      <div class="ch-caja"><textarea name="body" rows="1" maxlength="400" data-resaltar placeholder="${tr`Enviar un mensaje`}" aria-label="${tr`Mensaje`}" enterkeyhint="send"></textarea><button class="ch-enviar" aria-label="${tr`Enviar`}" disabled>${icon('send')}</button></div></div>
+      <small class="ch-politica">${tr`Duran 30 días. No des tus datos.`} <button type="button" data-act="privacy">${tr`Quién puede leerlos`}</button></small></form>`;
   const $ = (s) => el.querySelector(s);
   const registro = $('.ch-registro'),
     form = $('.ch-escribir'),
@@ -110,9 +111,9 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
       cabezaAntes = sello(html);
       $('.ch-quien').innerHTML = html;
     }
-    if (centro.lista && !p) return cerrar('Esta conversación ya no está disponible.');
+    if (centro.lista && !p) return cerrar(tr`Esta conversación ya no está disponible.`);
     if (!p) return;
-    if (!p.chat) return cerrar('Los dos tienen que ser amigos y tener el chat activado.');
+    if (!p.chat) return cerrar(tr`Los dos tienen que ser amigos y tener el chat activado.`);
     if (form.hidden) {
       form.hidden = false;
       medirTexto();
@@ -130,7 +131,7 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
     registro.innerHTML = `<p class="ch-vacio">${por}</p>`;
   }
   function sinRed(mal) {
-    if (mal && !cargada) registro.innerHTML = '<p class="ch-vacio">Sin conexión. Reintentando…</p>';
+    if (mal && !cargada) registro.innerHTML = `<p class="ch-vacio">${tr`Sin conexión. Reintentando…`}</p>`;
   }
   // Franja fija si la seguridad vio algo raro en la otra persona
   function franja(si) {
@@ -139,7 +140,7 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
     if (!vieja && persona())
       registro.insertAdjacentHTML(
         'beforebegin',
-        `<p class="ch-cuidado" role="note"><b>Ten cuidado.</b> No le des tu teléfono, fotos ni dirección, y no sigas la charla en otra aplicación. <a href="${perfil(persona())}">Bloquear o denunciar</a></p>`,
+        `<p class="ch-cuidado" role="note">${tr`<b>Ten cuidado.</b> No le des tu teléfono, fotos ni dirección, y no sigas la charla en otra aplicación. <a href="${perfil(persona())}">Bloquear o denunciar</a>`}</p>`,
       );
   }
 
@@ -154,13 +155,13 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
   function trozos() {
     const todas = [...filas, ...espera];
     const out = [];
-    if (mas) out.push(['mas', '<button type="button" class="ch-anteriores" data-anteriores>Ver mensajes anteriores</button>']);
+    if (mas) out.push(['mas', `<button type="button" class="ch-anteriores" data-anteriores>${tr`Ver mensajes anteriores`}</button>`]);
     else if (cargada) {
       const p = persona();
       if (p)
         out.push([
           'inicio',
-          `<div class="ch-inicio">${face({ avatar: p.avatar })}<b>${markedName(nombre(p), p)}</b><small>${todas.length ? 'Aquí empieza su conversación' : 'Todavía no se han escrito. Manda un mensaje o un juego.'}</small></div>`,
+          `<div class="ch-inicio">${face({ avatar: p.avatar })}<b>${markedName(nombre(p), p)}</b><small>${todas.length ? tr`Aquí empieza su conversación` : tr`Todavía no se han escrito. Manda un mensaje o un juego.`}</small></div>`,
         ]);
     }
     todas.forEach((m, i) => {
@@ -175,13 +176,13 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
       const accion = m.espera
         ? ''
         : m.mine
-          ? pendiente ? '' : `<button type="button" data-borrar="${m.id}">Borrar</button>`
-          : `<a href="#reportar/message/${m.id}">Denunciar</a>`;
+          ? pendiente ? '' : `<button type="button" data-borrar="${m.id}">${tr`Borrar`}</button>`
+          : `<a href="#reportar/message/${m.id}">${tr`Denunciar`}</a>`;
       out.push([
         m.id,
         `<div class="ch-linea${m.mine ? ' mia' : ''}${primero ? ' primero' : ''}${ultimo ? ' ultimo' : ''}${m.espera ? ' enviando' : ''}">
         ${m.mine ? '' : `<span class="ch-cara">${ultimo && persona() ? face({ avatar: persona().avatar }) : ''}</span>`}
-        <div class="ch-cosa">${cuerpo(m)}</div><span class="ch-pie"><time>${m.espera ? 'Enviando…' : hora(m.stamp)}</time>${accion}</span></div>`,
+        <div class="ch-cosa">${cuerpo(m)}</div><span class="ch-pie"><time>${m.espera ? tr`Enviando…` : hora(m.stamp)}</time>${accion}</span></div>`,
       ]);
     });
     return out;
@@ -240,7 +241,7 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
       }
       centro.sinLeer(r.unread);
     } catch (e) {
-      if (e.status === 403) cerrar('Esta conversación ya no está disponible.');
+      if (e.status === 403) cerrar(tr`Esta conversación ya no está disponible.`);
       else sinRed(true);
     } finally {
       leyendo = false;
@@ -315,7 +316,7 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
         ponerAdjunto(juego, foto);
       }
       if (mal.code === 'chat') document.dispatchEvent(new Event('rome-sin-chat'));
-      toast(Errores[mal.code] || Errores[mal.status] || 'No se pudo enviar. Revisa tu conexión.');
+      toast(Errores[mal.code] || Errores[mal.status] || tr`No se pudo enviar. Revisa tu conexión.`);
     }
     pintar();
     if (pegadoAntes) alFinal();
@@ -382,14 +383,14 @@ export function charla(el, { id, centro, get, api, toast, refresh, activa, volve
     }
     const linea = en('[data-borrar]')?.dataset.borrar;
     if (linea) {
-      if (!confirm('¿Borrar el mensaje para los dos?')) return;
+      if (!confirm(tr`¿Borrar el mensaje para los dos?`)) return;
       try {
         await api('eraseLine', { id, line: linea });
         filas = filas.filter((m) => m.id !== linea);
         pintar();
         void centro.vuelta();
       } catch {
-        toast('No se pudo borrar. Inténtalo otra vez.');
+        toast(tr`No se pudo borrar. Inténtalo otra vez.`);
       }
       return;
     }
@@ -423,9 +424,9 @@ export function paginaChats(raiz, { slug, centro, get, api, toast, refresh, hand
   const id = esPersona(slug) ? slug : '';
   const activa = () => raiz.isConnected && !document.body.classList.contains('playing');
   if (!me.chat) {
-    raiz.innerHTML = `<div class="ch-pagina ch-apagado">${icon('message')}<h2>Tú decides quién te escribe</h2>
-      <p>Con el chat activado puedes hablar solo con amigos que también lo activen. Lo puedes apagar cuando quieras en Configuración.</p>
-      <button type="button" class="btn primary">Activar chat con amigos</button></div>`;
+    raiz.innerHTML = `<div class="ch-pagina ch-apagado">${icon('message')}<h2>${tr`Tú decides quién te escribe`}</h2>
+      <p>${tr`Con el chat activado puedes hablar solo con amigos que también lo activen. Lo puedes apagar cuando quieras en Configuración.`}</p>
+      <button type="button" class="btn primary">${tr`Activar chat con amigos`}</button></div>`;
     raiz.querySelector('button').onclick = () =>
       handle(async () => {
         await api('profilePrivacy', { field: 'chat', value: true });
@@ -433,12 +434,12 @@ export function paginaChats(raiz, { slug, centro, get, api, toast, refresh, hand
         me.chat = true;
         refresh();
         paginaChats(raiz, { slug, centro, get, api, toast, refresh, handle });
-        toast('Chat activado para amigos');
+        toast(tr`Chat activado para amigos`);
       });
     return;
   }
-  raiz.innerHTML = `<div class="ch-pagina${id ? ' con-charla' : ''}"><section class="ch-columna"><div class="ch-arriba"><h2>Chat</h2><span class="ch-botones"><a class="ch-boton" href="#configuracion/privacidad/comunicacion" aria-label="Privacidad del chat" title="Privacidad">${icon('settings')}</a></span></div><div></div></section>
-    <section class="ch-centro">${id ? '' : `<div class="ch-apagado">${icon('message')}<h2>Elige un chat</h2><p>Escribe, comparte un juego o manda un regalo.</p></div>`}</section></div>`;
+  raiz.innerHTML = `<div class="ch-pagina${id ? ' con-charla' : ''}"><section class="ch-columna"><div class="ch-arriba"><h2>${tr`Chat`}</h2><span class="ch-botones"><a class="ch-boton" href="#configuracion/privacidad/comunicacion" aria-label="${tr`Privacidad del chat`}" title="${tr`Privacidad`}">${icon('settings')}</a></span></div><div></div></section>
+    <section class="ch-centro">${id ? '' : `<div class="ch-apagado">${icon('message')}<h2>${tr`Elige un chat`}</h2><p>${tr`Escribe, comparte un juego o manda un regalo.`}</p></div>`}</section></div>`;
   listaChats(raiz.querySelector('.ch-columna > :last-child'), { centro, get, actual: () => id, activa });
   if (!id) return;
   const lugar = raiz.querySelector('.ch-centro');

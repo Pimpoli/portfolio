@@ -1,3 +1,4 @@
+import { tr } from './idioma.js?v=1';
 // Rueda de colores. El angulo es el tono, lo lejos del centro la saturacion y la barra el brillo
 import { icon } from './icons.js?v=9';
 
@@ -69,7 +70,7 @@ export function disco({ etiqueta, alMover, alSoltar = () => {} }) {
     el.style.setProperty('--x', 50 + 50 * s * Math.sin(a) + '%');
     el.style.setProperty('--y', 50 - 50 * s * Math.cos(a) + '%');
     el.setAttribute('aria-valuenow', Math.round(h) % 360);
-    el.setAttribute('aria-valuetext', `Tono ${Math.round(h) % 360}°, saturación ${Math.round(s * 100)} %`);
+    el.setAttribute('aria-valuetext', tr`Tono ${Math.round(h) % 360}°, saturación ${Math.round(s * 100)} %`);
   }
   function seguir(e) {
     const r = el.getBoundingClientRect();
@@ -113,13 +114,13 @@ export function disco({ etiqueta, alMover, alSoltar = () => {} }) {
 }
 
 // alMover sale mientras se arrastra y alElegir al soltar
-export function rueda({ color, colores = Rapidos, nombre = 'Color', alMover = () => {}, alElegir }) {
+export function rueda({ color, colores = Rapidos, nombre = tr`Color`, alMover = () => {}, alElegir }) {
   const el = document.createElement('div');
   el.className = 'rueda';
   el.innerHTML = `<div class="rueda-lado">
-    <label class="rueda-brillo"><span>Luminosidad</span><input type="range" min="0" max="100" aria-label="Luminosidad de ${nombre}"></label>
-    <div class="rueda-codigo"><i></i><input type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código de color de ${nombre}"></div>
-    <div class="rueda-muestras" role="group" aria-label="Colores rápidos"></div>
+    <label class="rueda-brillo"><span>${tr`Luminosidad`}</span><input type="range" min="0" max="100" aria-label="${tr`Luminosidad de ${nombre}`}"></label>
+    <div class="rueda-codigo"><i></i><input type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${tr`Código de color de ${nombre}`}"></div>
+    <div class="rueda-muestras" role="group" aria-label="${tr`Colores rápidos`}"></div>
   </div>`;
   const barra = el.querySelector('[type=range]'),
     codigo = el.querySelector('[type=text]'),
@@ -127,7 +128,7 @@ export function rueda({ color, colores = Rapidos, nombre = 'Color', alMover = ()
   let tono, cuadro, apunta, bajo;
 
   const circulo = disco({
-    etiqueta: 'Color de ' + nombre,
+    etiqueta: tr`Color de ${nombre}`,
     alMover(h, s) {
       // Con un color casi negro no se notaria nada al tocar la rueda
       if (bajo) tono.v = 0.9;
@@ -179,7 +180,7 @@ export function rueda({ color, colores = Rapidos, nombre = 'Color', alMover = ()
   function llenar() {
     // Los ultimos que se usaron van al final
     muestras.innerHTML = [...new Set([...colores, ...recientes()])]
-      .map((c) => `<button type="button" data-muestra="${c}" style="--tone:${c}" aria-label="Color ${c.toUpperCase()}"></button>`)
+      .map((c) => `<button type="button" data-muestra="${c}" style="--tone:${c}" aria-label="${tr`Color ${c.toUpperCase()}`}"></button>`)
       .join('');
   }
   barra.addEventListener('input', () => {
@@ -227,8 +228,8 @@ export function abrirRueda(boton, { titulo, quitar, alCerrar = () => {}, ...opci
   caja.popover = 'auto';
   caja.setAttribute('role', 'dialog');
   caja.setAttribute('aria-label', titulo);
-  caja.innerHTML = `<div class="rueda-arriba"><strong></strong><button type="button" data-rueda="cerrar" aria-label="Cerrar" title="Cerrar">${icon('close')}</button></div>
-    <div class="rueda-abajo"><button type="button" data-rueda="quitar" ${quitar ? '' : 'hidden'}>Color original</button><button type="button" data-rueda="cerrar" class="rueda-listo">Listo</button></div>`;
+  caja.innerHTML = `<div class="rueda-arriba"><strong></strong><button type="button" data-rueda="cerrar" aria-label="${tr`Cerrar`}" title="${tr`Cerrar`}">${icon('close')}</button></div>
+    <div class="rueda-abajo"><button type="button" data-rueda="quitar" ${quitar ? '' : 'hidden'}>${tr`Color original`}</button><button type="button" data-rueda="cerrar" class="rueda-listo">${tr`Listo`}</button></div>`;
   caja.querySelector('strong').textContent = titulo;
   const pieza = rueda({ nombre: titulo.toLowerCase(), ...opciones });
   caja.querySelector('.rueda-arriba').after(pieza.el);

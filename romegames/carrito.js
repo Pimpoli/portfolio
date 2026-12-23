@@ -1,6 +1,7 @@
+import { tr } from './idioma.js?v=1';
 // Carrito del Mercado. Guarda las piezas y los colores que se les eligio, y saca la cuenta
-import { normalize, equippedItem, creatorSku } from './appearance.js?v=23';
-import { wear, tonos } from './personalizar.js?v=18';
+import { normalize, equippedItem, creatorSku } from './appearance.js?v=24';
+import { wear, tonos } from './personalizar.js?v=19';
 import { icon } from './icons.js?v=9';
 
 const Clave = 'rg.carrito';
@@ -35,7 +36,7 @@ export function carrito({ bySku, owned, price, stars, star, grupo, crop, esc, to
       encima = encima.filter((sku) => sku !== i.sku);
       for (const k of Object.keys(tintes)) if (k.split(':')[0] === i.sku) delete tintes[k];
     } else {
-      if (lista.length >= Maximo) return toast('El carrito está lleno. Compra o quita algo antes de añadir más.');
+      if (lista.length >= Maximo) return toast(tr`El carrito está lleno. Compra o quita algo antes de añadir más.`);
       lista.push(i.sku);
       encima.push(i.sku);
       for (const [k, color] of Object.entries(de?.tints || {})) if (k.split(':')[0] === i.sku) tintes[k] = color;
@@ -68,20 +69,20 @@ export function carrito({ bySku, owned, price, stars, star, grupo, crop, esc, to
     const puesta = equippedItem(v, i);
     const colores = puesta ? tonos(v, i) : [];
     return `<li class="ca-pieza">
-      <button type="button" class="ca-ver" data-fit="mirar-${i.sku}" aria-pressed="${puesta}" title="${puesta ? 'La llevas puesta' : 'Probar'}" aria-label="${puesta ? 'La llevas puesta' : 'Probar'}: ${esc(i.name)}">${foto(i, v)}</button>
-      <div class="ca-datos"><strong>${esc(i.name)}</strong><small>${grupo(i)}${puesta ? '' : ' · Sin poner'}</small>
+      <button type="button" class="ca-ver" data-fit="mirar-${i.sku}" aria-pressed="${puesta}" title="${puesta ? tr`La llevas puesta` : tr`Probar`}" aria-label="${puesta ? tr`La llevas puesta` : tr`Probar`}: ${esc(i.name)}">${foto(i, v)}</button>
+      <div class="ca-datos"><strong>${esc(i.name)}</strong><small>${grupo(i)}${puesta ? '' : tr` · Sin poner`}</small>
         ${
           colores.length
-            ? `<div class="ca-tonos" role="group" aria-label="Colores de ${esc(i.name)}">${colores
+            ? `<div class="ca-tonos" role="group" aria-label="${tr`Colores de ${esc(i.name)}`}">${colores
                 .map(
                   (c) =>
-                    `<button type="button" data-tono="${c.id}" data-nombre="${esc(c.nombre)}" data-color="${c.color}" ${c.puesto ? 'data-puesto' : ''} style="--tone:${c.color}" title="${esc(c.nombre)}" aria-label="Cambiar color: ${esc(c.nombre)}, ${esc(i.name)}"></button>`,
+                    `<button type="button" data-tono="${c.id}" data-nombre="${esc(c.nombre)}" data-color="${c.color}" ${c.puesto ? 'data-puesto' : ''} style="--tone:${c.color}" title="${esc(c.nombre)}" aria-label="${tr`Cambiar color: ${esc(c.nombre)}, ${esc(i.name)}`}"></button>`,
                 )
                 .join('')}</div>`
             : ''
         }</div>
       <span class="ca-precio">${price(i)}</span>
-      <button type="button" class="ca-quitar" data-fit="bag-${i.sku}" title="Quitar" aria-label="Quitar ${esc(i.name)} del carrito">${icon('close')}</button>
+      <button type="button" class="ca-quitar" data-fit="bag-${i.sku}" title="${tr`Quitar`}" aria-label="${tr`Quitar ${esc(i.name)} del carrito`}">${icon('close')}</button>
     </li>`;
   }
   function cuenta(me) {
@@ -91,30 +92,30 @@ export function carrito({ bySku, owned, price, stars, star, grupo, crop, esc, to
     const boton = !n
       ? ''
       : !me
-        ? '<button type="button" class="wd-cta" data-fit="entrar">Inicia sesión para comprar</button>'
+        ? `<button type="button" class="wd-cta" data-fit="entrar">${tr`Inicia sesión para comprar`}</button>`
         : quedan < 0
-          ? '<button type="button" class="wd-cta" data-fit="masStars">Conseguir Stars</button>'
-          : `<button type="button" class="wd-cta" data-fit="pagar">${n === 1 ? 'Comprar' : 'Comprar todo'} · ${star} ${suma}</button>`;
+          ? `<button type="button" class="wd-cta" data-fit="masStars">${tr`Conseguir Stars`}</button>`
+          : `<button type="button" class="wd-cta" data-fit="pagar">${n === 1 ? tr`Comprar` : tr`Comprar todo`} · ${star} ${suma}</button>`;
     return `<div class="ca-cuenta">
       <dl>
-        <div class="ca-total"><dt>Total · ${n} ${n === 1 ? 'pieza' : 'piezas'}</dt><dd>${star} ${stars(suma)}</dd></div>
-        ${me ? `<div><dt>Tienes</dt><dd>${stars(me.stars)}</dd></div>` : ''}
-        ${me && n ? `<div class="${quedan < 0 ? 'ca-falta' : ''}"><dt>${quedan < 0 ? 'Te faltan' : 'Te quedan'}</dt><dd>${stars(Math.abs(quedan))}</dd></div>` : ''}
+        <div class="ca-total"><dt>${n === 1 ? tr`Total · ${n} pieza` : tr`Total · ${n} piezas`}</dt><dd>${star} ${stars(suma)}</dd></div>
+        ${me ? `<div><dt>${tr`Tienes`}</dt><dd>${stars(me.stars)}</dd></div>` : ''}
+        ${me && n ? `<div class="${quedan < 0 ? 'ca-falta' : ''}"><dt>${quedan < 0 ? tr`Te faltan` : tr`Te quedan`}</dt><dd>${stars(Math.abs(quedan))}</dd></div>` : ''}
       </dl>
       ${boton}
-      <button type="button" class="ca-otro" data-fit="send">Probar en el Sandbox</button>
+      <button type="button" class="ca-otro" data-fit="send">${tr`Probar en el Sandbox`}</button>
     </div>`;
   }
   function html(v, me) {
     if (compradas)
-      return `<div class="ca-hecho"><span>${icon('check')}</span><h3>¡Ya ${compradas.length === 1 ? 'es tuya' : 'son tuyas'}!</h3>
+      return `<div class="ca-hecho"><span>${icon('check')}</span><h3>${compradas.length === 1 ? tr`¡Ya es tuya!` : tr`¡Ya son tuyas!`}</h3>
         <div class="ca-fotos">${compradas.slice(0, 6).map((sku) => foto(bySku(sku), v)).join('')}</div>
-        <p>${compradas.length === 1 ? 'La pieza está' : `Las ${compradas.length} piezas están`} en tu inventario.</p>
-        <button type="button" class="wd-cta" data-fit="vestir">Ponérmelo ahora</button>
-        <button type="button" class="ca-otro" data-fit="end">Seguir viendo</button></div>`;
+        <p>${compradas.length === 1 ? tr`La pieza está en tu inventario.` : tr`Las ${compradas.length} piezas están en tu inventario.`}</p>
+        <button type="button" class="wd-cta" data-fit="vestir">${tr`Ponérmelo ahora`}</button>
+        <button type="button" class="ca-otro" data-fit="end">${tr`Seguir viendo`}</button></div>`;
     if (!lista.length)
-      return `<div class="ca-hecho"><h3>Tu carrito está vacío</h3><p>Pulsa Añadir en las piezas que te gusten y aquí las verás puestas, con su precio.</p>
-        <button type="button" class="wd-cta" data-fit="end">Ver el Mercado</button></div>`;
+      return `<div class="ca-hecho"><h3>${tr`Tu carrito está vacío`}</h3><p>${tr`Pulsa Añadir en las piezas que te gusten y aquí las verás puestas, con su precio.`}</p>
+        <button type="button" class="wd-cta" data-fit="end">${tr`Ver el Mercado`}</button></div>`;
     return `<ul class="ca-lista">${lista.map((sku) => fila(bySku(sku), v)).join('')}</ul>${cuenta(me)}`;
   }
   return {

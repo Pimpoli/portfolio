@@ -1,4 +1,5 @@
-import { normalize } from './appearance.js?v=23';
+import { tr } from './idioma.js?v=1';
+import { normalize } from './appearance.js?v=24';
 import { request } from './api.js?v=13';
 
 // Avatar e inventario comparten la cola incluso al volver a montar el editor.
@@ -77,9 +78,9 @@ function send(s) {
         s.retryAt = Date.now() + wait;
         schedule(s, wait);
       }
-      const message = status === 401 ? 'La sesión caducó. Vuelve a iniciar sesión.'
-        : s.rejected ? 'No se guardó el Personaje. Revisa las prendas y vuelve a intentarlo.'
-        : 'Guardado pendiente. Se reintentará al recuperar la conexión.';
+      const message = status === 401 ? tr`La sesión caducó. Vuelve a iniciar sesión.`
+        : s.rejected ? tr`No se guardó el Personaje. Revisa las prendas y vuelve a intentarlo.`
+        : tr`Guardado pendiente. Se reintentará al recuperar la conexión.`;
       notify(s, message);
       if (!s.report && (s.rejected || s.failures === 1)) s.toast(message);
     })
@@ -141,7 +142,7 @@ export function avatarEditor({get, report, toast, refresh}) {
       // Volver al original mientras ya se está enviando otra versión sí
       // requiere otra petición. Durante el debounce se puede cancelar.
       s.draft = !s.writing && same(data, s.confirmed) ? null : data;
-      notify(s, s.draft ? 'Guardando…' : '');
+      notify(s, s.draft ? tr`Guardando…` : '');
       remember(s);
       if (s.draft) schedule(s, 320);
     },

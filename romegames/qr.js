@@ -1,5 +1,6 @@
 // Código QR hecho en el navegador. Modo byte, corrección M y versiones 1 a 6,
 // de sobra para un enlace corto. El enlace nunca sale hacia otro servicio.
+import { tr } from './idioma.js?v=1';
 const VERSIONS = [
   [16, 10, 1],
   [28, 16, 1],
@@ -142,7 +143,7 @@ function penalty(grid) {
 export function qrMatrix(text) {
   const bytes = new TextEncoder().encode(text);
   const index = VERSIONS.findIndex(([size]) => bytes.length <= size - 2);
-  if (index < 0) throw new RangeError('Texto demasiado largo');
+  if (index < 0) throw new RangeError(tr`Texto demasiado largo`);
   const words = codewords(bytes, VERSIONS[index]);
   const options = MASKS.map((_, mask) => fill(index + 1, words, mask));
   const scores = options.map(penalty);

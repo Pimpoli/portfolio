@@ -1,41 +1,42 @@
+import { tr } from './idioma.js?v=1';
 import { request } from './api.js?v=13';
 
 const validity = 5 * 60 * 1000;
-const passwordField = `<label>Contraseña actual
+const passwordField = `<label>${tr`Contraseña actual`}
   <input type="password" autocomplete="current-password" required>
 </label>`;
-const otpField = `<label><span data-otp-label>Código de la aplicación</span>
+const otpField = `<label><span data-otp-label>${tr`Código de la aplicación`}</span>
   <input data-otp type="text" inputmode="numeric" autocomplete="one-time-code"
     autocapitalize="none" spellcheck="false" required maxlength="7" placeholder="000 000">
 </label>`;
 const alertBox = '<p class="error" role="alert"></p>';
 
 function steps(current) {
-  const names = ['Contraseña', 'Aplicación', 'Respaldo'];
-  return `<ol aria-label="Activación">${names.map((name, index) =>
+  const names = [tr`Contraseña`, tr`Aplicación`, tr`Respaldo`];
+  return `<ol aria-label="${tr`Activación`}">${names.map((name, index) =>
     `<li ${current === index ? 'aria-current="step"' : ''}>${name}</li>`
   ).join('')}</ol>`;
 }
 
 function errorText(status, op) {
-  if (status === 429) return 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.';
-  if (status === 409) return 'El estado de la cuenta ha cambiado. Cierra esta ventana y actualiza la página.';
-  if (status === 403) return 'Comprueba la contraseña de tu cuenta ROME.';
+  if (status === 429) return tr`Demasiados intentos. Espera unos minutos y vuelve a intentarlo.`;
+  if (status === 409) return tr`El estado de la cuenta ha cambiado. Cierra esta ventana y actualiza la página.`;
+  if (status === 403) return tr`Comprueba la contraseña de tu cuenta ROME.`;
   if (status === 401 && op === 'mfaConfirm')
-    return 'El código no es válido. Espera al siguiente código de la aplicación o vuelve a empezar si la clave caducó.';
+    return tr`El código no es válido. Espera al siguiente código de la aplicación o vuelve a empezar si la clave caducó.`;
   if (status === 401 && op === 'mfaDisable')
-    return 'El código ya se usó o no es válido. Espera al siguiente código de la aplicación o revisa tu respaldo.';
-  if (status === 401) return 'Vuelve a iniciar sesión para continuar.';
-  if (status === 400) return 'Revisa el formato de los datos e inténtalo de nuevo.';
-  if (status === 503) return 'El servicio no está disponible. Inténtalo más tarde.';
-  return 'No se pudo confirmar el cambio. Comprueba tu conexión y actualiza la página.';
+    return tr`El código ya se usó o no es válido. Espera al siguiente código de la aplicación o revisa tu respaldo.`;
+  if (status === 401) return tr`Vuelve a iniciar sesión para continuar.`;
+  if (status === 400) return tr`Revisa el formato de los datos e inténtalo de nuevo.`;
+  if (status === 503) return tr`El servicio no está disponible. Inténtalo más tarde.`;
+  return tr`No se pudo confirmar el cambio. Comprueba tu conexión y actualiza la página.`;
 }
 
 export function manageMfa({ modal, dialog, get, toast, reload }) {
   const { social, token } = get();
   if (!token || social?.provider !== 'rome') return;
   const disabling = social.mfa === true;
-  dialog(disabling ? 'Desactivar la verificación' : 'Verificación en dos pasos',
+  dialog(disabling ? tr`Desactivar la verificación` : tr`Verificación en dos pasos`,
     '<section class="mfa-setup"></section>');
   const panel = modal.querySelector('.mfa-setup');
   const close = modal.querySelector('[data-act="close"]');
@@ -57,7 +58,7 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
       await reload();
       if (!modal.open && get().token === token) toast(changed);
     } catch {
-      if (!modal.open) toast('El cambio se guardó. Actualiza la página para verlo.');
+      if (!modal.open) toast(tr`El cambio se guardó. Actualiza la página para verlo.`);
     }
   }
 
@@ -100,14 +101,14 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
   function start(message = '') {
     show(`${disabling ? '' : steps(0)}
       <p>${disabling
-        ? 'Volverás a iniciar sesión solo con tu contraseña. Los códigos de respaldo dejarán de funcionar.'
-        : 'Para entrar en ROME necesitarás tu contraseña y un código de tu aplicación de autenticación.'}</p>
+        ? tr`Volverás a iniciar sesión solo con tu contraseña. Los códigos de respaldo dejarán de funcionar.`
+        : tr`Para entrar en ROME necesitarás tu contraseña y un código de tu aplicación de autenticación.`}</p>
       <form data-op="${disabling ? 'mfaDisable' : 'mfaBegin'}">
         ${passwordField}
-        ${disabling ? otpField + '<button class="mfa-switch" type="button" data-switch>Usar un código de respaldo</button>' : ''}
+        ${disabling ? otpField + `<button class="mfa-switch" type="button" data-switch>${tr`Usar un código de respaldo`}</button>` : ''}
         ${alertBox}
         <button class="btn ${disabling ? 'danger' : 'primary'}" type="submit">
-          ${disabling ? 'Desactivar verificación' : 'Continuar'}
+          ${disabling ? tr`Desactivar verificación` : tr`Continuar`}
         </button>
       </form>`);
     find('.error').textContent = message;
@@ -117,7 +118,7 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
     if (!active()) return dispose();
     const remaining = Math.ceil((expires - Date.now()) / 1000);
     if (remaining <= 0) {
-      if (!pending) start('La clave caducó. Confirma tu contraseña para obtener otra.');
+      if (!pending) start(tr`La clave caducó. Confirma tu contraseña para obtener otra.`);
       return;
     }
     find('time').textContent = Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0');
@@ -127,18 +128,18 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
     if (typeof qr !== 'string' || qr.length > 300000 || !/^data:image\/png;base64,[a-zA-Z0-9+/]+=*$/.test(qr)
       || typeof secret !== 'string' || !/^[A-Z2-7]{32}$/.test(secret)) throw new Error();
     show(`${steps(1)}
-      <p>Escanea este QR con tu aplicación de autenticación. No compartas la imagen ni la clave.</p>
-      <img alt="Código QR para tu aplicación de autenticación" tabindex="-1" draggable="false" width="194" height="194">
+      <p>${tr`Escanea este QR con tu aplicación de autenticación. No compartas la imagen ni la clave.`}</p>
+      <img alt="${tr`Código QR para tu aplicación de autenticación`}" tabindex="-1" draggable="false" width="194" height="194">
       <details>
-        <summary>Introducir la clave manualmente</summary>
+        <summary>${tr`Introducir la clave manualmente`}</summary>
         <code dir="ltr"></code>
-        <small>Elige códigos basados en tiempo. Guarda la clave en privado.</small>
+        <small>${tr`Elige códigos basados en tiempo. Guarda la clave en privado.`}</small>
       </details>
       <form data-op="mfaConfirm">
         ${otpField}
-        <small>Tiempo para confirmar <time></time></small>
+        <small>${tr`Tiempo para confirmar <time></time>`}</small>
         ${alertBox}
-        <button class="btn primary" type="submit">Activar verificación</button>
+        <button class="btn primary" type="submit">${tr`Activar verificación`}</button>
       </form>`);
     find('img').src = qr;
     find('code').textContent = secret;
@@ -148,20 +149,20 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
   }
 
   function recovery({ backup }) {
-    changed = 'Verificación en dos pasos activada.';
+    changed = tr`Verificación en dos pasos activada.`;
     if (!Array.isArray(backup) || backup.length !== 8 ||
         !backup.every((code) => typeof code === 'string' && /^(?:[A-Z0-9]{5}-){3}[A-Z0-9]{5}$/.test(code))) {
-      show(`<p>La verificación está activa, pero no se pudieron mostrar los códigos. Conserva tu aplicación de autenticación.</p>
-        <button class="btn primary" data-done>Entendido</button>`);
+      show(`<p>${tr`La verificación está activa, pero no se pudieron mostrar los códigos. Conserva tu aplicación de autenticación.`}</p>
+        <button class="btn primary" data-done>${tr`Entendido`}</button>`);
       return;
     }
     show(`${steps(2)}
-      <h3>Verificación activada</h3>
-      <p>Guarda estos ocho códigos en un lugar seguro. Cada uno te permite entrar una vez si pierdes tu aplicación. Al cerrar esta ventana dejarán de mostrarse.</p>
-      <div class="mfa-codes" dir="ltr" aria-label="Códigos de respaldo"></div>
-      <button class="btn" type="button" data-copy>Copiar los 8 códigos</button>
+      <h3>${tr`Verificación activada`}</h3>
+      <p>${tr`Guarda estos ocho códigos en un lugar seguro. Cada uno te permite entrar una vez si pierdes tu aplicación. Al cerrar esta ventana dejarán de mostrarse.`}</p>
+      <div class="mfa-codes" dir="ltr" aria-label="${tr`Códigos de respaldo`}"></div>
+      <button class="btn" type="button" data-copy>${tr`Copiar los 8 códigos`}</button>
       <small role="status"></small>
-      <button class="btn primary" type="button" data-done>Ya los guardé</button>`);
+      <button class="btn primary" type="button" data-done>${tr`Ya los guardé`}</button>`);
     const list = find('.mfa-codes');
     for (const value of backup) {
       const code = document.createElement('code');
@@ -181,8 +182,8 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
       field.inputMode = backup ? 'text' : 'numeric';
       field.maxLength = backup ? 32 : 7;
       field.placeholder = backup ? 'XXXXX-XXXXX-XXXXX-XXXXX' : '000 000';
-      find('[data-otp-label]').textContent = backup ? 'Código de respaldo' : 'Código de la aplicación';
-      button.textContent = backup ? 'Usar la aplicación' : 'Usar un código de respaldo';
+      find('[data-otp-label]').textContent = backup ? tr`Código de respaldo` : tr`Código de la aplicación`;
+      button.textContent = backup ? tr`Usar la aplicación` : tr`Usar un código de respaldo`;
       find('.error').textContent = '';
       field.focus();
     }
@@ -190,11 +191,11 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
       const list = find('.mfa-codes');
       try {
         await navigator.clipboard.writeText(list.textContent.trim());
-        if (active()) find('[role="status"]').textContent = 'Códigos copiados. Guárdalos en privado.';
+        if (active()) find('[role="status"]').textContent = tr`Códigos copiados. Guárdalos en privado.`;
       } catch {
         if (!active()) return;
         window.getSelection()?.selectAllChildren(list);
-        find('[role="status"]').textContent = 'Seleccioné los códigos para que puedas copiarlos manualmente.';
+        find('[role="status"]').textContent = tr`Seleccioné los códigos para que puedas copiarlos manualmente.`;
       }
     }
   };
@@ -212,7 +213,7 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
     if (otp) {
       data.otp = otp.value.trim().replace(/\s/g, '');
       if (otp.inputMode === 'numeric' && !/^\d{6}$/.test(data.otp)) {
-        error.textContent = 'Escribe los seis dígitos de tu aplicación.';
+        error.textContent = tr`Escribe los seis dígitos de tu aplicación.`;
         otp.focus();
         return;
       }
@@ -234,7 +235,7 @@ export function manageMfa({ modal, dialog, get, toast, reload }) {
       if (op === 'mfaBegin') scan(response, since);
       else if (op === 'mfaConfirm') recovery(response);
       else {
-        changed = 'Verificación en dos pasos desactivada.';
+        changed = tr`Verificación en dos pasos desactivada.`;
         modal.close();
       }
     } catch (cause) {
