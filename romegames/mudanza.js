@@ -2,7 +2,7 @@
 (() => {
   const Vieja = 'https://pimpolidev.com/romegames/';
   const Nueva = 'https://romevox.com/';
-  const Mudado = false; // Con false todos se quedan en pimpolidev.com
+  const Mudado = true; // Con false todos se quedan en pimpolidev.com
   const leer = (k) => {
     try {
       return localStorage.getItem(k);
