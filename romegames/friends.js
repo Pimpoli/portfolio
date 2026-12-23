@@ -405,8 +405,8 @@ function outfit(look, catalog, esc) {
       ),
     );
   if (!v.jacket && !v.custom?.jacket)
-    pieces.push(tile(character(bare, false, 'jacket'), 'Camiseta · ' + names[v.suit]));
-  if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), 'Pantalón · ' + names[v.legs]));
+    pieces.push(tile(character(bare, false, 'jacket'), 'Camiseta' + (v.tints?.suit ? '' : ' · ' + names[v.suit])));
+  if (!v.pants) pieces.push(tile(character(bare, false, 'pants'), 'Pantalón' + (v.tints?.legs ? '' : ' · ' + names[v.legs])));
   pieces.push(tile(character(bare), 'Clásico R' + v.rig));
   const moves = ['Reposo', 'Caminar', 'Saludar', 'Bailar'];
   pieces.push(
@@ -487,11 +487,11 @@ function themePicker(p, me) {
           .join('')}
       </select></label>
     </div>
-    <fieldset class="theme-bgs"><legend>Fondo del avatar</legend>
+    <fieldset class="theme-bgs"><legend>Fondo del Personaje</legend>
       <div>${radio('cover', { theme: 'Del tema', ...sceneLabels, ...covers })}</div>
     </fieldset>
     <fieldset class="theme-rings"><legend>Marco de perfil</legend><div>${radio('frame', frames)}</div></fieldset>
-    <label class="theme-zoom">Zoom del avatar <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
+    <label class="theme-zoom">Zoom del Personaje <input type="range" min="100" max="180" step="5" name="zoom" value="${selected.zoom}"><output>${selected.zoom}%</output></label>
     <label class="theme-seen"><input type="checkbox" name="seen" ${me.showOnline && p.shareLastSeen ? 'checked' : ''} ${me.showOnline ? '' : 'disabled'}>
       Mostrar mi última conexión a quienes pueden ver mi estado</label>
     <small><a href="#configuracion/privacidad/visibilidad">${me.showOnline ? 'Elegir quién puede ver mi actividad' : 'Activar mi estado en línea'}</a></small>
@@ -769,7 +769,7 @@ export async function profilePage({
   }
   const playing = games.find((g) => g.id === p.playing);
   const actions = own
-    ? editTheme + nav('editar', 'Editar perfil') + nav('avatar', 'Editar avatar')
+    ? editTheme + nav('editar', 'Editar perfil') + nav('avatar', 'Editar Personaje')
     : !me?.handle
       ? editPrompt()
       : p.friend
@@ -788,7 +788,7 @@ export async function profilePage({
   const link = `<button type="button" data-copy-profile="${profile(p)}">Copiar enlace</button>`;
   const quickTry = !own && me?.handle && !p.friend && !p.received && !p.sent;
   const tryOn = enhanced
-    ? '<button type="button" class="btn" data-profile-try title="Probar este atuendo sin cambiar tu avatar público">Probar en Sandbox</button>'
+    ? '<button type="button" class="btn" data-profile-try title="Probar este atuendo sin cambiar tu Personaje público">Probar en Sandbox</button>'
     : '';
   const extra = own
     ? nav('inventario', enhanced ? 'Inventario · ' + inventoryPrice(me) + ' ★' : 'Inventario') +

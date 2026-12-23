@@ -25,7 +25,7 @@ function motivo() {
 export function launchPanel(me) {
   return `<section class="studio-cover">
 <div><span class="studio-label"><img alt="" src="./rome.svg" width="34" height="30"> ROME Studio</span>
-<h2>Crea tu próximo juego</h2><p>Prueba tu avatar, trabaja con tu comunidad y envía tu juego a revisión desde el editor.</p>
+<h2>Crea tu próximo juego</h2><p>Prueba tu Personaje, trabaja con tu comunidad y envía tu juego a revisión desde el editor.</p>
 ${motivo()}<div class="cluster">${descarga()}</div></div></section>
 <div class="surface studio-connect"><div>${me?.handle ? account(me) : '<b>Conecta tu cuenta al editor</b>'}
 <p data-studio-state>Inicia sesión desde el menú de cuentas de Studio.</p></div>
@@ -35,9 +35,9 @@ ${motivo()}<div class="cluster">${descarga()}</div></div></section>
 <p>Si tienes una versión anterior, abre el programa directamente desde tu equipo. La conexión a la cuenta requiere una versión que incluya el menú de inicio de sesión.</p></details>
 <div class="studio-steps">
 <section><b>01</b><h3>Elige una cuenta</h3><p>Abre el menú bajo el logo de ROME Studio. Pulsa «Iniciar sesión» y confirma el código en tu navegador. También puedes trabajar en local.</p></section>
-<section><b>02</b><h3>Prueba con tu avatar</h3><p>Elige tu perfil o una comunidad autorizada. Al probar un proyecto compatible aparecerán tu nombre y tu avatar personal.</p></section>
+<section><b>02</b><h3>Prueba con tu Personaje</h3><p>Elige tu perfil o una comunidad autorizada. Al probar un proyecto compatible aparecerán tu nombre y tu Personaje personal.</p></section>
 <section><b>03</b><h3>Envía tu juego</h3><p>Ve a Archivo → Exportar juego → ROME Games. Revisa la cuenta, la portada y los permisos. El paquete se envía en privado para revisión.</p></section></div>
-<div class="cluster"><a href="./sdk/rome-avatar.zip" download class="btn">${icon('download')} SDK de avatares y premios</a>
+<div class="cluster"><a href="./sdk/rome-avatar.zip" download class="btn">${icon('download')} SDK de Personajes y premios</a>
 <a class="cfg-creator-stars" href="#configuracion/estrellas">${icon('star')} Gana 1 Star por cada minuto que juega cada persona</a></div>`;
 }
 
@@ -129,7 +129,7 @@ ${content}</div></section>`;
   render(`<h1>¿Conectar ROME Studio?</h1>${account(me)}
 <p>Comprueba el código en tu editor. Caduca en 3 minutos. Si alguien te lo envió, cancela.</p>
 <output aria-label="Código">${code.slice(0, 4)} ${code.slice(4)}</output>
-<p>${remember ? '<strong>Studio recordará esta cuenta</strong> en ese equipo hasta que cierres la sesión o pasen 60 días sin usarla. ' : 'Durante un máximo de <strong>8 horas</strong>, '}Studio podrá usar tu perfil público y avatar, consultar tus comunidades autorizadas y enviar juegos a revisión.</p>
+<p>${remember ? '<strong>Studio recordará esta cuenta</strong> en ese equipo hasta que cierres la sesión o pasen 60 días sin usarla. ' : 'Durante un máximo de <strong>8 horas</strong>, '}Studio podrá usar tu perfil público y Personaje, consultar tus comunidades autorizadas y enviar juegos a revisión.</p>
 <p>Podrá crear, descargar y actualizar <strong>proyectos privados</strong> en la nube y gestionar quién edita los tuyos.${remember ? ' Puedes desconectarlo desde Configuración → Seguridad.' : ' Esta conexión sustituye a la anterior.'}</p>
 <label><input type="checkbox">El código coincide y autorizo este acceso</label>
 <p role="alert"></p><div class="cluster"><button class="btn" data-deny>Cancelar</button><button class="btn primary" disabled data-accept>Conectar Studio</button></div>`);

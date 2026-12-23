@@ -104,7 +104,7 @@ export function accountMenu({ get, login, enter, toast }) {
       <small class="am-message" role="status"></small>
       ${guest ? '' : `<hr>
       <a href="#perfil">${icon('user')}Mi perfil</a>
-      <a href="#avatar">${icon('inventory')}Editar avatar</a>
+      <a href="#avatar">${icon('inventory')}Editar Personaje</a>
       <a href="#biblioteca">${icon('library')}Mis juegos</a>
       <a href="#configuracion">${icon('settings')}Configuración</a>
       <hr>

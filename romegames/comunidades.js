@@ -1,4 +1,4 @@
-import { character, items, equip, baseLook } from './appearance.js?v=23';
+import { character, items, equip, baseLook, tinta, deTinta, legible } from './appearance.js?v=23';
 import { paintItems } from './items.js?v=23';
 import { imagen } from './imagen.js?v=2';
 import { publicaciones } from './comunidad-publicaciones.js?v=12';
@@ -25,6 +25,7 @@ import {
   localPolicy,
   saveLocalPolicy,
 } from './comunidad-comun.js?v=4';
+import { abrirRueda } from './rueda.js?v=1';
 
 // Al cambiar de pestaña en la misma comunidad se usa lo que ya esta cargado
 let salto = null;
@@ -59,7 +60,6 @@ export async function communityPage({
   esc,
   icon,
   colors,
-  names,
   markedName,
   person: personCard,
   roles,
@@ -136,7 +136,7 @@ export async function communityPage({
   const roleFor = (p) => ranks.find((r) => r.id === p.rank)?.name || roleName(p.role);
   const roleColor = (p) => {
     const rank = ranks.find((r) => r.id === p.rank);
-    if (rank) return colors[rank.color] || '#5edfb9';
+    if (rank) return legible(tinta(rank.color));
     return p.role === 'owner' ? '#ffc961' : p.role === 'mod' ? '#b894ff' : '#5edfb9';
   };
   const roleTag = (p) => {
@@ -150,7 +150,7 @@ export async function communityPage({
   const tabs = (entries, selected) =>
     `<div class="cg-tabs">${entries.map(([id, title]) => `<a href="${path(id)}" ${active(id === selected)}>${title}</a>`).join('')}</div>`;
   const badge = (group) =>
-    `<span class="cg-badge" style="--tint:${colors[group.color || 0]}">${group.icon ? imagen(imageUrl(group.icon), { ancho: '110px' }) : icon(symbols[group.emblem || 0])}</span>`;
+    `<span class="cg-badge" style="--tint:${tinta(group.color || 0)}">${group.icon ? imagen(imageUrl(group.icon), { ancho: '110px' }) : icon(symbols[group.emblem || 0])}</span>`;
   const label = (group) => markedName(group.name, group, true);
   const msg = (text) => `<p class="cg-empty">${text}</p>`;
   const action = (op, title, id = '', value = '', primary = false) =>
@@ -229,7 +229,7 @@ export async function communityPage({
         : field('name', 'Nombre de la comunidad', 40, 3) + '<p id="cg-name-error" role="alert" hidden></p>') +
         `<label class="cg-counted-field">${edit ? '' : '<span>Descripción</span>'}<textarea rows="4" name="about" aria-label="Descripción" maxlength="240" required minlength="2" data-char-count>${descVal}</textarea><small class="cg-counter">${(group.about || '').length}/240</small></label>` +
         `<fieldset class="cg-choices"><legend>Emblema ${group.icon ? 'alternativo' : ''}</legend>${symbols.map((s, i) => `<label title="${symbolsEs[i]}"><input type="radio" name="emblem" value="${i}" aria-label="${symbolsEs[i]}" ${(group.emblem || 0) === i ? 'checked' : ''}>${icon(s)}</label>`).join('')}</fieldset>` +
-        (edit ? '' : colorPicker(0)) +
+        (edit ? '' : colorPicker(0, 'Color de la comunidad')) +
         (group.reserved
           ? ''
           : `<label>Experiencia destacada<select name="game"><option value="">Ninguna</option>${games.map((g) => `<option value="${g.id}" ${g.id === group.game ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}</select></label>`) +
@@ -245,8 +245,18 @@ export async function communityPage({
     );
   }
 
-  function colorPicker(current) {
-    return `<fieldset class="cg-choices cg-swatches"><legend>Color del rol</legend>${colors.map((s, i) => `<label title="${names[i]}"><input type="radio" name="color" value="${i}" aria-label="${names[i]}" ${current === i ? 'checked' : ''}><i style="background:${s}"></i></label>`).join('')}</fieldset>`;
+  function colorPicker(current, titulo) {
+    return `<div class="cg-tinte"><span>${titulo}</span><input type="hidden" name="color" value="${current}">
+      <button type="button" data-tinte="${titulo}" style="--tone:${tinta(current)}"><i></i>Elegir color</button></div>`;
+  }
+  function elegirTinte(b) {
+    const campo = b.previousElementSibling;
+    const poner = (color) => {
+      b.style.setProperty('--tone', color);
+      campo.value = deTinta(color);
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    abrirRueda(b, { titulo: b.dataset.tinte, color: tinta(+campo.value), colores: colors, alMover: poner, alElegir: poner });
   }
 
   function newPage() {
@@ -316,7 +326,7 @@ export async function communityPage({
             ? ''
             : btn('join', c.private ? 'Solicitar acceso' : 'Unirse', c.id, '', 'primary');
     const meSeat = members.find((p) => p.id === me?.id) || c;
-    return `<div class="cg-cover ${c.cover ? '' : 'cg-no-cover'}" style="--tint:${colors[c.color]}">${c.cover ? imagen(imageUrl(c.cover), { forma: 960 / 304 }) : ''}</div>
+    return `<div class="cg-cover ${c.cover ? '' : 'cg-no-cover'}" style="--tint:${tinta(c.color)}">${c.cover ? imagen(imageUrl(c.cover), { forma: 960 / 304 }) : ''}</div>
     <div class="cg-inner"><div class="cg-head">${badge(c)}<div class="cg-title"><h1>${label(c)}</h1>
     ${creator ? `<a href="#perfil/${creator.userId || creator.id}">De ${markedName(creator.handle, creator)}</a>` : `<small>${c.private ? 'Con aprobación' : 'Comunidad abierta'}</small>`}</div>${join}${more}</div>
     <div class="cg-pills">
@@ -637,7 +647,7 @@ export async function communityPage({
         'clubRank',
         `<input type="hidden" name="rank" value="${r.id || ''}">` +
           `<label class="cg-counted-field"><span>Nombre</span><input name="name" maxlength="22" required minlength="2" value="${esc(r.name || '')}" data-char-count><small class="cg-counter">${(r.name || '').length}/22</small></label>` +
-          colorPicker(r.color || 0) +
+          colorPicker(r.color || 0, 'Color del rol') +
           (r.id
             ? ''
             : `<h3>Permisos iniciales</h3>` +
@@ -660,7 +670,7 @@ export async function communityPage({
       <div class="cg-role-sidebar">
         ${fixed('owner')}
         ${fixed('mod')}
-        ${ranks.map((r) => action('rank', `<span class="cg-role-symbol" style="color:${colors[r.color]}">${icon('group')}</span><span>${esc(r.name)}</span>`, r.id)).join('')}
+        ${ranks.map((r) => action('rank', `<span class="cg-role-symbol" style="color:${legible(tinta(r.color))}">${icon('group')}</span><span>${esc(r.name)}</span>`, r.id)).join('')}
         ${fixed('member')}
         ${ranks.length < 12 ? action('rank', 'Crear rol', 'new') : '<small>Máximo de 12 roles alcanzado.</small>'}
       </div>
@@ -719,7 +729,7 @@ export async function communityPage({
                 `<input type="hidden" name="announce" value="${r.announce ? '1' : ''}">` +
                 `<input type="hidden" name="events" value="${r.events ? '1' : ''}">` +
                 `<label class="cg-counted-field"><span>Nombre</span><input name="name" maxlength="22" required minlength="2" value="${esc(r.name)}" data-char-count><small class="cg-counter">${r.name.length}/22</small></label>` +
-                colorPicker(r.color || 0),
+                colorPicker(r.color || 0, 'Color del rol'),
               'Guardar configuración',
             ) + `<div class="cg-role-danger">${action('removeClubRank', 'Eliminar rol', r.id)}</div>`)
       );
@@ -1600,6 +1610,8 @@ export async function communityPage({
     });
 
     root.addEventListener('click', (e) => {
+      const tinte = e.target.closest('[data-tinte]');
+      if (tinte) return elegirTinte(tinte);
       const enlace = e.target.closest('a[href]');
       if (enlace && c && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
         if (enlace.dataset.crumb) foro.elegir(enlace.dataset.crumb);

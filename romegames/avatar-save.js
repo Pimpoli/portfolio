@@ -78,7 +78,7 @@ function send(s) {
         schedule(s, wait);
       }
       const message = status === 401 ? 'La sesión caducó. Vuelve a iniciar sesión.'
-        : s.rejected ? 'No se guardó el avatar. Revisa las prendas y vuelve a intentarlo.'
+        : s.rejected ? 'No se guardó el Personaje. Revisa las prendas y vuelve a intentarlo.'
         : 'Guardado pendiente. Se reintentará al recuperar la conexión.';
       notify(s, message);
       if (!s.report && (s.rejected || s.failures === 1)) s.toast(message);

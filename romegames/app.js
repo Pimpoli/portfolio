@@ -1063,11 +1063,11 @@ function privacy() {
     'Tus datos',
     `<p>Los récords y las insignias se guardan en este dispositivo. Los últimos juegos que jugaste se guardan aquí y en tu cuenta, para que los tengas a mano al compartir uno. Solo los ves tú. Jugar no requiere cuenta.</p>
     <p>Guardamos el identificador y nombre de tu cuenta, tu perfil, relaciones, actividad en grupos y preferencias. Las cuentas de ROME guardan una huella de la contraseña y, si lo vinculas, un correo verificado. Cuando inicias sesión, las partidas compatibles se guardan en el navegador y en tu cuenta. Puedes desactivar la copia en la nube por juego. Si eliges «Recordarme», la llave de tu sesión se guarda en este navegador, se renueva al visitarnos y caduca tras 60 días sin entrar o a los 180 días. Sin esa opción termina al cerrar la pestaña. Guardamos el tipo de navegador y la última visita de cada sesión para que puedas cerrarlas desde Seguridad.</p>
-    <p>Tu navegador guarda el tiempo total y el desglose de los últimos 90 días. El total de tu cuenta en ROME Games se conserva por separado. Puedes borrar o desactivar el registro local en Configuración, en Herramientas. Si te unes a una sala se muestra tu avatar, nombre y reacciones a quienes pueden verla.</p>
+    <p>Tu navegador guarda el tiempo total y el desglose de los últimos 90 días. El total de tu cuenta en ROME Games se conserva por separado. Puedes borrar o desactivar el registro local en Configuración, en Herramientas. Si te unes a una sala se muestra tu Personaje, nombre y reacciones a quienes pueden verla.</p>
     <p>El inventario, las Stars y los conjuntos se guardan en tu cuenta. Para repartir Stars entre jugadores y creadores, el servidor contabiliza el tiempo de juego por cuenta y juego. El chat entre amigos y la visibilidad de tu actividad son opcionales. Conservamos los mensajes hasta 30 días. Si denuncias un mensaje, se guarda una copia en la denuncia. Las capturas que sacas dentro de un juego son privadas: de los jugadores, solo las ve la persona a la que se las mandas, y se borran con el mensaje, o a los 7 días si no las mandas. Si alguien denuncia una o la IA avisa, el equipo de ROME puede verla. De los regalos guardamos quién lo mandó, a quién, qué era y la nota, hasta 90 días. Puedes configurar quién puede verte conectado, unirse a ti o chatear contigo en Configuración → Privacidad.</p>
     ${vigilancia()}
     <p>Al jugar un rato se envía una sola vez, sin cuenta ni IP: el juego, los FPS medios y los más bajos, la resolución de la pantalla y si es un móvil. Sirve para saber en qué aparatos va lento. No se envía nada si tu navegador pide no ser rastreado. El botón Informe del reproductor solo copia el texto: tú decides si lo mandas.</p>
-    <p>El nombre público, la biografía, el avatar y los recuentos se muestran en tu perfil si lo creas. Los juegos compatibles reciben tu aspecto. Las publicaciones en grupos abiertos son públicas. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
+    <p>El nombre público, la biografía, el Personaje y los recuentos se muestran en tu perfil si lo creas. Los juegos compatibles reciben tu aspecto. Las publicaciones en grupos abiertos son públicas. Rocket Meteor te escribe por privado si pides un código o activas un aviso. Puedes desactivarlos en Mis juegos o borrar tus datos desde tu perfil.</p>
     <button class="btn" data-act="history">Borrar historial y récords locales</button>`
   );
 }
@@ -1300,7 +1300,7 @@ function handle(button) {
         dialog(
           markedName(social.name, social.profile),
           `<p>Cuenta de ${({rome:'ROME',google:'Google',discord:'Discord'})[social.provider]||'ROME'}</p>
-        <div class="cluster"><a class="btn" href="#perfil" data-act="close">Mi perfil</a><a class="btn" href="#avatar" data-act="close">Editar avatar</a>
+        <div class="cluster"><a class="btn" href="#perfil" data-act="close">Mi perfil</a><a class="btn" href="#avatar" data-act="close">Editar Personaje</a>
         ${social.provider==='rome'&&social.mail?`<button class="btn" data-act="email">${social.verified?'Cambiar correo':'Vincular correo'}</button>`:''}</div>
         <div class="row"><a href="#biblioteca" class="btn" data-act="close">Mis juegos</a>
         <button class="btn" data-act="logout">Cerrar sesión</button></div>
@@ -1744,7 +1744,7 @@ if(recovery)history.replaceState(null,'',location.pathname+'#inicio');
 try {
   // Si la primera lectura falla durante una publicación, reintentar sin la caché.
   const readCatalog=async reload=>{
-    const response=await fetch('./catalog.json?v=33',{cache:reload?'reload':'default'});
+    const response=await fetch('./catalog.json?v=34',{cache:reload?'reload':'default'});
     if(!response.ok)throw new Error('Catálogo no disponible');
     const list=await response.json();
     if(!Array.isArray(list))throw new Error('Formato de catálogo incorrecto');

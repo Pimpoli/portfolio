@@ -553,7 +553,7 @@ export function figure(canvas, invalidate = () => {}, notify = () => {}, game = 
           : largo && slot === 'pants' && bone === 'UpperLeg' ? 'abrigo'
           : sku === 'pants5' && bone === 'LowerTorso' && ([11, 12, 17].includes(jacket) ? 'falda' : block && 'corta');
         const colgado = sku === 'front1' || sku === 'front2';
-        const debajo = (colgado ? jacket : slot === 'hair' && [7, 16].includes(jacket)) && bulto('jacket' + jacket);
+        const debajo = (colgado || slot === 'back' ? jacket : slot === 'hair' && [7, 16].includes(jacket)) && bulto('jacket' + jacket);
         if (colgado && debajo) debajo.hombro ??= hombro('jacket' + jacket);
         for (const [host, side] of hosts) {
           // Cola y alas de los muñequitos: giran desde su raíz, colgadas del cuerpo

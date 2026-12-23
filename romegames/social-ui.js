@@ -1,9 +1,10 @@
 import {launchPanel,setupLaunch} from './studio-link.js?v=24';
 import { markedName, nameError } from './accounts.js?v=24';
-import { colors, names, character } from './appearance.js?v=23';
+import { colors, tinta, character } from './appearance.js?v=23';
 import { icon } from './icons.js?v=9';
 import { imagen, fondo } from './imagen.js?v=2';
-import { dressing, preview } from './dressing.js?v=30';
+import { dressing } from './dressing.js?v=30';
+import { preview } from './visor.js?v=2';
 import { friends, face, localDisplayName, strip, retryContacts, profilePage, wireProfile, wirePeople } from './friends.js?v=30';
 import { landscape, sceneLabels } from './escenas.js?v=3';
 import { applySkin, defaults, normalizeTheme, savedTheme, styles } from './temas.js?v=23';
@@ -23,7 +24,7 @@ const pages = {
   personas: 'Buscar personas',
   perfil: 'Perfil',
   editar: 'Mi perfil',
-  avatar: 'Mi avatar',
+  avatar: 'Mi Personaje',
   comunidades: 'Comunidades',
   comunidad: 'Comunidad',
   crear: 'Crear',
@@ -99,7 +100,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
     box(
       `<h2>Tu perfil de jugador</h2><p>Con un nombre público puedes hacer amigos, seguir a otros jugadores y participar en comunidades.</p>${editPrompt()}`,
     );
-  const badge = c => `<span class="club-emblem" style="--ink:${colors[c.color]}">${icon(['game','bolt','trophy','group','build','heart','compass','star'][c.emblem] || 'group')}</span>`;
+  const badge = c => `<span class="club-emblem" style="--ink:${tinta(c.color)}">${icon(['game','bolt','trophy','group','build','heart','compass','star'][c.emblem] || 'group')}</span>`;
   const profile = (id,me,view)=>profilePage({id,me,view,get,api,editHelp,nav,rel,report,editPrompt,esc,badge});
   // Las comunidades se cargan al entrar para no retrasar el resto del portal.
   async function create(me) {
@@ -115,7 +116,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
         .join('')}</div>
       <p>En la propuesta describe los controles, plataformas y permisos sobre los recursos. El equipo revisa el arranque, el guardado y el paquete de distribución antes de publicarlo. Conserva en privado el proyecto editable y las credenciales.</p>
     </details>`)}
-    ${box('<details><summary>Cómo usar el avatar en tu juego</summary><p>Guarda ambos archivos .gd del SDK en la misma carpeta. En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.</p><p>En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes los colores en hexadecimal, la vista <code>dim</code> (2 o 3), <code>motion</code> (0 a 3), la expresión y el emblema. Los campos <code>cap</code>, <code>back</code>, <code>glasses</code> y <code>jacket</code> corresponden a artículos del inventario. Cero indica una ranura vacía. El SDK monta la ropa y los accesorios en los cuerpos R6 y R15, incluida la proyección plana. En JavaScript, getWearables() entrega las mallas de creador indicadas por custom. Para premiar a un jugador usa <code>JugadorROME.conceder("res://premios/visera.glb")</code>. El recolector del SDK prepara los modelos referenciados y su manifiesto para revisión junto al juego. El pelo <code>hair</code> y su tinte <code>hairColor</code> se pueden combinar con gorros. Conserva <code>costume</code> para montar las piezas incluidas. El campo <code>hat</code> mantiene la compatibilidad con los accesorios básicos. El juego no recibe los datos de tu cuenta.</p></details>')}`;
+    ${box('<details><summary>Cómo usar el Personaje en tu juego</summary><p>Guarda ambos archivos .gd del SDK en la misma carpeta. En una exportación compatible, añade rome_player.gd en Proyecto → Ajustes del proyecto → Autoload con el nombre JugadorROME. Consulta JugadorROME.aspecto o llama a JugadorROME.aplicar(modelo) sobre un modelo compatible de ROME. Un diccionario vacío indica que debes conservar el personaje original.</p><p>En JavaScript usa <code>window.ROMEPlayer.getAvatar()</code>. Recibes los colores en hexadecimal, la vista <code>dim</code> (2 o 3), <code>motion</code> (0 a 3), la expresión y el emblema. Los campos <code>cap</code>, <code>back</code>, <code>glasses</code> y <code>jacket</code> corresponden a artículos del inventario. Cero indica una ranura vacía. El SDK monta la ropa y los accesorios en los cuerpos R6 y R15, incluida la proyección plana. En JavaScript, getWearables() entrega las mallas de creador indicadas por custom. Para premiar a un jugador usa <code>JugadorROME.conceder("res://premios/visera.glb")</code>. El recolector del SDK prepara los modelos referenciados y su manifiesto para revisión junto al juego. El pelo <code>hair</code> y su tinte <code>hairColor</code> se pueden combinar con gorros. Conserva <code>costume</code> para montar las piezas incluidas. El campo <code>hat</code> mantiene la compatibilidad con los accesorios básicos. El juego no recibe los datos de tu cuenta.</p></details>')}`;
     if (!me) return instructions + invite;
     const dash = await game('dashboard');
     return (
@@ -236,7 +237,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
           <span class="pe-val"><span class="pe-bio-clip" data-pe-val="bio">${esc(me.bio || 'Añade una biografía')}</span>${icon('next')}</span>
         </button>
         <a class="pe-row" href="#avatar" role="listitem">
-          <span class="pe-label">Editar avatar</span>
+          <span class="pe-label">Editar Personaje</span>
           <span class="pe-val">${icon('next')}</span>
         </a>
       </div>
@@ -383,7 +384,7 @@ export function socialPages({ main, get, login, toast, reload, refresh, escape: 
       return friends({ api, slug, q, me, esc, rel, editHelp, searchBox, games: get().games, page });
     if (['comunidades', 'nueva', 'comunidad'].includes(page)) {
       const { communityPage } = await import('./comunidades.js?v=28');
-      return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors, names,
+      return communityPage({ page, slug, key, me, q, view, api, get, esc, icon, colors,
         markedName, person, roles, nav, report, btn, when, field, checkbox, editPrompt, editHelp, toast });
     }
     if (!me)

@@ -208,6 +208,21 @@ export async function portalAccount(ctx) {
     disabled = false,
   ) => `<label class="cfg-card cfg-switch">
     ${note(name, desc)}<input type="checkbox" role="switch" data-${group}="${field}" ${on ? 'checked' : ''} ${disabled ? 'disabled' : ''}></label>`;
+  // Solo llega de la API a quien tiene insignia
+  const badgeSwitch = () =>
+    typeof me.hideBadge !== 'boolean'
+      ? ''
+      : heading('Tu insignia en los juegos') +
+        switchRow(
+          'hideBadge',
+          'Ocultar mi insignia en los juegos',
+          (me.hideBadge
+            ? 'Está oculta: ni los demás jugadores ni el juego saben que la tienes.'
+            : 'Los demás jugadores la ven junto a tu nombre.') +
+            ' El cambio se aplica desde la próxima partida a la que entres. Tu perfil público la sigue enseñando.',
+          me.hideBadge,
+          'visibility',
+        );
   const back = (href, title) =>
     `<a class="cfg-back" href="${href}" aria-label="${title}. Volver a la sección anterior">${icon('back')}${title}</a>`;
   const sublink = (href, title, desc = '') =>
@@ -355,11 +370,12 @@ export async function portalAccount(ctx) {
         heading('Servidores públicos') +
         switchRow(
           'publicRoster',
-          'Mostrar mi nombre y avatar a otros jugadores',
+          'Mostrar mi nombre y Personaje a otros jugadores',
           'Permite aparecer en la lista de jugadores de un servidor público mientras juegas.',
           !!me.publicRoster,
           'visibility',
         ) +
+        badgeSwitch() +
         profileSectionSwitches() +
         sublink('#perfil', 'Ver mi perfil público')
       );
@@ -442,7 +458,7 @@ export async function portalAccount(ctx) {
         ) +
         card(
           'Resumen del perfil',
-          'Descarga tu perfil, avatar, inventario, ajustes de privacidad y juegos favoritos en un archivo JSON.',
+          'Descarga tu perfil, Personaje, inventario, ajustes de privacidad y juegos favoritos en un archivo JSON.',
           '<button data-download-profile>Descargar</button>',
         ) +
         card(
@@ -593,7 +609,7 @@ export async function portalAccount(ctx) {
     privacidad: privacy,
     notificaciones: announcements,
     pagos: () =>
-      card('Al crear tu cuenta', 'Empiezas con 20 Stars de bienvenida para personalizar tu avatar.') +
+      card('Al crear tu cuenta', 'Empiezas con 20 Stars de bienvenida para personalizar tu Personaje.') +
       sublink('#descubrir', 'Jugando', 'El tiempo que juegas se suma entre juegos. Cada minuto completo te da 1 Star.') +
       sublink('#crear', 'Como creador', 'Cada minuto que un jugador pasa en uno de tus juegos te da 1 Star. También gana 1 Star por jugar.') +
       sublink('#configuracion/estrellas', 'Ver mi saldo y progreso'),
@@ -603,7 +619,7 @@ export async function portalAccount(ctx) {
       sublink('#intercambio/completado', 'Intercambios completados'),
     herramientas: () =>
       sublink('#temas', 'Temas del sitio') +
-      sublink('#avatar/sandbox', 'Sandbox de avatares') +
+      sublink('#avatar/sandbox', 'Sandbox de Personajes') +
       sublink('#biblioteca/siguiendo', 'Creadores que sigo'),
     familia: () =>
       '<p>Los ajustes se aplican a esta cuenta. El acceso con una cuenta parental independiente aún no está disponible.</p>' +
@@ -614,9 +630,9 @@ export async function portalAccount(ctx) {
     permisos: () =>
       heading('Partidas en la nube') +
       games.map((g) => sublink('#partida/' + g.id, esc(g.title))).join('') +
-      heading('Datos del avatar') +
+      heading('Datos del Personaje') +
       card('Aspecto del personaje', 'Los juegos compatibles reciben tu aspecto al iniciar la partida.') +
-      sublink('#avatar', 'Editar avatar') +
+      sublink('#avatar', 'Editar Personaje') +
       action('privacy', 'Más sobre tus datos'),
     navegador:
       () => `<label class="cfg-mode">${note('Modo', 'Este cambio solo se aplica en este navegador.')}<select data-pref="mode">

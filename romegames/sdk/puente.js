@@ -45,9 +45,21 @@
       gameId: Number.isSafeInteger(d.gameId) ? d.gameId : 0,
       userId,
       username: userId && typeof d.username === 'string' && /^[A-Za-z0-9_]{3,24}$/.test(d.username) ? d.username : '',
+      maxPlayers: Number.isSafeInteger(d.maxPlayers) && d.maxPlayers > 0 ? d.maxPlayers : 0,
+      badge: d.badge === 1 || d.badge === 2 ? d.badge : 0,
+      roomJSON:
+        typeof d.room?.url === 'string' && typeof d.room.pase === 'string'
+          ? JSON.stringify({ url: d.room.url, pase: d.room.pase })
+          : '',
       graphicsMode: d.mode || 'auto',
       setGraphicsMode: (mode) => send('graphics', { mode }),
       willExit: () => send('exit'),
+      // Ver perfil, amigos y bloquear: el diálogo es de la página. Sin acción solo dice si se puede
+      askPerson(id, action) {
+        if (closed || !d.room || !userId || !Number.isSafeInteger(id) || id < 1 || id === userId) return false;
+        if (['profile', 'friend', 'block'].includes(action)) send('person', { id, action });
+        return true;
+      },
       avatarJSON: JSON.stringify(avatar),
       menuAvatarJSON: JSON.stringify(d.menuAvatar || null),
       wearablesJSON: JSON.stringify(wearables),

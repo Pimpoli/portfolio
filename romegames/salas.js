@@ -54,7 +54,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     : '';
   root.innerHTML = `${toggle}<section data-private-box>
   <h2>Servidores privados <button data-new="private">Crear servidor privado</button></h2>
-  <p>Juega en una sala para tus amigos. Cada uno controla su propia partida.</p>
+  <p>Juega en una sala solo con tus amigos.</p>
   <div class="rp-rooms" data-mine></div></section>
   ${advanced ? `<section hidden><h2>Mi servidor reciente</h2><div class="rp-rooms" data-recent></div></section>` : ''}
   <section hidden><h2>Servidores en los que están mis amigos ${update}</h2><div class="rp-rooms" data-friends></div></section>
@@ -62,8 +62,8 @@ export function rooms(root, g, { get, login, toast, dialog }) {
   <div class="rp-filterbar"><label>Ordenar por <select data-order><option value="suggested">Recomendaciones para ti</option><option value="full">Más personas</option><option value="empty">Menos personas</option>${advanced ? '<option value="new">Más recientes</option><option value="old">Más antiguos</option>' : ''}</select></label>
   <label><input type="checkbox" data-skip checked> Excluir servidores llenos</label>
   ${advanced ? `<button data-more>Filtros de servidor ${icon('filter')}</button>` : ''}</div>
-  <div data-rules hidden><label>Mínimo <input type="number" min="0" max="5" value="0" data-min></label>
-  <label>Máximo <input type="number" min="0" max="5" value="5" data-max></label>
+  <div data-rules hidden><label>Mínimo <input type="number" min="0" max="20" value="0" data-min></label>
+  <label>Máximo <input type="number" min="0" max="20" value="20" data-max></label>
   <button data-random>Unirme al azar</button></div>
   <div class="rp-rooms" data-public></div>
   </section><p role="status" data-status></p>`;
@@ -85,7 +85,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     const available = (r) =>
       (!node('[data-skip]').checked || count(r) < r.capacity) &&
       count(r) >= Number(node('[data-min]').value || 0) &&
-      count(r) <= Number(node('[data-max]').value || 5);
+      count(r) <= Number(node('[data-max]').value || 20);
     const friend = (r) => count(r) > 0 && r.members.some((m) => m.friend);
     const visible = (r) => !(advanced && prefs.hide && r.private);
     const cmp = {
@@ -175,7 +175,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     if (!room || !access()) return;
     dialog(
       'Unirme a ' + short(room.id),
-      `<p>El nombre y el avatar se muestran según tu configuración de privacidad. En salas privadas solo los verán tus amigos autorizados. Cada persona controla su propia partida.</p><button class="btn primary" data-go-room>Unirme y jugar</button>`,
+      `<p>El nombre y el Personaje se muestran según tu configuración de privacidad. En salas privadas solo los verán tus amigos autorizados. Cada persona controla su propia partida.</p><button class="btn primary" data-go-room>Unirme y jugar</button>`,
     );
     document.querySelector('dialog [data-go-room]').onclick = () => {
       if (!root.isConnected || token !== get().token) return;
@@ -234,7 +234,7 @@ export function rooms(root, g, { get, login, toast, dialog }) {
     if (d.new === 'private' && access()) {
       dialog(
         'Servidor privado',
-        `<p>Disponible para tus amigos. La sala caduca tras 15 minutos sin actividad. Cada participante controla su propia partida.</p>
+        `<p>Disponible para tus amigos. La sala caduca tras 15 minutos sin actividad.</p>
        <label>Capacidad <select data-cap>${[2, 3, 4, 5].map((n) => `<option ${n === 5 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
        <button class="btn primary" data-create-room>Crear sala</button>`,
       );

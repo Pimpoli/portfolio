@@ -43,7 +43,7 @@ export function optionsPage({ main, toast, me }) {
   main.innerHTML = `<section class="rp-settings cfg"><h1>Herramientas</h1>
  <p>Elige las funciones que quieres usar en este navegador.</p>
  <a href="#temas" class="cfg-go">Temas <span>›</span></a>
- <a href="#avatar/sandbox" class="cfg-go">Sandbox de avatar <span>›</span></a>
+ <a href="#avatar/sandbox" class="cfg-go">Sandbox de Personaje <span>›</span></a>
  <h2>Opciones del navegador</h2>
  ${Object.keys(labels)
    .map((k) => line(k, cfg[k] !== false))

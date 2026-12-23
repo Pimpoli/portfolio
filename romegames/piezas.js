@@ -169,7 +169,9 @@ export function shape(part, side, rig, tucked, debajo) {
       // Lo de la espalda se separa cuando debajo hay ropa gruesa
       if (tucked > 0) {
         v[k + 1] += Math.max(0, Math.min(1, (v[k + 1] - 1.9) / 0.15)) * tucked * 0.8;
-        v[k + 2] += Math.max(-1, Math.min(1, v[k + 2] / 0.42)) * tucked;
+        // Las correas de delante siguen el relieve de la prenda
+        const sale = v[k + 2] > 0.42 && debajo ? Math.max(...[-0.1, 0, 0.1].flatMap((x) => [-0.1, 0, 0.1].map((y) => debajo[1][casilla(v[k] + x, v[k + 1] + y)]))) - from[3] + 0.01 : 0;
+        v[k + 2] += Math.max(-1, Math.min(1, v[k + 2] / 0.42)) * Math.max(tucked, sale);
       } else if (tucked === 'corta') {
         // En R6 la pierna no dobla: falda mas corta y con mas fondo abajo
         const abajo = Math.max(0, Math.min(1, (0.1 - v[k + 1]) / 0.25));

@@ -1,6 +1,7 @@
 import { currentAvatar } from './appearance.js?v=23';
 import { landscape, sceneLabels, sceneColors } from './escenas.js?v=3';
 import { icon } from './icons.js?v=9';
+import { disco } from './rueda.js?v=1';
 
 const palette = {
   rome: [252, 54, 22],
@@ -95,21 +96,15 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
  <div class="ts-editor">
  <div class="ts-scene">
  <div class="ts-cover" aria-hidden="true"></div>
- <div class="ts-top">${button('fit', 'Probar con mi avatar', 'user', true)}${button('expand', 'Ampliar diseño', 'expand')}</div>
+ <div class="ts-top">${button('fit', 'Probar con mi Personaje', 'user', true)}${button('expand', 'Ampliar diseño', 'expand')}</div>
  <div class="ts-bottom"><div><h2 aria-live="polite"></h2><div class="ts-swatches" aria-hidden="true">${[0, 1, 2, 3, 4].map(() => '<i></i>').join('')}</div></div>
  <div class="ts-actions">${button('prev', 'Tema anterior', 'prev')}${button('next', 'Tema siguiente', 'next')}</div></div>
  </div>
  <div class="ts-panel">
  <div class="ts-heading"><h2>Personalizar</h2>${button('reset', 'Restablecer', 'resetView', true)}</div>
- ${['Tono', 'Saturación', 'Luminosidad']
-   .map(
-     (
-       label,
-       i,
-     ) => `<div class="ts-control"><label for="ts-slider-${i}">${label}</label><output for="ts-slider-${i}"></output>
- <input type="range" min="${i === 2 ? 10 : 0}" max="${[359, 90, 30][i]}" id="ts-slider-${i}"></div>`,
-   )
-   .join('')}
+ <div class="ts-rueda"></div>
+ <div class="ts-control"><label for="ts-luz">Luminosidad</label><output for="ts-luz"></output>
+ <input type="range" min="10" max="30" id="ts-luz"></div>
  <h3>Fondo</h3>
  <div class="ts-patterns">${Object.entries(styles)
    .map(([pattern, label]) => `<button type="button" data-pattern="${pattern}"><span></span>${label}</button>`)
@@ -117,13 +112,22 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
  </div></div>
  <div class="ts-profile"><span class="ts-profile-icon">${icon('user')}</span>
  <div><h2>Tema público del perfil</h2>
- <p data-profile-status>${me?.handle ? 'El diseño se verá detrás de tu avatar y en los detalles de tu perfil.' : 'Crea un perfil para mostrar un tema a quienes te visiten.'}</p></div>
+ <p data-profile-status>${me?.handle ? 'El diseño se verá detrás de tu Personaje y en los detalles de tu perfil.' : 'Crea un perfil para mostrar un tema a quienes te visiten.'}</p></div>
  <div class="ts-actions">${me?.handle ? button('profile', 'Usar en mi perfil', 'check', true) : ''}<a href="${profileLink}">Ver perfil ›</a></div></div>
  <div class="ts-heading ts-collection"><h2>Paisajes en pixel art</h2>${button('mix', 'Sorpréndeme', 'dice', true)}</div>
  <div class="ts-cards">${ids.map((k) => `<button type="button" data-theme="${k}"><span><img alt="" width="480" height="270" loading="lazy" decoding="async" src="${landscape(k)}"><i>${icon('check')}</i></span>${themes[k][0]}</button>`).join('')}</div>
  </section>`;
   const root = main.querySelector('.theme-studio');
-  const sliders = [...root.querySelectorAll('input')];
+  const luz = root.querySelector('#ts-luz');
+  const circulo = disco({
+    etiqueta: 'Color del tema',
+    alMover(h, s) {
+      draft.colors[0] = Math.round(h) % 360;
+      draft.colors[1] = Math.round(s * 90);
+      paint();
+    },
+  });
+  root.querySelector('.ts-rueda').append(circulo.el);
   const cover = root.querySelector('.ts-cover');
   function paint() {
     // El tema compartido y los bocetos solo afectan a la vista previa.
@@ -139,12 +143,11 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
     root.querySelector('h2').textContent = pattern === 'paisaje' ? name : name + ' · ' + styles[pattern];
     root.style.setProperty('--ts-h', h);
     root.style.setProperty('--ts-s', s + '%');
-    sliders.forEach((slider, i) => {
-      const label = colors[i] + (i === 0 ? '°' : '%');
-      slider.value = colors[i];
-      slider.setAttribute('aria-valuetext', label);
-      slider.previousElementSibling.value = label;
-    });
+    circulo.poner(h, s / 90);
+    circulo.el.style.setProperty('--color', `hsl(${h} ${s}% 50%)`);
+    luz.value = l;
+    luz.setAttribute('aria-valuetext', l + '%');
+    luz.previousElementSibling.value = l + '%';
     const pigments = sceneColors(scene);
     root.querySelectorAll('.ts-swatches i').forEach((el, i) => {
       el.style.background = pattern === 'paisaje' ? pigments[i]
@@ -162,9 +165,8 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
     paint();
   }
   root.addEventListener('input', (e) => {
-    const i = sliders.indexOf(e.target);
-    if (i < 0) return;
-    draft.colors[i] = e.target.valueAsNumber;
+    if (e.target !== luz) return;
+    draft.colors[2] = luz.valueAsNumber;
     paint();
   });
   root.addEventListener('click', async (e) => {
