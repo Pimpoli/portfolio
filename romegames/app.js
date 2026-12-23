@@ -953,6 +953,8 @@ async function loadState() {
     protectAvatar(data.profile);
     social = data;
     if (session) idiomaDeLaCuenta(data.lang, guardarIdioma);
+    // El nombre y la pista de un premio vienen escritos por el juego
+    for (const i of data.creatorItems || []) Object.assign(i, { name: trApi(i.name), hint: trApi(i.hint) });
     registerThumbnails(data.creatorItems);
     if (applyListings()) {
       const [page, , tab] = location.hash.slice(1).split('/');

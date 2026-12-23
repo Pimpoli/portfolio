@@ -143,4 +143,6 @@ export default {
   'Se llegó al límite de gasto del mes. La IA vuelve el día 1 o al subir el límite.': 'This month’s budget ran out. The AI comes back on the 1st or when the limit goes up.',
   'La IA no contesta. Se vuelve a intentar sola.': "The AI isn't responding. It will retry on its own.",
   'La IA rechaza la petición. Revisa la clave y el saldo de la cuenta.': 'The AI rejected the request. Check the key and the account balance.',
+  'Antenas de Pulso': 'Pulse Antennae',
+  'Pulsa el botón rojo al menos una vez en Press the Button con la sesión iniciada.': 'Press the red button at least once in Press the Button while logged in.',
 };
