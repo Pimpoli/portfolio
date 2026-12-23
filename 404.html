@@ -12,16 +12,25 @@
   var path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
   var redirect = null;
 
+  // La plataforma vive en romevox.com. Los enlaces, los QR y el Studio de antes siguen llegando
+  var sitio = window.location.pathname.match(/^\/(romegames|rome-?studio|rome-?engine|romevox-?studio)(\/.*)?$/i);
+  if (sitio) {
+    var resto = (sitio[2] || '/').replace(/^\/+/, '').replace(/index\.html$/, '');
+    if (!/^romegames$/i.test(sitio[1])) resto = 'Romevox-Studio/';
+    window.location.replace('https://romevox.com/' + resto + window.location.search + window.location.hash);
+    return;
+  }
+
   if (/\/(rocket[-_]?meteor|rm)$/i.test(path))
     redirect = '/RocketMeteor/';
   else if (/\/destroy[-_]?game$/i.test(path))
     redirect = '/#destroygame';
   else if (/\/(?:rome(?:[-_]|%20)?games|romevox)$/i.test(path))
-    redirect = '/romegames/';
+    redirect = 'https://romevox.com/';
   else if (/\/catcular$/i.test(path))
     redirect = '/catcular/';
   else if (/\/(?:rome(?:(?:[-_]|%20)?(?:engine|studio))?|romevox(?:[-_]|%20)?studio)$/i.test(path))
-    redirect = '/Romevox-Studio/';
+    redirect = 'https://romevox.com/Romevox-Studio/';
   else if (/\/godot([-_]|%20)?luau$/i.test(path))
     redirect = '/GodotLuau/';
 
