@@ -1,12 +1,12 @@
 import { idioma, idiomas, region, tr, trApi } from './idioma.js?v=1';
 import { tradePanel, comparison, starsText } from './panel-pro.js?v=25';
 import { request } from './api.js?v=13';
-import { paginaRegalos } from './regalos.js?v=12';
+import { paginaRegalos } from './regalos.js?v=13';
 import { escapeHtml as esc, markedName } from './accounts.js?v=26';
 import { items, character, baseLook, equip, equippedItem } from './appearance.js?v=24';
 import { icon } from './icons.js?v=9';
 import { modes, preference } from './graphics.js?v=3';
-import { playtime, proEnabled } from './pro.js?v=27';
+import { playtime, proEnabled } from './pro.js?v=28';
 
 function read(key) {
   try {

@@ -16,12 +16,12 @@
     redirect = '/RocketMeteor/';
   else if (/\/destroy[-_]?game$/i.test(path))
     redirect = '/#destroygame';
-  else if (/\/rome(?:[-_]|%20)?games$/i.test(path))
+  else if (/\/(?:rome(?:[-_]|%20)?games|romevox)$/i.test(path))
     redirect = '/romegames/';
   else if (/\/catcular$/i.test(path))
     redirect = '/catcular/';
-  else if (/\/rome(?:(?:[-_]|%20)?(?:engine|studio))?$/i.test(path))
-    redirect = '/ROME-Studio/';
+  else if (/\/(?:rome(?:(?:[-_]|%20)?(?:engine|studio))?|romevox(?:[-_]|%20)?studio)$/i.test(path))
+    redirect = '/Romevox-Studio/';
   else if (/\/godot([-_]|%20)?luau$/i.test(path))
     redirect = '/GodotLuau/';
 

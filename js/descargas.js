@@ -121,7 +121,8 @@
     const Partes = [];
     let Lista = null;
     for (const Linea of Texto.split(/\r?\n/)) {
-      const Limpia = Linea.trim().replace(/\*\*/g, '');
+      // Las notas viejas de GitHub todavia dicen ROME
+      const Limpia = Linea.trim().replace(/\*\*/g, '').replace(/\bROME( Studio| Engine)?\b(?![-/])/g, (T) => (T === 'ROME' ? 'Romevox' : 'Romevox Studio'));
       if (/^[-*] /.test(Limpia)) {
         if (!Lista) {
           Lista = el('ul');
@@ -189,7 +190,7 @@
       if (!Archivo) continue;
       document.querySelectorAll(`[data-asset="${Nombre}"]`).forEach((Enlace) => { Enlace.href = Archivo.url; });
       document.querySelectorAll(`[data-asset-size="${Nombre}"]`).forEach((Cosa) => { Cosa.textContent = megas(Archivo.size); });
-      document.querySelectorAll(`[data-asset-name="${Nombre}"]`).forEach((Cosa) => { Cosa.textContent = Archivo.name; });
+      document.querySelectorAll(`[data-asset-name="${Nombre}"]`).forEach((Cosa) => { Cosa.textContent = Ns === 'rome' ? `Romevox Studio ${Version} · x86_64` : Archivo.name; });
     }
 
     // La huella va escrita en las notas de ROME; si no está, se quita la vieja

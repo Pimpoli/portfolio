@@ -13,9 +13,9 @@ const account = (me) =>
 function descarga() {
   if (Listo[Sistema])
     return `<a class="btn primary" data-open-studio href="romestudio://open">${icon('external')} ${tr`Abrir Studio`}</a>
-<a class="btn" href="../ROME-Studio/#download">${icon('download')} ${tr`Descargar para ${Nombre}`}</a>`;
+<a class="btn" href="../Romevox-Studio/#download">${icon('download')} ${tr`Descargar para ${Nombre}`}</a>`;
   if (Sistema === 'ios') return `<button class="btn" disabled>${icon('download')} ${tr`No disponible en ${Nombre}`}</button>`;
-  return `<a class="btn" href="../ROME-Studio/#download">${icon('download')} ${tr`Próximamente para ${Nombre}`}</a>`;
+  return `<a class="btn" href="../Romevox-Studio/#download">${icon('download')} ${tr`Próximamente para ${Nombre}`}</a>`;
 }
 function motivo() {
   if (Listo[Sistema]) return '';

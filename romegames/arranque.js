@@ -2,7 +2,7 @@
 import { idioma, usar, usarApi } from './idioma.js?v=1';
 
 async function abrir() {
-  const portal = () => import('./app.js?v=83');
+  const portal = () => import('./app.js?v=84');
   if (idioma !== 'en') return portal();
   const [api, ...listas] = await Promise.all([
     import('./en-api.js?v=3'),

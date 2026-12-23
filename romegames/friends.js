@@ -14,7 +14,7 @@ import { icon } from './icons.js?v=9';
 import { imageUrl } from './comunidad-comun.js?v=5';
 import { imagen, fondo } from './imagen.js?v=2';
 import { paintItems } from './items.js?v=24';
-import { proEnabled, inventoryPrice } from './pro.js?v=27';
+import { proEnabled, inventoryPrice } from './pro.js?v=28';
 import { localLooks } from './local-looks.js?v=22';
 
 export function presenceKind(p) {
@@ -912,7 +912,7 @@ export function wireProfile(root, toast, context) {
   if (gift)
     gift.onclick = async () => {
       more.open = false;
-      const { regalar } = await import('./regalos.js?v=12');
+      const { regalar } = await import('./regalos.js?v=13');
       void regalar(context.view.person, { api: context.api, get: context.get, refresh: context.refresh, alMandar: () => toast(tr`Regalo enviado. Sale en su chat.`) });
     };
   root.querySelector('[data-copy-profile]').onclick = async (e) => {

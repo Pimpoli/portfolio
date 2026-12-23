@@ -5,15 +5,15 @@ import { flushAvatar, avatarState } from './avatar-save.js?v=21';
 import { accountMenu } from './account-menu.js?v=23';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=3';
-import {socialPages} from './social-ui.js?v=49';
+import {socialPages} from './social-ui.js?v=50';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=24';
 import { access, markedName, escapeHtml as escape } from './accounts.js?v=26';
 
 import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=13';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=33';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=34';
 import { paintItems, registerThumbnails } from './items.js?v=24';
-import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=27';
-import { rooms, takeRoom } from './salas.js?v=28';
+import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=28';
+import { rooms, takeRoom } from './salas.js?v=29';
 import { icon } from './icons.js?v=9';
 import { imagen } from './imagen.js?v=2';
 import { fitNames } from './nombres.js?v=1';
@@ -1633,7 +1633,7 @@ async function route(typing = false) {
   }
   if (page === 'studio') {
     document.title=tr`Conectar Romevox Studio · Romevox`;
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=26')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=27')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
@@ -1687,7 +1687,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = `<div class="loading">${tr`Preparando la partida…`}</div>`;
   try {
-    const { mount } = await import('./rome-player.js?v=48');
+    const { mount } = await import('./rome-player.js?v=49');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;

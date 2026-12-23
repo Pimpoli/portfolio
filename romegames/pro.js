@@ -265,7 +265,7 @@ export function pressPage(main, games) {
        `<a class="rp-news" href="#juego/${g.gameId || g.id}">${imagen(g.cover, { forma: 16 / 9, ancho: '32vw' })}<div><small>${tr`${esc(g.updated)} · Versión ${g.version}`}</small><h2>${esc(g.title)}</h2><p>${esc(g.notes || g.summary)}</p></div></a>`,
    )
    .join('')}
- <a class="cfg-go" href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor <span>›</span></a><a class="cfg-go" href="../ROME-Studio/">Romevox Studio <span>›</span></a></section>`;
+ <a class="cfg-go" href="#creador/rocket-meteor" data-rocket-link>Rocket Meteor <span>›</span></a><a class="cfg-go" href="../Romevox-Studio/">Romevox Studio <span>›</span></a></section>`;
 }
 export function quickItems(q) {
   if (!proEnabled('search')) return '';
