@@ -1,5 +1,5 @@
 import { tr } from './idioma.js?v=1';
-import { request } from './api.js?v=13';
+import { request } from './api.js?v=14';
 
 const validity = 5 * 60 * 1000;
 const passwordField = `<label>${tr`Contraseña actual`}

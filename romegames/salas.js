@@ -1,9 +1,9 @@
 import { tr } from './idioma.js?v=1';
-import { request } from './api.js?v=13';
-import { escapeHtml as esc } from './accounts.js?v=26';
+import { request } from './api.js?v=14';
+import { escapeHtml as esc } from './accounts.js?v=27';
 import { character, baseLook } from './appearance.js?v=24';
 import { icon } from './icons.js?v=9';
-import { proEnabled, readLocal, storeLocal } from './pro.js?v=28';
+import { proEnabled, readLocal, storeLocal } from './pro.js?v=29';
 
 let nextRoom;
 const signals = { wave: '👋', bravo: '👏', go: '🚀', star: '⭐' };

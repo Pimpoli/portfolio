@@ -1,7 +1,7 @@
 import { tr } from './idioma.js?v=1';
-import { request } from './api.js?v=13';
+import { request } from './api.js?v=14';
 import { character } from './appearance.js?v=24';
-import { markedName } from './accounts.js?v=26';
+import { markedName } from './accounts.js?v=27';
 import { icon } from './icons.js?v=9';
 import { readAccounts, saveAccounts, remembered } from './sesion.js?v=1';
 

@@ -1,5 +1,5 @@
 import { tr, trApi } from './idioma.js?v=1';
-import { esc, icon, chip, boton, ventana, motivo, fecha } from './admin-comun.js?v=21';
+import { esc, icon, chip, boton, ventana, motivo, fecha } from './admin-comun.js?v=22';
 
 const Modos = { public: [tr`Público`, 'bien'], invite: [tr`Por invitación`, ''], private: [tr`Privado`, ''], suspended: [tr`Oculto`, 'mal'] };
 

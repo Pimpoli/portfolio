@@ -1,9 +1,10 @@
 import { region, tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=26';
-import { localDisplayName } from './friends.js?v=33';
+import { escapeHtml as esc } from './accounts.js?v=27';
+import { localDisplayName } from './friends.js?v=34';
+import { Api } from './direcciones.js?v=1';
 import { icon } from './icons.js?v=9';
 
-export const servidor = 'https://140-82-29-142.sslip.io/romegames-api/';
+export const servidor = Api;
 // Cada dibujo de un personaje lleva un numero nuevo, asi que para comparar se quita
 export const sello = (html) => html.replace(/\bshine\d+/g, '');
 export const esPersona = (id) => /^[a-f0-9]{20}$/.test(id || '');

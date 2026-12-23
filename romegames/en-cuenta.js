@@ -583,6 +583,7 @@ export default {
   'Tranquilo': 'Calm',
   'Especial': 'Special',
   'Tu insignia en los juegos': 'Your badge in games',
+  'Traer mi cuenta de pimpolidev.com': 'Bring my account from pimpolidev.com',
   'Ocultar mi insignia en los juegos': 'Hide my badge in games',
   'Está oculta: ni los demás jugadores ni el juego saben que la tienes.': 'It\'s hidden: neither other players nor the game know you have it.',
   'Los demás jugadores la ven junto a tu nombre.': 'Other players see it next to your name.',

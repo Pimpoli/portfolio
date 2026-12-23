@@ -1,6 +1,6 @@
 import { tr } from './idioma.js?v=1';
 import { icon } from './icons.js?v=9';
-import { request } from './api.js?v=13';
+import { request } from './api.js?v=14';
 
 const Maximo = 80; // Lineas de consola que se guardan
 const Discord = 'https://discord.gg/SgjguUvTwE';

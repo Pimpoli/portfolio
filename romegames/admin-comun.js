@@ -1,5 +1,5 @@
 import { region, tr } from './idioma.js?v=1';
-import { escapeHtml as esc, markedName } from './accounts.js?v=26';
+import { escapeHtml as esc, markedName } from './accounts.js?v=27';
 import { character } from './appearance.js?v=24';
 import { icon as base } from './icons.js?v=9';
 

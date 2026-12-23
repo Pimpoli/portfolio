@@ -1,6 +1,6 @@
 import { region, tr, trApi } from './idioma.js?v=1';
-import { request } from './api.js?v=13';
-import { escapeHtml as esc } from './accounts.js?v=26';
+import { request } from './api.js?v=14';
+import { escapeHtml as esc } from './accounts.js?v=27';
 
 // Lo que ve quien recibe una sancion: que paso, por que, hasta cuando y como apelar
 const Textos = {

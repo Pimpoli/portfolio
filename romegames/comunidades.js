@@ -1,10 +1,10 @@
 import { region, tr } from './idioma.js?v=1';
 import { character, items, equip, baseLook, tinta, deTinta, legible } from './appearance.js?v=24';
-import { paintItems } from './items.js?v=24';
-import { imagen } from './imagen.js?v=2';
-import { publicaciones } from './comunidad-publicaciones.js?v=14';
-import { resaltar } from './texto.js?v=11';
-import { ajustes } from './comunidad-ajustes.js?v=6';
+import { paintItems } from './items.js?v=25';
+import { imagen } from './imagen.js?v=3';
+import { publicaciones } from './comunidad-publicaciones.js?v=15';
+import { resaltar } from './texto.js?v=12';
+import { ajustes } from './comunidad-ajustes.js?v=7';
 import {
   symbols,
   symbolsEs,
@@ -27,7 +27,7 @@ import {
   localPolicy,
   saveLocalPolicy,
   openCommunity,
-} from './comunidad-comun.js?v=5';
+} from './comunidad-comun.js?v=6';
 import { abrirRueda } from './rueda.js?v=2';
 
 // Al cambiar de pestaña en la misma comunidad se usa lo que ya esta cargado

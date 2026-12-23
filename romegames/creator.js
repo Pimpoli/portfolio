@@ -1,9 +1,9 @@
 import { region, tr } from './idioma.js?v=1';
-import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=13';
+import { request, uploadMedia, mediaUrl, robloxGameUrl } from './api.js?v=14';
 import { icon } from './icons.js?v=9';
-import { escapeHtml as esc } from './accounts.js?v=26';
-import { previewProduct } from './items.js?v=24';
-import { imagen, paraSubir } from './imagen.js?v=2';
+import { escapeHtml as esc } from './accounts.js?v=27';
+import { previewProduct } from './items.js?v=25';
+import { imagen, paraSubir } from './imagen.js?v=3';
 
 const format = new Intl.NumberFormat(region, { maximumFractionDigits: 1 });
 const number = (value) => (Number.isFinite(value) ? format.format(value) : '—');

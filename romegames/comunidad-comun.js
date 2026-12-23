@@ -1,6 +1,6 @@
 import { region, tr, trApi } from './idioma.js?v=1';
-import { uploadClub } from './api.js?v=13';
-import { paraSubir } from './imagen.js?v=2';
+import { uploadClub } from './api.js?v=14';
+import { paraSubir } from './imagen.js?v=3';
 
 export const symbols = ['game', 'bolt', 'trophy', 'group', 'build', 'heart', 'compass', 'star'];
 export const symbolsEs = [tr`Mando`, tr`Rayo`, tr`Trofeo`, tr`Equipo`, tr`Cubo`, tr`Corazón`, tr`Brújula`, tr`Estrella`];

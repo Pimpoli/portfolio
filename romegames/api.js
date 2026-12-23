@@ -1,4 +1,5 @@
-const base = 'https://140-82-29-142.sslip.io/romegames-api/';
+import { Api as base, Vuelta } from './direcciones.js?v=1';
+
 export const objectImage = (sku, hash) =>
   /^ugc[a-f0-9]{20}$/.test(sku) && /^[a-f0-9]{64}$/.test(hash)
     ? `${base}media/objects/${sku}/${hash}.webp`
@@ -59,7 +60,7 @@ export function authorize() {
   sessionStorage.setItem('rg.oauth', JSON.stringify({ nonce, route: location.hash, start: Date.now() }));
   const params = new URLSearchParams({
     client_id: application,
-    redirect_uri: 'https://pimpolidev.com/romegames/discord/',
+    redirect_uri: Vuelta,
     response_type: 'token',
     scope: 'identify',
     state: nonce,

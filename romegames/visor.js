@@ -155,7 +155,7 @@ export function preview(root, initial, onMode = () => {}, notify = () => {}, whe
     if (opening || lost || rig) return;
     opening = true;
     try {
-      const { figure } = await import('./figure.js?v=26');
+      const { figure } = await import('./figure.js?v=27');
       if (!alive || !root.isConnected) return;
       rig = figure(
         canvas,

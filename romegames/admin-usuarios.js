@@ -1,6 +1,6 @@
 import { tr, trApi } from './idioma.js?v=1';
-import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Sanciones, Categorias, Gravedad, Niveles, quien } from './admin-comun.js?v=21';
-import { sancionar, quitar } from './admin-sancionar.js?v=21';
+import { esc, icon, chip, boton, nombre, cara, vacio, hace, fecha, ventana, motivo, Sanciones, Categorias, Gravedad, Niveles, quien } from './admin-comun.js?v=22';
+import { sancionar, quitar } from './admin-sancionar.js?v=22';
 
 let donde = 'personas',
   ultima = '';

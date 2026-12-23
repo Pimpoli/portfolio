@@ -1,8 +1,9 @@
+import { Api } from './direcciones.js?v=1';
 import { medidas } from './medidas.js?v=1';
 
 // Cada imagen se enseña con los pixeles justos de su caja. El navegador, al encogerla el, la ablanda
 const escalera = [96, 160, 320, 480, 640, 960, 1280];
-const servidor = 'https://140-82-29-142.sslip.io/romegames-api/media/';
+const servidor = Api + 'media/';
 const deJuego = new RegExp('^(' + servidor.replaceAll('.', '\\.') + '(?:(?:objects|clubs)/)?[a-z0-9-]{1,64}/[a-f0-9]{64})\\.(?:png|webp)$');
 // Ocupa como una foto grande, para que la caja mida lo mismo que tendra despues
 const hueco = (forma) =>

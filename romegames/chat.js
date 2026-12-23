@@ -1,11 +1,11 @@
 import { tr } from './idioma.js?v=1';
-import { escapeHtml as esc, markedName } from './accounts.js?v=26';
-import { face } from './friends.js?v=33';
+import { escapeHtml as esc, markedName } from './accounts.js?v=27';
+import { face } from './friends.js?v=34';
 import { icon } from './icons.js?v=9';
-import { ajustarReloj, esPersona, estado, fechaCorta, fechaDia, hora, nombre, sello } from './chat-comun.js?v=13';
-import { adjunto, hojaJuegos, olvidarUltimos, ponerCapturas, tarjetaJuego, verCaptura } from './chat-juegos.js?v=13';
-import { liso, mensaje } from './texto.js?v=11';
-import { abrirCaja, regalar, responderRegalo, tarjetaRegalo } from './regalos.js?v=13';
+import { ajustarReloj, esPersona, estado, fechaCorta, fechaDia, hora, nombre, sello } from './chat-comun.js?v=14';
+import { adjunto, hojaJuegos, olvidarUltimos, ponerCapturas, tarjetaJuego, verCaptura } from './chat-juegos.js?v=14';
+import { liso, mensaje } from './texto.js?v=12';
+import { abrirCaja, regalar, responderRegalo, tarjetaRegalo } from './regalos.js?v=14';
 
 const perfil = (p) => `#perfil/${p.userId || p.id}`;
 const plano = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/^@/, '');

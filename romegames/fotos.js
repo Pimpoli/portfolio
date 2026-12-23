@@ -28,7 +28,7 @@ function colores(v, sku) {
   return Object.values(zoneColors(resolve(v), sku, hairColors[v.hairColor])).join();
 }
 async function montar() {
-  const [T, { figure }, { fetchPieces }] = await Promise.all([import('./three-core.js?v=2'), import('./figure.js?v=26'), import('./piezas.js?v=14')]);
+  const [T, { figure }, { fetchPieces }] = await Promise.all([import('./three-core.js?v=2'), import('./figure.js?v=27'), import('./piezas.js?v=14')]);
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.setSize(Lado, Lado);

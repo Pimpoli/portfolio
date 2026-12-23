@@ -1,14 +1,15 @@
 import { tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=26';
+import { escapeHtml as esc } from './accounts.js?v=27';
 import { appleTouch, chooseMode, modes, validMode, graphicsHistory } from './graphics.js?v=3';
-import { request } from './api.js?v=13';
+import { Juegos } from './direcciones.js?v=1';
+import { request } from './api.js?v=14';
 import { gameShop } from './game-stars.js?v=3';
 import { costume } from './winter.js?v=20';
 import { wornPieces } from './zonas.js?v=14';
-import { garments } from './items.js?v=24';
+import { garments } from './items.js?v=25';
 import { baseLook, resolve, gameAvatar, items, fabrics } from './appearance.js?v=24';
-import { imagen } from './imagen.js?v=2';
-import { persona } from './persona-juego.js?v=4';
+import { imagen } from './imagen.js?v=3';
+import { persona } from './persona-juego.js?v=5';
 
 export function cloudKey(profile, game) {
   return 'rg.cloud.' + profile?.id + '.' + game.id;
@@ -94,7 +95,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
   const rescue = frame.parentNode.querySelector('[data-player="compat"]');
   const check = frame.parentNode.querySelector('[data-picture]');
   let restartWithGL = false;
-  const origin = 'https://rome-' + game.id + '.140-82-29-142.sslip.io';
+  const origin = 'https://rome-' + game.id + Juegos;
   const play = (op, extra = {}) =>
     request('play', { op, game: game.id, ...extra }, token, op === 'launch' ? accessRequest.signal : undefined);
   const overlay = document.createElement('div');
@@ -267,7 +268,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
     if (!look || !(wornPieces(look).length || look.extraWear?.length || look.tints || look.cap>=11 || look.back>=7 || look.glasses>=5 ||
         look.jacket>=9 || look.hair>=9 || look.neck || look.front || look.waist || look.pants===3)) return;
     try {
-      const {gameCostume,gameLimbs} = await import('./figure.js?v=26');
+      const {gameCostume,gameLimbs} = await import('./figure.js?v=27');
       return [await gameCostume(look),gameLimbs];
     } catch { return null; }
   }
@@ -368,7 +369,7 @@ export function launch(frame, game, info, { token, profile, toast, ready, mode, 
           if (run !== serial || !active || signal.aborted) return;
           if (!pulsed || resumeAutomatic) {
             const selected = room;
-            import('./salas.js?v=29').then(({joinParty, joinAutomatic}) => {
+            import('./salas.js?v=30').then(({joinParty, joinAutomatic}) => {
               if (signal.aborted || run !== serial || !active) return;
               if (selected && token) joinParty(frame.closest('main'), selected, play, startedTicket, signal);
               else return joinAutomatic(play, startedTicket, signal);

@@ -3,7 +3,7 @@ import { wear, quickTry, skinPanel, dye, dyesPanel, tintEditor, tonos, colorCuer
 import { pasaColores } from './zonas.js?v=14';
 import { rueda, abrirRueda } from './rueda.js?v=2';
 import { carrito } from './carrito.js?v=4';
-import { enColor, sacarFotos } from './fotos.js?v=3';
+import { enColor, sacarFotos } from './fotos.js?v=4';
 import {
   baseLook,
   faceNames,
@@ -26,12 +26,12 @@ import {
   equip,
 } from './appearance.js?v=24';
 import { pose } from './motion.js?v=4';
-import { preview, segments, paint2 } from './visor.js?v=4';
-import { paintItems } from './items.js?v=24';
+import { preview, segments, paint2 } from './visor.js?v=5';
+import { paintItems } from './items.js?v=25';
 import { icon } from './icons.js?v=9';
 import { localLooks, stages } from './local-looks.js?v=22';
-import { avatarEditor } from './avatar-save.js?v=21';
-import { imagen } from './imagen.js?v=2';
+import { avatarEditor } from './avatar-save.js?v=22';
+import { imagen } from './imagen.js?v=3';
 
 const actions = [tr`Reposo`, tr`Caminar`, tr`Saludar`, tr`Bailar`];
 const options = {

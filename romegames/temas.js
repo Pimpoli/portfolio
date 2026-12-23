@@ -241,7 +241,7 @@ export function themePage({ main, hash, toast, dialog, me, api }) {
         input.select();
       }
     } else if (action === 'fit') {
-      const { preview } = await import('./dressing.js?v=32');
+      const { preview } = await import('./dressing.js?v=33');
       if (!root.isConnected || document.querySelector('dialog[open]')) return;
       dialog(tr`${themes[draft.scene][0]} · Vista de perfil`,
         '<div class="ts-fitting page-perfil"><div class="profile-view"></div></div>');

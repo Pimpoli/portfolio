@@ -1,8 +1,8 @@
 import { tr } from './idioma.js?v=1';
-import { escapeHtml as esc } from './accounts.js?v=26';
+import { escapeHtml as esc } from './accounts.js?v=27';
 import { icon } from './icons.js?v=9';
-import { imagen } from './imagen.js?v=2';
-import { servidor, ventana } from './chat-comun.js?v=13';
+import { imagen } from './imagen.js?v=3';
+import { servidor, ventana } from './chat-comun.js?v=14';
 
 const pagina = (g) => '#juego/' + (g.gameId || g.id);
 const jugar = (g) => '#jugar/' + (g.gameId || g.id);

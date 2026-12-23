@@ -1,21 +1,21 @@
 import { idioma, region, tr, trApi } from './idioma.js?v=1';
 import { cambiarIdioma, idiomaDeLaCuenta, sePierde, volverAEscribir } from './idioma-cambio.js?v=1';
-import { readAccount } from './lecturas.js?v=5';
-import { flushAvatar, avatarState } from './avatar-save.js?v=21';
-import { accountMenu } from './account-menu.js?v=23';
+import { readAccount } from './lecturas.js?v=6';
+import { flushAvatar, avatarState } from './avatar-save.js?v=22';
+import { accountMenu } from './account-menu.js?v=24';
 import { openSession, saveSession, dropSession, wantsRemember, watchSession } from './sesion.js?v=1';
 import { appleTouch, chooseMode, modes, playMode, preference } from './graphics.js?v=3';
-import {socialPages} from './social-ui.js?v=50';
+import {socialPages} from './social-ui.js?v=51';
 import {character,currentAvatar,items,equip,baseLook} from './appearance.js?v=24';
-import { access, markedName, escapeHtml as escape } from './accounts.js?v=26';
+import { access, markedName, escapeHtml as escape } from './accounts.js?v=27';
 
-import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=13';
-import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=34';
-import { paintItems, registerThumbnails } from './items.js?v=24';
-import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=28';
-import { rooms, takeRoom } from './salas.js?v=29';
+import { request, authorize, mediaUrl, robloxGameUrl } from './api.js?v=14';
+import { portalAccount, browserTheme, inboxSettings, updateStars } from './preferencias.js?v=35';
+import { paintItems, registerThumbnails } from './items.js?v=25';
+import { proEnabled,initPro,bindChrome,optionsPage,playtime,startClock,pressPage,genreTools,quickItems } from './pro.js?v=29';
+import { rooms, takeRoom } from './salas.js?v=30';
 import { icon } from './icons.js?v=9';
-import { imagen } from './imagen.js?v=2';
+import { imagen } from './imagen.js?v=3';
 import { fitNames } from './nombres.js?v=1';
 
 browserTheme();
@@ -715,7 +715,7 @@ async function manage(g, tab, id) {
     return;
   }
   try {
-    const { creator } = await import('./creator.js?v=25');
+    const { creator } = await import('./creator.js?v=26');
     if (id !== routeId || !canEdit(g)) return;
     const tokenAtOpen = token;
     creator(main, {
@@ -992,7 +992,7 @@ async function sancion() {
   if (s) return mostrarSancion(s);
 }
 async function mostrarSancion(s) {
-  const { avisar } = await import('./sancion.js?v=21');
+  const { avisar } = await import('./sancion.js?v=22');
   avisar(s, { token, alCambiar: loadState });
 }
 let cuidada = '';
@@ -1000,7 +1000,7 @@ async function cuidado() {
   const nota = social.care;
   if (!nota || nota.id === cuidada || stop || suspendida() || $('dialog.sancion-caja')) return;
   cuidada = nota.id;
-  const { cuidar } = await import('./sancion.js?v=21');
+  const { cuidar } = await import('./sancion.js?v=22');
   cuidar(nota, { token, alVer: () => social.care?.id === nota.id && (social.care = null) });
 }
 // Quien intenta escribir con el chat suspendido vuelve a ver por que, y puede apelar
@@ -1276,7 +1276,7 @@ function handle(button) {
       privacy();
       break;
     case 'pair':
-      import('./pair.js?v=24').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast(tr`No se pudo abrir el inicio de sesión rápido.`));
+      import('./pair.js?v=25').then(({pair})=>pair({get,dialog,modal,enter})).catch(()=>toast(tr`No se pudo abrir el inicio de sesión rápido.`));
       break;
     case 'settings':
       $('#settings').hidden = !$('#settings').hidden;
@@ -1297,7 +1297,7 @@ function handle(button) {
     case 'email':login('email');break;
     case 'mfa':
       if(social.provider!=='rome'||!logged())return;
-      import('./mfa-ui.js?v=7').then(({manageMfa})=>manageMfa({
+      import('./mfa-ui.js?v=8').then(({manageMfa})=>manageMfa({
         modal,dialog,get,toast,reload:async()=>{
           await loadState();
           if(location.hash==='#configuracion/seguridad'&&!modal.open)await route();
@@ -1331,6 +1331,9 @@ function handle(button) {
         await loadState();
         login();
       });
+      break;
+    case 'traer':
+      window.traerCuenta().catch(() => toast(tr`Permite el almacenamiento de sesión o usa un código.`));
       break;
     case 'authorize':
       try {
@@ -1557,7 +1560,7 @@ async function route(typing = false) {
     document.body.classList.remove('playing');
     document.body.dataset.page = 'sancion';
     document.title = tr`Tu cuenta · Romevox`;
-    const { pantalla } = await import('./sancion.js?v=21');
+    const { pantalla } = await import('./sancion.js?v=22');
     if (id === routeId && suspendida()) pantalla(main, social.sanction, { token, alCambiar: loadState });
     return;
   }
@@ -1602,7 +1605,7 @@ async function route(typing = false) {
   wantSearch = false;
   if(page==='temas'){
     document.title=tr`Temas · Romevox`;
-    const {themePage}=await import('./temas.js?v=25');
+    const {themePage}=await import('./temas.js?v=26');
     await initialState;
     const ownerToken=token;
     if(id===routeId)themePage({main,hash:slug,toast,dialog,me:social.profile,
@@ -1627,25 +1630,25 @@ async function route(typing = false) {
   }
   if (page === 'entrar') {
     document.title=tr`Inicio de sesión rápido · Romevox`;
-    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=24')]);
+    const [, {confirmPage}]=await Promise.all([initialState,import('./pair.js?v=25')]);
     if(id===routeId)confirmPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'studio') {
     document.title=tr`Conectar Romevox Studio · Romevox`;
-    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=27')]);
+    const [, {studioPage}]=await Promise.all([initialState,import('./studio-link.js?v=28')]);
     if(id===routeId)studioPage({main,get,login,slug,valid:()=>id===routeId});
     return;
   }
   if (page === 'envio') {
     document.title = tr`Prueba tu juego · Romevox`;
-    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=21')]);
+    const [, { envioPage }] = await Promise.all([initialState, import('./envio.js?v=22')]);
     if (id === routeId) return envioPage({ main, get, login, slug, valid: () => id === routeId });
     return;
   }
   if (page === 'admin') {
     document.title = tr`Admin · Romevox`;
-    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=21')]);
+    const [, { adminPage }] = await Promise.all([initialState, import('./admin.js?v=22')]);
     if (id === routeId) return adminPage({ main, get, login, slug, key, toast, valid: () => id === routeId });
     return;
   }
@@ -1687,7 +1690,7 @@ async function route(typing = false) {
   if (!playing) return home();
   main.innerHTML = `<div class="loading">${tr`Preparando la partida…`}</div>`;
   try {
-    const { mount } = await import('./rome-player.js?v=49');
+    const { mount } = await import('./rome-player.js?v=50');
     if(token)await Promise.all([initialState,flushAvatar(token)]);
     if(id!==routeId)return;
     const game=current;

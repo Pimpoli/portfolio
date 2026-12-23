@@ -1,4 +1,4 @@
-import { request } from '../api.js?v=7';
+import { request } from '../api.js?v=8';
 import { saveSession, wantsRemember } from '../sesion.js?v=1';
 
 const result = new URLSearchParams(location.hash.slice(1));

@@ -1,5 +1,5 @@
 import { idioma, tr } from './idioma.js?v=1';
-import { request, application } from './api.js?v=13';
+import { request, application } from './api.js?v=14';
 import { icon } from './icons.js?v=9';
 import { baseLook, character } from './appearance.js?v=24';
 import { authWall } from './auth-wall.js?v=1';
@@ -209,6 +209,7 @@ export function access({ modal, dialog, get, enter, toast }) {
     <div data-options hidden>
      ${state.oauth !== false ? `<button type="button" class="auth-alt auth-discord" data-act="authorize"><img src="../img/discord.svg" alt="">${tr`Continuar con Discord`}</button>` : ''}
      <div id="google-login"></div>
+     ${window.traerCuenta ? `<button type="button" class="auth-alt" data-act="traer">${tr`Traer mi cuenta de pimpolidev.com`}</button>` : ''}
      <button type="button" class="auth-alt" data-act="close">${tr`Continuar como invitado`}</button>
     </div>
     <div data-discord hidden><p>${tr`Envía <b>romevox</b> por privado a <a target="_blank" rel="noopener" href="https://discord.com/users/${application}">Rocket Meteor</a>. Tu código dura 5 minutos.`}</p>

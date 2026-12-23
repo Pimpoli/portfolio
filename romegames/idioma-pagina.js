@@ -71,6 +71,8 @@
     'Entrar en Romevox': 'Log in to Romevox',
     'Comprobando tu acceso a Romevox…': 'Checking your Romevox login…',
     'Volver a los juegos': 'Back to the games',
+    'Romevox estrena dirección': 'Romevox has a new address',
+    'Llevando tu cuenta y tus partidas a romevox.com…': 'Taking your account and your saves to romevox.com…',
   };
   const html = document.documentElement;
   const vale = (x) => x === 'es' || x === 'en';

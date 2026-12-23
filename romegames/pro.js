@@ -1,9 +1,9 @@
 import { region, tr } from './idioma.js?v=1';
-import {applySkin} from './temas.js?v=25';
-import { escapeHtml as esc } from './accounts.js?v=26';
+import {applySkin} from './temas.js?v=26';
+import { escapeHtml as esc } from './accounts.js?v=27';
 import { icon } from './icons.js?v=9';
 import { character, baseLook, items } from './appearance.js?v=24';
-import { imagen } from './imagen.js?v=2';
+import { imagen } from './imagen.js?v=3';
 
 const labels = {
   time: tr`Registrar y mostrar mi tiempo de juego`,
